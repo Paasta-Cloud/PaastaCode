@@ -1,0 +1,59 @@
+--- a/apps/desktop/src/shell/navigation/list.rs
++++ b/apps/desktop/src/shell/navigation/list.rs
+@@ -254,6 +254,9 @@
+         auto_active,
+     );
+     let actions = rune::memo("nav-sessions-actions", actions_ver, || {
++        let fa = opencode_i18n::locale().id() == "fa";
++        let studio_label = if fa { "استودیو رسانه" } else { "Media Studio" };
++        let teams_label = if fa { "تیم" } else { "Teams" };
+         let new_btn = action_btn(p, "nav-new", &ic::EDIT, t!("command.session.new"), false);
+         let home = action_btn(p, "nav-home", &crate::view::sidebar::pinned_area::SESSIONS_STACK, t!("home.title"), home_active);
+         let search = action_btn(p, "nav-search", &ic::MAGNIFYING_GLASS, t!("command.session.search"), false);
+@@ -267,6 +270,10 @@
+             }))
+             .child(search.on_press(App::open_session_search))
+             .child(automations.on_press(|s: &mut App, tx: &mut Tx| crate::automations::toggle(s, tx)))
++            .child(action_btn(p, "nav-paasta-studio", &ic::MONITOR, studio_label, false)
++                .on_press(move |s: &mut App, tx: &mut Tx| run_paasta_hub(s, tx, "paasta-hub.studio", studio_label)))
++            .child(action_btn(p, "nav-paasta-teams", &ic::BRANCH, teams_label, false)
++                .on_press(move |s: &mut App, tx: &mut Tx| run_paasta_hub(s, tx, "paasta-hub.teams", teams_label)))
+     });
+ 
+     let shelf_idx = settings.running_tray().then_some(list_view.shelf_idx).flatten();
+@@ -276,10 +283,12 @@
+         let loading = row().key("nav-loading").w_full().padding(8.0).justify_center().child(rune_kit::Loader::new().build(&crate::palette::kit(p)));
+         col().key("nav-sessions-body").w_full().pb(8.0).child(loading)
+     } else if list_view.empty {
+-        let empty = col().key("nav-empty").w_full().py(28.0).px(12.0).gap(4.0).center();
++        let empty = col().key("nav-empty").w_full().min_w(0.0).py(28.0).px(12.0).gap(4.0);
+         let empty = empty
+-            .child(text(t!("navigation.empty.title")).font(UI_MED).color(p.muted))
+-            .child(text(t!("navigation.empty.description")).font(UI_SMALL).color(p.faint));
++            .child(text(t!("navigation.empty.title")).font(UI_MED).color(p.muted)
++                .wrap().wrap_anywhere().align(rune::Align::Center).w_full().min_w(0.0))
++            .child(text(t!("navigation.empty.description")).font(UI_SMALL).color(p.faint)
++                .wrap().wrap_anywhere().align(rune::Align::Center).w_full().min_w(0.0));
+         col().key("nav-sessions-body").w_full().gap(10.0).pb(8.0).child(empty)
+     } else if lines.is_empty() {
+         col().key("nav-sessions-body").w_full().pb(8.0)
+@@ -444,6 +453,19 @@
+     crate::view::sidebar::sections::recent_header(s, p, format!("nav-sec-hdr-{}", sec.id), id, name, sec.collapsed, count, status)
+ }
+ 
++fn run_paasta_hub(s: &mut App, tx: &mut Tx, command: &'static str, label: &'static str) {
++    // Let Rune wake and dispatch the trusted plugin command. Do not duplicate its UI.
++    if !crate::plugin_host::run_command(s, command, tx) {
++        let detail = if opencode_i18n::locale().id() == "fa" {
++            "افزونهٔ پاستا در دسترس نیست یا نتوانست این بخش را باز کند."
++        } else {
++            "The Paasta plugin is unavailable or could not open this section."
++        };
++        crate::status_toast::fail(s, label, detail);
++        tx.animated();
++    }
++}
++
+ fn action_btn(p: &Pal, key: &'static str, glyph: &'static rune::Icon, label: &'static str, pressed: bool) -> El {
+     let ink = if pressed { p.text } else { p.faint };
+     row()

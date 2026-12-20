@@ -1,25 +1,113 @@
-globalThis.PaastaKnowledgeUI=({api,button,exportText})=>{
-  const dialog=document.createElement('dialog');dialog.className='knowledge-dialog';dialog.setAttribute('aria-label','دانش پروژه');
-  const heading=document.createElement('div');heading.className='dialog-heading';
-  const title=document.createElement('h2');title.textContent='دانش پروژه';
-  const close=document.createElement('button');close.type='button';close.textContent='بستن';heading.append(title,close);
-  const intro=document.createElement('p');intro.className='muted';intro.textContent='تصمیم‌های پروژه و دستورهای تست را بنویسید؛ در درخواست‌های بعدی همین پروژه به مدل داده می‌شوند. رمز یا کلید دسترسی ننویسید.';
-  const scope=document.createElement('p');scope.className='knowledge-scope';scope.textContent='خصوصی برای این حساب و پروژه · خارج از Git · حداکثر ۱۶ کیلوبایت';
-  const form=document.createElement('form'),label=document.createElement('label'),editor=document.createElement('textarea');
-  editor.id='knowledge-content';editor.dir='auto';editor.rows=14;editor.maxLength=16384;editor.placeholder='## ساختار پروژه\n\n## تصمیم‌ها و محدودیت‌ها\n\n## دستورهای تست';label.htmlFor=editor.id;label.textContent='یادداشت‌های پروژه';
-  const status=document.createElement('p');status.role='status';status.id='knowledge-status';
-  const remote=document.createElement('details'),remoteTitle=document.createElement('summary'),remoteText=document.createElement('pre');remote.hidden=true;remoteTitle.textContent='نسخهٔ ذخیره‌شدهٔ تازه';remoteText.dir='auto';remote.append(remoteTitle,remoteText);
-  const actions=document.createElement('div');actions.className='knowledge-actions';
-  const save=document.createElement('button'),reload=document.createElement('button'),download=document.createElement('button');
-  save.type='submit';save.textContent='ذخیرهٔ دانش پروژه';save.className='primary';reload.type=download.type='button';reload.textContent='دریافت نسخهٔ تازه';download.textContent='خروجی Markdown';actions.append(save,reload,download);
-  form.append(label,editor,remote,status,actions);dialog.append(heading,intro,scope,form);document.body.append(dialog);
-  let snapshot=null,epoch=0,busy=false;
+globalThis.PaastaKnowledgeUI=({api,button,exportText,renderMarkdown,makeIcon})=>{
+  const node=(tag,text,className)=>Object.assign(document.createElement(tag),{textContent:text||'',...(className?{className}:{})});
+  const action=(text,symbol)=>{const control=node('button',text);control.type='button';if(makeIcon&&symbol)control.prepend(makeIcon(symbol));return control;};
+  const dialog=node('dialog','','knowledge-dialog');dialog.setAttribute('aria-label','دانش پروژه');
+  const heading=node('div','','dialog-heading'),title=node('h2','دانش پروژه'),close=action('بازگشت','close');
+  heading.append(title,close);
+  const scope=node('p','یادداشت‌های این پروژه به درخواست‌های بعدی اضافه می‌شن. کلید یا رمز ننویس.','knowledge-scope');
+  const provenance=node('p','', 'knowledge-meter');
+  const form=node('form'),label=node('label','یادداشت‌های پروژه'),editor=node('textarea');
+  editor.id='knowledge-content';editor.dir='auto';editor.rows=10;editor.maxLength=16384;editor.spellcheck=false;editor.placeholder='مثلاً: برای بررسی ورود، اول تست‌های مسیر حساب را اجرا کن.';label.htmlFor=editor.id;
+  const modeBar=node('div','','knowledge-modes'),edit=action('ویرایش','edit'),view=action('پیش‌نمایش','book');
+  modeBar.setAttribute('role','group');modeBar.setAttribute('aria-label','نمای یادداشت');
+  modeBar.append(edit,view);
+  const bar=node('div','','knowledge-workbar');bar.append(label,modeBar);
+  const snippetBar=node('div','','knowledge-snippets');snippetBar.setAttribute('role','group');snippetBar.setAttribute('aria-label','افزودن بخش به یادداشت');
+  const templates=[
+    ['ساختار پروژه','## ساختار پروژه\n- بخش‌های اصلی و مسیر فایل‌ها:\n- نقطهٔ شروع اجرا:\n'],
+    ['قواعد کار','## تصمیم‌ها و محدودیت‌ها\n- ترجیح‌ها و قراردادهای مهم:\n- چیزهایی که نباید تغییر کنند:\n'],
+    ['دستورهای تست','## دستورهای تست\n- اجرای تست:\n- سناریوهای مهم برای بازبینی:\n']
+  ];
+  const snippetButtons=templates.map(([name,text])=>{
+    const control=action(name,'plus');control.onclick=()=>addTemplate(text);snippetBar.append(control);return control;
+  });
+  const preview=node('div','','knowledge-preview');preview.dir='auto';preview.hidden=true;
+  const status=node('p','','knowledge-status');status.role='status';status.id='knowledge-status';
+  const meter=node('small','','knowledge-meter');meter.id='knowledge-meter';
+  editor.setAttribute('aria-describedby',meter.id);
+  const remote=node('details','','knowledge-conflict'),remoteTitle=node('summary','مقایسه با نسخهٔ تازه'),remoteText=node('pre');
+  remote.hidden=true;remoteText.dir='auto';
+  const acknowledge=action('نسخهٔ تازه را دیدم؛ پیش‌نویس من بماند','check');
+  remote.append(remoteTitle,remoteText,acknowledge);
+  const actions=node('div','','knowledge-actions');
+  const save=action('ذخیرهٔ دانش پروژه','save'),reload=action('دریافت نسخهٔ تازه','update'),download=action('خروجی Markdown','deploy');
+  save.type='submit';save.className='primary';actions.append(save,reload,download);
+  const foot=node('footer','','knowledge-foot');foot.append(meter,actions);
+  form.append(bar,snippetBar,editor,preview,remote,status,foot);dialog.append(heading,scope,provenance,form);document.body.append(dialog);
+  const encoder=new TextEncoder(),fa=new Intl.NumberFormat('fa-IR-u-nu-latn');
+  let snapshot=null,epoch=0,busy=false,previewMode=false,conflict=false,settingsTabs,loadingTabs;
   const message=(text,error=false)=>{status.textContent=text;status.classList.toggle('message-error',error);};
-  const lock=value=>{busy=value;for(const node of [save,reload,download])node.disabled=value||!snapshot;};
-  async function load(){const generation=epoch,original=editor.value,wasDirty=snapshot&&editor.value!==snapshot.content;lock(true);message('در حال دریافت دانش پروژه…');try{const value=await api('knowledge');if(generation!==epoch)return;snapshot=value;if(wasDirty||editor.value!==original){remoteText.textContent=value.content;remote.hidden=false;message('نسخهٔ تازه دریافت شد؛ متن شما حفظ شده است. تغییرات را ادغام کنید و سپس ذخیره کنید.');}else{editor.value=value.content;remote.hidden=true;message(value.content?'دانش ذخیره‌شده آماده است.':'هنوز یادداشتی ندارید؛ نکته‌های قابل استفاده در کارهای بعدی را بنویسید.');}}catch(error){if(generation===epoch)message(error.message,true);}finally{if(generation===epoch)lock(false);}}
-  button.onclick=()=>{dialog.showModal();void load();};
+  function showPreview(){
+    preview.replaceChildren();
+    if(!editor.value.trim()){preview.textContent='یادداشتی برای پیش‌نمایش نیست.';return;}
+    if(renderMarkdown)renderMarkdown(preview,editor.value);else preview.append(node('pre',editor.value));
+  }
+  function update(){
+    const origin=snapshot?.provenance,date=origin?.updatedAt?new Date(origin.updatedAt):null;
+    provenance.hidden=!snapshot?.content||!origin;
+    provenance.textContent=date&&Number.isFinite(date.valueOf())?'یادداشت محلی همین حساب و پروژه · '+new Intl.DateTimeFormat('fa-IR-u-nu-latn',{dateStyle:'short',timeStyle:'short'}).format(date):'یادداشت محلی همین حساب و پروژه';
+    const bytes=encoder.encode(editor.value).byteLength,limit=snapshot?.limit||16384,dirty=!!snapshot&&editor.value!==snapshot.content;
+    meter.textContent=fa.format(Math.round(bytes/1024*10)/10)+' از '+fa.format(limit/1024)+' کیلوبایت'+(dirty?' · ذخیره نشده':'');
+    meter.dataset.over=String(bytes>limit);
+    save.disabled=busy||!snapshot||!dirty||conflict||bytes>limit||editor.value.includes('\0');
+    reload.disabled=busy;download.disabled=busy||!editor.value.trim();
+    snippetButtons.forEach(control=>{control.disabled=busy;});acknowledge.disabled=busy;
+    if(previewMode)showPreview();
+  }
+  function chooseMode(next){
+    if(previewMode!==next)dialog.setAttribute("data-knowledge-tab-motion","");
+    previewMode=next;preview.hidden=!next;editor.hidden=next;snippetBar.hidden=next;
+    edit.setAttribute('aria-pressed',String(!next));view.setAttribute('aria-pressed',String(next));settingsTabs?.update();update();
+  }
+  function addTemplate(text){
+    if(encoder.encode(editor.value+text).byteLength>(snapshot?.limit||16384)-2){message('بخش جدید جا نمی‌شود؛ اول یادداشت را کوتاه کن.',true);return;}
+    const pos=editor.selectionEnd??editor.value.length;
+    const prefix=pos>0&&!editor.value.slice(0,pos).endsWith('\n\n')?'\n\n':'';
+    editor.setRangeText(prefix+text,pos,pos,'end');editor.focus();update();
+    message('بخش به پیش‌نویس اضافه شد؛ هنوز ذخیره نشده.');
+  }
+  editor.addEventListener('input',update);edit.onclick=()=>chooseMode(false);view.onclick=()=>chooseMode(true);
+  acknowledge.onclick=()=>{
+    conflict=false;remote.hidden=true;remote.open=false;update();
+    message('پیش‌نویس حفظ شد؛ فقط با زدن ذخیره جای نسخهٔ قبلی را می‌گیرد.');
+  };
+  async function load(){
+    const generation=epoch,original=editor.value,prior=snapshot,wasDirty=prior&&original!==prior.content;
+    busy=true;update();message('در حال دریافت دانش پروژه…');
+    try{
+      const value=await api('knowledge');if(generation!==epoch)return;snapshot=value;
+      if(wasDirty||editor.value!==original||(!prior&&editor.value&&editor.value!==value.content)){
+        conflict=editor.value!==value.content&&(prior?prior.revision!==value.revision||conflict:!!value.content);
+        remoteText.textContent=value.content||'نسخهٔ ذخیره‌شده خالی است.';remote.hidden=!conflict;
+        message('نسخهٔ تازه دریافت شد؛ متن شما حفظ شده است.'+(conflict?' قبل از ذخیره، نسخه‌ها را مقایسه کن.':''));
+      }else{
+        editor.value=value.content;conflict=false;remote.hidden=true;remote.open=false;
+        message(value.content?'':'از یک بخش آماده شروع کن یا مستقیم بنویس.');
+      }
+    }catch(error){if(generation===epoch)message(error.message,true);}
+    finally{if(generation===epoch){busy=false;update();}}
+  }
+  button.onclick=()=>{
+    dialog.showModal();void load();
+    if(!settingsTabs&&!loadingTabs&&location.protocol.startsWith('http')){
+      edit.dataset.settingsSource='edit';view.dataset.settingsSource='preview';
+      loadingTabs=import('/farsify-model-tabs.js').then(({mountSettingsTabs})=>
+        mountSettingsTabs(modeBar,()=>previewMode?'preview':'edit',id=>(id==='preview'?view:edit).click())
+      ).then(mount=>{settingsTabs=mount;}).catch(()=>{}).finally(()=>{loadingTabs=null;});
+    }
+  };
   close.onclick=()=>dialog.close();reload.onclick=()=>void load();
-  form.onsubmit=async event=>{event.preventDefault();if(busy||!snapshot)return;const generation=epoch;lock(true);message('در حال ذخیره…');try{const value=await api('knowledge','POST',{content:editor.value,revision:snapshot.revision});if(generation!==epoch)return;snapshot=value;remote.hidden=true;message(editor.value===value.content?'ذخیره شد؛ از درخواست بعدی استفاده می‌شود. اجرای فعلی ادامه دارد.':'نسخهٔ ارسال‌شده ذخیره شد؛ ویرایش تازهٔ متن هنوز ذخیره نشده است.');}catch(error){if(generation===epoch)message(error.message,true);}finally{if(generation===epoch)lock(false);}};
-  download.onclick=async()=>{try{if(exportText)await exportText(editor.value);else{const url=URL.createObjectURL(new Blob([editor.value],{type:'text/markdown;charset=utf-8'})),link=document.createElement('a');link.href=url;link.download='PROJECT-KNOWLEDGE.md';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}}catch(error){message(error.message,true);}};
-  return {clear(){epoch++;snapshot=null;editor.value='';remoteText.textContent='';remote.hidden=true;dialog.close();message('');lock(false);}};
+  form.onsubmit=async event=>{
+    event.preventDefault();if(save.disabled)return;
+    const generation=epoch,content=editor.value;busy=true;update();message('در حال ذخیره…');
+    try{
+      const value=await api('knowledge','POST',{content,revision:snapshot.revision});if(generation!==epoch)return;
+      snapshot=value;conflict=false;remote.hidden=true;remote.open=false;
+      message(editor.value===value.content?'ذخیره شد؛ از درخواست بعدی استفاده می‌شود.':'ذخیره شد؛ متن تازه‌تری هنوز در پیش‌نویس داری.');
+    }catch(error){if(generation===epoch)message(error.message,true);}
+    finally{if(generation===epoch){busy=false;update();}}
+  };
+  download.onclick=async()=>{try{if(exportText)await exportText(editor.value);else{const url=URL.createObjectURL(new Blob([editor.value],{type:'text/markdown;charset=utf-8'})),link=document.createElement('a');link.href=url;link.download='PROJECT-KNOWLEDGE.md';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}}catch(error){message(error.message,true);}};
+  chooseMode(false);
+  return {clear(){epoch++;snapshot=null;busy=false;conflict=false;editor.value='';remoteText.textContent='';remote.hidden=true;remote.open=false;dialog.close();message('');chooseMode(false);}};
 };

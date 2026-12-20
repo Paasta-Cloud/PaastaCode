@@ -1,0 +1,204 @@
+/* One reading lane for the live chat. Side pages and the native dock keep their own layout. */
+body .workspace>main:has(>#conversation:not([hidden])):not([data-sidebar-page]){
+ --pa-chat-lane:var(--appearance-max-width,880px);
+ --pa-chat-gutter:clamp(10px,2.4vw,25px);
+}
+body .workspace>main:has(>#conversation:not([hidden])):not([data-sidebar-page])>
+:is(.thread-heading,.thread-message-search,.sync-controls,#notice,#background-activity,.app-footer){
+ inline-size:min(var(--pa-chat-lane),calc(100% - var(--pa-chat-gutter) - var(--pa-chat-gutter)));
+ max-inline-size:none;min-inline-size:0;box-sizing:border-box;margin-inline:auto;
+}
+body .workspace>main:has(>#conversation:not([hidden])):not([data-sidebar-page])>.thread-heading{
+ padding:10px 0 9px;min-block-size:57px;gap:12px;border-block-end:1px solid var(--line);
+}
+body .workspace>main:has(>#conversation:not([hidden])):not([data-sidebar-page])>.thread-heading>div:first-child{min-inline-size:0}
+body .workspace>main:has(>#conversation:not([hidden])):not([data-sidebar-page])>.thread-heading h1{
+ margin-block-start:2px;line-height:1.55;font-weight:625;font-size:clamp(.88rem,1.05vw,1.03rem);
+}
+body .workspace>main:has(>#conversation:not([hidden])):not([data-sidebar-page]) #thread-location{font-size:.72rem;color:var(--muted)}
+body .workspace>main:has(>#conversation:not([hidden])):not([data-sidebar-page]) #thread-state{
+ min-block-size:27px;padding:3px 7px;border-radius:8px;
+ border:1px solid var(--line);background:var(--soft);font-size:.73rem;line-height:1.35;
+}
+body .workspace>main:has(>#conversation:not([hidden])):not([data-sidebar-page]) #thread-state::before{flex:none}
+body .workspace>main:has(>#conversation:not([hidden])):not([data-sidebar-page])>.thread-message-search{margin-block:7px 3px}
+body .workspace>main:has(>#conversation:not([hidden])):not([data-sidebar-page])>#conversation{
+ padding-inline:var(--pa-chat-gutter);padding-block-start:clamp(12px,2.25vh,22px);
+ scrollbar-gutter:stable both-edges;
+}
+body .workspace>main:not([data-sidebar-page])>#conversation>
+:is(#empty,#project-tasks,#messages,#workflow-actions,#permissions,#agent-checklist){
+ inline-size:min(100%,var(--pa-chat-lane,880px));max-inline-size:none;min-inline-size:0;box-sizing:border-box;margin-inline:auto;
+}
+body .workspace>main:has(>#conversation:not([hidden])):not([data-sidebar-page])>#chat-float>#composer{
+ inline-size:min(var(--pa-chat-lane),calc(100% - var(--pa-chat-gutter) - var(--pa-chat-gutter)));
+ max-inline-size:none;margin-inline:auto;
+}
+body.desktop:not(.split) .workspace>main:has(#empty:not([hidden])):has(#project-tasks[hidden]):not([data-sidebar-page]) #chat-float>#composer{
+ max-width:none;
+}
+body .workspace>main:has(>#conversation:not([hidden])):not([data-sidebar-page])>.app-footer{
+ padding:5px 0;gap:7px;
+}
+body .workspace>main:has(>#conversation:not([hidden])):not([data-sidebar-page])>.app-footer .attribution{
+ min-inline-size:0;gap:3px 9px;
+}
+body .workspace>main:not([data-sidebar-page])>#conversation #project-tasks #project-task-list{
+ gap:4px;
+}
+body .workspace>main:not([data-sidebar-page])>#conversation #project-tasks button{
+ border-radius:9px;
+}
+@media(max-width:520px){
+ body .workspace>main:has(>#conversation:not([hidden])):not([data-sidebar-page])>.thread-heading{
+  min-block-size:50px;padding-block:6px;gap:5px;
+ }
+ body .workspace>main:has(>#conversation:not([hidden])):not([data-sidebar-page]) .thread-search-heading-actions{gap:3px}
+ body .workspace>main:has(>#conversation:not([hidden])):not([data-sidebar-page]) #thread-state{padding-inline:5px;max-inline-size:86px;overflow:hidden}
+}
+
+body .workspace>main:has(>#conversation:not([hidden])):not([data-sidebar-page]) #chat-float>#follow-output{
+ inset-inline-start:auto;
+ inset-inline-end:max(var(--pa-chat-gutter),calc((100% - var(--pa-chat-lane))/2));
+ translate:none;min-height:30px;padding:3px 8px;border-radius:8px;
+ font-size:.73rem;line-height:1.55;box-shadow:none;
+}
+
+body .workspace>main:not([data-sidebar-page]) #conversation #messages>.message.user{
+ margin-block:8px 13px;padding:8px 12px;border-radius:12px;
+ border:1px solid color-mix(in srgb,var(--line) 75%,transparent);
+ background:color-mix(in srgb,var(--soft) 86%,var(--bg));
+}
+body .workspace>main:not([data-sidebar-page]) #conversation #messages>.message.user>p:first-of-type,
+body .workspace>main:not([data-sidebar-page]) #conversation #messages>.message.user>.chat-markdown>p:first-child{margin-block-start:0}
+body .workspace>main:not([data-sidebar-page]) #conversation #messages>.message.user>p:last-of-type,
+body .workspace>main:not([data-sidebar-page]) #conversation #messages>.message.user>.chat-markdown>p:last-child{margin-block-end:0}
+body .workspace>main:not([data-sidebar-page]) #conversation #messages>.message.assistant>.chat-markdown>:is(p,ol,ul,blockquote){max-inline-size:min(100%,76ch)}
+
+/* One scroll owner for draft text. The composer is a frame, not a second
+   scroll area; the attachment list may scroll only when it actually fills. */
+body .workspace>main>#chat-float>#composer{
+ max-block-size:none;
+ overflow:hidden;
+ overflow:clip;
+}
+body .workspace>main>#chat-float>#composer>#prompt{
+ box-sizing:border-box;
+ inline-size:100%;max-inline-size:100%;min-inline-size:0;
+ max-block-size:clamp(54px,28dvh,260px);
+ overflow-x:hidden;overflow-y:auto;overflow-wrap:anywhere;white-space:pre-wrap;
+}
+body .workspace>main>#chat-float>#composer>#attachments:not(:empty){
+ overflow-x:hidden;overflow-y:auto;
+}
+body .workspace>main>#chat-float>#composer>.composer-toolbar{
+ min-inline-size:0;max-inline-size:100%;flex-wrap:wrap;
+}
+body .workspace>main>#chat-float>#composer>.composer-toolbar>:is(.composer-tools,.composer-submit){
+ min-inline-size:0;max-inline-size:100%;
+}
+@media (max-height:520px){
+ body .workspace>main>#chat-float>#composer>#prompt{max-block-size:clamp(50px,25dvh,132px)}
+ body .workspace>main>#chat-float>#composer>#attachments:not(:empty){max-block-size:clamp(40px,17dvh,80px)}
+}
+
+/* The Farsify thumb moves behind the native buttons; mask only the
+   decorative layer, never the buttons' focus outlines or hit areas. */
+@media (prefers-reduced-transparency:no-preference) and (forced-colors:none){
+ html[data-pref-glass=liquid] body #rail .rail-tabs[data-rail-glass-thumb] .pa-rail-glass-thumb{
+  border-radius:9px;overflow:hidden;overflow:clip;
+ }
+ html[data-pref-glass=liquid] body #rail .rail-tabs[data-rail-glass-thumb] .rubber-segment{
+  border-radius:inherit;
+ }
+ html[data-pref-glass=liquid] body #rail .rail-tabs[data-rail-glass-thumb] .rubber-segment__thumb{
+  box-shadow:none;
+ }
+}
+
+/* Below the one-row fit, preserve both groups instead of collapsing the
+   current model name to an empty-looking capsule. */
+@media(max-width:380px){
+ body .workspace>main>#chat-float>#composer>.composer-toolbar{
+  display:flex;justify-content:space-between;row-gap:4px;
+ }
+ body .workspace>main>#chat-float>#composer .composer-toolbar>.composer-submit{
+  min-inline-size:min(132px,100%);margin-inline-start:auto;
+ }
+ body .workspace>main>#chat-float>#composer .composer-toolbar .model-picker{
+  min-inline-size:50px;
+ }
+}
+
+/* Status is a single compact floating surface attached to the composer dock.
+   It shares the dock's measured clearance rather than painting over messages. */
+body .workspace>main:not([data-sidebar-page])>#chat-float>#activity:not([hidden]){
+ inline-size:max-content;max-inline-size:min(var(--pa-chat-lane,880px),calc(100% - 24px));
+ min-block-size:29px;box-sizing:border-box;margin:0 auto;padding:4px 10px;
+ display:flex;align-items:center;justify-content:center;gap:6px;pointer-events:none;
+ border:1px solid var(--line);border-radius:999px;
+ color:var(--ink);background:var(--soft);box-shadow:0 3px 12px #0002;
+}
+body .workspace>main:not([data-sidebar-page])>#chat-float>#activity:not([hidden]) :is(#activity-react,#activity-fallback){
+ max-inline-size:100%;line-height:1.45;
+}
+body .workspace>main:not([data-sidebar-page])>#chat-float>#activity:not([hidden]) .pc-activity-wait{
+ color:var(--ink);font-size:.77rem;
+}
+body .workspace>main:not([data-sidebar-page])>#chat-float>#activity:not([hidden]) .status-mark__label{
+ color:var(--ink);
+}
+html[data-pref-glass=liquid] body .workspace>main:not([data-sidebar-page])>#chat-float>#activity:not([hidden]){
+ border-radius:999px;
+}
+@media (forced-colors:active){
+ body .workspace>main:not([data-sidebar-page])>#chat-float>#activity:not([hidden]){
+  background:Canvas;color:CanvasText;border-color:CanvasText;
+ }
+}
+
+/* Match caption controls without affecting the drag region or Windows controls. */
+body.desktop #desktop-bar{--pa-caption-hit:36px}
+body.desktop #desktop-bar :is(#desk-rail,.desktop-preference-button,#desktop-native-menu>summary,#desktop-workspace-open){
+ box-sizing:border-box;min-inline-size:var(--pa-caption-hit);min-block-size:var(--pa-caption-hit);
+ block-size:var(--pa-caption-hit);border-radius:8px;
+ app-region:no-drag;-webkit-app-region:no-drag;
+}
+body.desktop #desktop-bar :is(#desk-rail,.desktop-preference-button,#desktop-native-menu>summary){
+ display:inline-grid;place-items:center;inline-size:var(--pa-caption-hit);padding:0;
+}
+body.desktop #desktop-bar #desktop-workspace-open{display:inline-flex;align-items:center;justify-content:center}
+/* Preference buttons retain their accessible text nodes, which must not create
+   a second grid row that pulls the visible icon away from the center. */
+body.desktop #desktop-bar .desktop-preference-button{position:relative}
+body.desktop #desktop-bar .desktop-preference-button>svg{position:absolute;inset:0;margin:auto!important}
+body.desktop #desktop-bar :is(#desk-rail,.desktop-preference-button,#desktop-native-menu>summary,#desktop-workspace-open)>svg{
+ display:block;flex:none;inline-size:17px;block-size:17px;margin:0;
+}
+body.desktop #desktop-bar :is(#desk-rail,.desktop-preference-button,#desktop-native-menu>summary,#desktop-workspace-open):focus-visible{
+ outline:2px solid var(--blue);outline-offset:-2px;
+}
+body.desktop #desktop-bar #desktop-native-menu>summary::marker{content:""}
+@media (max-width:580px){
+ body.desktop #desktop-bar #desktop-workspace-open{inline-size:var(--pa-caption-hit);padding:0;gap:0}
+}
+@media (max-width:400px){
+ body.desktop #desktop-bar{--pa-caption-hit:30px}
+}
+
+.pc-copy-fallback{position:fixed;inset:0 auto auto 0;width:1px;height:1px;opacity:0;pointer-events:none}
+
+/* Centered activity remains centered; jump-to-latest occupies its edge, never
+   its text. Without activity, keep the same icon above the composer. */
+body .workspace>main:has(>#conversation:not([hidden])):not([data-sidebar-page]) #chat-float>#follow-output{
+ display:grid;place-items:center;inline-size:36px;block-size:36px;min-block-size:36px;
+ padding:0;border-radius:50%;color:var(--ink);translate:none
+}
+body .workspace>main:has(>#conversation:not([hidden])):not([data-sidebar-page]) #chat-float>#follow-output[hidden]{display:none}
+body .workspace>main:has(>#conversation:not([hidden])):not([data-sidebar-page]) #chat-float:has(>#activity:not([hidden]))>#follow-output{
+ inset-block:0 auto
+}
+body .workspace>main:not([data-sidebar-page])>#chat-float>#activity:not([hidden]){
+ min-block-size:36px;max-inline-size:min(var(--pa-chat-lane,880px),calc(100% - 104px))
+}
+body #follow-output:focus-visible{outline:2px solid var(--blue);outline-offset:2px}

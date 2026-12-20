@@ -1,0 +1,38 @@
+.aura-evo,.aura-evo-body,.aura-evo-card,.aura-evo-columns{min-width:0}
+.aura-evo-body,.aura-evo-card,.aura-evo-columns{display:grid;gap:8px}
+.aura-evo-card{padding:10px;border:1px solid var(--line);border-radius:11px}
+.aura-evo-card h3{margin:0;font-size:.86rem}
+.aura-evo-card dl{font-size:.76rem}
+.aura-evo-title,.aura-evo-actions,.aura-evo-confirm{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.aura-evo-title{justify-content:space-between}
+.aura-evo-confirm{padding:8px;border:1px solid var(--line);border-radius:8px}
+.aura-evo-confirm p{flex:1 1 100%}
+.aura-evo-actions button,.aura-evo-card button{justify-self:start}
+.aura-evo-actions button[hidden]{display:none}
+.aura-evo .pa-context-action{white-space:normal;text-align:start}
+.aura-evo-badge{max-width:100%;padding:2px 6px;border-radius:20px;background:var(--soft);font-size:.74rem;overflow-wrap:anywhere}
+.aura-evo-columns{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.aura-evo-secondary[open]>:not(summary){margin-block:4px}
+.aura-evo-secondary>button{margin-inline-end:4px}
+
+.pa-specialty-mark{display:inline-grid;flex:none;place-items:center;vertical-align:middle;inline-size:17px;block-size:17px}
+.pa-specialty-mark>span{display:inline-grid;place-items:center}
+.pa-specialty-status{display:flex;gap:8px;align-items:center;min-block-size:24px}
+.pa-specialty-status:empty{display:none}
+.pa-specialty-heading-label,.aura-evo-badge.pa-specialty-badge{display:inline-flex;gap:7px;align-items:center;min-width:0}
+.pc-diag-toolbar{align-items:center;flex-wrap:wrap}
+.pc-diag-toolbar>nav{min-inline-size:0;max-inline-size:100%}
+.pc-diag-toolbar>nav>.pa-settings-original-tabs{inline-size:min(100%,240px)}
+.pc-diag-toolbar .pa-settings-original-tabs button{min-block-size:35px;font-size:.81rem}
+.pc-provider-report .pc-diag-card>.pc-diag-details,.pc-provider-report .pc-diag-details .aura-kv{min-inline-size:0}
+.pc-provider-report .aura-kv dd{overflow-wrap:anywhere;min-inline-size:0}
+.pa-binary .pa-binary-file-tile{min-inline-size:0;border:1px solid var(--line);border-radius:11px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel,var(--bg))}
+.pa-binary .pa-binary-file-tile h3{margin:0;font-size:.9rem}
+.pa-binary .pa-binary-file-tile p{margin:3px 0 0;overflow-wrap:anywhere}
+.pa-binary .pa-binary-file-tile button{white-space:nowrap;min-block-size:37px}
+.pa-binary .pa-binary-output{padding-block-end:3px}
+.pa-specialty-select{display:block;min-inline-size:0}
+@media(max-width:410px){
+ .pa-binary .pa-binary-file-tile{grid-template-columns:minmax(0,1fr)}
+ .pa-binary .pa-binary-file-tile button{justify-self:start}
+}

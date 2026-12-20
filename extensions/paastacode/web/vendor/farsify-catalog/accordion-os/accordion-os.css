@@ -1,0 +1,385 @@
+.accordion-os-root {
+  box-sizing: border-box;
+  margin: 0 auto;
+  user-select: none;
+  perspective: 1200px;
+  container-type: inline-size;
+}
+
+.accordion-os-card {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: stretch;
+  background-color: #f6f6f8;
+  border-radius: 36px;
+  padding: 24px;
+  overflow: hidden;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.accordion-os-sidebar {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 290px;
+  height: 100%;
+  flex-shrink: 0;
+  pointer-events: auto;
+}
+
+.accordion-os-items-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  z-index: 10;
+}
+
+.accordion-os-pill {
+  width: fit-content;
+  max-width: 290px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  background-color: rgba(245, 245, 247, 0.72);
+  border-radius: 22px;
+  padding: 13px 18px;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.accordion-os-pill:hover {
+  border-color: rgba(0, 0, 0, 0.12);
+  background-color: rgba(255, 255, 255, 0.92);
+}
+
+.accordion-os-pill:focus-visible {
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.4);
+}
+
+.accordion-os-pill-open {
+  width: 290px;
+  background-color: rgba(255, 255, 255, 0.9);
+  border-color: rgba(0, 0, 0, 0.1);
+}
+
+.accordion-os-title-stack {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.accordion-os-icon-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(2, 2, 2, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: rgb(2, 2, 2);
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.accordion-os-pill-open .accordion-os-icon-btn {
+  background: rgba(2, 2, 2, 0.9);
+  color: #ffffff;
+  border-color: rgba(0, 0, 0, 0.8);
+}
+
+.accordion-os-svg-icon {
+  width: 13px;
+  height: 13px;
+}
+
+.accordion-os-title-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 8px;
+}
+
+.accordion-os-title-text {
+  font-size: 15px;
+  font-weight: 600;
+  color: #111111;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+
+.accordion-os-pill-badge {
+  font-size: 10px;
+  font-weight: 700;
+  color: rgba(0, 0, 0, 0.35);
+  font-variant-numeric: tabular-nums;
+}
+
+.accordion-os-pill-badge-active {
+  color: rgba(0, 0, 0, 0.75);
+}
+
+.accordion-os-claim-container {
+  display: grid;
+  grid-template-rows: 0fr;
+  inline-size: 100%;
+
+  contain: inline-size;
+  overflow: hidden;
+  opacity: 0;
+  margin-top: 0;
+  transition:
+    grid-template-rows 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    margin-top 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.22s ease;
+}
+
+.accordion-os-claim-container-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 12px;
+}
+
+.accordion-os-claim-inner {
+  min-height: 0;
+}
+
+.accordion-os-claim-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #4b5563;
+  word-break: break-word;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .accordion-os-claim-container {
+    transition: none;
+  }
+}
+
+.accordion-os-bottom-deck {
+  position: absolute;
+  bottom: 24px;
+  inset-inline-end: 24px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+}
+
+.accordion-os-nav-stack {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 4px;
+  border-radius: 100px;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.accordion-os-nav-btn {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #1f2937;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.accordion-os-nav-svg {
+  width: 13px;
+  height: 13px;
+  display: block;
+}
+
+.accordion-os-counter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  color: #374151;
+  font-variant-numeric: tabular-nums;
+}
+
+.accordion-os-counter-divider {
+  opacity: 0.4;
+}
+
+.accordion-os-visual-wrapper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.accordion-os-image-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  will-change: opacity;
+}
+
+.accordion-os-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 36px;
+  display: block;
+}
+
+.dark .accordion-os-card {
+  background-color: #1e1e20;
+}
+
+.dark .accordion-os-pill {
+  background-color: rgba(38, 38, 40, 0.72);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.dark .accordion-os-pill:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  background-color: rgba(54, 54, 56, 0.92);
+}
+
+.dark .accordion-os-pill:focus-visible {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55);
+}
+
+.dark .accordion-os-pill-open {
+  background-color: rgba(46, 46, 48, 0.9);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.dark .accordion-os-icon-btn {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fafafa;
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.dark .accordion-os-pill-open .accordion-os-icon-btn {
+  background: rgba(62, 62, 64, 0.95);
+  color: #fafafa;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.dark .accordion-os-title-text {
+  color: #fafafa;
+}
+
+.dark .accordion-os-pill-badge {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.dark .accordion-os-pill-badge-active {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.dark .accordion-os-claim-text {
+  color: #a1a1aa;
+}
+
+.dark .accordion-os-nav-stack {
+  background: rgba(30, 30, 32, 0.65);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.dark .accordion-os-nav-btn {
+  background-color: rgba(58, 58, 60, 0.9);
+  color: #fafafa;
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.dark .accordion-os-counter {
+  color: #d4d4d8;
+}
+
+@container (max-width: 640px) {
+  .accordion-os-card {
+    flex-direction: column;
+    justify-content: flex-start;
+    height: auto !important;
+    min-height: min(560px, 100%);
+    padding: 14px;
+    border-radius: 24px;
+  }
+
+  .accordion-os-sidebar {
+    width: 100%;
+    height: auto;
+  }
+
+  .accordion-os-pill {
+    max-width: 100%;
+    padding: 11px 14px;
+    border-radius: 18px;
+  }
+
+  .accordion-os-pill-open {
+    width: 100% !important;
+    max-width: 100%;
+  }
+
+  .accordion-os-title-text {
+    font-size: 14px;
+    white-space: normal;
+  }
+
+  .accordion-os-bottom-deck {
+    bottom: 14px;
+    inset-inline-end: 14px;
+  }
+
+  .accordion-os-image {
+    border-radius: 24px;
+  }
+}
+
+@container (max-width: 420px) {
+  .accordion-os-card {
+    padding: 10px;
+    border-radius: 20px;
+    min-height: 480px;
+  }
+
+  .accordion-os-items-stack {
+    gap: 8px;
+  }
+
+  .accordion-os-image {
+    border-radius: 20px;
+  }
+}

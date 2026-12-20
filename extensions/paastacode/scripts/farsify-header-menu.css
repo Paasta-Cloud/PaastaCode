@@ -1,0 +1,120 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../web/vendor/farsify-catalog/pop-menu/pop-menu.tsx";
+@source "../web/vendor/farsify-catalog/spotlight-card/spotlight-card.tsx";
+
+body .topbar .pa-header-menu {position:relative;display:block;flex:none;inline-size:40px;block-size:40px;--foreground:var(--ink);--background:var(--bg);--accent:var(--soft);--muted-foreground:var(--muted);}
+body .topbar .pa-header-menu[data-open=true] {z-index:5}
+body .topbar .pa-header-menu>div {position:relative;inline-size:40px;block-size:40px;}
+body .topbar .pa-header-menu>div>div:first-child {position:absolute;inset-block-start:0;inset-inline-start:0;right:auto;left:auto;box-sizing:border-box;overflow:hidden;background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:none;}
+body .topbar .pa-header-menu[data-open=true]>div>div:first-child {box-shadow:0 10px 24px #0003}
+body .topbar .pa-header-menu>div>div:first-child>div:first-child {color:var(--muted)}
+body .topbar .pa-header-menu>div>div:first-child>div:first-child svg {color:inherit;width:21px;height:21px}
+body .topbar .pa-header-menu button[aria-expanded] {position:absolute;inset:0;z-index:20;width:40px;height:40px;min-height:0;padding:0;border:0;border-radius:12px;background:transparent;box-shadow:none}
+body .topbar .pa-header-menu button[aria-expanded]:hover {background:var(--hover)}
+body .topbar .pa-header-menu button:focus-visible {outline:2px solid var(--blue);outline-offset:-2px}
+body .topbar .pa-header-menu ul {list-style:none;padding:0;margin:0;}
+body .topbar .pa-header-menu li>button {width:100%;display:flex;align-items:center;text-align:start;gap:8px;min-height:36px;border:0;border-radius:8px;background:transparent;box-shadow:none;color:var(--ink);padding:4px 8px;white-space:nowrap;font-size:.81rem}
+body .topbar .pa-header-menu li>button:hover {background:var(--hover)}
+.pa-header-option {display:flex;gap:7px;align-items:center;min-width:0}
+.pa-header-option bdi {color:var(--muted);max-width:9ch;overflow:hidden;text-overflow:ellipsis;font-size:.7rem;}
+body .topbar #project-actions[hidden] {display:none!important}
+@media (max-width:760px){body .topbar .pa-header-menu>div>div:first-child{inset-inline-start:auto;inset-inline-end:0}}
+body .topbar .pa-header-menu[data-stable-trigger=true]>div>div:first-child>div:first-child{visibility:hidden}
+body .topbar .pa-header-menu button[aria-expanded]{display:grid;place-items:center}
+body .topbar .pa-header-menu button[aria-expanded=true] .pa-header-trigger-icon{visibility:hidden}
+body .topbar .pa-header-menu .pa-header-trigger-icon{inline-size:20px;block-size:20px;opacity:1;pointer-events:none;color:var(--ink);fill:currentColor}
+
+/* Shared Farsify context menu, scoped inside the existing native popover. */
+.context-menu:popover-open{padding:4px;border-radius:11px;--foreground:var(--ink);--background:var(--bg);--accent:var(--soft);--muted-foreground:var(--muted)}
+.context-menu .pa-context-original{position:relative;width:100%;height:auto}
+.context-menu .pa-context-original>div:first-child{
+ position:relative;inset:auto;width:auto!important;height:auto!important;overflow:visible;
+ border:0;border-radius:0!important;background:transparent;color:var(--ink);box-shadow:none;
+}
+.context-menu .pa-context-original>div:first-child>div:first-child,
+.context-menu .pa-context-original>button[hidden]{display:none!important}
+.context-menu .pa-context-original [aria-hidden=false]>div{padding:0;pointer-events:auto}
+.context-menu .pa-context-original [aria-hidden=false]>div,
+.context-menu:not([data-context-kind=workspace]) .pa-context-original li{transform:none!important;opacity:1!important}
+.context-menu .pa-context-original ul{list-style:none;padding:0;margin:0;display:grid;gap:2px}
+body .context-menu .pa-context-original li>button{
+ position:relative;display:flex;align-items:center;justify-content:flex-start;gap:7px;min-height:32px;
+ padding:5px 8px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--ink);box-shadow:none;
+}
+body .context-menu .pa-context-original li>button:hover:not(:disabled){background:color-mix(in srgb,var(--hover) 75%,transparent)}
+body .context-menu .pa-context-original li>button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+body .context-menu .pa-context-original li>button:disabled>div{display:none}
+body .context-menu .pa-context-original li>button>span:last-child{flex:1}
+.pa-context-action-label{display:flex;justify-content:space-between;align-items:center;gap:6px;min-inline-size:0;text-align:start}
+.pa-context-action-label kbd{padding-inline:3px;border-radius:4px;background:var(--bg)}
+@media(prefers-reduced-motion:reduce){.context-menu .pa-context-original li>button>div{display:none}}
+html[data-pref-motion=reduce] .context-menu .pa-context-original li>button>div{display:none}
+
+
+/* Workspace-only palette; edit/terminal menus retain their command density. */
+.context-menu[data-context-kind=workspace]:popover-open{
+ width:min(255px,calc(100vw - 14px));padding:6px;border-radius:12px;
+ background:var(--bg);box-shadow:0 10px 24px #0004;color:var(--ink);
+}
+.context-menu[data-context-kind=workspace] .pa-context-heading{
+ padding:5px 8px 7px;border-block-end:1px solid var(--line);margin-block-end:5px;
+ color:var(--muted);font-size:.77rem;font-weight:650;line-height:1.55;text-align:start;
+}
+.context-menu[data-context-kind=workspace] .pa-context-original [role=separator]{
+ margin:2px 6px;background:var(--line);
+}
+body .context-menu[data-context-kind=workspace] button[role=menuitem]{
+ gap:9px;padding:5px 7px;min-height:36px;border-radius:8px;
+}
+body .context-menu[data-context-kind=workspace] button[role=menuitem] svg{
+ box-sizing:border-box;width:24px;height:24px;padding:4px;
+ background:var(--soft);border-radius:7px;color:var(--blue);
+}
+body .context-menu[data-context-kind=workspace] button[role=menuitem] kbd{
+ border:1px solid var(--line);border-radius:5px;padding:1px 5px;
+ color:var(--muted);background:var(--bg);
+}
+@media (prefers-reduced-motion:reduce){
+ .context-menu[data-context-kind=workspace] .pa-context-original li{opacity:1!important;transform:none!important}
+}
+html[data-pref-motion=reduce] .context-menu[data-context-kind=workspace] .pa-context-original li{opacity:1!important;transform:none!important}
+
+/* Flat SpotlightCard presets for the desktop's real empty thread. */
+body.desktop #empty .pa-starter-fallback[hidden]{display:none}
+body.desktop #empty:has(.pa-starter-host)>h1{margin-block:0;letter-spacing:normal}
+body.desktop #empty:has(.pa-starter-host)>p{text-align:center;margin:0 auto}
+body.desktop #empty:has(.pa-starter-host)>.ui-icon{width:37px;height:37px;border-radius:10px;padding:7px}
+body.desktop #empty>.pa-starter-host{width:min(100%,515px);margin:12px auto 0}
+.pa-starter-host .pa-starter-card{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;
+ min-width:0;padding:0;isolation:isolate;border-radius:10px;overflow:visible;
+ background:transparent;box-shadow:none;
+}
+.pa-starter-host .pa-starter-card>span[aria-hidden=true]{display:none}
+body.desktop #empty .pa-starter-action{
+ display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;text-align:start;
+ gap:8px;min-width:0;min-height:51px;line-height:1.45;padding:7px 8px;box-shadow:none;
+ border-radius:9px;border:1px solid var(--line);background:var(--soft);color:var(--ink);
+}
+body.desktop #empty .pa-starter-action:is(:hover,:focus-visible){
+ background:var(--hover);border-color:color-mix(in srgb,var(--blue) 45%,var(--line));
+}
+body.desktop #empty .pa-starter-action:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.pa-starter-icon{display:grid;place-items:center;width:27px;height:27px;border-radius:7px;background:var(--selected);color:var(--blue)}
+.pa-starter-action svg{display:block;width:15px;height:15px}
+.pa-starter-action .pa-starter-arrow{color:var(--muted)}
+.pa-starter-label{display:grid;gap:2px;min-inline-size:0}
+.pa-starter-label strong{font-size:.78rem;font-weight:650}
+.pa-starter-label small{font-size:.7rem;line-height:1.45;color:var(--muted)}
+@media(max-width:480px){
+ body.desktop #empty .pa-starter-action{grid-template-columns:auto minmax(0,1fr);gap:5px;padding-inline:5px}
+ .pa-starter-icon{width:23px;height:23px}
+ .pa-starter-action .pa-starter-arrow{display:none}
+ .pa-starter-label small{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-pref-motion=reduce]) .pa-starter-action{transition:background-color .15s ease,border-color .15s ease}
+ html:not([data-pref-motion=reduce]) .pa-starter-action .pa-starter-arrow{transition:transform .15s ease}
+ html:not([data-pref-motion=reduce]) .pa-starter-action:is(:hover,:focus-visible) .pa-starter-arrow{transform:translateX(-2px)}
+}

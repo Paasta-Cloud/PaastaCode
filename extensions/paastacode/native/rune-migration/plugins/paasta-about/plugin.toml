@@ -1,0 +1,6 @@
+id = "paasta-about"
+name = "About PaastaCode"
+version = "0.1.0"
+contract = "1.5"
+description = "PaastaCode migration status for this Rune window"
+entry = "init.js"

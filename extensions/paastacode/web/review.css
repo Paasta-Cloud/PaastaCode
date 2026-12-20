@@ -6,7 +6,94 @@
 
 #run-recap .verification-list{max-height:28dvh;overflow:auto;overscroll-behavior:contain}
 
-.knowledge-dialog textarea{height:32dvh;max-height:360px}.knowledge-dialog .muted{font-size:.9rem}#knowledge-open{display:flex;align-items:center;gap:8px}details[data-status=error]>summary{color:var(--vscode-errorForeground,var(--danger))}
+.knowledge-dialog textarea{height:32dvh;max-height:360px}.knowledge-dialog .muted{font-size:.9rem}#knowledge-open:not(.rail-action){display:flex;align-items:center;gap:8px}details[data-status=error]>summary{color:var(--vscode-errorForeground,var(--danger))}
 
 .git-dialog{width:min(1120px,calc(100vw - 32px))}.review-layout{display:grid;grid-template-columns:minmax(180px,26%) minmax(0,1fr);gap:20px;align-items:start;margin-block:16px}.review-layout .git-files{margin:0;max-height:55dvh}.review-layout>details{min-width:0}.review-layout>details>summary{font-family:Geist,monospace;direction:ltr;text-align:start;font-size:.9rem;overflow-wrap:anywhere}.git-file button[aria-current=true]{background:var(--selected);color:var(--blue)}.diff-collection{max-height:55dvh;overflow:auto;background:var(--soft);border:1px solid var(--line);border-radius:8px;margin-block:12px}.diff-collection h3{position:sticky;top:0;margin:0;padding:8px 12px;background:var(--soft);border-block-end:1px solid var(--line);font-size:.85rem}.diff-collection .diff-code{margin:0;max-height:none;font-size:.8rem;line-height:1.9}.diff-line>span:last-child{padding-inline:8px}.diff-collection .diff-number{background:var(--soft)}
 @media(max-width:720px){.review-layout{grid-template-columns:minmax(0,1fr);gap:12px}.review-layout .git-files{max-height:160px}.diff-collection{max-height:45dvh}}
+
+.verification-list [data-outcome=passed] .verification-status{display:inline-flex;align-items:center;gap:4px}
+.verification-list [data-outcome=passed] .verification-status::before{content:"";inline-size:11px;block-size:11px;flex:none;background:currentColor;clip-path:var(--paasta-check-shape,polygon(9% 52%,22% 39%,42% 60%,81% 20%,94% 33%,42% 86%))}
+
+/* Knowledge notebook, shared with the native extension view. */
+.knowledge-dialog :is(.knowledge-workbar,.knowledge-modes,.knowledge-snippets,.knowledge-foot,.knowledge-actions){display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
+.knowledge-dialog .knowledge-workbar,.knowledge-dialog .knowledge-foot{justify-content:space-between}
+.knowledge-dialog .knowledge-workbar>label{font-weight:650;font-size:.86rem}
+.knowledge-dialog .knowledge-modes button,.knowledge-dialog .knowledge-snippets button{padding:4px 8px;min-height:32px;font-size:.77rem}
+.knowledge-dialog .knowledge-modes [aria-pressed=true]{background:var(--vscode-toolbar-hoverBackground,var(--hover));border-color:var(--vscode-panel-border,var(--line));font-weight:650}
+.knowledge-dialog .knowledge-snippets button{background:transparent}
+.knowledge-dialog .knowledge-scope{margin:0 0 14px;line-height:1.75}
+.knowledge-dialog .knowledge-preview{box-sizing:border-box;min-height:170px;padding:11px 12px;border:1px solid var(--vscode-panel-border,var(--line));border-radius:8px;overflow-wrap:anywhere;line-height:1.8}
+.knowledge-dialog .knowledge-preview :is(h1,h2,h3,p,pre){margin:0 0 9px}
+.knowledge-dialog .knowledge-preview [dir=ltr]{text-align:left}
+.knowledge-dialog .knowledge-status{margin:0;font-size:.8rem}
+.knowledge-dialog .knowledge-status:empty{display:none}
+.knowledge-dialog .knowledge-meter{font-size:.73rem;color:var(--vscode-descriptionForeground,var(--muted));white-space:normal}
+.knowledge-dialog .knowledge-meter[data-over=true]{color:var(--vscode-errorForeground,var(--danger))}
+.knowledge-dialog .knowledge-conflict{padding:8px;border:1px solid var(--vscode-panel-border,var(--line));border-radius:8px}
+.knowledge-dialog .knowledge-conflict pre{max-height:180px;overflow:auto}
+.knowledge-dialog .knowledge-foot{padding-block-start:6px;border-block-start:1px solid var(--vscode-panel-border,var(--line))}
+.knowledge-dialog .knowledge-actions button{min-height:34px;padding:4px 8px;font-size:.78rem}
+.knowledge-dialog :is(button,input,textarea,pre){max-width:100%;min-width:0}
+.knowledge-dialog [hidden]{display:none!important}
+@media(max-width:500px){
+ .knowledge-dialog .knowledge-workbar,.knowledge-dialog .knowledge-foot{gap:6px}
+ .knowledge-dialog .knowledge-actions{flex:1 1 100%}
+ .knowledge-dialog .knowledge-actions button{flex:1 1 auto;min-height:38px}
+ .knowledge-dialog textarea{min-height:132px;padding:8px;height:28dvh}
+}
+
+.workspace .knowledge-dialog .knowledge-foot{position:sticky;inset-block-end:0;z-index:1;background:var(--bg);padding-block:7px}
+.workspace .knowledge-dialog,.workspace #sidebar-settings:has(.knowledge-dialog[open]){scroll-padding-block-end:92px}
+
+/* Git: the empty state stays compact; the review expands only when needed. */
+#git-dialog{box-sizing:border-box;width:min(440px,calc(100% - 24px));padding:0;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;border-radius:16px}
+#git-dialog[data-git-view=repo]{width:min(920px,calc(100% - 24px))}
+#git-dialog .git-titlebar{position:sticky;inset-block-start:0;z-index:2;background:var(--bg);padding:11px 16px;border-block-end:1px solid var(--line);margin:0}
+#git-dialog .git-title{display:flex;align-items:center;gap:8px;min-width:0}
+#git-dialog .git-title h2{margin:0;font-size:16px;line-height:1.55}
+#git-dialog .git-title svg{color:var(--blue)}
+#git-dialog svg{width:17px;height:17px;flex:none}
+#git-dialog #git-close{display:grid;place-items:center;min-height:36px;width:36px;height:36px;padding:0;border:1px solid transparent;background:transparent;border-radius:8px}
+#git-dialog #git-close:hover{background:var(--hover)}
+#git-dialog #git-result{margin:10px 16px;color:var(--muted);line-height:1.65}
+#git-dialog #git-result:empty{display:none}
+#git-dialog #git-result.message-error{color:var(--danger)}
+#git-dialog .git-empty:not([hidden]){display:grid;justify-items:center;gap:9px;padding:24px 18px;text-align:center}
+#git-dialog .git-empty h3,#git-dialog .git-empty p{margin:0}
+#git-dialog .git-empty p{font-size:13px;max-width:31ch}
+#git-dialog .git-empty-icon{display:grid;place-items:center;width:42px;height:42px;color:var(--blue);border-radius:11px;background:var(--selected)}
+#git-dialog .git-empty-icon svg{width:22px;height:22px}
+#git-dialog button:is(#git-init,#git-refresh){display:inline-flex;align-items:center;gap:7px}
+#git-dialog #git-repository{padding:14px 16px 16px}
+#git-dialog .git-branch-info{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+#git-dialog #git-current-branch{display:inline-block;padding:3px 8px;max-inline-size:min(100%,32ch);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:6px;background:var(--selected);color:var(--blue);font:13px/1.5 ui-monospace,monospace}
+#git-dialog #git-summary{font-size:13px}
+#git-dialog .review-layout{gap:12px;margin-block:12px}
+#git-dialog .review-layout:has(#git-files:empty):not(:has(details:not([hidden]))){display:none}
+#git-dialog .review-layout .git-files{scrollbar-gutter:auto;min-width:0}
+#git-dialog .git-file{border-block-end:1px solid var(--line)}
+#git-dialog .git-file>button{padding-inline:7px;min-height:36px}
+#git-dialog .git-file>button span{font:12px ui-monospace,monospace;color:var(--muted)}
+#git-dialog #git-clean{background:var(--soft);border-radius:8px;padding:10px 12px}
+#git-dialog details:not(#git-diff-section){border-block-start:1px solid var(--line)}
+#git-dialog .git-operations{justify-content:flex-start;margin-block:10px}
+@media(max-width:720px){#git-dialog .review-layout{grid-template-columns:minmax(0,1fr)}#git-dialog .git-operations button{flex:1 1 124px}}
+
+/* Sync review and device revoke: shared native dialog/Sling dismissal. */
+dialog:is(#sync-review-dialog,#device-revoke-dialog) .sync-surface-title{display:flex;align-items:center;gap:8px;min-inline-size:0}
+dialog:is(#sync-review-dialog,#device-revoke-dialog) .dialog-heading h2{margin:0;font-size:1.04rem;line-height:1.5}
+dialog:is(#sync-review-dialog,#device-revoke-dialog) .dialog-heading>button{display:inline-grid;place-items:center;inline-size:34px;block-size:34px;min-block-size:0;padding:0}
+dialog:is(#sync-review-dialog,#device-revoke-dialog) .sync-surface-title svg{inline-size:18px;block-size:18px;flex:none;color:var(--muted)}
+#sync-review-dialog{inline-size:min(660px,calc(100vw - 24px))}
+#sync-review-dialog .sync-readonly-intro{color:var(--muted);font-size:.84rem;margin-block:12px}
+#sync-review-dialog .sync-review-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-block:1px solid var(--line);font-size:.77rem;color:var(--muted)}
+#sync-review-dialog .sync-review-meta h3{margin:0;font-size:.86rem;color:var(--ink);overflow-wrap:anywhere;min-inline-size:0}
+#sync-review-dialog .sync-review-meta>span{white-space:nowrap}
+#sync-review-dialog .sync-review-messages{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;max-block-size:44dvh;margin:0;padding:10px 0 0;background:none;border:0;overflow:auto;overscroll-behavior:contain}
+#sync-review-dialog .sync-review-messages article{justify-self:start;max-inline-size:min(92%,460px);min-inline-size:0;padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:var(--soft)}
+#sync-review-dialog .sync-review-messages article[data-actor=assistant]{justify-self:end;background:var(--bg)}
+#sync-review-dialog .sync-review-messages strong{color:var(--muted);font-size:.74rem;line-height:1.5}
+#sync-review-dialog .sync-review-messages article p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
+#device-revoke-dialog .sync-revoke-summary{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--muted);font-size:.85rem;line-height:1.8}
+#device-revoke-name{color:var(--ink);font-weight:650;overflow-wrap:anywhere}
+@media(max-width:425px){dialog:is(#sync-review-dialog,#device-revoke-dialog){padding:12px}#sync-review-dialog .sync-review-messages article{max-inline-size:100%}}

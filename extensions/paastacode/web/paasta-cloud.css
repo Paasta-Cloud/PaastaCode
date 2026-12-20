@@ -1,0 +1,80 @@
+body .workspace>main>dialog.sidebar-page.pc-paasta-cloud[open]{
+ max-inline-size:min(100%,1080px);padding:clamp(12px,3vw,26px);
+}
+.pc-paasta-cloud:not(.sidebar-page)[open]{
+ position:relative;inset:auto;inline-size:min(100%,1080px);max-inline-size:100%;margin-inline:auto;
+ box-sizing:border-box;padding:12px 14px;overflow:auto;overscroll-behavior:contain;
+}
+.pc-paasta-cloud .pc-cloud-head,.pc-cloud-inventory>header,.pc-cloud-row{
+ display:flex;align-items:center;justify-content:space-between;gap:8px;min-inline-size:0
+}
+.pc-paasta-cloud .pc-cloud-head{align-items:flex-start}
+.pc-paasta-cloud .pc-cloud-heading{min-inline-size:0}
+.pc-paasta-cloud .pc-cloud-heading h2{margin:0;color:var(--ink);font-size:clamp(1rem,4vw,1.3rem)}
+.pc-paasta-cloud :is(.pc-cloud-heading small,.pc-cloud-heading p,.pc-cloud-status,.pc-cloud-empty,.pc-cloud-row-meta){
+ color:var(--muted);font-size:.77rem;line-height:1.75
+}
+.pc-paasta-cloud .pc-cloud-heading p,.pc-paasta-cloud .pc-cloud-status,.pc-paasta-cloud .pc-cloud-empty{margin:4px 0}
+.pc-paasta-cloud .pc-cloud-actions,.pc-paasta-cloud .pc-cloud-tabs,.pc-paasta-cloud .pc-cloud-services{
+ display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-block:7px;min-inline-size:0
+}
+.pc-paasta-cloud .pc-cloud-action{
+ display:inline-flex;align-items:center;gap:5px;flex:none;min-block-size:30px;padding:4px 8px;
+ border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:.76rem
+}
+.pc-paasta-cloud .pc-cloud-action:hover:not(:disabled),.pc-paasta-cloud .pc-cloud-action[aria-pressed=true]{background:var(--soft);color:var(--blue)}
+.pc-paasta-cloud .pc-cloud-action .ui-icon{inline-size:14px;block-size:14px;flex:none}
+.pc-paasta-cloud .pc-cloud-status[data-state=error]{color:var(--danger)}
+.pc-paasta-cloud .pc-cloud-content{display:grid;gap:6px;min-inline-size:0}
+.pc-paasta-cloud .pc-cloud-inventory{min-inline-size:0;border:1px solid var(--line);border-radius:10px;padding:6px 9px;background:var(--soft)}
+.pc-paasta-cloud .pc-cloud-inventory h3{margin:0;color:var(--ink);font-size:.8rem}
+.pc-paasta-cloud .pc-cloud-guide{color:var(--blue);font-size:.74rem;white-space:nowrap;flex:none}
+.pc-paasta-cloud .pc-cloud-row{border-block-start:1px solid var(--line);padding-block:4px;margin-block-start:4px;font-size:.81rem}
+.pc-paasta-cloud .pc-cloud-resource-name{min-inline-size:0;overflow-wrap:anywhere}
+.pc-paasta-cloud .pc-cloud-row-meta{min-inline-size:0;display:flex;flex-wrap:wrap;gap:3px 7px;justify-content:end}
+.pc-paasta-cloud .pc-cloud-row-meta bdi{overflow-wrap:anywhere}
+.pc-paasta-cloud :is(button,a):focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:480px){
+ .pc-paasta-cloud{padding:8px}
+ .pc-paasta-cloud .pc-cloud-close span{display:none}
+ .pc-paasta-cloud .pc-cloud-close{min-inline-size:30px;justify-content:center}
+ .pc-paasta-cloud .pc-cloud-row{align-items:flex-start;flex-direction:column;gap:2px}
+}
+
+.pc-paasta-cloud .pc-cloud-history{padding-block-end:3px;color:var(--muted);font-size:.74rem}
+.pc-paasta-cloud .pc-cloud-history summary{cursor:pointer;color:var(--blue)}
+.pc-paasta-cloud .pc-cloud-history-list{padding-inline-start:8px;overflow-wrap:anywhere}
+
+.pc-paasta-cloud .pc-cloud-tabs{margin-block:12px 7px;border-block-end:1px solid var(--line);padding-block-end:6px}
+.pc-paasta-cloud .pc-cloud-services{margin-block:3px 8px}
+.pc-paasta-cloud .pc-cloud-services[hidden]{display:none}
+.pc-paasta-cloud .pc-cloud-services button{min-block-size:28px;font-size:.73rem}
+.pc-paasta-cloud .pc-cloud-guides a{white-space:normal;overflow-wrap:anywhere}
+
+.pc-paasta-cloud .pc-cloud-actions{justify-content:space-between;gap:8px;margin-block:12px}
+.pc-paasta-cloud .pc-cloud-status[data-state=ready]{color:var(--ink);font-weight:600}
+.pc-paasta-cloud .pc-cloud-status[data-state=ready]::before{content:"";display:inline-block;inline-size:7px;block-size:7px;margin-inline-end:6px;border-radius:50%;background:#39aa76}
+.pc-paasta-cloud .pc-cloud-connection{padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--soft);font-size:.84rem;margin-block:0 12px}
+.pc-paasta-cloud .pc-cloud-connection[hidden]{display:none}
+.pc-paasta-cloud .pc-cloud-connection p{color:var(--muted);font-size:.78rem;margin-block:5px 10px}
+.pc-paasta-cloud .pc-cloud-device-code{display:inline-block;margin-inline-end:6px;font-size:.86rem;color:var(--ink)}
+.pc-paasta-cloud .pc-cloud-connection :is(button,a){margin-inline-end:5px;margin-block-end:3px;text-decoration:none}
+.pc-paasta-cloud .pc-cloud-tabs .pc-cloud-action{min-block-size:36px;padding:5px 9px}
+.pc-paasta-cloud .pc-cloud-guide-item{padding:7px 0;border-block-start:1px solid var(--line);font-size:.81rem}
+.pc-paasta-cloud .pc-cloud-guide-item summary{font-weight:600;cursor:pointer}
+.pc-paasta-cloud .pc-cloud-guide-item small{display:block}
+
+.pc-paasta-cloud .pc-cloud-permission{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-block:8px}
+.pc-paasta-cloud .pc-cloud-permission p{flex-basis:100%;margin-block:0}
+.pc-paasta-cloud .pc-cloud-permission a{text-decoration:none;white-space:normal}
+
+.pc-paasta-cloud .pc-cloud-actions .pc-cloud-action[hidden]{display:none}
+
+.pc-paasta-cloud .pc-cloud-initial{margin:0;padding:16px;border:1px solid var(--line);border-radius:11px;color:var(--muted);background:var(--soft)}
+.pc-paasta-cloud .pc-cloud-status{flex:1 1 11rem}
+.pc-paasta-cloud .pc-cloud-history-list .pc-cloud-action{margin-block:4px 6px}
+@media (max-width:480px){
+ .pc-paasta-cloud .pc-cloud-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .pc-paasta-cloud .pc-cloud-tabs button{min-block-size:40px;inline-size:100%;justify-content:flex-start;white-space:normal}
+ .pc-paasta-cloud .pc-cloud-services button{min-block-size:36px}
+}

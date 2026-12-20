@@ -28,6 +28,7 @@ test("Go preferences reorder only available tool models without changing identif
   assert.equal(ranked[1].input_toman_per_million,137);
   assert.deepEqual(ranked.map(m=>m.paastacodePreferred),[true,true,true,false,false,false]);
   assert.deepEqual(models,original);
+  assert.equal(providerConfig(models,"synthetic","https://example.test").agent["paasta-plan"].steps,5);
   assert.equal(providerConfig(models,"synthetic","https://example.test").model,"paasta/"+modelOptions(models).defaultModel);
   assert.deepEqual(codingModels([]),[]);
   assert.equal(codingModels([{id:"plain",input_toman_per_million:100,output_toman_per_million:300,supported_parameters:["tools"]}])[0].id,"plain");

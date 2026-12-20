@@ -1,0 +1,17 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../web/vendor/farsify/save-button.tsx";
+#messages [data-pc-copy-replaced=true],pc-farsify-copy[hidden]{display:none!important}
+#messages pc-farsify-copy{display:inline-flex;min-width:0;align-items:center}
+#messages pc-farsify-copy .pc-copy-original{font-family:inherit}
+#messages pc-farsify-copy button{
+ min-width:50px;width:auto;min-height:29px;height:29px;display:inline-flex;align-items:center;
+ font:inherit;font-size:.73rem;line-height:1.3;padding:3px 8px;border:1px solid var(--line);border-radius:7px;white-space:nowrap;
+}
+#messages pc-farsify-copy button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+#messages pc-farsify-copy .pc-copy-original>span{display:none}
+html[data-pref-motion="reduce"] #messages pc-farsify-copy *,
+html[data-pref-motion="reduce"] #messages pc-farsify-copy button>span>span{
+ animation:none!important;transition:none!important;filter:none!important;transform:none!important;opacity:1!important;
+}
+html[data-pref-motion="reduce"] #messages pc-farsify-copy button>span>span[style*="position: absolute"]{visibility:hidden}

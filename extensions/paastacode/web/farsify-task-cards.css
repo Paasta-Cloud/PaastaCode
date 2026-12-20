@@ -1,0 +1,100 @@
+/* Agent checklist: layout adapter for the unmodified Farsify TaskItem (FCL v1.0).
+   The conversation is the sole scroller, even in a short desktop window. */
+body #conversation #agent-checklist.pc-farsify-task-card:not([hidden]) {
+  box-sizing:border-box;
+  inline-size:min(100%,var(--pa-chat-lane,880px)); min-inline-size:0;
+  max-height:none; max-block-size:none; overflow:clip;
+  margin:8px auto; padding:0;
+  border:1px solid var(--line); border-radius:12px;
+  background:color-mix(in srgb,var(--soft) 66%,transparent); box-shadow:none;
+  container-type:inline-size;
+}
+body #conversation #agent-checklist.pc-farsify-task-card :is(header,h2) {
+  display:block; min-inline-size:0; margin:0; padding:0;
+}
+body #conversation #agent-checklist.pc-farsify-task-card .progress-toggle {
+  box-sizing:border-box; display:grid;
+  grid-template-columns:16px max-content minmax(0,1fr) max-content 15px;
+  align-items:center; gap:8px; inline-size:100%; min-block-size:41px;
+  margin:0; padding:6px 11px; border:0; border-radius:11px;
+  text-align:start; color:var(--ink); font-size:.8rem; font-weight:600;
+  box-shadow:none; background:transparent;
+}
+body #conversation #agent-checklist.pc-farsify-task-card .progress-toggle:hover {
+  background:var(--hover);
+}
+body #conversation #agent-checklist.pc-farsify-task-card .progress-toggle:focus-visible {
+  outline:2px solid var(--blue); outline-offset:-2px;
+}
+#agent-checklist.pc-farsify-task-card #agent-checklist-count {
+  color:var(--muted); font-size:.72rem; font-weight:500; white-space:nowrap; font-variant-numeric:tabular-nums;
+}
+body #agent-checklist.pc-farsify-task-card .progress-toggle .pc-task-heading-icon {
+  transform:none; color:var(--muted);
+}
+#agent-checklist.pc-farsify-task-card .pc-task-chevron {justify-self:end;color:var(--muted)}
+#agent-checklist.pc-farsify-task-card .pc-task-progress {
+  appearance:none; border:0; border-radius:999px; overflow:hidden;
+  inline-size:min(100%,82px); block-size:4px; justify-self:end;
+  background:color-mix(in srgb,var(--muted) 24%,transparent); color:var(--success);
+}
+#agent-checklist.pc-farsify-task-card .pc-task-progress[hidden] {display:none}
+#agent-checklist.pc-farsify-task-card .pc-task-progress::-webkit-progress-bar {background:transparent}
+#agent-checklist.pc-farsify-task-card .pc-task-progress::-webkit-progress-value {background:currentColor;border-radius:inherit}
+#agent-checklist.pc-farsify-task-card .pc-task-progress::-moz-progress-bar {background:currentColor;border-radius:inherit}
+#agent-checklist.pc-farsify-task-card #agent-checklist-count {grid-column:4}
+#agent-checklist.pc-farsify-task-card #agent-checklist-list {
+  margin:0; padding:1px 11px 5px;
+  border-block-start:1px solid var(--line); overflow:visible; max-block-size:none;
+}
+#agent-checklist.pc-farsify-task-card #agent-checklist-list>li {
+  display:grid; grid-template-columns:minmax(0,1fr) max-content;
+  align-items:start; gap:6px 10px; min-inline-size:0;
+  margin:0; padding:5px 0; line-height:1.55; font-size:.8rem;
+}
+#agent-checklist.pc-farsify-task-card #agent-checklist-list>li:not(:first-child) {
+  border-block-start:1px solid color-mix(in srgb,var(--line) 75%,transparent);
+}
+#agent-checklist.pc-farsify-task-card #agent-checklist-list>li.pc-task-fallback {
+  grid-template-columns:16px minmax(0,1fr) max-content; column-gap:7px;
+}
+#agent-checklist.pc-farsify-task-card .pc-farsify-task-title:disabled {
+  display:grid; grid-template-columns:16px minmax(0,1fr); align-content:start; align-items:start; inline-size:100%; min-inline-size:0; min-height:0;
+  opacity:1; cursor:default; pointer-events:none; color:var(--ink);
+  background:none; border:0; border-radius:0; box-shadow:none;
+  margin:0; padding:0; gap:7px; font:inherit; text-align:start;
+}
+#agent-checklist.pc-farsify-task-card .pc-farsify-task-title span {
+  color:inherit; white-space:normal; overflow-wrap:anywhere; unicode-bidi:isolate; text-align:start;
+}
+#agent-checklist.pc-farsify-task-card .pc-farsify-task-title>span {display:block;min-inline-size:0;align-self:start}
+#agent-checklist.pc-farsify-task-card .pc-farsify-task-title svg {
+  inline-size:16px; block-size:16px; margin:2px 0 0; flex:none;
+}
+#agent-checklist.pc-farsify-task-card .pc-farsify-task-state {
+  display:block; position:static; inline-size:auto; block-size:auto;
+  overflow:visible; clip-path:none; padding:2px 8px; border-radius:999px;
+  background:color-mix(in srgb,var(--muted) 12%,transparent); color:var(--muted);
+  font-size:.7rem; font-weight:500; white-space:nowrap;
+}
+#agent-checklist.pc-farsify-task-card [data-status="in_progress"] .pc-farsify-task-title circle:first-child {stroke:var(--blue);stroke-dasharray:none}
+#agent-checklist.pc-farsify-task-card [data-status="in_progress"] .pc-farsify-task-state {
+  color:var(--blue); background:color-mix(in srgb,var(--blue) 12%,transparent);
+}
+#agent-checklist.pc-farsify-task-card [data-status="completed"] .pc-farsify-task-state {
+  color:var(--success); background:color-mix(in srgb,var(--success) 12%,transparent);
+}
+#agent-checklist.pc-farsify-task-card [data-status="cancelled"] .pc-farsify-task-title {color:var(--muted)}
+@container (max-width:290px) {
+  body #conversation #agent-checklist.pc-farsify-task-card .progress-toggle {gap:5px;padding-inline:8px}
+  #agent-checklist.pc-farsify-task-card #agent-checklist-list {padding-inline:8px}
+  #agent-checklist.pc-farsify-task-card .pc-farsify-task-state {padding-inline:4px}
+}
+@media(prefers-reduced-motion:reduce) {
+  #agent-checklist.pc-farsify-task-card,
+  #agent-checklist.pc-farsify-task-card * {animation:none!important;transition:none!important}
+}
+html[data-pref-motion="reduce"] #agent-checklist.pc-farsify-task-card,
+html[data-pref-motion="reduce"] #agent-checklist.pc-farsify-task-card * {
+  animation:none!important;transition:none!important;
+}

@@ -1,0 +1,14 @@
+{
+  "paasta.tools.rtl.title": "RTL & Persian UI Checklist",
+  "paasta.tools.rtl.description": "Verify RTL layout, font, LTR isolation, and a11y",
+  "paasta.tools.rtl.body": "Isolate LTR URLs/code, reuse theme tokens, support keyboard navigation, and check narrow/wide layouts for Persian/English overflow.",
+  "paasta.tools.test.title": "Test Planning Checklist",
+  "paasta.tools.test.description": "Acceptance criteria, regression tests, and evidence",
+  "paasta.tools.test.body": "Restate observable behavior, use the smallest stable repro, run focused tests, and report real output without exposing secrets.",
+  "paasta.tools.perf.title": "Frontend Performance Checklist",
+  "paasta.tools.perf.description": "Measure latency, lazy loading, and UI smoothness",
+  "paasta.tools.perf.body": "Measure first; separate network/render/layout costs, lazy-load heavy panels, and compare before/after under matching conditions.",
+  "paasta.tools.docs.title": "Persian Docs Checklist",
+  "paasta.tools.docs.description": "Write verifiable README and usage guides",
+  "paasta.tools.docs.body": "Verify commands and paths against source, omit secrets from examples, document limits clearly, and verify internal links."
+}

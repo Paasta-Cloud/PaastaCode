@@ -1,0 +1,61 @@
+
+.pc-service-status{display:inline-flex;align-items:center;gap:7px;line-height:1.55;min-width:0;color:var(--muted)}
+.pc-service-status>span:last-child{min-width:0;overflow-wrap:anywhere}
+.pc-service-mark{display:inline-grid;flex:0 0 15px;place-items:center;inline-size:15px;block-size:15px}
+.pc-service-mark :is(svg,.pc-service-mark-upstream){grid-area:1/1}
+.pc-service-mark svg{inline-size:14px;block-size:14px}
+.pc-service-mark>.f-status-mark[hidden]{display:none}
+.pc-service-mark-upstream [role=status]{min-height:0}
+.pc-service-mark-upstream :is([aria-live],.sr-only){position:absolute}
+.pc-service-status[data-service-state=failed]{color:var(--danger)}
+.pc-service-status[data-service-state=done]{color:var(--ink)}
+.hosted-project,.cloud-project-dialog .cloud-project-option,.deployment-dialog .deploy-job{
+ border:1px solid var(--line);border-radius:11px;background:var(--soft);min-width:0;
+}
+.hosted-project{padding:14px;gap:12px}
+.hosted-project-copy,.hosted-project-heading h3,.cloud-project-option bdi,.deploy-job bdi{min-width:0;overflow-wrap:anywhere}
+.hosted-project-heading{gap:9px}
+.hosted-project-heading .ui-icon{color:var(--muted);flex:none}
+.hosted-actions{gap:6px;flex-wrap:wrap}
+.hosted-project .hosted-state{flex:none;padding:2px 6px;border-color:var(--line);background:var(--bg);color:var(--muted)}
+.pc-hosted-choice,.pc-hosted-choice .glide-select,.pc-hosted-choice .glide-select__trigger{display:block;min-width:0;width:100%}
+.pc-hosted-choice .glide-select__trigger{display:flex;justify-content:space-between;border:1px solid var(--line);min-height:43px;background:var(--soft)}
+.pc-hosted-choice .glide-select__label{overflow:hidden;text-overflow:ellipsis}
+#hosted-create-form select[hidden]{display:none}
+.cloud-project-dialog [data-projects],.cloud-project-dialog .cloud-page-list{display:grid;gap:7px}
+.cloud-project-dialog button.cloud-project-option{display:grid;grid-template-columns:18px minmax(0,1fr) max-content;gap:8px;align-items:center;text-align:start;padding:9px 10px}
+.cloud-project-dialog button.cloud-project-option:is(:hover,[aria-current=true]){background:var(--hover);border-color:var(--line-strong,var(--muted))}
+.cloud-project-dialog button.cloud-project-option bdi{white-space:normal;overflow-wrap:anywhere;color:var(--ink)}
+.cloud-project-dialog button.cloud-project-option .pc-service-status{font-size:.77rem;white-space:nowrap}
+.cloud-project-dialog form{border-top:1px solid var(--line);padding-top:12px}
+.cloud-project-dialog p[role=status]{margin-block:6px 11px;min-height:0}
+.deployment-dialog .deploy-job{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;align-items:center;justify-items:start;text-align:start;padding:10px 12px}
+.deployment-dialog .deploy-job small{grid-column:1/-1;color:var(--muted);overflow-wrap:anywhere}
+.deployment-dialog .deploy-job bdi{white-space:normal;color:var(--ink)}
+.deployment-dialog .deploy-job:hover{background:var(--hover)}
+.deployment-dialog .deploy-job[aria-current=true]{border-color:var(--line-strong,var(--muted));background:var(--hover)}
+.pc-deploy-history{display:flex;justify-content:space-between;align-items:center;gap:9px;margin-block:16px 8px}
+.pc-deploy-history h3{margin:0;font-size:.95rem}
+.pc-deploy-history small{color:var(--muted)}
+.deployment-dialog #deploy-jobs{margin-top:0}
+#updates-dialog .pc-update-versions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-block:0 12px;padding:0}
+#updates-dialog .pc-update-versions div{display:grid;gap:4px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+#updates-dialog .pc-update-versions dt{color:var(--muted);font-size:.78rem}
+#updates-dialog .pc-update-versions dd{margin:0;font-weight:650;overflow-wrap:anywhere}
+#updates-dialog #update-progress{display:block;width:100%;margin-block:8px;accent-color:var(--blue)}
+#updates-dialog #update-progress[hidden]{display:none}
+#updates-dialog .pc-update-stage{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:12px}
+#updates-dialog .pc-update-stage p{margin:0}
+#import-dialog #import-form{gap:10px}
+#import-dialog #import-result:not(:empty){border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--soft)}
+#import-dialog #import-review{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--soft)}
+#import-dialog #import-text{max-height:min(350px,44dvh);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+.cloud-actions button .ui-icon{margin-inline-end:4px;vertical-align:middle}
+@media (max-width:480px){
+ .hosted-project{padding:10px}.hosted-project-heading{align-items:flex-start;flex-wrap:wrap}
+ .hosted-project .hosted-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+ .hosted-project .hosted-actions button{min-width:0;inline-size:100%;white-space:normal}
+ .cloud-project-dialog{padding:12px}.cloud-project-dialog h2{font-size:1.02rem}
+ .cloud-project-dialog button.cloud-project-option{min-height:44px}
+ .deployment-dialog .deploy-job{padding:8px;gap:4px 8px}
+}

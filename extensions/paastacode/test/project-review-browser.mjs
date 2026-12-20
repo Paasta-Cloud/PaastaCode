@@ -11,7 +11,7 @@ await writeFile(join(workspace,'app.js'),'const value = 1;\n');await git.action(
 await writeFile(join(workspace,'app.js'),'const value = 2;\n');await git.call(['add','--','app.js']);await writeFile(join(workspace,'app.js'),'const value = 3;\n');
 const session={id:'ses_review',title:'بازبینی فرم ورود',directory:workspace};
 const tool=(command,exit,output)=>({id:command,type:'tool',tool:'bash',state:{status:'completed',input:{command},metadata:exit===null?{}:{exit},output}});
-const messages=[{info:{id:'user1',role:'user'},parts:[{type:'text',text:'فرم ورود را بررسی کن'}]},{info:{id:'assistant1',role:'assistant'},parts:[tool('npm test',0,'Synthetic tests passed'),tool('npm run build',1,'Synthetic build failed'),tool('pytest',null,'Synthetic output without exit status'),{type:'text',text:'نتیجهٔ بررسی آماده است.'}]}];
+const messages=[{info:{id:'user1',role:'user'},parts:[{type:'text',text:'فرم ورود را بررسی کن'}]},{info:{id:'assistant1',role:'assistant'},parts:[tool('npm test',0,'Synthetic tests passed'),tool('npm run build',1,'Synthetic build failed'),tool('pytest',null,'Synthetic output without exit status'),{id:'observed-edit',type:'tool',tool:'edit',state:{status:'completed',input:{filePath:'app.js'},output:'ویرایش شد'}},{type:'text',text:'نتیجهٔ بررسی آماده است.'}]}];
 let configured;
 const account={origin:'https://synthetic.test',credentials:{token:'synthetic',aiKey:'synthetic'},async context(){return {account:{id:'user',tenantId:'tenant'},models:[{id:'paasta/deepseek-v4-flash',supported_parameters:['tools'],input_toman_per_million:1,output_toman_per_million:1}]};},async request(){return {};}};
 const runtime={url:null,async start(config){configured=config;this.url='http://127.0.0.1:1';},async stop(){this.url=null;},async call(path,options={}){if(path==='/session')return options.method==='POST'?session:[session];if(path==='/session/status')return {};if(path==='/permission')return [];if(path.endsWith('/message'))return messages;return session;}};
@@ -21,10 +21,42 @@ try{
   await page.goto(app.launchUrl);await page.locator('#knowledge-open:not([disabled])').waitFor();
   await page.locator('#knowledge-open').click();await page.locator('#knowledge-content').fill('## قراردادهای پروژه\nاز تست‌های متمرکز شروع کن.\n<script>throw new Error("must stay text")</script>');
   await page.getByRole('button',{name:'ذخیرهٔ دانش پروژه',exact:true}).click();await page.locator('#knowledge-status').filter({hasText:'ذخیره شد'}).waitFor();
-  assert(configured.instructions.length===1);await page.getByRole('button',{name:'بستن',exact:true}).click();
+  assert(configured.instructions.length===1);await page.getByRole('button',{name:'بازگشت',exact:true}).click();
   await page.reload();await page.locator('#knowledge-open:not([disabled])').waitFor();await page.locator('#knowledge-open').click();
   await page.waitForFunction(()=>document.querySelector('#knowledge-content').value.includes('قراردادهای پروژه'));
   const content=await page.locator('#knowledge-content').inputValue();assert(content.includes('<script>'));
+  const notebook=page.locator('.knowledge-dialog');
+  const modeTabs=notebook.locator(".pa-settings-original-tabs");
+  await modeTabs.waitFor();
+  const tabGroup=modeTabs.locator('[role="group"]');
+  await tabGroup.evaluate(el=>{
+    window.pcSettingsFrames=[];
+    const until=performance.now()+700;
+    const frame=()=>{
+      window.pcSettingsFrames.push(getComputedStyle(el,"::before").transform);
+      if(performance.now()<until)requestAnimationFrame(frame);
+    };requestAnimationFrame(frame);
+  });
+  await modeTabs.locator('[data-settings-panel="edit"]').press("End");
+  assert(await notebook.locator(".knowledge-preview").isVisible());
+  await page.waitForFunction(()=>new Set(window.pcSettingsFrames).size>=5);
+  assert.equal(await notebook.locator(".knowledge-preview").evaluate(el=>getComputedStyle(el).animationName),"pc-settings-pane-reveal");
+  await page.emulateMedia({reducedMotion:"reduce"});
+  assert.equal(await tabGroup.evaluate(el=>getComputedStyle(el,"::before").transitionDuration),"0s");
+  await modeTabs.locator('[data-settings-panel="preview"]').press("Home");
+  assert.equal(await notebook.locator("#knowledge-content").evaluate(el=>getComputedStyle(el).animationName),"none");
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  assert(await notebook.locator("#knowledge-content").isVisible());
+  await notebook.getByRole('button',{name:'پیش‌نمایش',exact:true}).click();
+  assert(await notebook.getByRole('heading',{name:'قراردادهای پروژه',exact:true}).isVisible());
+  assert.equal(await notebook.locator('.knowledge-preview script').count(),0);
+  assert((await notebook.locator('.knowledge-preview').textContent()).includes('<script>'));
+  await notebook.getByRole('button',{name:'ویرایش',exact:true}).click();
+  await notebook.getByRole('button',{name:'دستورهای تست',exact:true}).click();
+  assert.equal((await page.locator('#knowledge-content').inputValue()).includes('## دستورهای تست'),true);
+  assert.match(await notebook.locator('#knowledge-meter').textContent(),/ذخیره نشده/);
+  await page.locator('#knowledge-content').fill(content);
+
   let releaseLoad;const delayedLoad=new Promise(done=>{releaseLoad=done;});await page.route('**/api/knowledge',async route=>{if(route.request().method()==='GET')await delayedLoad;await route.continue();});
   await page.getByRole('button',{name:'دریافت نسخهٔ تازه',exact:true}).click();await page.locator('#knowledge-content').fill('متن تایپ‌شده هنگام دریافت');releaseLoad();await page.waitForFunction(()=>!document.querySelector('#knowledge-status').textContent.includes('در حال دریافت'));assert.equal(await page.locator('#knowledge-content').inputValue(),'متن تایپ‌شده هنگام دریافت');await page.unroute('**/api/knowledge');await page.locator('#knowledge-content').fill(content);
   const headers={Authorization:'Bearer '+app.capability,'Content-Type':'application/json'},snapshot=await (await fetch(app.url+'/api/knowledge',{headers})).json();
@@ -33,16 +65,39 @@ try{
   await page.locator('#knowledge-status').filter({hasText:'پنجرهٔ دیگری'}).waitFor();assert.equal(await page.locator('#knowledge-content').inputValue(),'متن ذخیره‌نشدهٔ من');
   await page.getByRole('button',{name:'دریافت نسخهٔ تازه',exact:true}).click();await page.locator('#knowledge-status').filter({hasText:'نسخهٔ تازه دریافت شد'}).waitFor();
   assert.equal(await page.locator('#knowledge-content').inputValue(),'متن ذخیره‌نشدهٔ من');assert(await page.locator('.knowledge-dialog details pre').textContent().then(t=>t.includes('پنجرهٔ دیگر')));
+  assert(await notebook.getByRole('button',{name:'ذخیرهٔ دانش پروژه',exact:true}).isDisabled());
+  await notebook.getByText('مقایسه با نسخهٔ تازه',{exact:true}).click();
+  await notebook.getByRole('button',{name:'نسخهٔ تازه را دیدم؛ پیش‌نویس من بماند',exact:true}).click();
   await page.locator('#knowledge-content').fill('## ساختار پروژه\nفرم ورود در app.js قرار دارد.\n\n## بررسی‌ها\nپیش از کامیت، npm test و npm run build را اجرا کنید.');await page.getByRole('button',{name:'ذخیرهٔ دانش پروژه',exact:true}).click();await page.locator('#knowledge-status').filter({hasText:'ذخیره شد'}).waitFor();
   for(const width of [1440,390,320]){await page.setViewportSize({width,height:width===320?640:900});assert.equal(await page.locator('.knowledge-dialog').evaluate(el=>el.scrollWidth>el.clientWidth+1),false);await mkdir('.artifacts',{recursive:true});await page.screenshot({path:'.artifacts/knowledge-'+width+'.png'});}
   await page.locator('.knowledge-dialog').press('Escape');await page.setViewportSize({width:1440,height:1000});
-  await page.locator('#sessions button').filter({hasText:'بازبینی فرم ورود'}).click();await page.locator('#run-checks').getByText('npm test',{exact:true}).waitFor();assert.equal(await page.locator('#messages .tool[data-status=error]').count(),1);
-  assert.equal(await page.locator('#run-checks [data-outcome=passed]').count(),1);assert.equal(await page.locator('#run-checks [data-outcome=failed]').count(),1);assert.equal(await page.locator('#run-checks [data-outcome=unknown]').count(),1);
-  await page.locator('#run-checks details').nth(1).locator('summary').click();assert(await page.locator('#run-checks').textContent().then(t=>t.includes('Synthetic build failed')));
+  await page.locator('#sessions button').filter({hasText:'بازبینی فرم ورود'}).click();
+  const failed=page.locator('#messages .tool[data-status=error]');await failed.waitFor();
+  assert.equal(await failed.count(),1);
+  assert.equal(await page.locator('#run-recap').count(),0);
+  await failed.locator('summary').click();
+  assert(await failed.textContent().then(t=>t.includes('Synthetic build failed')));
   await page.screenshot({path:'.artifacts/project-verification.png'});
-  await page.locator('#recap-review').click();await page.locator('#git-files button').filter({hasText:'app.js'}).click();await page.locator('#git-diff').filter({hasText:'const value = 3'}).waitFor();
+  const headerMenu=page.locator('.pa-header-menu');
+  await headerMenu.locator('button[aria-expanded]').click();
+  const gitTitle=await page.locator('#git-open span').first().textContent();
+  await headerMenu.getByRole('button',{name:new RegExp(gitTitle.trim())}).click();
+  await page.locator('#git-files button').filter({hasText:'app.js'}).click();
+  await page.locator('#git-diff').filter({hasText:'const value = 3'}).waitFor();
   const diff=await page.locator('#git-diff').textContent();assert(diff.includes('const value = 2'));assert(diff.includes('آمادهٔ کامیت'));assert(await page.locator('#git-diff .diff-added').count()>0);assert(await page.locator('#git-diff .diff-removed').count()>0);
   await page.screenshot({path:'.artifacts/project-diff.png'});
   for(const width of [390,320]){await page.setViewportSize({width,height:720});assert.equal(await page.locator('#git-dialog').evaluate(el=>el.scrollWidth>el.clientWidth+1),false);await page.screenshot({path:'.artifacts/project-diff-'+width+'.png'});}
+  await page.keyboard.press('Escape');await page.locator('#git-dialog').waitFor({state:'hidden'});
+  await page.locator('#menu').click();
+  await page.locator('#sidebar-settings-open').click();
+  await page.getByRole('tab',{name:'دانش پروژه',exact:true}).click();
+  const embedded=page.locator('#sidebar-settings .knowledge-dialog[open]');
+  await embedded.waitFor();
+  await page.waitForFunction(()=>document.querySelector('#sidebar-settings #knowledge-content')?.value.includes('فرم ورود'));
+  for(const name of ['ویرایش','پیش‌نمایش','قواعد کار']){
+    const control=embedded.getByRole('button',{name,exact:true});
+    assert(await control.evaluate(el=>{const a=el.getBoundingClientRect(),b=el.querySelector('svg').getBoundingClientRect();return Math.abs(a.top+a.bottom-b.top-b.bottom)<2;}));
+  }
+  assert(await embedded.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   assert.deepEqual(errors,[]);console.log('Project knowledge, conflicting writes, verification evidence and staged/worktree diffs pass desktop/mobile browser checks.');
 }finally{await browser.close();await app.close();assert(workspace.startsWith(join(await realpath(tmpdir()),'paastacode-review-browser-')));await rm(workspace,{recursive:true,force:true,maxRetries:5,retryDelay:100});}

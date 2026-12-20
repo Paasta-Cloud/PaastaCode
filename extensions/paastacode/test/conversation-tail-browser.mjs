@@ -1,0 +1,105 @@
+
+import assert from "node:assert/strict";
+import {resolve} from "node:path";
+import {mkdir} from "node:fs/promises";
+import {chromium} from "playwright";
+const workspace=resolve(".artifacts/chat-tail-"+process.pid);
+await mkdir(workspace,{recursive:true});
+process.env.PAASTACODE_HOME=resolve(".artifacts/chat-tail-state-"+process.pid);
+const {startServer}=await import("../src/server.mjs");
+const account={origin:"http://127.0.0.1:1",credentials:{token:"fixture",aiKey:"fixture"},async context(){return {account:{id:"local",tenantId:"test-fixture",name:"Fixture"},coding:{mode:"payg"},models:[{id:"fixture",name:"Fixture",input_modalities:["text"],supported_parameters:["tools"],context_length:32000,max_output_tokens:4096,input_toman_per_million:100,output_toman_per_million:200}],features:{}}},async request(){throw Error("unexpected external call");}};
+const sessions=[{id:"ses_large",title:"Long fixture chat",directory:workspace},{id:"ses_small",title:"Small fixture chat",directory:workspace}];
+const row=(index,text)=>({info:{id:"msg_tail"+index,role:index%2?"assistant":"user"},parts:[{type:"text",text}]});
+const large=Array.from({length:100},(_,i)=>row(i,i===0?"Old unique search target":i===99?"Newest known message":"Fixture message "+i+" "+("sample text ".repeat(70))));
+const small=[row(500,"Other project conversation text")];
+const runtime={url:"http://127.0.0.1:1",async start(){},async stop(){},async call(route){
+  if(route==="/session")return sessions;
+  if(route==="/session/status")return {};
+  if(route.startsWith("/session/ses_large/message"))return large;
+  if(route.startsWith("/session/ses_small/message"))return small;
+  if(sessions.some(s=>"/session/"+s.id===route))return sessions.find(s=>"/session/"+s.id===route);
+  return [];
+}};
+const app=await startServer({workspace,auraCanary:false,account,runtime});
+const browser=await chromium.launch({headless:true,channel:process.platform==="win32"?"msedge":undefined});
+const gate=()=>{let open;const wait=new Promise(resolve=>{open=resolve;});return {open,wait};};
+const fullGate=gate(),warmGate=gate(),retryGate=gate();
+try{
+ const page=await browser.newPage({viewport:{width:1440,height:840}}),errors=[];
+ page.setDefaultTimeout(7500);page.on("pageerror",error=>errors.push(String(error)));
+ let fullRequests=0,tailBytes=0,fullBytes=0,holdWarm=false,tailRequests=0,manualAttempt=false;
+ await page.route("**/api/messages?**",async route=>{
+  const q=new URL(route.request().url()).searchParams;
+  if(q.get("id")!=="ses_large")return route.continue();
+  const tail=q.get("tail")==="1";
+  if(tail){tailRequests++;if(holdWarm)await warmGate.wait;}else{
+    fullRequests++;await fullGate.wait;
+    if(manualAttempt&&fullRequests===2)return route.fulfill({status:503,contentType:"application/json",body:JSON.stringify({error:"Fixture offline"})});
+    if(manualAttempt)await retryGate.wait;
+  }
+  const result=await route.fetch(),body=await result.body();
+  if(tail)tailBytes=body.length;else fullBytes=body.length;
+  await route.fulfill({response:result,body});
+ });
+ await page.goto(app.launchUrl);
+ const openLarge=page.locator('#sessions button[data-session="ses_large"]'),openSmall=page.locator('#sessions button[data-session="ses_small"]');
+ await openLarge.click();
+ const transcript=page.locator("#messages");
+ await transcript.getByText("Newest known message",{exact:true}).waitFor();
+ const recent=await transcript.locator(":scope > article").count();
+ assert(recent>0&&recent<=24);assert.equal(fullRequests,0);
+ assert.equal(await transcript.getByText("Old unique search target",{exact:true}).count(),0);
+ await page.locator("#thread-search-open").click();
+ const search=page.locator("#thread-message-search input");
+ await search.fill("Old unique search target");
+ const position=page.locator(".thread-search-position");
+ await position.getByText("در حال دریافت پیام‌های قبلی…",{exact:true}).waitFor();
+ fullGate.open();
+ await page.locator("#messages .thread-search-current").waitFor();
+ assert.equal(await transcript.locator(":scope > article").first().getAttribute("data-message"),"msg_tail0");
+ assert.equal(await transcript.locator(":scope > article").last().getAttribute("data-message"),"msg_tail99");
+ assert.equal(await transcript.locator(":scope > article").count(),100);
+ assert(tailBytes>0&&fullBytes>tailBytes*3,{tailBytes,fullBytes});
+ await page.screenshot({path:".artifacts/chat-tail-full-search.png",animations:"disabled"});
+ const seen=tailRequests;
+ await page.waitForFunction(()=>document.querySelector("#send")?.disabled===false);
+ await page.waitForTimeout(2000);
+ assert.equal(fullRequests,1);assert(tailRequests>seen);
+ await openSmall.click();
+ await transcript.getByText("Other project conversation text",{exact:true}).waitFor();
+ holdWarm=true;
+ await openLarge.click();
+ await transcript.getByText("Newest known message",{exact:true}).waitFor();
+ assert.equal(await transcript.locator(":scope > article").count(),recent);
+ assert.equal(await page.locator("#send").isDisabled(),true);
+ assert.equal(await page.locator(".pa-history-controls").isVisible(),true);
+ warmGate.open();
+ await page.waitForFunction(()=>document.querySelector("#send")?.disabled===false);
+ await page.setViewportSize({width:390,height:780});
+ const controls=page.locator(".pa-history-controls");
+ assert(await controls.isVisible());
+ const more=controls.locator("button");
+ for(const width of [320,390,1440]){
+   await page.setViewportSize({width,height:780});
+   const box=await controls.boundingBox(),button=await more.boundingBox();
+   assert(box&&button&&button.height>=44&&Math.abs((button.x+button.width/2)-(box.x+box.width/2))<2,"Centered, touch-ready control at "+width);
+   assert(await controls.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().right<=innerWidth));
+ }
+ await page.setViewportSize({width:390,height:780});
+ await page.screenshot({path:".artifacts/chat-tail-recent-390.png",animations:"disabled"});
+ manualAttempt=true;
+ await more.press("Enter");
+ await controls.locator("[role=status]").filter({hasText:"دریافت تاریخچه ناموفق بود"}).waitFor();
+ assert(await more.evaluate(el=>el===document.activeElement));
+ await more.press("Enter");
+ await page.waitForFunction(()=>document.querySelector("#pa-load-earlier").getAttribute("aria-disabled")==="true");
+ await more.press("Enter");
+ retryGate.open();
+ await controls.waitFor({state:"hidden"});
+ assert.equal(fullRequests,3,"One request for each explicit attempt; repeated activation while busy is ignored");
+ assert.equal(await transcript.locator(":scope > article").count(),100);
+ assert(await transcript.evaluate(el=>el===document.activeElement));
+ assert.deepEqual(errors,[]);
+ console.log(JSON.stringify({latest:recent,full:100,tailBytes,fullBytes,fullRequests,scope:"fixture asset, no provider"}));
+ await page.unrouteAll({behavior:"wait"});
+}finally{fullGate.open();warmGate.open();retryGate.open();await browser.close();await app.close();}
