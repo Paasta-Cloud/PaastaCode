@@ -1,5 +1,6 @@
 import {chooseCloudProject} from './cloud-projects.js';
 import {icon} from "./components.js";
+import {paintServiceStatus,enhanceHostedPicker} from "./service-panels.js";
 import {mobileApp} from "./pwa.js";
 export const hostedOrigin="https://code.paasta.cloud";
 export function workspaceConnection(value){
@@ -13,7 +14,9 @@ const selectedKey="paastacode-cloud-workspace",intentKey="paastacode-cloud-inten
 const saved=key=>{try{return JSON.parse(sessionStorage.getItem(key)||"null");}catch{return null;}};
 const remember=(key,value)=>{try{if(value===null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,JSON.stringify(value));}catch{/* Storage can be disabled by the browser. */}};
 export function runtimeRequest(connection,path,method="GET",body,options={}){
-  if(!/^[a-z]+(?:\/[a-z]+)*(?:\?[^#]*)?$/.test(path))throw new Error("مسیر درخواست معتبر نیست.");
+  const cloudInventory=method==="GET"&&(path==="paasta-cloud/overview"||/^paasta-cloud\/project-deployments\?project=[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(path)||/^paasta-cloud\/domain-quote\?domain=[A-Za-z0-9.-]{1,253}&years=(?:[1-9]|10)$/.test(path));
+  const localReviewedV2=!connection&&method==="POST"&&["v2/plan-team","v2/edit/batch/propose","v2/edit/batch/apply","v2/edit/wallet/quote","v2/mcp/preview","v2/mcp/catalogue","v2/mcp/calculator/preview","v2/mcp/calculator/run","v2/qa/review","v2/backend-preview/preview","v2/backend-preview/start","v2/backend-preview/show","v2/backend-preview/stop","v2/tool-draft/propose","v2/tool-draft/save","v2/tool-draft/list","v2/tool-draft/run","v2/tool-draft/preview-use","v2/tool-draft/use","v2/terminal/preview","v2/terminal/run"].includes(path);
+  if(!localReviewedV2&&!cloudInventory&&!/^coding-team(?:\/stop|\?id=ses_[a-zA-Z0-9]+)?$/.test(path)&&! /^[a-z]+(?:\/[a-z]+)*(?:\?[^#]*)?$/.test(path)&&!/^media-studio\/(?:key|catalog|quote|projects|jobs(?:\/[A-Za-z0-9_-]{1,100}(?:\/content)?)?)$/.test(path))throw new Error("مسیر درخواست معتبر نیست.");
   const headers={"Content-Type":"application/json",...(method!=="GET"&&options.accountRevision?{"X-PaastaCode-Account":String(options.accountRevision)}:{})};
   const init={method,headers,body:body?JSON.stringify(body):undefined};
   if(connection?.kind==="cloud"){
@@ -36,7 +39,7 @@ export async function connectHosted({onAccount=()=>{}}={}){
   const form=document.getElementById("workspace-connect"),input=document.getElementById("workspace-link"),error=document.getElementById("workspace-connect-error");
   const $=id=>document.getElementById(id),hub=$("hosted-hub"),dialog=$("hosted-dialog");
   const toolbar=document.querySelector(".topbar"),projectChrome=[...document.querySelectorAll(".workspace-name,.header-actions,.thread-heading")];
-  const money=value=>Number(value).toLocaleString("fa-IR")+" تومان",date=value=>new Date(value).toLocaleDateString("fa-IR");
+  const money=value=>Number(value).toLocaleString("fa-IR-u-nu-latn")+" تومان",date=value=>new Date(value).toLocaleDateString("fa-IR-u-nu-latn");
   const element=(tag,text,cls)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;};
   let owner=null,active=null,busy=false,refreshing=false,account=null,catalog=null,intent=null,resolveConnection;
   let restored=false,lastList="",lastRefresh=0;
@@ -91,7 +94,7 @@ export async function connectHosted({onAccount=()=>{}}={}){
     if(active)await window.paastacodeSaveDraft?.();
     if(value.kind==="cloud")remember(selectedKey,value);else remember(selectedKey,null);
     if(active){window.dispatchEvent(new Event("paastacode:workspace-switch"));location.reload();return;}
-    active=value;hub.hidden=true;form.hidden=true;$("login").disabled=false;$("hosted-open").hidden=false;
+    active=value;if(dialog.open)dialog.close();hub.hidden=true;form.hidden=true;$("login").disabled=false;$("hosted-open").hidden=false;
     toolbar.classList.remove("workspace-selector");for(const node of projectChrome)node.hidden=false;
     $("hosted-open").textContent=value.kind==="cloud"?value.name:"فضاهای کار";resolveConnection(value);
   }
@@ -103,10 +106,10 @@ export async function connectHosted({onAccount=()=>{}}={}){
     const line=(label,amount)=>{$("hosted-costs").append(element("dt",label),element("dd",money(amount)));};
     if(value.kind==="create"){line("اجرای پروژه، یک ماه",q.computeToman);line("نگه‌داری فایل‌ها، یک ماه",q.storageToman);}
     line(cancel?"بازگشت اعتبار پس از حذف":free?"هزینهٔ ادامهٔ دورهٔ فعلی":"جمع پرداخت",cancel?q.refundToman:q.totalToman??q.chargeToman);
-    $("hosted-terms").textContent=cancel?"تمام فایل‌ها و تاریخچهٔ اجرای این فضای کار برای همیشه حذف می‌شوند. بازگشت اعتبار پس از پایان پاک‌سازی ثبت می‌شود.":free?"دورهٔ فعلی پرداخت شده است؛ با بررسی ظرفیت، همان فایل‌ها دوباره در دسترس قرار می‌گیرند.":"مصرف مدل‌های هوش مصنوعی جداگانه محاسبه می‌شود. "+(q.retentionDays?`اگر تمدید نکنید، اجرای پروژه متوقف و فایل‌ها ${Number(q.retentionDays).toLocaleString("fa-IR")} روز پس از پایان دوره حذف می‌شوند.`:"تمدید، مهلت نگه‌داری قبلی را تغییر نمی‌دهد.");
+    $("hosted-terms").textContent=cancel?"تمام فایل‌ها و تاریخچهٔ اجرای این فضای کار برای همیشه حذف می‌شوند. بازگشت اعتبار پس از پایان پاک‌سازی ثبت می‌شود.":free?"دورهٔ فعلی پرداخت شده است؛ با بررسی ظرفیت، همان فایل‌ها دوباره در دسترس قرار می‌گیرند.":"مصرف مدل‌های هوش مصنوعی جداگانه محاسبه می‌شود. "+(q.retentionDays?`اگر تمدید نکنید، اجرای پروژه متوقف و فایل‌ها ${Number(q.retentionDays).toLocaleString("fa-IR-u-nu-latn")} روز پس از پایان دوره حذف می‌شوند.`:"تمدید، مهلت نگه‌داری قبلی را تغییر نمی‌دهد.");
     $("hosted-confirm").textContent=cancel?"حذف فایل‌ها و لغو فضای کار":free?"ادامه بدون پرداخت":value.submitted?"تلاش دوباره برای همین سفارش":"تأیید هزینه و "+(value.kind==="create"?"ساخت":"تمدید");
     $("hosted-confirm").classList.toggle("danger-action",cancel);
-    $("hosted-expiry").textContent=value.submitted?"اگر پاسخ قطع شده، همین درخواست را دوباره بفرستید؛ پرداخت تکرار نمی‌شود.":"پیش‌نمایش تا ساعت "+new Date(q.expiresAt).toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"})+" معتبر است.";
+    $("hosted-expiry").textContent=value.submitted?"اگر پاسخ قطع شده، همین درخواست را دوباره بفرستید؛ پرداخت تکرار نمی‌شود.":"پیش‌نمایش تا ساعت "+new Date(q.expiresAt).toLocaleTimeString("fa-IR-u-nu-latn",{hour:"2-digit",minute:"2-digit"})+" معتبر است.";
     $("hosted-quote").disabled=!!value.submitted;$("hosted-dismiss").disabled=!!value.submitted;
   }
   async function preview(kind,row){
@@ -122,7 +125,9 @@ export async function connectHosted({onAccount=()=>{}}={}){
     for(const row of workspaces){
       const paid=paidUntil(row.current_period_end),expired=!paid&&["ready","suspended"].includes(row.status);
       const article=element("article",undefined,"hosted-project"),copy=element("div",undefined,"hosted-project-copy"),heading=element("div",undefined,"hosted-project-heading"),name=element("h3",row.name),badge=element("span",expired?"نیاز به تمدید":labels[row.status]||"در حال بررسی","hosted-state");
-      name.dir="auto";badge.dataset.state=expired?"expired":row.status;heading.append(name,badge);copy.append(heading,element("p","پایان دوره: "+date(row.current_period_end),"muted"));
+      name.dir="auto";badge.dataset.state=expired?"expired":row.status;
+      paintServiceStatus(badge,badge.textContent,expired?"waiting":({starting:"running",ready:"done",suspended:"waiting",deleting:"running",failed:"failed",stopped:"cancelled"})[row.status]||"pending");
+      heading.append(icon("folder"),name,badge);copy.append(heading,element("p","پایان دوره: "+date(row.current_period_end),"muted"));
       if(row.last_error)copy.append(element("p",row.last_error,"hosted-project-note"));
       const actions=element("div",undefined,"hosted-actions");
       const button=(label,work,cls,symbol)=>{const node=element("button",undefined,cls);if(symbol)node.append(icon(symbol));node.append(document.createTextNode(label));node.type="button";node.onclick=()=>action(node,work);actions.append(node);};
@@ -138,8 +143,9 @@ export async function connectHosted({onAccount=()=>{}}={}){
   }
   function choices(){
     const fill=(id,items,label)=>{const node=$(id),value=node.value;node.replaceChildren(...items.map(item=>{const option=element("option",label(item));option.value=item.id;return option;}));if(items.some(item=>item.id===value))node.value=value;};
-    fill("hosted-plan",catalog.plans||[],p=>`${p.name} · ${(p.cpu_millicores/1000).toLocaleString("fa-IR")} هسته / ${(p.memory_mib/1024).toLocaleString("fa-IR")} گیگابایت · ${money(p.monthly_price_toman)}`);
+    fill("hosted-plan",catalog.plans||[],p=>`${p.name} · ${(p.cpu_millicores/1000).toLocaleString("fa-IR-u-nu-latn")} هسته / ${(p.memory_mib/1024).toLocaleString("fa-IR-u-nu-latn")} گیگابایت · ${money(p.monthly_price_toman)}`);
     fill("hosted-storage",catalog.storage||[],s=>`${s.name} · ${s.region} · هر گیگابایت ${money(s.price_per_gb_month_toman)}`);
+    enhanceHostedPicker($("hosted-plan"));enhanceHostedPicker($("hosted-storage"));
     $("hosted-storage").onchange=()=>{const s=catalog.storage.find(s=>s.id===$("hosted-storage").value);if(s){$("hosted-size").min=s.min_size_gb;$("hosted-size").max=s.max_size_gb;$("hosted-size").value=Math.max(s.min_size_gb,Math.min(s.max_size_gb,Number($("hosted-size").value)||s.min_size_gb));}};$("hosted-storage").onchange();
   }
   async function refresh(){

@@ -1,0 +1,60 @@
+import {resolve} from "node:path";
+import {mkdir} from "node:fs/promises";
+import assert from "node:assert/strict";
+import {chromium} from "playwright";
+process.env.PAASTACODE_HOME=resolve(".artifacts/team-tabs-state-"+process.pid);
+const {startServer}=await import("../src/server.mjs");
+const workspace=resolve(".artifacts/team-tabs-"+process.pid);
+await mkdir(workspace,{recursive:true});
+const account={origin:"http://127.0.0.1:1",credentials:{token:"fixture",aiKey:"fixture"},async context(){return {account:{id:"local",tenantId:"test-fixture",name:"Fixture"},coding:{mode:"payg"},models:[{id:"fixture",name:"Fixture",input_modalities:["text"],supported_parameters:["tools"],context_length:32000,max_output_tokens:4096,input_toman_per_million:100,output_toman_per_million:200}],features:{}}},async request(){throw Error("unexpected external call");}};
+const sessions=[{id:"ses_one",title:"One fixture chat",directory:workspace},{id:"ses_two",title:"Two fixture chat",directory:workspace}];
+const runtime={url:null,async start(){this.url="http://127.0.0.1:1";},async stop(){},async call(route){if(route==="/session")return sessions;if(sessions.some(s=>"/session/"+s.id===route))return sessions.find(s=>"/session/"+s.id===route);return [];}};
+let app=await startServer({workspace,auraCanary:false,account,runtime});
+const browser=await chromium.launch({headless:true,channel:process.platform==="win32"?"msedge":undefined});
+try{
+ for(const [width,motion,appReduce] of [[1440,"no-preference",false],[390,"no-preference",false],[390,"reduce",false],[390,"no-preference",true]]){
+   const page=await browser.newPage({viewport:{width,height:820},reducedMotion:motion}),errors=[];
+   page.setDefaultTimeout(7500);page.on("pageerror",error=>errors.push(String(error)));
+   await page.goto(app.launchUrl);
+   await page.locator("#new:not(:disabled)").waitFor({state:"attached"});
+   const trigger=page.locator(".pa-header-menu button[aria-expanded=false]");
+   await trigger.waitFor();
+   const icon=trigger.locator(".pa-header-trigger-icon");
+   await icon.waitFor();
+   assert.equal(await icon.locator("circle").count(),3);
+   assert.equal(await icon.evaluate(el=>getComputedStyle(el).visibility),"visible");
+   assert.equal(await icon.evaluate(el=>getComputedStyle(el).fill==="none"),false);
+   await trigger.focus();await trigger.press("Enter");
+   await page.locator(".pa-header-menu button[aria-expanded=true]").waitFor();
+   await page.keyboard.press("Escape");
+   await trigger.waitFor();
+   if(width===390)await page.locator("#menu").click();
+   await page.locator("#agent-page-open").click();
+   await page.locator("#agent-page .work-team-advanced > summary").click();
+   await page.locator("#agent-page .agent-team-open").click();
+   const panel=page.locator("#agent-team-panel"),bar=panel.locator(".team-view-tabs");
+   const build=bar.locator("button").first(),history=bar.locator("button").last();
+   await build.waitFor();assert.equal(await build.getAttribute("aria-pressed"),"true");
+   assert.equal(await history.evaluate(el=>getComputedStyle(el,"::after").content),JSON.stringify(await history.getAttribute("aria-label")));
+   if(appReduce)await page.evaluate(()=>document.documentElement.dataset.prefMotion="reduce");
+   const change=async(key,tab,target)=>{
+     await tab.press(key);
+     return panel.locator(target).evaluate(el=>({open:!el.hidden,motions:el.getAnimations().filter(a=>!a.animationName).map(a=>a.effect.getKeyframes().map(k=>Number(k.opacity)))}));
+   };
+   const rows=await change("End",build,"[data-team-results]");
+   assert.equal(rows.open,true);
+   const disabled=motion==="reduce"||appReduce;
+   assert.equal(rows.motions.some(frames=>frames[0]<frames.at(-1)),!disabled);
+   assert.equal(await history.getAttribute("aria-pressed"),"true");
+   await page.waitForTimeout(210);
+   await page.screenshot({path:".artifacts/team-tabs-motion-"+width+"-"+motion+"-"+appReduce+".png",animations:"disabled"});
+   const back=await change("Home",history,"[data-team-setup]");
+   assert.equal(back.open,true);
+   assert.equal(back.motions.some(frames=>frames[0]<frames.at(-1)),!disabled);
+   assert.equal(await build.getAttribute("aria-pressed"),"true");
+   assert.equal(await bar.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+   assert.deepEqual(errors,[]);
+   await page.close();
+ }
+ console.log("Agent Team Farsify tabs: actual shortcuts, render swaps and motion; closed header dots visible, reduced motion respected");
+}finally{await browser.close();await app.close();}

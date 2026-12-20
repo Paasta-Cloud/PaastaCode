@@ -1,0 +1,11 @@
+
+/* Scoped host theme for the upstream DiscreteTabs. Its source is unchanged. */
+[data-farsify-original=discrete-tabs]{display:grid;min-width:0}
+.pc-farsify-tabstrip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:3px;border:1px solid var(--line,#8885);border-radius:11px;background:var(--rail,transparent);min-width:0}
+.pc-farsify-tabstrip>button{display:inline-flex;justify-content:center;align-items:center;gap:4px;min-width:0;min-height:36px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted,currentColor);padding:4px 5px;line-height:1.35;white-space:normal;overflow-wrap:anywhere;box-shadow:none;font:inherit}
+.pc-farsify-tabstrip>button[aria-pressed=false]::after{content:attr(aria-label)}
+.pc-farsify-tabstrip>button[aria-pressed=true]{color:var(--ink,currentColor);border-color:var(--line,#8885);background:var(--selected,#8883)}
+.pc-farsify-tabstrip>button:focus-visible{outline:2px solid var(--blue,currentColor);outline-offset:1px}
+.pc-farsify-tabstrip>button:disabled{opacity:.55;cursor:not-allowed}
+.pc-farsify-tabstrip>button span{min-width:0}
+.pc-farsify-tabstrip>button svg{width:16px;height:16px;flex:none}

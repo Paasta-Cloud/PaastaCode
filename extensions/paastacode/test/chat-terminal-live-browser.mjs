@@ -1,0 +1,121 @@
+import assert from "node:assert/strict";
+import {mkdir} from "node:fs/promises";
+import {resolve} from "node:path";
+import {chromium} from "playwright";
+process.env.PAASTACODE_HOME=resolve(".artifacts/workbench-state-"+process.pid);
+const {startServer}=await import("../src/server.mjs");
+const id="ses_workbench",session={id,title:"بهبود تجربهٔ گفتگو",directory:process.cwd()};
+const messages=Array.from({length:24},(_,i)=>({info:{id:"msg_"+i,role:i%2?"assistant":"user"},parts:[{type:"text",text:i%2?"ساختار پروژه بررسی شد. تغییرات را در همان بخش اعمال می‌کنم و سپس نتیجهٔ تست را بررسی می‌کنم.":"مسیر ورود و نمایش گفتگو را بررسی کنید."}]}));
+messages.push({info:{id:"msg_tool",role:"assistant"},parts:[{id:"part_tool",callID:"call_read",type:"tool",tool:"read",state:{status:"running",title:"src/components/conversation.tsx",input:{filePath:"src/components/conversation.tsx"},output:"export function Conversation() {}"}}]});
+messages.push({info:{id:"msg_empty",role:"assistant"},parts:[]});
+let busy=true,permissions=[],lastReply=null;
+const account={origin:"https://example.test",credentials:{token:"synthetic",aiKey:"synthetic"},async context(){return {account:{id:"synthetic",tenantId:"synthetic",name:"حساب آزمایشی",balanceToman:10000},models:[{id:"synthetic",name:"مدل آزمایشی",supported_parameters:["tools"],input_toman_per_million:100,output_toman_per_million:300}]};}};
+const runtime={url:null,async start(){this.url="http://127.0.0.1:1";},async stop(){this.url=null;},async call(path,options={}){
+  if(path==="/session")return options.method==="POST"?session:[session];
+  if(path==="/session/"+id)return session;
+  if(path.endsWith("/message"))return messages;
+  if(path==="/session/status")return busy?{[id]:{type:"busy"}}:{};
+  if(path==="/permission")return permissions;
+  if(path==="/permission/fake_permission/reply"){lastReply=options.body.reply;permissions=[];return true;}
+  throw new Error("Unexpected synthetic path "+path);
+}};
+const app=await startServer({account,runtime}),browser=await chromium.launch({headless:true,channel:process.env.PAASTACODE_BROWSER_CHANNEL||(process.platform==="win32"?"msedge":undefined)});
+const page=await browser.newPage({viewport:{width:1440,height:1000},colorScheme:"dark"});
+await page.addInitScript(()=>{navigator.clipboard.writeText=async text=>{window.lastCopiedCode=text;};});
+const errors=[];page.on("pageerror",error=>errors.push(error.message));
+try{
+  messages.length=0;
+  const command=String.raw`Get-Content -LiteralPath 'C:\Synthetic Folder\sample.txt' -TotalCount 20`;
+  const ssh={id:"shell-live",callID:"tracked-shell",type:"tool",tool:"bash",state:{status:"running",input:{command,timeout:4000},time:{start:Date.now()},metadata:{output:""}}};
+  messages.push({info:{id:"msg_user",role:"user"},parts:[{type:"text",text:"خروجی آزمایشی را باز کن."}]},
+    {info:{id:"msg_shell",role:"assistant"},parts:[ssh]});
+  messages[0].parts[0].text+="\n\n"+("Synthetic transcript fixture\n\n".repeat(75));
+  await page.goto(app.launchUrl);await page.locator("#sessions button").click();
+  const card=page.locator('.tool[data-tool="tracked-shell"]'),pre=card.locator(".pc-terminal-output");
+  await card.waitFor();
+  assert.equal(await card.evaluate(el=>el.open),false,"Running terminal must not expand the transcript by itself");
+  await card.locator("summary").click();
+  await pre.waitFor();
+  const code=card.locator(".pc-terminal-command code");
+  assert.equal(await code.textContent(),command);
+  assert.equal(await code.locator(".pc-terminal-token-executable").textContent(),"Get-Content");
+  assert.deepEqual(await code.locator(".pc-terminal-token-option").allTextContents(),["-LiteralPath","-TotalCount"]);
+  assert.equal(await code.locator(".pc-terminal-token-literal").textContent(),String.raw`'C:\Synthetic Folder\sample.txt'`);
+  assert.equal(await code.locator(".pc-terminal-token-number").textContent(),"20");
+  assert.equal(await card.locator(".pc-terminal-live").textContent(),"هنوز خروجی نداده");
+  assert.notEqual(await card.locator(".pc-terminal-live-dot").evaluate(el=>getComputedStyle(el).animationName),"none");
+  assert.equal(await card.locator(".pc-terminal-frame").evaluate(el=>getComputedStyle(el).animationName),"pc-terminal-enter");
+  await page.emulateMedia({reducedMotion:"reduce"});
+  assert.equal(await card.locator(".pc-terminal-live-dot").evaluate(el=>getComputedStyle(el).animationName),"none");
+  assert.equal(await card.locator(".pc-terminal-frame").evaluate(el=>getComputedStyle(el).animationName),"none");
+  const initial="\x1b[32mfirst line\x1b[0m\n"+"\x1b]8;;https://fixture.invalid\x07<em>plain text</em>\x1b]8;;\x07\n"+"noise line\n".repeat(120);
+  ssh.state.metadata.output=initial;
+  await pre.getByText("<em>plain text</em>",{exact:false}).waitFor();
+  assert.equal(await pre.locator("a,em,script").count(),0);
+  assert(await pre.locator('.pc-ansi-3').count()>0);
+  const farsifyCopy=card.locator('pc-farsify-copy[data-farsify="save-button"]');
+  await farsifyCopy.getByRole("button",{name:"کپی خروجی ترمینال",exact:true}).waitFor();
+  assert(await farsifyCopy.locator(".pc-copy-original button").isVisible());
+  assert(await farsifyCopy.locator(".pc-copy-glyph").isVisible());
+  await page.locator("#conversation").evaluate(el=>{el.scrollTop=0;});
+  const jump=page.getByRole("button",{name:"رفتن به آخرین خروجی",exact:true});
+  await jump.waitFor();
+  assert.equal((await jump.textContent()).trim(),"");
+  const activity=page.locator("#activity:not([hidden])");
+  const [jumpBox,activityBox]=await Promise.all([jump.boundingBox(),activity.boundingBox()]);
+  assert(Math.abs(jumpBox.y+jumpBox.height/2-activityBox.y-activityBox.height/2)<3);
+  assert(jumpBox.x+jumpBox.width<=activityBox.x||activityBox.x+activityBox.width<=jumpBox.x);
+  await jump.click();await jump.waitFor({state:"hidden"});
+  await mkdir(".artifacts",{recursive:true});await card.screenshot({path:".artifacts/chat-terminal-running.png",animations:"disabled"});
+  assert.equal(await card.getAttribute("data-status"),"running");
+  await card.getByRole("button",{name:"کپی خروجی ترمینال",exact:true}).click();
+  assert((await page.evaluate(()=>window.lastCopiedCode)).includes("<em>plain text</em>"));
+  assert(!(await page.evaluate(()=>window.lastCopiedCode)).includes("https://"));
+  await pre.evaluate(el=>{el.focus();el.scrollTop=24;window.savedLiveOutput=el;});
+  ssh.state.metadata.output=initial+"second arrives before exit\n";
+  await pre.getByText("second arrives before exit",{exact:false}).waitFor({state:"attached"});
+  assert(await pre.evaluate(el=>window.savedLiveOutput===el&&document.activeElement===el&&el.scrollTop<=28));
+  await card.locator("summary").click();
+  await pre.waitFor({state:"hidden"});
+  ssh.state.metadata.output+="third while collapsed\n";
+  await page.waitForFunction(()=>document.querySelector(".pc-terminal-output").textContent.includes("third while collapsed"));
+  assert(await pre.isHidden());
+  await card.locator("summary").click();await pre.waitFor();
+  await card.locator(".pc-terminal-live").filter({hasText:"مدتی بدون خروجی تازه"}).waitFor();
+  const stream=ssh.state.metadata.output;
+  ssh.state.metadata.exit=null;
+  ssh.state.status="completed";
+  busy=false;
+  ssh.state.output=stream+"\n\n<shell_metadata>\nshell tool terminated command after exceeding timeout 4000 ms. If this command is expected to take longer and is not waiting for interactive input, retry with a larger timeout value in milliseconds.\n</shell_metadata>";
+  messages.push({info:{id:"msg_next",role:"assistant"},parts:[{id:"batch",type:"tool",tool:"paasta_workspace_workspace_batch",state:{
+    status:"completed",input:{operations:[{tool:"read_ranges",args:{}}]},output:JSON.stringify({results:[{tool:"read_ranges",ok:true,result:{file:"fixture"}}]})}}]});
+  await card.locator(".pc-terminal-caption").filter({hasText:"سقف زمانی دستور رسید"}).waitFor();
+  assert.equal(await card.getAttribute("data-status"),"error");
+  await card.screenshot({path:".artifacts/chat-terminal-timeout.png",animations:"disabled"});
+  assert(await pre.textContent().then(s=>!s.includes("shell_metadata")&&s.includes("third while collapsed")));
+  await card.getByRole("button",{name:"دیدن بررسی فایل‌ها"}).click();
+  assert(await page.locator('[data-tool="batch"] .tool-output').isVisible());
+  for(const width of [320,390,1440]){
+    await page.setViewportSize({width,height:800});
+    assert(await card.evaluate(node=>node.scrollWidth<=node.clientWidth+1));
+    assert(await card.locator(".pc-terminal-frame").evaluate(node=>node.scrollWidth<=node.clientWidth+1));
+    const copy=card.getByRole("button",{name:"کپی خروجی ترمینال",exact:true});
+    assert(await copy.isVisible());
+    assert(await copy.evaluate(el=>el.getBoundingClientRect().width>=44));
+    if(width===320){
+      await card.evaluate(el=>el.scrollIntoView({block:"center"}));
+      await card.screenshot({path:".artifacts/chat-terminal-narrow.png",animations:"disabled"});
+    }
+  }
+  ssh.state.metadata.exit=0;
+  ssh.state.output=stream;
+  messages.pop(); // Normal completion stands alone, outside the grouped timeout/follow-up fixture.
+  await page.reload();await page.locator("#sessions button").click();
+  await card.waitFor();
+  if(!(await pre.isVisible()))await card.locator("summary").click();
+  await card.getByText("خروج: 0",{exact:true}).waitFor();
+  assert.equal(await card.getAttribute("data-status"),"completed");
+  await card.screenshot({path:".artifacts/chat-terminal-success.png",animations:"disabled"});
+  assert.deepEqual(errors,[]);
+  console.log("PASS actual PaastaCode chat: pre-completion output, silence, reduced motion, stable focus and scroll, sanitized copy, native timeout and scoped batch result link");
+}finally{await browser.close();await app.close();}

@@ -31,3 +31,31 @@ Native toolbar SVG icons are from Microsoft vscode-codicons, revision 8853e0b1b0
 Ponytail 5.3.2 by DietrichGebert (https://github.com/DietrichGebert/ponytail) is bundled as its standalone MIT-licensed SKILL.md, without plugin hooks. Persian Writing 1.3.6 by the persian-writing contributors (https://github.com/ali2000hos/persian-writing) is adapted into a task-routed entry and four unmodified prose/RTL references under MIT, without fonts or scripts. Their full licenses are in src/bundled-skills/<name>/LICENSE and travel with installed skills. UI/UX Design is a Paasta-authored MIT skill.
 
 Apify proxy-chain 3.0.1 (https://github.com/apify/proxy-chain), Apache-2.0, and its dependencies are bundled into vendor/network.cjs. Dependency LICENSE/NOTICE files are retained under licenses/proxy-chain. Proxy transport does not disable TLS verification. Service names identify independent MCP services and imply no affiliation or included service subscription.
+
+## Farsify design components
+
+PaastaCode incorporates native adaptations of Farsify's Status Mark, Thought Line, Discrete Tabs and Squish Switch from https://github.com/mmdju/farsify/tree/main/components (Copyright (c) 2026 Mohammadjavad (Mmdj) - Farsify), under the Farsify Components License v1.0 in licenses/Farsify-FCL.md. These pieces are incorporated only as part of the application, not as a component kit, and are not relicensed under PaastaCode's MIT license. The native adaptations use real app state; they do not bundle React, Motion or the Farsify site assets.
+
+## Integration service marks
+
+The local icons in web/mcp-icons identify independently operated services, without implying endorsement. Original vendor sources: https://telegram.org/img/t_logo.svg, https://github.githubassets.com/favicons/favicon.svg, https://bale.ai/favicon.ico, https://rubika.ir/static/images/favicon.ico, https://eitaa.com/favicon.png, and https://learn.microsoft.com/favicon.ico. The marks remain the property of their respective owners; the application's MIT license does not apply to them.
+
+## Model service marks
+
+Selected, unmodified SVGs from @lobehub/icons-static-svg 1.107.0 (https://github.com/lobehub/lobe-icons), under MIT; see licenses/LobeHub-Icons-MIT.txt. The underlying marks identify their respective brands and do not imply endorsement.
+
+The read-only directory output incorporates Farsify FileTree 1.3.1 under the same Farsify Components License. Its browser bundle includes selected Lucide React 0.468.0 icons; see licenses/Lucide-LICENSE.txt for upstream notices.
+
+## Vaso 1.1.5
+
+The Liquid Glass engine uses the framework-free core from [huozhi/vaso v1.1.5](https://github.com/huozhi/vaso/releases/tag/v1.1.5), by huozhi, [MIT](licenses/vaso-MIT.txt). The upstream source declares MIT in its package metadata. PaastaCode uses blob URLs for generated lens maps to preserve its image policy, and provides a bounded viewport adapter rather than cloning application contents in unsupported browsers.
+
+The predecessor, [rdev/liquid-glass-react](https://github.com/rdev/liquid-glass-react), is no longer loaded. The [historical MIT notice](licenses/liquid-glass-MIT.txt) is retained for attribution.
+
+## Flag icons
+
+The Iran and United Kingdom flags use unmodified 4:3 SVGs from [lipis/flag-icons v7.5.0](https://github.com/lipis/flag-icons/tree/v7.5.0/flags/4x3); [MIT notice](licenses/flag-icons-MIT.txt). They decorate the Persian and English choices without replacing their labels.
+
+## Local PDF text extraction
+
+The local PDF text-only attachment feature includes the unmodified Mozilla PDF.js 6.5.438 display and worker modules from https://github.com/mozilla/pdf.js, under Apache-2.0. The licence, archive provenance and file checksums are preserved in web/pdfjs/.

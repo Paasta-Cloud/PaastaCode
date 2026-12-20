@@ -1,0 +1,227 @@
+--- a/apps/desktop/src/shell/menus/app_menu.rs
++++ b/apps/desktop/src/shell/menus/app_menu.rs
+@@ -20,11 +20,8 @@
+ const W: f32 = 160.0;
+ 
+ /// Help › Share feedback and Report a bug (`packages/app/src/shell/commands/desktop-menu.ts`,
+-/// pointing at `anomalyco/opencode`'s `feature-request.yml` and `bug-report.yml` templates).
+-pub(crate) const FEEDBACK_URL: &str =
+-    "https://github.com/anomalyco/opencode/issues/new?template=feature-request.yml";
+-pub(crate) const BUG_URL: &str =
+-    "https://github.com/anomalyco/opencode/issues/new?template=bug-report.yml";
++/// Official PaastaCode documentation, shared by both desktop Help menus.
++pub(crate) const PAASTA_DOCS_URL: &str = "https://paasta.cloud/docs/paastacode";
+ 
+ /// What an item does.
+ #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+@@ -135,13 +132,9 @@
+         it(opencode_i18n::key!("desktop.menu.closeWindow"), Act::CloseWindow, Keys::None),
+     ]),
+     ("Help", opencode_i18n::key!("desktop.menu.help"), &[
+-        it(opencode_i18n::key!("desktop.menu.documentation"), Act::Open("https://opencode.ai/docs"), Keys::None),
+-        it(opencode_i18n::key!("desktop.menu.supportForum"), Act::Open("https://discord.com/invite/opencode"), Keys::None),
++        it(opencode_i18n::key!("desktop.menu.documentation"), Act::Open(PAASTA_DOCS_URL), Keys::None),
+         it(opencode_i18n::key!("desktop.menu.exportLogs"), Act::ExportLogs, Keys::None),
+         it(opencode_i18n::key!("plugin.updater.menu.check"), Act::CheckForUpdates, Keys::None),
+-        None,
+-        it(opencode_i18n::key!("desktop.menu.shareFeedback"), Act::Open(FEEDBACK_URL), Keys::None),
+-        it(opencode_i18n::key!("desktop.menu.reportBug"), Act::Open(BUG_URL), Keys::None),
+     ]),
+ ];
+ 
+--- a/apps/desktop/src/shell/menus/menubar.rs
++++ b/apps/desktop/src/shell/menus/menubar.rs
+@@ -14,7 +14,7 @@
+ use rune::{AppHandle, MenuError, MenuItem, Tx};
+ 
+ use crate::App;
+-use crate::app_menu::{Act, BUG_URL, EditKey, FEEDBACK_URL, run};
++use crate::app_menu::{Act, EditKey, PAASTA_DOCS_URL, run};
+ use crate::keymap::Bind;
+ 
+ /// Lifecycle of one registered window's [`AppHandle`] in `HANDLES`.
+@@ -332,12 +332,8 @@
+ fn help() -> Vec<MenuItem<App>> {
+     let m = Some("Help");
+     vec![
+-        act_item(m, "Help/Documentation", t!("desktop.menu.documentation"), Act::Open("https://opencode.ai/docs")),
+-        act_item(m, "Help/SupportForum", t!("desktop.menu.supportForum"), Act::Open("https://discord.com/invite/opencode")),
++        act_item(m, "Help/Documentation", t!("desktop.menu.documentation"), Act::Open(PAASTA_DOCS_URL)),
+         act_item(m, "Help/ExportLogs", t!("desktop.menu.exportLogs"), Act::ExportLogs),
+-        MenuItem::separator().menu("Help"),
+-        act_item(m, "Help/ShareFeedback", t!("desktop.menu.shareFeedback"), Act::Open(FEEDBACK_URL)),
+-        act_item(m, "Help/ReportBug", t!("desktop.menu.reportBug"), Act::Open(BUG_URL)),
+     ]
+ }
+ 
+--- a/crates/opencode-i18n/locales/official/fa.json
++++ b/crates/opencode-i18n/locales/official/fa.json
+@@ -156,28 +156,28 @@
+   "desktop.cli.installed.title": "CLI نصب شد",
+   "desktop.contextMenu.spellcheck": "غلط‌یابی",
+   "desktop.contextMenu.spellcheckLanguages": "زبان‌های غلط‌یابی",
+-  "desktop.desktopFolderUsage": "OpenCode برای پروژه‌هایی که باز می‌کنید و دستورهایی که در آن‌ها اجرا می‌کنید از فایل‌های Desktop استفاده می‌کند.",
++  "desktop.desktopFolderUsage": "پاستاکد برای پروژه‌هایی که باز می‌کنید و دستورهایی که در آن‌ها اجرا می‌کنید از فایل‌های Desktop استفاده می‌کند.",
+   "desktop.dialog.chooseFile": "یک فایل را انتخاب کنید",
+   "desktop.dialog.chooseFolder": "یک پوشه را انتخاب کنید",
+   "desktop.dialog.files": "فایل ها",
+   "desktop.dialog.saveFile": "ذخیره فایل",
+-  "desktop.documentsFolderUsage": "OpenCode برای پروژه‌هایی که باز می‌کنید و دستورهایی که در آن‌ها اجرا می‌کنید از فایل‌های پوشه Documents استفاده می‌کند.",
+-  "desktop.downloadsFolderUsage": "OpenCode برای پروژه‌هایی که باز می‌کنید و دستورهایی که در آن‌ها اجرا می‌کنید از فایل‌های پوشه Downloads استفاده می‌کند.",
++  "desktop.documentsFolderUsage": "پاستاکد برای پروژه‌هایی که باز می‌کنید و دستورهایی که در آن‌ها اجرا می‌کنید از فایل‌های پوشه Documents استفاده می‌کند.",
++  "desktop.downloadsFolderUsage": "پاستاکد برای پروژه‌هایی که باز می‌کنید و دستورهایی که در آن‌ها اجرا می‌کنید از فایل‌های پوشه Downloads استفاده می‌کند.",
+   "desktop.menu.actualSize": "اندازه واقعی",
+-  "desktop.menu.app": "OpenCode",
+-  "desktop.menu.ariaLabel": "منوی OpenCode",
++  "desktop.menu.app": "پاستاکد",
++  "desktop.menu.ariaLabel": "منوی پاستاکد",
+   "desktop.menu.back": "برگشت",
+   "desktop.menu.closeWindow": "بستن پنجره",
+   "desktop.menu.copy": "کپی کنید",
+   "desktop.menu.cut": "برش دهید",
+   "desktop.menu.delete": "حذف",
+-  "desktop.menu.documentation": "مستندات OpenCode",
++  "desktop.menu.documentation": "مستندات پاستاکد",
+   "desktop.menu.edit": "ویرایش کنید",
+-  "desktop.menu.exportLogs": "صادرات گزارش‌ها…",
++  "desktop.menu.exportLogs": "خروجی گزارش‌ها…",
+   "desktop.menu.file": "فایل",
+   "desktop.menu.forward": "به جلو",
+   "desktop.menu.go": "برو",
+-  "desktop.menu.help": "کمک کنید",
++  "desktop.menu.help": "راهنما",
+   "desktop.menu.installCli": "نصب CLI...",
+   "desktop.menu.maximize": "به حداکثر رساندن",
+   "desktop.menu.minimize": "به حداقل رساندن",
+@@ -208,8 +208,8 @@
+   "desktop.menu.window": "پنجره",
+   "desktop.menu.zoomIn": "بزرگنمایی",
+   "desktop.menu.zoomOut": "بزرگنمایی",
+-  "desktop.microphoneUsage": "OpenCode برای تماس‌های صوتی از میکروفون شما استفاده می‌کند.",
+-  "desktop.networkVolumesUsage": "OpenCode برای پروژه‌هایی که باز می‌کنید و دستورهایی که در آن‌ها اجرا می‌کنید از فایل‌های درایوهای شبکه استفاده می‌کند.",
++  "desktop.microphoneUsage": "پاستاکد برای تماس‌های صوتی از میکروفون شما استفاده می‌کند.",
++  "desktop.networkVolumesUsage": "پاستاکد برای پروژه‌هایی که باز می‌کنید و دستورهایی که در آن‌ها اجرا می‌کنید از فایل‌های درایوهای شبکه استفاده می‌کند.",
+   "desktop.onboarding.defaultProject": "پروژه پیش‌فرض",
+   "desktop.picker.error.notSelected": "فایل توسط انتخاب کننده انتخاب نشده است",
+   "desktop.picker.error.sizeLimit": "پیوست های انتخابی بیش از حد مجاز {{limit}} مگابایت است",
+@@ -217,14 +217,14 @@
+   "desktop.recovery.action.keepWaiting": "منتظر باشید",
+   "desktop.recovery.action.quit": "ترک کنید",
+   "desktop.recovery.action.relaunch": "راه اندازی مجدد",
+-  "desktop.recovery.loadFailed": "OpenCode بارگیری نشد",
++  "desktop.recovery.loadFailed": "پاستاکد بارگیری نشد",
+   "desktop.recovery.loadFailed.detail": "پنجره: {{window}}\nURL: {{url}}\nخطا: {{code}} {{description}}",
+-  "desktop.recovery.terminated": "پنجره OpenCode به طور غیرمنتظره ای خاتمه یافت",
++  "desktop.recovery.terminated": "پنجره پاستاکد به طور غیرمنتظره ای خاتمه یافت",
+   "desktop.recovery.terminated.detail": "پنجره: {{window}}\nدلیل: {{reason}}\nکد: {{code}}",
+   "desktop.recovery.unknown": "<ناشناخته>",
+-  "desktop.recovery.unresponsive": "OpenCode پاسخ نمی دهد",
++  "desktop.recovery.unresponsive": "پاستاکد پاسخ نمی دهد",
+   "desktop.recovery.unresponsive.detail": "می‌توانید برنامه را دوباره راه‌اندازی کنید، گزارش‌ها را باز کنید یا منتظر بمانید.",
+-  "desktop.removableVolumesUsage": "OpenCode برای پروژه‌هایی که باز می‌کنید و دستورهایی که در آن‌ها اجرا می‌کنید از فایل‌های درایوهای جداشدنی استفاده می‌کند.",
++  "desktop.removableVolumesUsage": "پاستاکد برای پروژه‌هایی که باز می‌کنید و دستورهایی که در آن‌ها اجرا می‌کنید از فایل‌های درایوهای جداشدنی استفاده می‌کند.",
+   "dialog.directory.action.selectFile": "فایل را انتخاب کنید",
+   "dialog.directory.action.selectFolder": "پوشه را انتخاب کنید",
+   "dialog.directory.gitRepo": "مخزن git",
+@@ -693,7 +693,7 @@
+   "plugin.updater.dialog.restart": "راه اندازی مجدد",
+   "plugin.updater.dialog.upToDate.message": "شما به روز هستید.",
+   "plugin.updater.dialog.upToDate.title": "بدون به روز رسانی",
+-  "plugin.updater.menu.check": "بررسی به روز رسانی…",
++  "plugin.updater.menu.check": "بررسی به‌روزرسانی…",
+   "plugin.updater.migration.description": "در حال حاضر OpenCode Beta به OpenCode Stable منتقل می‌شود. نسخهٔ ⁨{{version}}⁩ را دانلود کنید، سپس برای ادامهٔ دریافت به‌روزرسانی‌ها OpenCode را از تصویر دیسک نصب کنید.",
+   "plugin.updater.migration.title": "انتقال از بتا به پایدار",
+   "plugin.updater.releaseNotes.action.getStarted": "شروع کنید",
+@@ -1133,7 +1133,7 @@
+   "settings.general.notifications.permissions.title": "مجوزها",
+   "settings.general.notifications.questions.description": "نمایش اعلان سیستم وقتی عامل سؤالی می‌پرسد",
+   "settings.general.notifications.questions.title": "سؤال‌ها",
+-  "settings.general.row.colorScheme.description": "انتخاب کنید که آیا OpenCode از تم سیستمی، روشن یا تیره پیروی می کند",
++  "settings.general.row.colorScheme.description": "انتخاب کنید که آیا پاستاکد از تم سیستمی، روشن یا تیره پیروی می کند",
+   "settings.general.row.colorScheme.title": "طرح رنگ",
+   "settings.general.row.followUpBehavior.description": "انتخاب کنید پیام‌های پیگیری در صف قرار گیرند یا نوبت جاری را هدایت کنند. برای جابه‌جایی از ⁨{{keybind}}⁩ استفاده کنید.",
+   "settings.general.row.followUpBehavior.queue": "افزودن به صف",
+@@ -1146,7 +1146,7 @@
+   "settings.general.row.interfaceMode.side": "برگه‌های کناری",
+   "settings.general.row.interfaceMode.title": "چیدمان رابط",
+   "settings.general.row.interfaceMode.top": "برگه‌های بالا",
+-  "settings.general.row.language.description": "زبان نمایش را برای OpenCode تغییر دهید",
++  "settings.general.row.language.description": "زبان نمایش را برای پاستاکد تغییر دهید",
+   "settings.general.row.language.title": "زبان",
+   "settings.general.row.mobileTitlebarBottom.description": "نوار عنوان و برگه‌های جلسه را در پایین صفحه در تلفن همراه قرار دهید",
+   "settings.general.row.mobileTitlebarBottom.title": "ناوبری پایین",
+@@ -1162,7 +1162,7 @@
+   "settings.general.row.spellcheck.title": "غلط‌یابی",
+   "settings.general.row.terminalFont.description": "فونت مورد استفاده در ترمینال را سفارشی کنید",
+   "settings.general.row.terminalFont.title": "فونت ترمینال",
+-  "settings.general.row.theme.description": "نحوه مضمون سازی OpenCode را سفارشی کنید.",
++  "settings.general.row.theme.description": "نحوه مضمون سازی پاستاکد را سفارشی کنید.",
+   "settings.general.row.theme.title": "موضوع",
+   "settings.general.row.uiFont.description": "فونت مورد استفاده در سراسر رابط را سفارشی کنید",
+   "settings.general.row.uiFont.title": "قلم UI",
+--- a/crates/opencode-i18n/locales/official/en.json
++++ b/crates/opencode-i18n/locales/official/en.json
+@@ -264,14 +264,14 @@
+   "desktop.downloadsFolderUsage": "OpenCode uses files in your Downloads folder for projects you open and commands you run there.",
+   "desktop.localNetworkUsage": "OpenCode connects to devices on your local network for SSH servers you add, commands you run in its terminals, and sites you open in the browser pane.",
+   "desktop.menu.actualSize": "Actual Size",
+-  "desktop.menu.app": "OpenCode",
+-  "desktop.menu.ariaLabel": "OpenCode menu",
++  "desktop.menu.app": "PaastaCode",
++  "desktop.menu.ariaLabel": "PaastaCode menu",
+   "desktop.menu.back": "Back",
+   "desktop.menu.closeWindow": "Close Window",
+   "desktop.menu.copy": "Copy",
+   "desktop.menu.cut": "Cut",
+   "desktop.menu.delete": "Delete",
+-  "desktop.menu.documentation": "OpenCode Documentation",
++  "desktop.menu.documentation": "PaastaCode Docs",
+   "desktop.menu.edit": "Edit",
+   "desktop.menu.exportLogs": "Export Logs…",
+   "desktop.menu.file": "File",
+--- a/crates/opencode-i18n/locales/fill/fa.json
++++ b/crates/opencode-i18n/locales/fill/fa.json
+@@ -95,10 +95,10 @@
+   "deepLink.open.title": "«{{name}}» به‌عنوان پروژه باز شود؟",
+   "deepLink.open.warning": "باز کردن یک پوشه باعث اجرای افزونه‌ها و تنظیمات داخل آن می‌شود. فقط پوشه‌هایی را باز کنید که به آن‌ها اعتماد دارید.",
+   "desktop.backgroundNotice.detail": "جلسه‌ها، ترمینال‌ها و سرورهای MCP شما پس از خروج از برنامه به کار خود ادامه می‌دهند. هر زمان بخواهید می‌توانید این مورد را در تنظیمات > عمومی تغییر دهید.",
+-  "desktop.backgroundNotice.message": "OpenCode همچنان در پس‌زمینه اجرا می‌شود",
++  "desktop.backgroundNotice.message": "پاستاکد همچنان در پس‌زمینه اجرا می‌شود",
+   "desktop.backgroundNotice.openSettings": "باز کردن تنظیمات",
+   "desktop.backgroundNotice.quit": "خروج",
+-  "desktop.cameraUsage": "OpenCode به وب‌سایت‌هایی که در پنل مرورگر مجوز می‌دهید، اجازه می‌دهد از دوربین شما استفاده کنند.",
++  "desktop.cameraUsage": "پاستاکد به وب‌سایت‌هایی که در پنل مرورگر مجوز می‌دهید، اجازه می‌دهد از دوربین شما استفاده کنند.",
+   "dialog.directory.breadcrumbs": "مسیر پوشه",
+   "dialog.directory.moreProjects": "پروژه‌های بیشتر",
+   "dialog.directory.parent": "پوشه والد",
+@@ -181,8 +181,8 @@
+   "navigation.announce.unpinned": "سنجاق {{title}} برداشته شد.",
+   "navigation.archived.hidden": "پنهان تا پاسخ بعدی",
+   "navigation.detached": "جداشده",
+-  "navigation.empty.description": "یک جلسه جدید شروع کنید تا اینجا نمایش داده شود.",
+-  "navigation.empty.title": "هنوز جلسه‌ای وجود ندارد",
++  "navigation.empty.description": "یک گفت‌وگوی تازه شروع کن تا اینجا نمایش داده شود.",
++  "navigation.empty.title": "هنوز گفت‌وگویی نداری",
+   "navigation.group.options": "گزینه‌های گروه",
+   "navigation.group.unpin": "برداشتن سنجاق گروه",
+   "navigation.layout.description": "موارد را بین خط‌ها بکشید، یا از منوی هر مورد استفاده کنید",
+@@ -964,8 +964,8 @@
+   "rune.settings.timeline.row.fileLinks.title": "باز کردن لینک‌های فایل در",
+   "rune.settings.timeline.row.scrollToBottomOnSubmit.description": "پرش به آخرین پیام هنگام ارسال، در صورتی که به بالا اسکرول کرده باشید.",
+   "rune.settings.timeline.row.scrollToBottomOnSubmit.title": "اسکرول به پایین هنگام ارسال",
+-  "rune.storage.inUse.description": "نسخه دیگری از OpenCode در حال اجراست. تغییراتی که در این پنجره ایجاد می‌کنید ذخیره نخواهند شد. از پنجره دیگر استفاده کنید.",
+-  "rune.storage.inUse.title": "OpenCode از قبل باز است",
++  "rune.storage.inUse.description": "نسخه دیگری از پاستاکد در حال اجراست. تغییراتی که در این پنجره ایجاد می‌کنید ذخیره نخواهند شد. از پنجره دیگر استفاده کنید.",
++  "rune.storage.inUse.title": "پاستاکد از قبل باز است",
+   "rune.storage.seedDroppedDrafts.description": "داده‌های OpenCode Desktop شما تغییری نکرده است.",
+   "rune.storage.seedDroppedDrafts.descriptionPath": "داده‌های OpenCode Desktop شما تغییری نکرده و همچنان در {{path}} موجود است.",
+   "rune.storage.seedDroppedDrafts.titleMany": "{{count}} پیش‌نویس از OpenCode Desktop منتقل نشد",
+@@ -974,7 +974,7 @@
+   "rune.storage.seedFailed.descriptionRetry": "وارد کردن تنظیمات و زبانه‌ها از OpenCode Desktop انجام نشد ({{why}}). برای تلاش مجدد، OpenCode Desktop را ببندید و برنامه را دوباره اجرا کنید؛ داده‌های شما تغییری نکرده است.",
+   "rune.storage.seedFailed.title": "وارد کردن از OpenCode Desktop انجام نشد",
+   "rune.storage.waiting.description": "شما وضعیت کار خود را تا آخرین ذخیره‌سازی می‌بینید و تغییراتی که اکنون ایجاد کنید ممکن است ذخیره نشوند.",
+-  "rune.storage.waiting.title": "OpenCode در حال تکمیل ذخیره‌سازی است",
++  "rune.storage.waiting.title": "پاستاکد در حال تکمیل ذخیره‌سازی است",
+   "rune.tabs.snooze": "به تعویق انداختن",
+   "rune.tabs.snooze.halfHour": "۳۰ دقیقه",
+   "rune.tabs.snooze.hour": "۱ ساعت",

@@ -12,9 +12,19 @@ const priorities = goModels.map(normalize);
 function rank(model) {
   return priorities.findIndex(name => [model.id, model.name].some(value => normalize(value) === name));
 }
+// A reasoning flag is not an effort capability. Use the exact parameter advertised by Paasta.
+const wireEfforts=["none","minimal","low","medium","high","xhigh","max"];
+const standardChatEfforts=["low","medium","high"];
+export function reasoningPolicy(model){
+  if(!Array.isArray(model?.supported_parameters)||!model.supported_parameters.includes("reasoning_effort"))return {efforts:[],transport:null};
+  const declared=model.reasoning_efforts,exact=Array.isArray(declared);
+  const responses=exact&&Array.isArray(model.supported_endpoints)&&model.supported_endpoints.includes("responses");
+  const candidates=exact?wireEfforts:standardChatEfforts;
+  return {efforts:exact?candidates.filter(level=>declared.includes(level)):candidates.slice(),transport:responses?"responses":"chat"};
+}
 export function codingModels(models) {
   return prioritizeDomesticModels(models.filter(model => paidCodingModel(model))
-    .map(model => ({...model, paastacodePreferred: rank(model) !== -1}))
+    .map(model => {const reasoning=reasoningPolicy(model);return {...model,reasoningEfforts:reasoning.efforts,reasoningTransport:reasoning.transport,paastacodePreferred:rank(model)!==-1};})
     .sort((a, b) => (rank(a) === -1 ? priorities.length : rank(a)) - (rank(b) === -1 ? priorities.length : rank(b))));
 }
 export function workflowModels(models){

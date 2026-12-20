@@ -1,8 +1,7 @@
 {
   "name": "@paasta/paastacode",
-  "version": "0.2.0-beta.26",
+  "version": "0.2.0-beta.27",
   "private": false,
-  "main": "desktop/main.cjs",
   "author": "Paasta",
   "license": "MIT",
   "repository": {
@@ -19,11 +18,12 @@
     "start": "node bin/paastacode.mjs web",
     "test": "node --test --test-concurrency=2 --test-reporter=tap test/*.test.mjs",
     "check": "node scripts/check.mjs",
-    "desktop": "electron desktop/main.cjs",
+    "check:engine": "node scripts/check-opencode-candidate.mjs",
     "package": "node scripts/package.mjs",
-    "package:desktop": "node scripts/package.mjs desktop",
     "package:vscode": "node scripts/package.mjs vscode",
-    "package:portable": "node scripts/package.mjs portable"
+    "package:portable": "node scripts/package.mjs portable",
+    "build:react": "node scripts/build-react.mjs",
+    "build:farsify-activity": "node scripts/build-farsify-activity.mjs"
   },
   "files": [
     "bin",
@@ -41,19 +41,40 @@
   ],
   "dependencies": {
     "@playwright/mcp": "0.0.83",
-    "electron-updater": "6.8.9",
+    "lucide-react": "0.468.0",
     "opencode-ai": "1.19.0",
-    "proxy-chain": "3.0.1"
+    "proxy-chain": "3.0.1",
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
   },
   "engines": {
     "node": ">=22"
   },
   "devDependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-css": "^6.3.1",
+    "@codemirror/lang-html": "^6.4.12",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/lang-json": "^6.0.2",
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/search": "^6.7.3",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/theme-one-dark": "^6.1.3",
+    "@huggingface/transformers": "^3.8.1",
+    "@tailwindcss/cli": "4.1.17",
     "@vscode/test-electron": "3.1.0",
     "@vscode/vsce": "4.0.0",
-    "electron": "44.7.0",
-    "electron-builder": "26.15.3",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "clsx": "2.1.1",
+    "codemirror": "^6.0.2",
+    "diff": "^9.0.0",
     "esbuild": "0.28.2",
-    "playwright": "1.62.1"
+    "lucide": "^1.91.0",
+    "motion": "12.23.24",
+    "node-pty": "^1.1.0",
+    "playwright": "1.62.1",
+    "tailwind-merge": "3.3.1",
+    "tailwindcss": "4.1.17"
   }
 }

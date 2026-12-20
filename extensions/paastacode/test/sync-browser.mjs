@@ -29,23 +29,44 @@ try{
     for(const name of ["local-network-access","loopback-network"])await cdp.send("Browser.setPermission",{browserContextId:targetInfo.browserContextId,origin:"https://code.paasta.cloud",permission:{name},setting:"granted"});
     await page.goto("https://code.paasta.cloud/#local="+encodeURIComponent(app.url)+"&cap="+app.capability);await page.locator("#workspace-connect button").click();await page.locator("#workspace-connect").waitFor({state:"hidden"});
   }else await page.goto(app.launchUrl);
-  await page.locator("#sessions button").click();await page.locator("#sync-open").waitFor({state:"visible"});
-  assert.equal(writes,0);await page.locator("#sync-open").click();await page.locator("#sync-enabled").check();await page.keyboard.press("Escape");assert.equal(writes,0);
-  await page.locator("#sync-open").click();assert.equal(await page.locator("#sync-enabled").isChecked(),false);
+  await page.locator("#sessions button").click();
+  async function openAutosave(){
+    const header=page.locator(".pa-header-menu button[aria-expanded]");
+    await header.click();
+    const label=await page.locator("#sync-open").textContent();
+    await page.locator(".pa-header-menu li button").filter({hasText:label}).click();
+  }
+  assert.equal(writes,0);await openAutosave();const toggle=page.locator("#sync-enabled");assert.equal(await toggle.getAttribute("role"),"switch");
+  assert(await toggle.evaluate(el=>!el.checked&&getComputedStyle(el,'::after').insetInlineStart==='3px'));
+  await toggle.press("Space");
+  assert(await toggle.isChecked());
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector("#sync-enabled"),"::after").insetInlineStart==="19px");
+  await page.keyboard.press("Escape");assert.equal(writes,0);
+  await openAutosave();assert.equal(await page.locator("#sync-enabled").isChecked(),false);
   await page.locator("#sync-enabled").check();await page.locator('#sync-dialog button[value="apply"]').click();
-  await page.getByText("ذخیرهٔ خودکار: روشن",{exact:true}).waitFor();
+  await page.waitForFunction(()=>document.querySelector("#sync-open").dataset.syncState==="on");
+  await page.locator(".sync-toast").waitFor();
+  assert(await page.locator("#sync-controls").isHidden());
+  assert(await page.locator("#notice").isHidden());
+  await page.screenshot({path:".artifacts/sync-compact-toast.png"});
   await page.waitForFunction(()=>document.querySelector("#sync-detail").textContent.startsWith("آخرین ذخیره:"),{},{timeout:16000});
-  assert.equal(writes,1);const oldId=[...cloud.keys()][0];assert(!JSON.stringify(cloud.get(oldId)).includes("synthetic-private-tool-output"));
+  assert.equal(writes,1);await page.locator(".sync-toast").waitFor({state:"hidden",timeout:6000});const oldId=[...cloud.keys()][0];assert(!JSON.stringify(cloud.get(oldId)).includes("synthetic-private-tool-output"));
   cloud.get(oldId).revision++;cloud.get(oldId).snapshot.messages[0].text="<script>متن دستگاه دیگر</script>";text="متن تازهٔ محلی";
   await page.locator("#sync-copy").waitFor({state:"visible",timeout:16000});
-  await page.getByText("ذخیرهٔ خودکار: متوقف",{exact:true}).waitFor();
-  await page.locator("#sync-review").click();await page.locator("#sync-review-dialog").waitFor({state:"visible"});assert.equal(await page.locator("#sync-review-messages script").count(),0);await page.locator("#sync-review-close").click();
+  await page.waitForFunction(()=>document.querySelector("#sync-open").dataset.syncState==="paused");
+  await page.locator("#sync-review").click();await page.locator("#sync-review-dialog").waitFor({state:"visible"});assert.equal(await page.locator("#sync-review-messages script").count(),0);assert.equal(await page.locator("#sync-review-messages article p").textContent(),cloud.get(oldId).snapshot.messages[0].text);
+  const reviewClose=page.locator('#sync-review-dialog [data-farsify=sling-button] button');
+  await reviewClose.waitFor();
+  await page.setViewportSize({width:320,height:844});
+  assert.equal(await page.locator("#sync-review-dialog").evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+  await page.screenshot({path:".artifacts/sync-review-farsify-320.png",animations:"disabled"});
+  await reviewClose.click();
   await page.locator("#sync-copy").click();await page.keyboard.press("Escape");assert.equal(cloud.size,1);
   for(const width of [390,320]){await page.setViewportSize({width,height:844});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));}
   await page.screenshot({path:".artifacts/sync-conflict-mobile.png"});
   await page.emulateMedia({colorScheme:"dark"});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:".artifacts/sync-conflict-dark.png"});await page.emulateMedia({colorScheme:"light"});
   await page.locator("#sync-copy").click();await page.locator('#sync-copy-dialog button[value="apply"]').click();await page.getByText("نسخهٔ مستقلی از متن محلی در حساب ذخیره شد. نسخهٔ قبلی تغییری نکرد.",{exact:true}).waitFor();
   assert.equal(cloud.size,2);assert.equal(cloud.get(oldId).snapshot.messages[0].text,"<script>متن دستگاه دیگر</script>");
-  await page.locator("#sync-open").click();await page.locator("#sync-enabled").uncheck();await page.locator('#sync-dialog button[value="apply"]').click();await page.getByText("ذخیرهٔ خودکار: خاموش",{exact:true}).waitFor();assert.deepEqual(errors,[]);
+  await openAutosave();await page.locator("#sync-enabled").uncheck();await page.locator('#sync-dialog button[value="apply"]').click();await page.waitForFunction(()=>document.querySelector("#sync-open").dataset.syncState==="off");await page.locator(".sync-toast button").click();assert(await page.locator(".sync-toast").isHidden());assert.deepEqual(errors,[]);
   console.log("Optional sync browser passed: explicit consent, Escape, automatic text-only backup, conflict review/copy and 320px RTL");
 }finally{await browser.close();await app.close();}

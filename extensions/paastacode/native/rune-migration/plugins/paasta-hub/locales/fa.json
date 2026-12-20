@@ -1,0 +1,15 @@
+{
+  "paasta.hub.title": "منوی پاستاکد",
+  "paasta.hub.intro": "حساب، رسانه و تیم‌های کاری در پاستاکد",
+  "paasta.hub.close": "بستن",
+  "paasta.hub.back": "بازگشت به منوی پاستا",
+  "paasta.hub.cloud.title": "پاستاکلود",
+  "paasta.hub.cloud.desc": "حساب پاستا و دسترسی مدل‌ها از مسیر اشتراک.",
+  "paasta.hub.cloud.state": "اتصال حساب در این پیش‌نمایش فعال نیست؛ هیچ اعتباری مصرف نمی‌شود.",
+  "paasta.hub.studio.title": "استودیو رسانه",
+  "paasta.hub.studio.desc": "فضای کار تصویر، ویدیو و صدا.",
+  "paasta.hub.studio.state": "ساخت محتوا تا اتصال استودیو غیرفعال است.",
+  "paasta.hub.teams.title": "تیم",
+  "paasta.hub.teams.desc": "تیم‌های کاری و اعضای هر تیم.",
+  "paasta.hub.teams.state": "هنوز دادهٔ تیم‌ها به نسخهٔ بومی وصل نشده است."
+}
