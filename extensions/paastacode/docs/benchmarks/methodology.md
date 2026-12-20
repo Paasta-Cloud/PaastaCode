@@ -1,0 +1,5 @@
+# AURA evidence protocol
+
+Run the baseline and candidate on equal repository fixtures, same pinned engine, same transport/model settings, equal permissions and identical accepted outcomes. Measure per successful task, not per token. Separate recorded token usage, estimates at a fixed tariff version, and verified invoice charges. Keep cache state/temperature fixed or report both cold and warm lanes. Measure repeat sets with medians and tail latency, and stratify completion, correctness, stale evidence and duplicate operation rates.
+
+Current baseline: 6 targeted checks passed around 21 s wall-clock (concurrent synthetic suite, Windows). First candidate comparison: all 6 passed again alongside contract tests. Dedicated canary includes a loopback model, no real spending, and asserts duplicate prevention, native usage, durable relaunch, and no raw draft text in ledger. These are engineering and correctness checks, not proof of a performance or 20% spend improvement. Do not benchmark live spending without a bounded, separate agreed scope.

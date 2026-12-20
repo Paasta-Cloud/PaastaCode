@@ -1,0 +1,11 @@
+import {build} from "esbuild";
+import {readdir,readFile,writeFile,mkdir} from "node:fs/promises";
+import {spawnSync} from "node:child_process";
+const out="web/farsify-catalog",temp=".artifacts/farsify-catalog",vendor="web/vendor/farsify-catalog";
+await mkdir(out,{recursive:true});await mkdir(temp,{recursive:true});
+await build({entryPoints:{index:"web/farsify-catalog-entry.jsx"},outdir:out,chunkNames:"chunks/[name]-[hash]",bundle:true,splitting:true,format:"esm",minify:true,target:"es2022",define:{"process.env.NODE_ENV":'"production"'},loader:{".css":"empty"}});
+const tw=spawnSync(process.execPath,["node_modules/@tailwindcss/cli/dist/index.mjs","-i","scripts/farsify-catalog.css","-o",temp+"/utilities.css","--minify"],{stdio:"inherit"});
+if(tw.status!==0)throw tw.error??Error("Farsify catalog utilities build failed");
+const parts=[];
+for(const dir of (await readdir(vendor)).sort()) for(const file of (await readdir(vendor+"/"+dir)).filter(x=>x.endsWith(".css")).sort())parts.push(await readFile(vendor+"/"+dir+"/"+file,"utf8"));
+await writeFile(out+"/index.css",await readFile(temp+"/utilities.css","utf8")+"\n"+parts.join("\n"));

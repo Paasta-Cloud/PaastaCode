@@ -1,3 +1,4 @@
+import {diagnosticZip} from "./attachment-fixtures.mjs";
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {createServer} from "node:http";
@@ -20,10 +21,10 @@ test("local capability and provider configuration reject unsafe defaults",()=>{
 });
 test("real pinned OpenCode runs a tool only after approval and retains its session",{timeout:90000},async()=>{
   const workspace=await realpath(await mkdtemp(join(tmpdir(),"paastacode-engine-")));
-  let calls=0,toolsSeen=[],toolRequested=false,sessionId,target="hello.txt",attachmentSeen=false,sourceSeen=false,pdfSeen=false;
+  let calls=0,toolsSeen=[],toolRequested=false,sessionId,target="hello.txt",attachmentSeen=false,sourceSeen=false,pdfSeen=false,archivesSeen=false;
   const provider=createServer(async(req,res)=>{
     let raw="";for await(const chunk of req)raw+=chunk;
-    const input=JSON.parse(raw);calls++;toolsSeen=input.tools?.map(t=>t.function.name)||[];attachmentSeen||=raw.includes('image_url');sourceSeen||=raw.includes('attached-source-sentinel');pdfSeen||=raw.includes('application/pdf');
+    const input=JSON.parse(raw);calls++;toolsSeen=input.tools?.map(t=>t.function.name)||[];attachmentSeen||=raw.includes('image_url');sourceSeen||=raw.includes('attached-source-sentinel');pdfSeen||=raw.includes('application/pdf');archivesSeen||=Array.from({length:12},(_,i)=>raw.includes('engine-capture-'+i+'-ok')).every(Boolean);
     const toolResult=input.messages.slice(input.messages.findLastIndex(m=>m.role==="user")).some(m=>m.role==="tool");
     const delta=toolResult?{content:"فایل آزمایشی ساخته شد."}:{tool_calls:[{index:0,id:"call_smoke",type:"function",function:{name:"write",arguments:JSON.stringify({filePath:join(workspace,target),content:"PaastaCode smoke\n"})}}]};
     if(!toolResult)toolRequested=true;
@@ -42,7 +43,11 @@ test("real pinned OpenCode runs a tool only after approval and retains its sessi
     await runtime.start(providerConfig([{id:"synthetic",name:"Synthetic",input_modalities:["text","image","file"],input_toman_per_million:100,output_toman_per_million:300,supported_parameters:["tools"],context_length:32000,max_output_tokens:4096}],"synthetic", "http://127.0.0.1:"+provider.address().port));
     const session=await runtime.call("/session",{method:"POST",body:{title:"synthetic test"}});
     sessionId=session.id;
-    const attachments=attachmentParts([{name:"source.ts",data:Buffer.from("attached-source-sentinel").toString("base64")},{name:"screen.png",data:(await readFile(new URL("../desktop/icon.png",import.meta.url))).toString("base64")},{name:"guide.pdf",data:Buffer.from("%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [] /Count 0 >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n").toString("base64")}],{input_modalities:["image","file"]});
+    const attachments=attachmentParts([{name:"source.ts",data:Buffer.from("attached-source-sentinel").toString("base64")},{name:"screen.png",data:(await readFile(new URL("../web/icons/icon-512.png",import.meta.url))).toString("base64")},{name:"guide.pdf",data:Buffer.from("%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [] /Count 0 >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n").toString("base64")}],{input_modalities:["image","file"]});
+    attachments.push(...attachmentParts(Array.from({length:12},(_,i)=>({
+      name:"capture-"+i+".zip",
+      data:diagnosticZip([["capture.log","engine-capture-"+i+"-ok"]]).toString("base64")
+    })),{context_length:32000}));
     await runtime.call("/session/"+session.id+"/prompt_async",{method:"POST",body:{model:{providerID:"paasta",modelID:"synthetic"},parts:[{type:"text",text:"Create hello.txt"},...attachments]}});
     const permission=await wait(async()=> (await runtime.call("/permission")).find(p=>p.sessionID===session.id));
     assert.match(JSON.stringify(permission.metadata),/PaastaCode smoke/,"approval must include the proposed file content");
@@ -51,6 +56,7 @@ test("real pinned OpenCode runs a tool only after approval and retains its sessi
     await wait(async()=>{try{return(await readFile(join(workspace,"hello.txt"),"utf8"))==="PaastaCode smoke\n";}catch{return false;}});
     const messages=await wait(async()=>{const list=await runtime.call("/session/"+session.id+"/message");return list.some(m=>m.parts.some(p=>p.type==="text"&&p.text.includes("آزمایشی")))&&list;});
     assert(messages.length>=3);assert(toolRequested);assert(calls>=2);assert(attachmentSeen,"The real pinned engine must deliver the image to the provider");assert(sourceSeen,"The real pinned engine must deliver attached source text");assert(pdfSeen,"The real pinned engine must deliver the PDF to the provider");
+    assert(archivesSeen,"The engine must send excerpts from all twelve ZIPs to the fake provider.");
     const denied=await fetch(runtime.url+"/session");assert.equal(denied.status,401);
     assert.equal((await runtime.call("/session/"+session.id)).id,session.id);
     target="rejected.txt";

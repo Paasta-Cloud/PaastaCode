@@ -3,6 +3,7 @@ import {homedir} from "node:os";
 import {join,dirname} from "node:path";
 import {spawn} from "node:child_process";
 import {randomUUID} from "node:crypto";
+import {fetchModelCatalogue} from "./qa-recovery.mjs";
 
 export const stateHome=process.env.PAASTACODE_HOME||join(homedir(),".paastacode");
 export function consoleUrl(value=process.env.PAASTACODE_CONSOLE||"https://console.paasta.cloud") {
@@ -38,7 +39,50 @@ export async function readPrivate(path){
   try{return JSON.parse((await protect(await readFile(path),true)).toString());}
   catch(error){if(error.code==="ENOENT")return null;throw error;}
 }
+const subscriptionCataloguePath="/api/ai/v1/models";
+const subscriptionInputs=new Set(["text","image","file","audio","video"]);
+function subscriptionCatalogue(payload){
+  if(!Array.isArray(payload?.data)||payload.data.length>10000)return null;
+  const rows=new Map();
+  for(const candidate of payload.data){
+    const id=candidate?.id;
+    if(typeof id!=="string"||!id||id.length>255)continue;
+    const raw=candidate.input_modalities;
+    const seen=rows.has(id);
+    rows.set(id,seen||!Array.isArray(raw)||!raw.every(v=>typeof v==="string")?null:[...new Set(raw.filter(v=>subscriptionInputs.has(v)))]);
+  }
+  return rows;
+}
 export class PaastaAccount {
+  #subscriptionModels=null;
+  async refreshModelModalities(context,{force=false}={}){
+    // Use the very same key that CodeRuntime sends for Chat/Responses, not the
+    // console bearer or the public catalogue. An unknown route is not vision.
+    if(context?.coding?.mode!=="subscription"||!Array.isArray(context.models))return context;
+    const credentials=this.credentials, key=credentials?.aiKey, token=credentials?.token;
+    const tenant=context.account?.tenantId, owner=context.account?.id;
+    let catalogue=null;
+    if(key&&token&&tenant&&owner){
+      let cached=this.#subscriptionModels;
+      const same=cached&&cached.key===key&&cached.token===token&&cached.tenant===tenant&&cached.owner===owner;
+      if(!same||!cached.pending&&(force||cached.until<=Date.now())){
+        cached={key,token,tenant,owner,until:0,pending:true};
+        this.#subscriptionModels=cached;
+        const entry=cached;
+        entry.promise=(async()=>{
+          try{
+            return subscriptionCatalogue(await fetchModelCatalogue(this.origin+subscriptionCataloguePath,{key,current:()=>this.credentials?.aiKey===key&&this.credentials?.token===token&&this.#subscriptionModels===entry}));
+          }catch{return null;}
+        })().then(rows=>{entry.pending=false;entry.until=Date.now()+(rows?30000:3000);return rows;});
+      }
+      catalogue=await cached.promise;
+      if(this.credentials?.aiKey!==key||this.credentials?.token!==token||this.#subscriptionModels!==cached)catalogue=null;
+    }
+    return {...context,subscriptionModalitiesStatus:catalogue===null?"unavailable":"verified",models:context.models.map(model=>{
+      const exact=catalogue?.get(model.id);
+      return {...model,input_modalities:exact||["text"],input_modalities_source:exact?"paasta-subscription":"unverified-subscription"};
+    })};
+  }
   constructor(origin=consoleUrl(),home=stateHome,{deployment=false,owner}={}){
     const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
     if(owner!==undefined&&(!owner||!uuid.test(owner.id)||!uuid.test(owner.tenantId)))throw new Error("صاحب فضای کار ابری معتبر نیست.");
@@ -56,9 +100,21 @@ export class PaastaAccount {
     this.credentials=credentials;return this;
   }
   async request(path,{method="GET",body,token=this.credentials?.token}={}){
+    const credentials=this.credentials;
+    const temporary=new Set([502,503,504]);
     let response;
-    try{response=await fetch(this.origin+path,{method,headers:{...(token?{Authorization:"Bearer "+token}:{}),...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(20000),redirect:"error"});}
-    catch{throw new Error("اتصال به پاستا برقرار نشد. اینترنت و آدرس سرور را بررسی کنید و دوباره تلاش کنید.");}
+    for(let attempt=0;;attempt++){
+      try{response=await fetch(this.origin+path,{method,headers:{...(token?{Authorization:"Bearer "+token}:{}),...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(20000),redirect:"error"});}
+      catch{throw new Error("اتصال به پاستا برقرار نشد. اینترنت و آدرس سرور را بررسی کنید و دوباره تلاش کنید.");}
+      if(!temporary.has(response.status))break;
+      const error=Object.assign(new Error("سرویس پاستا موقتاً در دسترس نیست ("+response.status+"). کمی بعد دوباره امتحان کنید؛ نیازی به خروج از حساب نیست."),{status:response.status});
+      const hint=response.headers.get("Retry-After");
+      const delay=hint===null?500:/^\d+$/.test(hint)?Number(hint)*1000:Date.parse(hint)-Date.now();
+      await response.body?.cancel().catch(()=>{});
+      if(method!=="GET"||attempt!==0||delay>2000||credentials!==this.credentials)throw error;
+      await new Promise(resolve=>setTimeout(resolve,Number.isFinite(delay)?Math.max(250,delay):500));
+      if(credentials!==this.credentials)throw error;
+    }
     const data=await response.json().catch(()=>null);
     if(!response.ok){
       const missing=response.status===404&&path.startsWith("/api/paastacode/");
@@ -93,8 +149,8 @@ export class PaastaAccount {
     await writePrivate(this.path,this.credentials);this.device=null;
     return {pending:false};
   }
-  async connect(dailyLimitToman){
-    const result=await this.request("/api/paastacode/connection",{method:"POST",body:{dailyLimitToman}});
+  async connect(){
+    const result=await this.request("/api/paastacode/connection",{method:"POST",body:{}});
     this.credentials={...this.credentials,aiKey:result.key,dailyLimitToman:result.dailyLimitToman};
     await writePrivate(this.path,this.credentials);
     return {dailyLimitToman:result.dailyLimitToman};
@@ -104,7 +160,13 @@ export class PaastaAccount {
     if(!response.ok)throw new Error('وضعیت بودجهٔ تسک دریافت نشد.');
     return response.json();
   }
-  async context(){return this.request("/api/paastacode/connection");}
+  async context(){
+    const token=this.credentials?.token,key=this.credentials?.aiKey;
+    const context=await this.request("/api/paastacode/connection");
+    if(this.credentials?.token!==token||this.credentials?.aiKey!==key)
+      throw Object.assign(new Error("حساب پاستا تغییر کرده است؛ دوباره تلاش کنید."),{status:409,accountChanged:true});
+    return this.refreshModelModalities(context);
+  }
   async identity(){return this.request("/api/paastacode/identity");}
   async logout(){
     this.device=null;

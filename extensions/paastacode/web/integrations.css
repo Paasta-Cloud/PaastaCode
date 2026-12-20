@@ -4,3 +4,148 @@
 
 .integration-icon{width:18px;height:18px;flex:none;vertical-align:middle;pointer-events:none;margin-inline-end:7px}.integrations-dialog button{display:inline-flex;align-items:center;justify-content:center;min-height:36px}.integration-catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.integration-preset{padding:16px;border:1px solid var(--vscode-widget-border,var(--line));border-radius:10px;background:var(--vscode-editor-background,var(--soft));display:flex;flex-direction:column}.integration-preset-heading{display:flex;align-items:center;gap:4px}.integration-preset-heading>.integration-icon{width:22px;height:22px;color:var(--vscode-textLink-foreground,var(--blue))}.integration-preset h4{margin:0;font-size:14px}.integration-preset p{margin:10px 0 0}.integration-preset-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:16px;margin-top:auto;font-size:12px}.integrations-dialog label.integration-check{display:flex;align-items:center;gap:8px}.integrations-dialog input[type=checkbox]{width:18px;height:18px;margin:0}.integrations-dialog button[data-installed=true]{cursor:default}.integration-preset-actions a:focus-visible{outline:2px solid var(--vscode-focusBorder,var(--blue));outline-offset:3px}
 @media(max-width:560px){.integration-catalog{grid-template-columns:minmax(0,1fr)}.integrations-dialog button,.integrations-dialog summary{min-height:44px}.integrations-tabs button{flex:1 1 calc(50% - 4px);justify-content:flex-start}.integration-preset{padding:12px}}
+
+.integrations-dialog[data-integrations-page] .integrations-message:empty{display:none}
+.integrations-dialog[data-integrations-page] .integration-intro{margin:0 0 10px;color:var(--muted)}
+.integrations-dialog[data-integrations-page] .integration-catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:0 18px}
+.integrations-dialog[data-integrations-page] .integration-preset{border:0;border-block-end:1px solid var(--line);border-radius:0;box-shadow:none;background:transparent;padding:12px 0;gap:5px}
+.integrations-dialog[data-integrations-page] .integration-preset .integration-preset-heading{gap:3px}
+.integrations-dialog[data-integrations-page] .integration-preset :is(h4,p,details){margin:0}
+.integrations-dialog[data-integrations-page] .integration-preset-actions{padding-top:2px;justify-content:flex-start;gap:9px}
+.integrations-dialog[data-integrations-page] .integration-preset details{border:0;padding:0;font-size:.76rem;color:var(--muted)}
+.integrations-dialog[data-integrations-page] .integration-preset summary{min-height:0}
+.integrations-dialog[data-integrations-page] .dialog-heading [data-close]::before{content:none}
+.integrations-dialog[data-integrations-page] [data-close]>.integration-icon{width:15px;height:15px;margin-inline-end:5px}
+.integrations-dialog[data-integrations-page] .vf-select{width:100%}
+.integrations-dialog[data-integrations-page] .vf-select select{padding-inline-end:34px}
+.integrations-dialog[data-integrations-page] .integration-row p{overflow-wrap:anywhere}
+.integrations-dialog[data-integrations-page] .integrations-tabs>button{flex:1 1 0;min-width:0;justify-content:center;white-space:nowrap}
+.integrations-dialog[data-integrations-page] .integrations-tabs .integration-icon{width:15px;height:15px;margin-inline-end:4px}
+@media(max-width:380px){.integrations-dialog[data-integrations-page] .integrations-tabs>button{padding-inline:3px}.integrations-dialog[data-integrations-page] .integration-preset-actions button{min-height:36px}}
+
+.integrations-dialog[data-integrations-page] .integration-discover>summary{font-size:.87rem;font-weight:600}
+.integrations-dialog[data-integrations-page] .integration-discover .integration-catalog{margin-block:5px 0}
+.integrations-dialog[data-integrations-page] .integrations-heading h3{margin-block:10px}
+
+.integrations-dialog[data-integrations-page] .integrations-tabs button[aria-pressed=false]:not(:hover){background:transparent;color:var(--muted)}
+.integrations-dialog[data-integrations-page] .integrations-tabs button[aria-pressed=true]{background:var(--hover);font-weight:650;border-color:color-mix(in srgb,var(--line) 75%,var(--muted))}
+
+.integrations-dialog[data-integrations-page] .integration-create>summary{
+ display:inline-flex;align-items:center;gap:4px;list-style:none;padding:6px 10px;min-height:36px;border:1px solid var(--line);border-radius:8px;
+ background:var(--soft);font-size:.84rem;font-weight:650
+}
+.integration-create>summary::-webkit-details-marker{display:none}
+.integrations-dialog[data-integrations-page] .integration-create>summary:hover{background:var(--hover);box-shadow:none}
+.integrations-dialog[data-integrations-page] .integration-create[open]>summary .integration-icon{transform:rotate(45deg)}
+.integrations-dialog[data-integrations-page] .skill-create{border-block-start:0;margin-block:8px;padding:0}
+.integrations-dialog[data-integrations-page] .skill-create-help{color:var(--muted);margin:7px 0}
+.integrations-dialog[data-integrations-page] .skill-import-actions{justify-content:flex-start;gap:8px;flex-wrap:wrap}
+.integrations-dialog[data-integrations-page=mcp] [data-mcp-catalog]{grid-template-columns:1fr}
+.integrations-dialog[data-integrations-page] .mcp-preset{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:8px;align-items:center}
+.mcp-preset-identity{min-width:0}
+.mcp-preset-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.75rem}
+.mcp-preset-status{color:var(--muted);white-space:nowrap}
+.mcp-preset-status[data-status=connected]{color:var(--success)}
+.mcp-preset-actions button{min-height:34px}
+@media(max-width:580px){.integrations-dialog[data-integrations-page] .mcp-preset{grid-template-columns:1fr}.mcp-preset-actions{gap:6px}}
+
+.integrations-dialog[data-integrations-page=tools] [data-skill-catalog]{display:grid;grid-template-columns:1fr;gap:12px}
+.integrations-dialog[data-integrations-page] .skill-library-group{min-width:0}
+.integrations-dialog[data-integrations-page] .skill-library-group>h4{margin:5px 0;padding:4px 8px;color:var(--muted);font-size:.76rem;border-block-end:1px solid var(--line)}
+.integrations-dialog[data-integrations-page] .skill-library-item{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:5px 10px;align-items:center;padding:9px 5px}
+.skill-library-item .integration-preset-heading{display:flex;align-items:center}
+.skill-library-item .integration-preset-heading .integration-icon{width:17px;height:17px;flex:none;margin-inline-end:4px}
+.skill-library-item .skill-library-identity{min-width:0}
+.skill-library-item .skill-library-identity p{font-size:.76rem;color:var(--muted)}
+.skill-library-item .skill-library-actions{display:flex;justify-content:flex-end}
+.skill-library-item .skill-library-actions button{min-height:34px;gap:4px;white-space:nowrap}
+.skill-library-item .skill-library-actions .integration-icon{width:14px;height:14px;margin:0}
+.integrations-dialog[data-integrations-page] .skill-library-item>details{grid-column:1/-1}
+.integrations-dialog[data-integrations-page] .skill-library-item>details[open]{background:var(--soft);border-radius:7px;padding:4px 8px}
+@media(max-width:480px){.integrations-dialog[data-integrations-page] .skill-library-item{grid-template-columns:minmax(0,1fr);padding:8px 3px}.skill-library-item .skill-library-actions{justify-content:flex-start}}
+
+.integrations-dialog[data-integrations-page] .mcp-catalog-search{display:grid;align-items:center;grid-template-columns:16px minmax(0,1fr);gap:8px;margin:6px 0;padding-inline:8px;border:1px solid var(--line);border-radius:8px}
+.mcp-catalog-search .integration-icon{width:16px;height:16px;margin:0;color:var(--muted)}
+.integrations-dialog[data-integrations-page] .mcp-catalog-search input{border:0;background:transparent;box-shadow:none;margin:0;padding:7px 0}
+.integrations-dialog[data-integrations-page] .mcp-preset-guide{grid-column:1/-1}
+.integrations-dialog[data-integrations-page] .mcp-preset-guide[open]{background:var(--soft);border-radius:7px;padding:4px 8px}
+
+.integrations-dialog .mcp-guided-setup{border:1px solid var(--line);border-radius:8px;background:var(--soft);padding:10px;margin-block:8px}
+.mcp-guided-setup h4{margin:0}
+
+.integration-brand{display:block;width:24px;height:24px;flex:none;object-fit:contain;margin-inline-end:6px;border-radius:4px}
+.integration-brand[data-brand=github]{background:#fff;padding:3px}
+
+/* MCP catalogue disclosures should read like inline headings, not gray bars. */
+#mcp-page :is(.mcp-discover,.mcp-preset-guide)>summary{
+ display:flex;align-items:center;gap:5px;width:fit-content;max-width:100%;
+ line-height:1.55;min-height:32px;padding:3px 4px;list-style:none;background:transparent;
+ border:0;border-radius:4px;box-shadow:none;color:var(--ink)
+}
+#mcp-page :is(.mcp-discover,.mcp-preset-guide)>summary::-webkit-details-marker{display:none}
+#mcp-page :is(.mcp-discover,.mcp-preset-guide)>summary:is(:hover,:active){background:transparent;box-shadow:none;color:var(--blue)}
+#mcp-page :is(.mcp-discover,.mcp-preset-guide)>summary .integration-icon{
+ width:13px;height:13px;margin:0;color:var(--muted);rotate:180deg;transition:rotate .15s ease
+}
+#mcp-page :is(.mcp-discover,.mcp-preset-guide)[open]>summary .integration-icon{rotate:90deg}
+#mcp-page .mcp-preset-guide[open]{background:transparent;border-radius:0;padding:0 6px}
+#mcp-page .mcp-guide-steps{margin:2px 0 7px;padding-inline-start:18px;border-inline-start:1px solid var(--line);font-size:.77rem;line-height:1.75;color:var(--muted)}
+#mcp-page .mcp-guide-steps li+li{margin-block-start:5px}
+#mcp-page .mcp-guide-steps bdi{direction:ltr;unicode-bidi:isolate}
+#mcp-page .mcp-preset-guide>a{display:inline-block;font-size:.75rem;padding-inline-start:7px}
+#mcp-page .mcp-catalog-search{
+ box-sizing:border-box;width:min(100%,360px);min-height:35px;grid-template-columns:16px minmax(0,1fr);
+ margin-block:7px 10px;margin-inline:0 auto;border-radius:7px
+}
+#mcp-page .mcp-catalog-search:focus-within{border-color:var(--blue)}
+#mcp-page .mcp-catalog-search input{font-size:.83rem;min-height:32px;width:100%;text-align:start;outline:0}
+#mcp-page .mcp-catalog-search input:placeholder-shown{direction:rtl;text-align:right}
+@media(prefers-reduced-motion:reduce){#mcp-page :is(.mcp-discover,.mcp-preset-guide)>summary .integration-icon{transition:none}}
+
+#mcp-page [data-mcp-form] :is(.mcp-fill-actions,.mcp-editor-actions){display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-block:12px}
+#mcp-page [data-mcp-form] .mcp-fill-actions>span{font-size:.75rem;flex-basis:100%}
+#mcp-page [data-mcp-form] .mcp-fill-actions button{display:inline-flex;align-items:center;gap:6px;min-height:36px}
+#mcp-page [data-mcp-form] .mcp-fill-actions .integration-icon{inline-size:14px;block-size:14px;margin:0}
+#mcp-page [data-mcp-form] .mcp-editor-actions{border-block-start:1px solid var(--line);padding-block-start:10px}
+#mcp-page [data-mcp-form] details>summary{display:flex;align-items:center;gap:5px;list-style:none;width:fit-content;background:transparent;box-shadow:none;padding-inline:4px}
+#mcp-page [data-mcp-form] details>summary::-webkit-details-marker{display:none}
+#mcp-page [data-mcp-form] details>summary .integration-icon{width:13px;height:13px;margin:0;rotate:180deg}
+#mcp-page [data-mcp-form] details[open]>summary .integration-icon{rotate:90deg}
+
+/* Compact, flat disclosure exclusive to the ready skill library. */
+.integrations-dialog[data-integrations-page] .skill-library-item{padding:10px 6px;gap:4px 12px}
+.integrations-dialog[data-integrations-page] .skill-library-item>details.skill-library-details,
+.integrations-dialog[data-integrations-page] .skill-library-item>details.skill-library-details[open]{
+  margin:0;padding:0;border:0;border-radius:0;background:transparent
+}
+.skill-library-details>summary{
+  display:inline-flex;align-items:center;gap:6px;min-height:34px;
+  padding:0 6px;border:0;border-radius:6px;background:none;color:var(--muted);
+  font-size:.8125rem;line-height:1.55;list-style:none;cursor:pointer
+}
+.skill-library-details>summary::-webkit-details-marker{display:none}
+.skill-library-details>summary:hover{color:var(--ink);background:var(--hover)}
+.skill-library-details>summary .integration-icon{inline-size:14px;block-size:14px;margin:0;transform:rotate(180deg)}
+.skill-library-details[open]>summary .integration-icon{transform:rotate(90deg)}
+.skill-library-info{margin:2px 6px 6px;padding:8px 10px;border-inline-start:2px solid var(--line);display:grid;justify-items:start;gap:8px}
+.skill-library-info p{margin:0;line-height:1.7;overflow-wrap:anywhere}
+.skill-library-facts{margin:0;display:flex;flex-wrap:wrap;gap:6px 17px;font-size:.8125rem}
+.skill-library-facts>div{display:flex;align-items:baseline;gap:6px}
+.skill-library-facts dt{color:var(--muted)}
+.skill-library-facts dd{margin:0;color:var(--ink)}
+.skill-library-info a{display:inline-flex;align-items:center;gap:6px;color:var(--blue);min-height:32px}
+.skill-library-info a .integration-icon{width:15px;height:15px;margin:0}
+
+.integrations-dialog [data-panel=mcp] [data-servers]>.integration-row:last-child{border-block-end:0}
+.integrations-dialog [data-panel=mcp] .integration-icon-control{
+  inline-size:36px;block-size:36px;padding:0;display:inline-grid;place-items:center;
+  border-color:transparent;border-radius:8px;flex:none
+}
+.integrations-dialog [data-panel=mcp] .integration-icon-control svg{inline-size:17px;block-size:17px;margin:0}
+.integrations-dialog [data-panel=mcp] .integration-icon-control[data-integration-action=remove]:is(:focus-visible,:hover){color:var(--danger)}
+@media(pointer:coarse){.integrations-dialog [data-panel=mcp] .integration-icon-control{inline-size:44px;block-size:44px}}
+.integrations-dialog [data-scoped-directory]{min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere}
+.integrations-dialog [data-scoped-directory] .integration-catalog{grid-template-columns:minmax(0,1fr)}
+.integrations-dialog [data-scoped-directory] .mcp-preset-status{white-space:normal}
+.integrations-dialog [data-scoped-directory] .integration-preset{min-inline-size:0}
+.integrations-dialog [data-scoped-directory] .integrations-heading{flex-wrap:wrap}

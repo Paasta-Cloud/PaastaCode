@@ -1,0 +1,277 @@
+//! Paasta branded desktop window's private launcher panel adapter.
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, Instant};
+
+use opencode_kernel::Slot;
+use rune::{Tx, Waker};
+use crate::App;
+use crate::paasta_panel_stdio::{Action, NativePanel};
+use crate::view::{regions, sidebar};
+
+static CLAIMED: AtomicBool = AtomicBool::new(false);
+pub(crate) static PANEL: Slot<Option<State>> = Slot::new();
+
+pub(crate) struct State {
+    pipe: NativePanel,
+    activated: bool,
+    controller: bool,
+    phase: u8,
+    poll_at: Option<Instant>,
+    reply_by: Option<Instant>,
+    login_by: Option<Instant>,
+    offer_until: Option<Instant>,
+    enable_attempted: bool,
+    enable_ack_awaited: bool,
+}
+
+// No IPC in ordinary Rune, secondary windows, or older launchers.
+pub(crate) fn setup(s: &mut App, wake: Waker) {
+    if !crate::paasta_brand::enabled() || !crate::flag("--paasta-native-panel-ipc")
+        || CLAIMED.swap(true, Ordering::AcqRel) { return; }
+    if let Some(pipe) = crate::paasta_panel_stdio::start(wake) {
+        *s.kernel.slots.get_mut(&PANEL) = Some(State {
+            pipe, activated: false, controller: false, phase: 0,
+            poll_at: None, reply_by: None, login_by: None, offer_until: None,
+            enable_attempted:false, enable_ack_awaited:false,
+        });
+    }
+}
+pub(crate) fn phase(s: &App) -> u8 {
+    s.kernel.slots.try_get(&PANEL).and_then(Option::as_ref).map_or(0, |p| p.phase)
+}
+
+fn send(p: &mut State, action: Action, now: Instant) -> bool {
+    if p.reply_by.is_some() || !p.pipe.enqueue(action) { return false; }
+    p.reply_by = Some(now + Duration::from_secs(30));
+    true
+}
+
+
+
+// A positive, sequence-bound broker reply permits a single read-only quota refresh. It
+// does not depend on profile/wallet fields or imply model dispatch is enabled.
+const SUBSCRIPTION_CONNECTED: u8 = 9;
+fn configured_usage_once(p: &mut State, now: Instant) {
+    p.phase = SUBSCRIPTION_CONNECTED;
+    send(p, Action::RefreshUsage, now);
+}
+
+const OFFER_MAX_MS: u64 = 45_000;
+fn fresh_offer_duration(expires_ms: Option<u64>, now_ms: u64) -> Option<Duration> {
+    let remaining = expires_ms?.checked_sub(now_ms)?;
+    (1..=OFFER_MAX_MS).contains(&remaining).then_some(Duration::from_millis(remaining))
+}
+fn deadline_from_proof(expires_ms: Option<u64>, now: Instant) -> Option<Instant> {
+    let elapsed = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok()?;
+    let now_ms = u64::try_from(elapsed.as_millis()).ok()?;
+    now.checked_add(fresh_offer_duration(expires_ms,now_ms)?)
+}
+fn activation_button_allowed(phase: u8, attempted: bool, until: Option<Instant>, now: Instant) -> bool {
+    phase == 4 && !attempted && until.is_some_and(|expiry| expiry > now)
+}
+
+pub(crate) fn controls(s: &App) -> u8 {
+    s.kernel.slots.try_get(&PANEL).and_then(Option::as_ref).map_or(0, |p| {
+        if !p.pipe.ready() || p.reply_by.is_some() || p.login_by.is_some() || p.enable_ack_awaited { return 0; }
+        let refresh = matches!(p.phase, 2 | 4 | 5 | 7 | 8 | SUBSCRIPTION_CONNECTED) as u8;
+        let enable = activation_button_allowed(p.phase,p.enable_attempted,p.offer_until,Instant::now()) as u8;
+        refresh | (enable << 1)
+    })
+}
+pub(crate) fn refresh_snapshot(s: &mut App, tx: &mut Tx) {
+    if !matches!(regions::paasta_page(s), regions::PaastaPage::Usage | regions::PaastaPage::Cloud) || controls(s) & 1 == 0 { return; }
+    if let Some(p) = s.kernel.slots.try_get_mut(&PANEL).and_then(Option::as_mut) {
+        p.offer_until = None;
+        if send(p, Action::ActivationStatus, Instant::now()) {
+            tx.instant(); tx.wake_after(Duration::from_secs(30));
+        }
+    }
+}
+pub(crate) fn enable_existing_subscription(s: &mut App, tx: &mut Tx) {
+    if !matches!(regions::paasta_page(s), regions::PaastaPage::Usage | regions::PaastaPage::Cloud) || controls(s) & 2 == 0 { return; }
+    if let Some(p) = s.kernel.slots.try_get_mut(&PANEL).and_then(Option::as_mut) {
+        let now = Instant::now();
+        if !activation_button_allowed(p.phase,p.enable_attempted,p.offer_until,now) { return; }
+        p.offer_until = None;
+        if send(p, Action::EnableSubscription, now) {
+            p.enable_attempted = true;
+            p.enable_ack_awaited = true;
+            p.phase = 6;
+            tx.instant(); tx.wake_after(Duration::from_secs(30));
+        }
+    }
+}
+fn control(s: &mut App, _: regions::PaastaUsageAction, tx: &mut Tx) {
+    let Some(p) = s.kernel.slots.try_get_mut(&PANEL).and_then(Option::as_mut) else { return };
+    let now = Instant::now();
+    if p.controller && p.login_by.is_none() && send(p, Action::StartAuthentication, now) {
+        p.offer_until = None;
+        p.phase = 1;
+        p.login_by = Some(now + Duration::from_secs(10 * 60));
+        p.controller = false;
+        regions::set_paasta_usage_controller(s, None);
+        tx.instant();
+        tx.wake_after(Duration::from_secs(30));
+    }
+}
+
+pub(crate) fn poll(s: &mut App, tx: &mut Tx) -> bool {
+    let mut changed = crate::paasta_teams::poll(s, tx);
+    let Some(p) = s.kernel.slots.try_get_mut(&PANEL).and_then(Option::as_mut) else { return changed };
+    let now = Instant::now();
+    let mut footer = None;
+    let mut credit = None;
+    let mut dead = false;
+    if !p.activated && p.pipe.ready() {
+        p.activated = true;
+        changed = true;
+        // A pre-existing verified account may already be available; never write or spend.
+        send(p, Action::RefreshAccount, now);
+    }
+    while let Ok(reply) = p.pipe.replies.try_recv() {
+        p.reply_by = None;
+        changed = true;
+        match reply.action {
+            Action::RefreshAccount if reply.status == "account-ready" => {
+                let snapshot = reply.account.as_ref().and_then(|a|
+                    sidebar::PaastaSidebarAccount::from_verified_display(&a.name, a.balance_toman));
+                if snapshot.is_some() && !matches!(p.phase, 4 | 6 | 7 | 8 | SUBSCRIPTION_CONNECTED) { p.phase = 2; }
+                if snapshot.is_some() && matches!(p.phase, 2 | 4 | 5 | SUBSCRIPTION_CONNECTED) { send(p, Action::RefreshUsage, now); }
+                footer = Some(snapshot);
+            }
+            Action::RefreshAccount => {
+                p.offer_until = None;
+                if matches!(reply.status.as_str(), "account-changed" | "account-not-ready" | "account-unavailable" | "closed") {
+                    footer = Some(None);
+                    p.phase = 3;
+                }
+            }
+            Action::RefreshUsage => {
+                credit = Some(reply.usage.as_ref().map(|view| sidebar::PaastaSidebarCredit {
+                    burst_seconds: view.five_hour.then_some(18_000),
+                    burst: view.burst.map(|(remaining,total)| sidebar::PaastaCreditWindow { remaining,total }),
+                    week: view.week.map(|(remaining,total)| sidebar::PaastaCreditWindow { remaining,total }),
+                }));
+            }
+            Action::StartAuthentication | Action::Poll if reply.status == "waiting" => {
+                let delay = reply.poll_after_ms.map(Duration::from_millis);
+                p.poll_at = delay
+                    .filter(|_| p.login_by.is_some_and(|deadline| deadline > now))
+                    .map(|delay| now + delay);
+                if p.poll_at.is_none() { p.phase = 3; p.login_by = None; }
+            }
+            Action::StartAuthentication | Action::Poll
+                if matches!(reply.status.as_str(), "signed-in" | "subscription-configured" | "subscription-enable-required") => {
+                p.poll_at = None;
+                p.login_by = None;
+                p.offer_until = deadline_from_proof(reply.activation_offer_expires_ms,now);
+                p.phase = match reply.status.as_str() {
+                    "subscription-enable-required" => 4,
+                    "subscription-configured" => SUBSCRIPTION_CONNECTED,
+                    _ => 5,
+                };
+                send(p, Action::RefreshAccount, now);
+            }
+            Action::StartAuthentication | Action::Poll => {
+                p.poll_at = None;
+                p.login_by = None;
+                p.phase = 3;
+                if reply.status == "account-changed" { footer = Some(None); }
+            }
+            Action::ActivationStatus => {
+                p.offer_until = None;
+                match reply.status.as_str() {
+                    "subscription-enable-required" if !p.enable_attempted => {
+                        p.offer_until = deadline_from_proof(reply.activation_offer_expires_ms,now);
+                        p.phase = 4;
+                    }
+                    "subscription-configured" => { configured_usage_once(p, now); }
+                    "account-changed" | "account-not-ready" | "closed" => { footer = Some(None); p.phase = 3; }
+                    "subscription-required" if !p.enable_attempted => { p.phase = 4; }
+                    _ if p.enable_attempted => { p.phase = 7; }
+                    _ => { p.phase = 8; }
+                }
+            }
+            Action::EnableSubscription => {
+                p.offer_until = None;
+                let handed_off = p.enable_attempted && p.enable_ack_awaited;
+                p.enable_ack_awaited = false;
+                match reply.status.as_str() {
+                    "subscription-configured" if handed_off => { configured_usage_once(p, now); }
+                    "account-changed" | "closed" => { footer = Some(None); p.phase = 3; }
+                    "subscription-enable-failed" => { p.phase = 8; }
+                    // Unknown acceptance is never a reason to submit again or read quota.
+                    _ => { p.phase = 7; }
+                }
+            }
+            Action::Cancel => {}
+        }
+    }
+    if p.offer_until.is_some_and(|end| end <= now) {
+        p.offer_until = None;
+        changed = true;
+    }
+    // A slow activation does not imply failure. Leave the authenticated display intact, and
+    // keep the pipe occupied until the existing response resolves or the launcher closes.
+    if p.pipe.ready() && p.enable_ack_awaited && p.reply_by.is_some_and(|deadline| deadline <= now) {
+        p.reply_by = None;
+        p.phase = 7;
+        changed = true;
+    }
+    if p.activated && !p.pipe.ready() || p.reply_by.is_some_and(|deadline| deadline <= now) {
+        // Discard the controller and stale display. No retries, fallback, or replay.
+        p.poll_at = None;
+        p.login_by = None;
+        p.phase = 3;
+        footer = Some(None);
+        dead = true;
+        changed = true;
+    } else if p.login_by.is_some_and(|deadline| deadline <= now) {
+        p.poll_at = None;
+        p.login_by = None;
+        p.phase = 3;
+        changed = true;
+    } else if p.poll_at.is_some_and(|due| due <= now) {
+        p.poll_at = None;
+        if !send(p, Action::Poll, now) {
+            p.login_by = None;
+            p.phase = 3;
+            changed = true;
+        }
+    }
+    let ready = !dead && p.pipe.ready() && p.reply_by.is_none() && p.login_by.is_none()
+        && !p.enable_ack_awaited && matches!(p.phase, 0 | 3);
+    let bind = (ready != p.controller).then_some(ready);
+    p.controller = ready;
+    for at in [p.reply_by, p.poll_at, p.login_by, p.offer_until].into_iter().flatten() {
+        if !dead { tx.wake_after(at.saturating_duration_since(now)); }
+    }
+    if let Some(ready) = bind {
+        regions::set_paasta_usage_controller(s, if ready { Some(control) } else { None });
+        changed = true;
+    }
+    if let Some(snapshot) = footer {
+        let ready = snapshot.is_some();
+        sidebar::set_paasta_sidebar_account_snapshot(s, snapshot);
+        let access = if ready { regions::PaastaCloudAccess::Ready } else { regions::PaastaCloudAccess::AccountRequired };
+        let prev = s.kernel.slots.try_get(&regions::PAASTA_CLOUD_SNAPSHOT).copied().unwrap_or_default();
+        regions::set_paasta_cloud_snapshot(s, regions::PaastaCloudSnapshot {
+            access,
+            project_count: if ready { Some(0) } else { None },
+            deployment_count: if ready { Some(0) } else { None },
+            tab: prev.tab,
+        });
+        changed = true;
+    }
+    if let Some(view) = credit {
+        sidebar::set_paasta_sidebar_credit(s, view);
+        changed = true;
+    }
+    if dead { *s.kernel.slots.get_mut(&PANEL) = None; }
+    static LAST_CLOUD_VER: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let cloud_ver = crate::paasta_cloud_cli::version();
+    if cloud_ver != LAST_CLOUD_VER.swap(cloud_ver, std::sync::atomic::Ordering::AcqRel) {
+        changed = true;
+    }
+    changed
+}

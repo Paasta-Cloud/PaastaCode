@@ -1,0 +1,8 @@
+.pa-binary .pa-context-body{min-width:0;gap:12px}
+.pa-binary .pa-context-body>button{justify-self:start}
+.pa-binary-output{display:grid;min-width:0;gap:12px}
+.pa-binary-output:empty,.pa-binary .pa-context-helper:empty{display:none}
+.pa-binary-filename{font-size:.87rem;font-weight:600;overflow-wrap:anywhere}
+.pa-binary .aura-kv,.pa-binary-hash{border:1px solid var(--line);border-radius:11px;padding:10px;font-size:.81rem}
+.pa-binary-hash{display:grid;gap:6px;min-width:0}
+.pa-binary-hash code{display:block;direction:ltr;text-align:left;overflow-wrap:anywhere;user-select:all;min-width:0}

@@ -1,0 +1,240 @@
+--- a/apps/desktop/src/plugin_host/runtime/boot.rs
++++ b/apps/desktop/src/plugin_host/runtime/boot.rs
+@@ -56,6 +56,12 @@
+     }
+ }
+ 
++/// Paasta account sign-in is separate from OpenCode's upstream remote-device tunnel.
++fn paasta_account_product() -> bool {
++    option_env!("OPENCODE_RUNE_WINDOW_TITLE").is_some_and(|title| title.starts_with("PaastaCode"))
++        || (cfg!(feature = "paasta-native-brand") && crate::flag("--paasta-brand"))
++}
++
+ /// Discovers and starts the plugins once the window's waker exists (`--no-plugins` skips it).
+ pub fn setup(app: &mut App, waker: Waker) {
+     let host = &mut app.plugins;
+@@ -83,7 +89,9 @@
+     servers::read_own_version(app);
+     // The built-ins this launch's first screen shows start now, the rest after its first frame
+     // (`first_screen`); a headless run (no first-frame hook) starts them all.
+-    let builtins = sources::builtins();
++    let builtins: Vec<_> = sources::builtins().into_iter()
++        .filter(|plugin| plugin.manifest.id != "pairing" || !paasta_account_product())
++        .collect();
+     app.plugins.dormant.ensure_read();
+     let first = (!crate::headless()).then(|| first_screen::plan(app, &builtins));
+     let (now, later): (Vec<_>, Vec<_>) = builtins
+@@ -690,6 +698,9 @@
+ ) {
+     let builtins: Vec<&str> = sources::builtin_ids().collect();
+     let id = found.manifest.id.clone();
++    if id == "pairing" && paasta_account_product() {
++        return;
++    }
+     let shadows = matches!(found.tier, Tier::User | Tier::Package) && builtins.contains(&id.as_str());
+     let existing = app.plugins.find(&id);
+     let replaces = existing.filter(|&i| app.plugins.list[i].tier > found.tier);
+--- a/apps/desktop/src/workspace/servers/connect_screen/view.rs
++++ b/apps/desktop/src/workspace/servers/connect_screen/view.rs
+@@ -26,7 +26,13 @@
+     match e {
+         ScanError::Camera => t!("server.connect.camera.error"),
+         ScanError::Invalid => t!("server.connect.scan.invalid"),
+-        ScanError::Decode { stale: true } => "A new version is available. Reload the page to scan a QR code.",
++        ScanError::Decode { stale: true } => {
++            if opencode_i18n::locale().id() == "fa" {
++                "نسخهٔ تازه‌ای در دسترس است. برای اسکن دوبارهٔ کد QR، صفحه را تازه‌سازی کنید."
++            } else {
++                "A new version is available. Reload the page to scan a QR code."
++            }
++        },
+         ScanError::Decode { stale: false } => t!("server.connect.scan.failed"),
+     }
+ }
+--- a/crates/opencode-i18n/locales/fill/fa.json
++++ b/crates/opencode-i18n/locales/fill/fa.json
+@@ -299,8 +299,8 @@
+   "navigation.view.sessions": "جلسه‌ها",
+   "navigation.view.show": "نمایش",
+   "navigation.view.title": "گزینه‌های فهرست",
+-  "notification.taskbar.badge.one": "{{count}} جلسه به توجه شما نیاز دارد",
+-  "notification.taskbar.badge.other": "{{count}} جلسه به توجه شما نیاز دارند",
++  "notification.taskbar.badge.one": "{{count}} گفت‌وگو نیاز به توجه دارد",
++  "notification.taskbar.badge.other": "{{count}} گفت‌وگو نیاز به توجه دارند",
+   "palette.group.projects": "پروژه‌ها",
+   "palette.quickOpen.placeholder": "باز کردن پروژه یا جلسه",
+   "plugin.browser.address.search": "جستجو یا وارد کردن آدرس",
+@@ -357,11 +357,11 @@
+   "plugin.browser.extensions.unsupported": "{{name}} احتمالاً در اینجا کار نمی‌کند.",
+   "plugin.browser.external.open": "باز کردن در مرورگر پیش‌فرض",
+   "plugin.browser.external.reveal": "نمایش فایل در پوشه",
+-  "plugin.browser.failed.blocked.description": "OpenCode یا یکی از افزونه‌های شما از بارگذاری این صفحه جلوگیری کرد.",
++  "plugin.browser.failed.blocked.description": "برنامه یا یکی از افزونه‌ها جلوی بارگذاری این صفحه را گرفت.",
+   "plugin.browser.failed.blocked.title": "این صفحه مسدود شد",
+   "plugin.browser.failed.command.back": "بازگشت به عقب انجام نشد.",
+   "plugin.browser.failed.command.close": "بستن این زبانه انجام نشد. دوباره تلاش کنید.",
+-  "plugin.browser.failed.command.description": "مشکل از OpenCode است، نه از سایت.",
++  "plugin.browser.failed.command.description": "مشکل از مرورگر داخلی است، نه از سایت.",
+   "plugin.browser.failed.command.focus": "جابه‌جایی به آن زبانه انجام نشد. دوباره تلاش کنید.",
+   "plugin.browser.failed.command.forward": "رفتن به جلو انجام نشد.",
+   "plugin.browser.failed.command.newTab": "باز کردن زبانه جدید انجام نشد.",
+@@ -424,7 +424,7 @@
+   "plugin.browser.menu.pageUnavailable": "این صفحه را نمی‌توان در مرورگر پیش‌فرض شما باز کرد",
+   "plugin.browser.menu.paste": "جای‌گذاری",
+   "plugin.browser.menu.pastePlain": "جای‌گذاری به‌صورت متن ساده",
+-  "plugin.browser.menu.privateAddress": "این آدرس فقط در مرورگر OpenCode کار می‌کند.",
++  "plugin.browser.menu.privateAddress": "این نشانی فقط در مرورگر داخلی کار می‌کند.",
+   "plugin.browser.menu.reload": "بارگذاری مجدد",
+   "plugin.browser.menu.saveImage": "ذخیره تصویر با نام…",
+   "plugin.browser.menu.selectAll": "انتخاب همه",
+@@ -465,8 +465,8 @@
+   "plugin.browser.prompt.permission.label": "درخواست مجوز سایت",
+   "plugin.browser.prompt.permission.never": "هرگز مجاز نباشد",
+   "plugin.browser.prompt.permission.once": "این بار مجاز باشد",
+-  "plugin.browser.prompt.permission.session": "تا زمان خروج از OpenCode مجاز باشد",
+-  "plugin.browser.prompt.permission.system": "اگر این اجازه را بدهید، سپس macOS می‌پرسد که آیا OpenCode مجاز به استفاده از آن است یا خیر.",
++  "plugin.browser.prompt.permission.session": "تا وقتی برنامه باز است، اجازه بده",
++  "plugin.browser.prompt.permission.system": "اگر اجازه بدهید، macOS جداگانه دسترسی این برنامه را بررسی می‌کند.",
+   "plugin.browser.prompt.permission.web.camera": "{{host}} می‌خواهد از دوربین شما استفاده کند.",
+   "plugin.browser.prompt.permission.web.camera-microphone": "{{host}} می‌خواهد از دوربین و میکروفون شما استفاده کند.",
+   "plugin.browser.prompt.permission.web.clipboard-read": "{{host}} می‌خواهد متن و تصاویری را که کپی می‌کنید ببیند.",
+@@ -479,11 +479,11 @@
+   "plugin.browser.prompt.site.page": "این صفحه می‌گوید",
+   "plugin.browser.prompt.site.web": "{{host}} می‌گوید",
+   "plugin.browser.prompt.stop": "جلوگیری از نمایش پیام‌های بیشتر توسط این صفحه",
+-  "plugin.browser.prompt.system.camera.darwin": "macOS دسترسی OpenCode به دوربین را مسدود کرده است. آن را در System Settings > Privacy & Security > Camera فعال کنید.",
+-  "plugin.browser.prompt.system.camera.other": "سیستم به OpenCode اجازه استفاده از دوربین را نداد.",
++  "plugin.browser.prompt.system.camera.darwin": "macOS دسترسی برنامه به دوربین را مسدود کرده است. در تنظیمات سیستم، بخش «حریم خصوصی و امنیت»، دسترسی دوربین را فعال کنید.",
++  "plugin.browser.prompt.system.camera.other": "سیستم به این برنامه اجازهٔ دسترسی به دوربین را نداد.",
+   "plugin.browser.prompt.system.camera.win32": "ویندوز دسترسی برنامه‌ها به دوربین را مسدود کرده است. دسترسی به دوربین را در Settings > Privacy & security > Camera فعال کنید.",
+-  "plugin.browser.prompt.system.microphone.darwin": "macOS دسترسی OpenCode به میکروفون را مسدود کرده است. آن را در System Settings > Privacy & Security > Microphone فعال کنید.",
+-  "plugin.browser.prompt.system.microphone.other": "سیستم به OpenCode اجازه استفاده از میکروفون را نداد.",
++  "plugin.browser.prompt.system.microphone.darwin": "macOS دسترسی برنامه به میکروفون را مسدود کرده است. در تنظیمات سیستم، بخش «حریم خصوصی و امنیت»، دسترسی میکروفون را فعال کنید.",
++  "plugin.browser.prompt.system.microphone.other": "سیستم به این برنامه اجازهٔ دسترسی به میکروفون را نداد.",
+   "plugin.browser.prompt.system.microphone.win32": "ویندوز دسترسی برنامه‌ها به میکروفون را مسدود کرده است. دسترسی به میکروفون را در Settings > Privacy & security > Microphone فعال کنید.",
+   "plugin.browser.prompt.tab": "در انتظار شما",
+   "plugin.browser.prompt.value": "پاسخ شما",
+@@ -498,7 +498,7 @@
+   "plugin.browser.refused.passkey.off": "گذرکلیدها در این زبانه غیرفعال هستند چون عامل از آن استفاده کرده است. آن‌ها در زبانه جدید کار می‌کنند.",
+   "plugin.browser.refused.popup": "پنجره بازشو مسدود شد",
+   "plugin.browser.refused.scheme": "این پیوند برنامه دیگری را باز می‌کند:",
+-  "plugin.browser.replaced": "این مرورگر اکنون در پنجره دیگری از OpenCode باز است.",
++  "plugin.browser.replaced": "این مرورگر اکنون در پنجرهٔ دیگری از برنامه باز است.",
+   "plugin.browser.restore.outside": "این فایل اکنون خارج از فضای کاری جلسه است. در عوض، فایلی را در فضای کاری فعلی باز کنید.",
+   "plugin.browser.restore.refused": "این نشانی ذخیره‌شده دیگر در این جلسه مجاز نیست.",
+   "plugin.browser.review.allSites": "در همه وب‌سایت‌ها",
+@@ -536,7 +536,7 @@
+   "plugin.browser.settings.agentPages.description": "نمایش زبانه وقتی عامل صفحه یا فایلی را برای شما باز می‌کند",
+   "plugin.browser.settings.agentPages.title": "باز کردن خودکار مرورگر",
+   "plugin.browser.settings.clear.confirm.action": "پاک کردن داده‌ها",
+-  "plugin.browser.settings.clear.confirm.description": "این کار شما را از همه سایت‌ها خارج می‌کند و تاریخچه را در OpenCode حذف می‌کند، اما سایر مرورگرهای شما دست‌نخورده باقی می‌مانند.",
++  "plugin.browser.settings.clear.confirm.description": "از همهٔ سایت‌های مرورگر داخلی خارج می‌شوید و تاریخچهٔ آن پاک می‌شود. مرورگرهای دیگر دست‌نخورده می‌مانند.",
+   "plugin.browser.settings.clear.confirm.title": "داده‌های مرور پاک شود؟",
+   "plugin.browser.settings.cleared": "داده‌های مرور پاک شد.",
+   "plugin.browser.settings.cleared.history": "اطلاعات ورود و داده‌های سایت پاک شد، اما تاریخچه پاک نشد.",
+@@ -581,7 +581,7 @@
+   "plugin.browser.settings.import.open": "وارد کردن",
+   "plugin.browser.settings.import.title": "وارد کردن از مرورگر دیگر",
+   "plugin.browser.settings.links.description": "کلید Shift را نگه دارید و روی لینک کلیک کنید تا در دیگری باز شود",
+-  "plugin.browser.settings.links.opencode": "OpenCode",
++  "plugin.browser.settings.links.opencode": "مرورگر داخلی",
+   "plugin.browser.settings.links.system": "مرورگر پیش‌فرض",
+   "plugin.browser.settings.links.title": "باز کردن لینک‌ها در",
+   "plugin.browser.settings.open": "تنظیمات مرورگر",
+@@ -606,7 +606,7 @@
+   "plugin.browser.signins.bar": "اطلاعات ورود و تاریخچه خود را از {{browser}} بیاورید",
+   "plugin.browser.signins.choose": "انتخاب سایت‌ها برای وارد کردن",
+   "plugin.browser.signins.dismiss": "فعلاً نه",
+-  "plugin.browser.signins.failed.access": "دسترسی رد شد. در macOS، برای وارد کردن از Safari دسترسی Full Disk Access را به OpenCode بدهید.",
++  "plugin.browser.signins.failed.access": "دسترسی رد شد. برای وارد کردن از Safari، در macOS مجوز «دسترسی کامل به دیسک» را به این برنامه بدهید.",
+   "plugin.browser.signins.failed.format": "این یک فایل کوکی نیست.",
+   "plugin.browser.signins.failed.key": "دسترسی رد شد. دوباره تلاش کنید و هنگام درخواست، اجازه دسترسی بدهید.",
+   "plugin.browser.signins.failed.keychain": "macOS دسترسی به اطلاعات ورود {{browser}} را مسدود کرد. دوباره تلاش کنید و به جای Always Allow، گزینه Allow را انتخاب کنید.",
+@@ -614,7 +614,7 @@
+   "plugin.browser.signins.failed.locked.named": "از {{browser}} خارج شوید و دوباره تلاش کنید.",
+   "plugin.browser.signins.failed.read": "امکان خواندن داده‌های این مرورگر نبود. آن را ببندید و دوباره تلاش کنید.",
+   "plugin.browser.signins.failed.read.file": "امکان خواندن این فایل نبود.",
+-  "plugin.browser.signins.failed.storage": "OpenCode نمی‌تواند اطلاعات ورود را در این رایانه ذخیره کند.",
++  "plugin.browser.signins.failed.storage": "برنامه نمی‌تواند نشست‌های ورود را روی این دستگاه ذخیره کند.",
+   "plugin.browser.signins.import": "وارد کردن از {{browser}}",
+   "plugin.browser.signins.imported.from": "اطلاعات ورود از {{browser}} وارد شد",
+   "plugin.browser.signins.imported.history.from": "اطلاعات ورود و تاریخچه از {{browser}} وارد شد",
+@@ -626,14 +626,14 @@
+   "plugin.browser.signins.imported.other": "{{count}} کوکی درون‌ریزی شد.",
+   "plugin.browser.signins.imported.partial": "درون‌ریزی انجام شد. برخی سایت‌ها از شما می‌خواهند دوباره وارد شوید.",
+   "plugin.browser.signins.imported.partial.named": "از {{browser}} درون‌ریزی شد. برخی سایت‌ها از شما می‌خواهند دوباره وارد شوید.",
+-  "plugin.browser.signins.keychain": "macOS برای درون‌ریزی نشست‌های ورود {{browser}} رمز عبور شما را (با نام «OpenCode») درخواست می‌کند. گزینه Allow را انتخاب کنید، نه Always Allow که به OpenCode اجازه می‌دهد بدون پرسش مجدد آن‌ها را بخواند.",
++  "plugin.browser.signins.keychain": "macOS برای وارد کردن نشست‌های {{browser}} رمز عبور این دستگاه را می‌خواهد. فقط «اجازه دادن» (Allow) را انتخاب کنید، نه «همیشه اجازه دادن» (Always Allow).",
+   "plugin.browser.signins.more": "گزینه‌های بیشتر درون‌ریزی",
+   "plugin.browser.signins.other": "درون‌ریزی از مرورگر دیگر",
+   "plugin.browser.signins.protected": "این مرورگر نشست‌های ورود خود را در برابر برنامه‌های دیگر قفل می‌کند. به جای آن در اینجا وارد شوید.",
+   "plugin.browser.signins.protected.named": "{{browser}} نشست‌های ورود خود را در برابر برنامه‌های دیگر قفل می‌کند. به جای آن در اینجا وارد شوید.",
+   "plugin.browser.signins.title": "نشست‌های ورود و تاریخچه خود را بیاورید",
+   "plugin.browser.signins.unsaved": "نشست‌های ورود پس از خروج از برنامه ذخیره نمی‌شوند و درون‌ریزی غیرفعال است.",
+-  "plugin.browser.signins.unsaved.mac": "نشست‌های ورود پس از خروج از برنامه ذخیره نمی‌شوند و درون‌ریزی غیرفعال است. OpenCode را دوباره راه‌اندازی کنید و هنگام درخواست macOS، گزینه Allow را انتخاب کنید.",
++  "plugin.browser.signins.unsaved.mac": "نشست‌های ورود پس از خروج از برنامه ذخیره نمی‌شوند و وارد کردن نشست غیرفعال است. برنامه را دوباره باز کنید و در درخواست macOS «اجازه دادن» (Allow) را انتخاب کنید.",
+   "plugin.browser.site.agent": "عامل‌هایی که به آن‌ها اجازه می‌دهید می‌توانند از این صفحه استفاده کنند",
+   "plugin.browser.site.agent.description": "آن‌ها می‌توانند صفحه را بخوانند، فرم‌ها را پر کنند و روی آن کد اجرا کنند. مجوز مرورگر تعیین می‌کند کدام عامل‌ها می‌توانند این کار را انجام دهند.",
+   "plugin.browser.site.back": "بازگشت",
+@@ -643,7 +643,7 @@
+   "plugin.browser.site.clearFailed": "پاک کردن داده‌های این سایت ممکن نشد. دوباره تلاش کنید.",
+   "plugin.browser.site.cookies.failed": "خواندن داده‌های سایت ممکن نشد.",
+   "plugin.browser.site.local": "آدرس محلی",
+-  "plugin.browser.site.local.description": "این صفحه از رایانه‌ای که سرور OpenCode را اجرا می‌کند می‌آید، نه از اینترنت.",
++  "plugin.browser.site.local.description": "این صفحه از رایانه‌ای باز می‌شود که سرور موتور روی آن اجرا می‌شود، نه از اینترنت.",
+   "plugin.browser.site.network": "صفحه‌ها از طریق اتصال اینترنت {{server}} بارگذاری می‌شوند.",
+   "plugin.browser.site.secure.description": "اطلاعاتی که به این سایت ارسال می‌کنید خصوصی باقی می‌ماند.",
+   "plugin.browser.site.settings": "تنظیمات سایت",
+@@ -751,7 +751,7 @@
+   "rune.browser.comment.send": "ارسال نظر",
+   "rune.browser.comment.steer": "هدایت با نظر",
+   "rune.browser.comment.submit": "افزودن نظر",
+-  "rune.browser.engine.fault.incompatible": "موتور مرورگر سازگاری برای این بیلد در دسترس نیست (نیازمند ویرایش {{expected}} است، مانیفست {{served}} را ارائه می‌دهد). برای استفاده از مرورگر داخلی، OpenCode را به‌روزرسانی کنید.",
++  "rune.browser.engine.fault.incompatible": "موتور مرورگر سازگار نیست: ویرایش مورد انتظار {{expected}}، ویرایش موجود {{served}}. برای مرورگر داخلی به نسخهٔ سازگار برنامه نیاز دارید.",
+   "rune.browser.extension.notification.title": "افزونه: {{name}}",
+   "rune.browser.menu.addWord": "افزودن به فرهنگ لغت",
+   "rune.browser.menu.back": "بازگشت",
+@@ -780,7 +780,7 @@
+   "rune.browser.page.placeholder": "افزودن یادداشت درباره این صفحه",
+   "rune.browser.prompt.allowAlways": "همیشه مجاز باشد",
+   "rune.browser.prompt.allowOnce": "این بار مجاز باشد",
+-  "rune.browser.prompt.allowSession": "تا زمان خروج از OpenCode مجاز باشد",
++  "rune.browser.prompt.allowSession": "تا وقتی برنامه باز است، اجازه بده",
+   "rune.browser.prompt.auth.failed": "سایت آن نام کاربری و رمز عبور را نپذیرفت.",
+   "rune.browser.prompt.auth.password": "رمز عبور",
+   "rune.browser.prompt.auth.realm": "سایت می‌گوید: «{{realm}}»",
+--- a/crates/opencode-i18n/locales/rune/fa.json
++++ b/crates/opencode-i18n/locales/rune/fa.json
+@@ -23,7 +23,7 @@
+   "rune.browser.engine.download": "دانلود مرورگر",
+   "rune.browser.engine.downloading": "در حال دانلود مرورگر…",
+   "rune.browser.engine.fault.blocked": "⁨{{host}}⁩ دانلود را رد کرد (HTTP ⁨{{status}}⁩). ممکن است شبکه یا مدیر سیستم شما اجازه آن را ندهد.",
+-  "rune.browser.engine.fault.busy": "برنامه OpenCode دیگری در این رایانه در حال دانلود مرورگر است. وقتی تمام شد دوباره تلاش کنید.",
++  "rune.browser.engine.fault.busy": "پنجرهٔ دیگری از برنامه در حال دریافت موتور مرورگر است. بعد از پایان دریافت دوباره امتحان کنید.",
+   "rune.browser.engine.fault.connect": "اتصال به ⁨{{host}}⁩ ممکن نشد. اتصال خود را بررسی کنید و دوباره تلاش کنید.",
+   "rune.browser.engine.fault.corrupt": "فایل دانلودشده با جمع کنترلی خود مطابقت نداشت، پس حذف شد و چیزی نصب نشد. تلاش دوباره آن را از نو دانلود می‌کند.",
+   "rune.browser.engine.fault.damaged": "فایل‌های مرورگر نصب‌شده وجود ندارند یا آسیب دیده‌اند (کد ⁨{{code}}⁩)، پس حذف شد. تلاش دوباره آن را از نو دانلود می‌کند.",
+--- a/crates/opencode-i18n/locales/official/fa.json
++++ b/crates/opencode-i18n/locales/official/fa.json
+@@ -458,8 +458,8 @@
+   "notification.elicitation.title": "ورودی درخواست شده است",
+   "notification.permission.title": "مجوز لازم است",
+   "notification.question.title": "سؤال نیاز به پاسخ دارد",
+-  "notification.session.error.fallbackDescription": "خطایی رخ داد",
+-  "notification.session.error.title": "خطای جلسه",
++  "notification.session.error.fallbackDescription": "در گفتگو خطایی رخ داد.",
++  "notification.session.error.title": "خطای گفت‌وگو",
+   "notification.session.responseReady.title": "پاسخ آماده است",
+   "palette.empty": "هیچ نتیجه ای یافت نشد",
+   "palette.group.commands": "دستورات",
+--- a/plugins/browser/locales/fa.json
++++ b/plugins/browser/locales/fa.json
+@@ -41,7 +41,7 @@
+   "site.insecure": "اتصال امن نیست",
+   "site.insecure.description": "در این صفحه گذرواژه یا اطلاعات خصوصی دیگر وارد نکنید.",
+   "site.local": "سرور محلی",
+-  "site.local.description": "نشانی‌های محلی روی دستگاهی باز می‌شوند که سرور OpenCode را اجرا می‌کند.",
++  "site.local.description": "نشانی‌های محلی روی همان دستگاهی باز می‌شوند که سرور موتور روی آن اجرا می‌شود.",
+   "site.file": "فایل فضای کاری",
+   "site.file.description": "فقط فایل‌های داخل فضای کاری این جلسه می‌توانند اینجا باز شوند.",
+   "site.network": "صفحه‌ها از طریق شبکه ⁨{{server}}⁩ بارگیری می‌شوند.",
