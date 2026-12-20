@@ -15,6 +15,11 @@ test('knowledge survives reopening, isolates project/account and rejects concurr
     const a=new ProjectKnowledge('/project-a','account-a',home),empty=await a.read();
     const saved=await a.save({content:'## Tests\nnpm test',revision:empty.revision});
     assert.deepEqual(await new ProjectKnowledge('/project-a','account-a',home).read(),saved);
+    assert.equal(saved.provenance.source,'local-project-notes');
+    assert.equal(saved.provenance.revision,saved.revision);
+    assert.ok(saved.provenance.updatedAt);
+    await assert.rejects(a.save({content:'placeholder github_pat_'+'x'.repeat(40),revision:saved.revision}),/توکن/);
+    assert.equal((await a.read()).revision,saved.revision);
     assert.equal((await new ProjectKnowledge('/project-b','account-a',home).read()).content,'');
     assert.equal((await new ProjectKnowledge('/project-a','account-b',home).read()).content,'');
     const writes=await Promise.allSettled([a.save({content:'one',revision:saved.revision}),new ProjectKnowledge('/project-a','account-a',home).save({content:'two',revision:saved.revision})]);

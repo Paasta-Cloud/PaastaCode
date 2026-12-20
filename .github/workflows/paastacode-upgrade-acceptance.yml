@@ -35,6 +35,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
+      - run: npm ci --omit=dev
       - name: Download and verify published installers
         shell: pwsh
         run: |

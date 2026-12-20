@@ -1,0 +1,11 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../web/vendor/farsify/input-switch.tsx";
+
+#commands .pc-command-input{min-width:0;margin-block:0 12px}
+#commands .pc-command-input .pc-command-switch{width:100%;max-width:none;box-sizing:border-box;border:1px solid var(--line);border-radius:11px;gap:7px;min-height:44px}
+#commands .pc-command-input .pc-command-switch:focus-within{border-color:var(--blue)}
+#commands .pc-command-input .pc-command-switch input{width:100%;min-width:0;box-shadow:none;background:transparent;border:0;margin:0;padding:7px;outline:none}
+#commands .pc-command-input .pc-command-switch button{min-width:32px;min-height:32px;padding:5px;border:0}
+#commands .pc-command-input .pc-command-switch button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+html[data-pref-motion="reduce"] #commands .pc-command-input *{transition:none!important;animation:none!important}

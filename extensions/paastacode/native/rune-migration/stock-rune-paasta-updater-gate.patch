@@ -1,0 +1,194 @@
+--- a/features/updater/src/lib.rs
++++ b/features/updater/src/lib.rs
+@@ -80,6 +80,8 @@
+ #[derive(Clone, Copy)]
+ pub struct UpdaterConfig {
+     pub build: BuildInfo,
++    /// A downstream host may prohibit use of the upstream application distribution.
++    pub distribution_disabled: fn() -> bool,
+     pub updates_dir: fn() -> Option<PathBuf>,
+     /// Formats a raw OS/helper error string for user-facing failure toasts.
+     pub plain_error: fn(&str) -> String,
+--- a/features/updater/src/host.rs
++++ b/features/updater/src/host.rs
+@@ -209,6 +209,7 @@
+     Policy(Decision),
+     PackageManaged,
+     EnvDisabled,
++    DownstreamDistribution,
+ }
+ 
+ impl HostGate {
+@@ -221,6 +222,7 @@
+             Self::Policy(decision) => decision_str(decision),
+             Self::PackageManaged => "package_managed",
+             Self::EnvDisabled => "env_disabled",
++            Self::DownstreamDistribution => "downstream_distribution",
+         }
+     }
+ }
+@@ -240,6 +242,9 @@
+ 
+ fn host_gate() -> HostGate {
+     static GATE: OnceLock<HostGate> = OnceLock::new();
++    if crate::registered_config().is_some_and(|cfg| (cfg.distribution_disabled)()) {
++        return HostGate::DownstreamDistribution;
++    }
+     if crate::registered_config().is_none() {
+         return eval_host_gate(start_decision());
+     }
+@@ -330,6 +335,7 @@
+         }
+         HostGate::PackageManaged => "package-managed install (Nix)",
+         HostGate::EnvDisabled => "disabled via OPENCODE_DISABLE_AUTOUPDATE",
++        HostGate::DownstreamDistribution => "no downstream update distribution",
+         HostGate::Policy(_) => return,
+     };
+     if !LOGGED.swap(true, Ordering::Relaxed) {
+--- a/apps/desktop/src/surfaces/updater.rs
++++ b/apps/desktop/src/surfaces/updater.rs
+@@ -33,6 +33,26 @@
+ use rune_psychoscript::Data;
+ 
+ use crate::App;
++
++/// Branded PaastaCode builds do not adopt the upstream updater/feed. Keep unbranded developer
++/// runs unchanged, including builds compiled with branding assets but launched without branding.
++pub(crate) fn product_updates_disabled() -> bool {
++    #[cfg(not(target_arch = "wasm32"))]
++    {
++        option_env!("OPENCODE_RUNE_WINDOW_TITLE").is_some_and(|title| title.starts_with("PaastaCode"))
++            || (cfg!(feature = "paasta-native-brand") && crate::flag("--paasta-brand"))
++    }
++    #[cfg(target_arch = "wasm32")]
++    { false }
++}
++
++pub(crate) fn unavailable_copy() -> (&'static str, &'static str) {
++    if opencode_i18n::locale().id() == "fa" {
++        ("به‌روزرسانی پاستاکد", "به‌روزرسانی داخل برنامه هنوز در دسترس نیست.")
++    } else {
++        ("PaastaCode updates", "In-app updates are not available yet.")
++    }
++}
+ 
+ #[cfg(not(target_arch = "wasm32"))]
+ #[path = "updater_progress.rs"]
+@@ -156,6 +176,11 @@
+ /// window showing (macOS keeps running after the last one closes), the outcome is a native OS
+ /// dialog, as official reports it (`packages/gui-plugins/src/updater/main.ts:69-128`).
+ pub fn check_with_dialog(s: &mut App) {
++    if product_updates_disabled() {
++        let (title, detail) = unavailable_copy();
++        crate::status_toast::say(s, title, detail);
++        return;
++    }
+     #[cfg(not(target_arch = "wasm32"))]
+     {
+         use std::sync::atomic::Ordering;
+@@ -505,6 +530,7 @@
+ /// matches `build_version()`, the window half has zero launch work and stays dormant until an
+ /// update becomes pill-visible/installed, Settings opens, or a manual check runs.
+ pub(crate) fn needs_whats_new() -> bool {
++    if product_updates_disabled() { return false; }
+     #[derive(serde::Deserialize)]
+     struct SeenPref {
+         version: Option<String>,
+@@ -541,6 +567,7 @@
+     pub fn run_if_asked() {
+         // Populate build provenance and updates_dir before early `--apply-update` / Linux CLI
+         // handlers build host `LinuxUpdateConfig` or `SupervisorOptions`.
++        if super::product_updates_disabled() { return; }
+         super::init();
+         #[cfg(windows)]
+         {
+@@ -599,6 +626,7 @@
+             commit: build_commit(),
+             product_name: crate::launch::window_title(),
+         },
++        distribution_disabled: product_updates_disabled,
+         updates_dir: crate::dirs::updates,
+         plain_error: crate::status_toast::plain,
+         rooted: crate::dirs::rooted,
+--- a/apps/desktop/src/plugin_host/runtime/sources.rs
++++ b/apps/desktop/src/plugin_host/runtime/sources.rs
+@@ -214,6 +214,15 @@
+ /// The built-ins: the copies built into the binary, after (in a debug build) the repository's
+ /// folders, so saving one reloads it. A release build reads no file here.
+ pub fn builtins() -> Vec<Found> {
++    let mut found = all_builtins();
++    if crate::updater::product_updates_disabled() {
++        // The bundled updater's What's New also has an independent upstream HTTP path.
++        found.retain(|plugin| plugin.manifest.id != "updater");
++    }
++    found
++}
++
++fn all_builtins() -> Vec<Found> {
+     #[cfg(disk_builtins)]
+     {
+         opencode_plugin_runtime::sources::scan(Tier::Bundled, disk::root())
+@@ -244,6 +253,9 @@
+ /// Looks up a single built-in plugin by manifest `id`, preferring the repository folder in debug
+ /// builds and cloning only the matched cached embedded manifest otherwise.
+ pub fn builtin_by_id(id: &str) -> Option<Found> {
++    if id == "updater" && crate::updater::product_updates_disabled() {
++        return None;
++    }
+     #[cfg(disk_builtins)]
+     {
+         read_dir_builtin(disk::root(), id).or_else(|| {
+--- a/apps/desktop/src/plugin_host/bridge/commands.rs
++++ b/apps/desktop/src/plugin_host/bridge/commands.rs
+@@ -178,6 +178,11 @@
+ ) -> SlashRun {
+     // The palette's and Settings' Check for Updates run the host's own check with its progress
+     // toast, as the app menu's does, without waking `updater`'s VM.
++    if id == "updater.check" && crate::updater::product_updates_disabled() {
++        crate::updater::check_with_dialog(app);
++        tx.animated();
++        return SlashRun::Ran;
++    }
+     if id == "updater.check" && services::app::channel() != opencode_plugin_spec::Channel::Beta && crate::updater::shared_enabled() {
+         crate::updater::check_with_dialog(app);
+         // Its toast shows in this frame, not at the worker's next wake.
+@@ -649,6 +654,11 @@
+ }
+ 
+ pub fn run_menubar(app: &mut App, key: &str, tx: &mut Tx) -> bool {
++    if key == "updater.check" && crate::updater::product_updates_disabled() {
++        crate::updater::check_with_dialog(app);
++        tx.animated();
++        return true;
++    }
+     if key == "updater.check" && services::app::channel() != opencode_plugin_spec::Channel::Beta {
+         crate::updater::run_menu(app);
+         // Its toast shows in this frame, not at the worker's next wake.
+--- a/apps/desktop/src/dialogs/settings/updater_fallback.rs
++++ b/apps/desktop/src/dialogs/settings/updater_fallback.rs
+@@ -22,6 +22,14 @@
+ /// Appends the native Updates fallback section when `updater` has not produced its live section,
+ /// logging one deduplicated diagnostic line naming every gating state.
+ pub(super) fn maybe_push(app: &App, p: &Pal, sections: &mut Vec<El>) {
++    if crate::updater::product_updates_disabled() {
++        let (title, detail) = crate::updater::unavailable_copy();
++        let body = rune::text(detail).role("status").wrap().w_full().color(p.muted);
++        sections.push(crate::settings::pages::section(
++            p, "settings-paasta-updates", Some(title), body,
++        ));
++        return;
++    }
+     if crate::plugin_host::has_live_settings_section(app, "updater", "general") {
+         return;
+     }
+--- a/apps/desktop/src/shell/menus/app_menu.rs
++++ b/apps/desktop/src/shell/menus/app_menu.rs
+@@ -353,7 +353,7 @@
+         Act::ToggleSidebar => s.shows_sidebar(),
+         Act::CloseTab => !close_tab_blocked_by_modal(s),
+         // Off where no updater runs, as the app menu's item is (`main.ts:123`).
+-        Act::CheckForUpdates => crate::updater::shared_enabled(),
++        Act::CheckForUpdates => crate::updater::product_updates_disabled() || crate::updater::shared_enabled(),
+         _ => true,
+     }
+ }

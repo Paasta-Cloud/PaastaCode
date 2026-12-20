@@ -7,7 +7,15 @@ import {join,resolve,sep} from "node:path";
 import {tmpdir} from "node:os";
 process.env.PAASTACODE_HOME=resolve(".artifacts/daemon-state-"+process.pid);
 const {writePrivate,stateHome}=await import("../src/account.mjs");
-const {connectWorkspace,stopWorkspace}=await import("../src/workspace-service.mjs");
+const {connectWorkspace,stopWorkspace,localAuraMode}=await import("../src/workspace-service.mjs");
+
+test("AURA uses the main local path by default, respecting explicit rollback and hosted isolation",()=>{
+ assert.deepEqual(localAuraMode({env:{}}),{aura:true,evolution:true});
+ assert.deepEqual(localAuraMode({env:{PAASTACODE_AURA_EVOLUTION:"off"}}),{aura:true,evolution:false});
+ assert.deepEqual(localAuraMode({env:{PAASTACODE_AURA:"off",PAASTACODE_AURA_EVOLUTION:"on"}}),{aura:false,evolution:false});
+ assert.deepEqual(localAuraMode({hosted:true,env:{}}),{aura:false,evolution:false});
+ assert.deepEqual(localAuraMode({hosted:true,env:{PAASTACODE_AURA:"canary"}}),{aura:true,evolution:false});
+});
 
 test("the launching client can exit while the shared real engine and session remain usable",{timeout:90000},async()=>{
   const workspace=await realpath(await mkdtemp(join(tmpdir(),"pc-daemon-test-")));
@@ -23,11 +31,16 @@ test("the launching client can exit while the shared real engine and session rem
     const launcher=spawn(process.execPath,[resolve("bin/paastacode.mjs"),"web","--no-open","--workspace="+workspace],{env:process.env,stdio:["ignore","ignore","pipe"],windowsHide:true});let diagnostic="";launcher.stderr.on("data",chunk=>diagnostic+=chunk);
     const exit=await new Promise((r,reject)=>{launcher.once("error",reject);launcher.once("exit",r);});assert.equal(exit,0,diagnostic);
     service=await connectWorkspace({workspace});assert.equal(service.daemon,true);assert.notEqual(service.pid,launcher.pid);
+    assert.equal(service.auraCanary,true);assert.equal(service.evolutionCanary,true);
     const engine=await service.ensureReady();assert(engine.url);assert(engine.password);
     const headers={Authorization:"Bearer "+service.capability,"Content-Type":"application/json"};
     const session=await (await fetch(service.url+"/api/sessions",{method:"POST",headers,body:"{}"})).json();assert.match(session.id,/^ses_/);
     await service.close();const second=await connectWorkspace({workspace});assert.equal(second.url,service.url);assert.equal(second.pid,service.pid);
-    const listed=await (await fetch(second.url+"/api/sessions",{headers})).json();assert(listed.some(item=>item.id===session.id),"reopening another client must retain the real engine session");
+    // A blank, untitled thread is hidden from the navigation until it has content.
+    // Ask the broker to resolve the exact native session instead of relying on the sidebar.
+    const retained=await fetch(second.url+"/api/messages?id="+encodeURIComponent(session.id),{headers});
+    assert.equal(retained.status,200,"reopening another client must retain the real engine session");
+    assert.deepEqual(await retained.json(),[]);
     await second.close();assert.equal((await fetch(service.url+"/api/state",{headers})).status,200,"closing another client cannot stop shared execution");
     await rm(join(stateHome,"account.json"),{force:true});
     const disconnected=await (await fetch(service.url+"/api/state",{headers})).json();assert.equal(disconnected.connected,false);assert.equal(disconnected.configured,false,"external CLI logout must invalidate every client using the broker");

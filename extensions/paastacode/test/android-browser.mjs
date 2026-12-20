@@ -58,7 +58,7 @@ try {
   const cached=await offpage.evaluate(async()=>{const cache=await caches.open("paastacode-offline-v1");return (await cache.keys()).map(request=>new URL(request.url).pathname).sort();});
   assert.deepEqual(cached,["/brand.png","/fonts/Vazirmatn.woff2","/offline.css","/offline.html"]);
   await offline.setOffline(false);await offpage.getByRole("link",{name:"تلاش دوباره"}).click();
-  await offpage.locator("#onboarding").waitFor({state:"visible"});
+  await offpage.locator("#first-launch-welcome, #onboarding").first().waitFor({state:"visible"});
   await offline.close();assert.deepEqual(errors,[]);
   console.log("Android web: mobile layout, unavailable-cloud state, reload, manifest/icons and real offline recovery passed.");
 } finally {await browser.close();await app.close();}

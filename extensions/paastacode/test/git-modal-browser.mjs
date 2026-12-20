@@ -1,0 +1,65 @@
+import assert from "node:assert/strict";
+import {mkdtemp, mkdir, writeFile} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {execFileSync} from "node:child_process";
+import {chromium} from "playwright";
+
+const home=await mkdtemp(join(tmpdir(),"paasta-git-ui-")), workspace=join(home,"workspace");
+await mkdir(workspace);process.env.PAASTACODE_HOME=join(home,"state");
+const account={origin:"https://example.test",credentials:{token:"fixture",aiKey:"fixture"},async context(){return {account:{id:"fixture",tenantId:"fixture"},models:[{id:"fixture-model",name:"Fixture model",input_modalities:["text"],supported_parameters:["tools"],input_toman_per_million:10,output_toman_per_million:30}]};}};
+const runtime={url:null,async start(){this.url="http://127.0.0.1:1";},async stop(){},async call(){return [];}};
+const {startServer}=await import("../src/server.mjs");
+const app=await startServer({account,runtime,workspace});
+const browser=await chromium.launch({headless:true,channel:process.platform==="win32"?"msedge":undefined});
+const page=await browser.newPage({viewport:{width:1440,height:850}});
+const errors=[],writes=[];page.on("pageerror",error=>errors.push(error.message));page.on("request",req=>{if(req.url().includes("/api/git")&&req.method()!=="GET")writes.push(req.url());});
+const dialog=page.locator("#git-dialog"), opener=page.locator("#git-open");
+const git=(...args)=>execFileSync("git",["-C",workspace,...args],{stdio:"pipe"});
+try{
+  page.setDefaultTimeout(7500);
+  await page.goto(app.launchUrl);
+  const trigger=page.locator(".pa-header-menu button[aria-expanded]");
+  const close=()=>page.keyboard.press("Escape");
+  const heading=await opener.locator("span").first().textContent();
+  const open=async()=>{await trigger.click();await page.locator(".pa-header-menu li button").filter({hasText:heading}).click();await dialog.waitFor();};
+  await page.waitForFunction(()=>!document.querySelector("#git-open").disabled);
+  await open();try{await page.locator("#git-empty:not([hidden])").waitFor({timeout:5000});}catch(error){console.error(errors,await dialog.evaluate(el=>({open:el.open,view:el.dataset.gitView,result:el.querySelector("#git-result").textContent})));throw error;}
+  assert.ok((await dialog.boundingBox()).width<=440);
+  assert.equal(await page.locator("#git-result").textContent(),"", "Opening does not announce a write/success");
+  assert.equal(await dialog.evaluate(el=>el.contains(document.activeElement)),true);
+  await page.screenshot({path:".artifacts/git-modal-empty-1440.png"});
+  await close();
+  git("init","-b","main");git("config","user.name","Fixture");git("config","user.email","fixture@example.test");
+  await writeFile(join(workspace,"sample.txt"),"before\n");
+  git("add","sample.txt");git("commit","-m","fixture");
+  await writeFile(join(workspace,"sample.txt"),"after\n");
+  await open();await page.locator("#git-diff-section:not([hidden])").waitFor();
+  assert.equal(await page.locator("#git-current-branch").textContent(),"main");
+  assert.match(await page.locator("#git-diff").textContent(),/after/);
+  assert.ok((await dialog.boundingBox()).width>500);
+  const tabs=dialog.locator(".git-view-tabs[data-farsify=discrete-tabs]"), files=tabs.locator("[data-panel=files]"), repo=tabs.locator("[data-panel=repository]");
+  await files.waitFor();
+  await page.locator("#git-message").fill("draft remains");
+  await files.focus();await files.press("End");
+  assert.equal(await repo.getAttribute("aria-current"),"page");
+  assert.equal(await page.locator("#git-diff").isVisible(),false);
+  assert.equal(await page.locator("#git-sync-state").isVisible(),true);
+  assert.equal(await page.locator("#git-remote-url").isVisible(),true);
+  await page.screenshot({path:".artifacts/git-modal-repository-1440.png",animations:"disabled"});
+  await repo.press("Home");assert.equal(await page.locator("#git-message").inputValue(),"draft remains");
+  await page.evaluate(()=>document.documentElement.dataset.prefMotion="reduce");
+  const reduced=await repo.evaluate(button=>{button.click();return document.querySelector('[data-git-panel=repository]').getAnimations().map(anim=>anim.animationName);});
+  assert(!reduced.includes("pa-picker-pane-in"));
+  await files.click();
+
+  await page.screenshot({path:".artifacts/git-modal-diff-1440.png"});
+  await page.setViewportSize({width:320,height:550});
+  const box=await dialog.boundingBox();
+  assert.ok(box.x>=0&&box.x+box.width<=320);
+  assert.equal(await dialog.evaluate(el=>el.scrollWidth>el.clientWidth),false);
+  await page.screenshot({path:".artifacts/git-modal-diff-320.png"});
+  await page.keyboard.press("Escape");assert.equal(await dialog.evaluate(el=>el.open),false);
+  assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
+  console.log("Git dialog: actual Git empty/diff, mobile width, Escape, focus and no writes from the UI");
+}finally{await browser.close();await app.close();}

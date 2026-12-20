@@ -1,0 +1,651 @@
+/* Liquid Glass: neutral lens material over the existing theme, without changing its palette. */
+@media (prefers-reduced-transparency:no-preference) and (forced-colors:none){
+ :root[data-pref-glass="liquid"]{
+  --pa-glass-top:color-mix(in srgb,var(--rail) 67%,transparent);
+  --pa-glass-rail:color-mix(in srgb,var(--rail) 78%,transparent);
+  --pa-glass-card:color-mix(in srgb,var(--soft) 72%,transparent);
+  --pa-glass-modal:color-mix(in srgb,var(--bg) 84%,transparent);
+  --pa-glass-input:color-mix(in srgb,var(--bg) 78%,transparent);
+  --pa-glass-quiet:color-mix(in srgb,var(--soft) 68%,transparent);
+  --pa-glass-active:color-mix(in srgb,var(--selected) 78%,transparent);
+  --pa-glass-border:color-mix(in srgb,var(--line),white 16%);
+  --pa-glass-edge:rgb(255 255 255 / 18%);
+  --pa-glass-ambient:rgb(0 0 0 / 20%);
+  --pa-glass-scrim:rgb(0 0 0 / 20%);
+  --pa-glass-mode:1;
+ }
+ :root[data-pref-glass="liquid"][data-theme="light"]{
+  --pa-glass-border:color-mix(in srgb,var(--line),black 9%);
+  --pa-glass-edge:rgb(255 255 255 / 72%);
+  --pa-glass-ambient:rgb(0 0 0 / 12%);
+  --pa-glass-scrim:rgb(0 0 0 / 12%);
+ }
+ :root[data-pref-glass="liquid"] body>.workspace,
+ :root[data-pref-glass="liquid"] body>.workspace>main,
+ :root[data-pref-glass="liquid"] body #conversation,
+ :root[data-pref-glass="liquid"] body #first-launch,
+ :root[data-pref-glass="liquid"] body .workspace>main>dialog.sidebar-page[open]:not(.settings-embedded){
+  background-color:transparent;
+ }
+ :root[data-pref-glass="liquid"] body :is(.topbar,#desktop-bar,#desktop-workspace-tabs,.desktop-titlebar,.app-footer){
+  background-color:var(--pa-glass-top);
+  border-color:var(--pa-glass-border);
+ }
+ :root[data-pref-glass="liquid"] body #rail{
+  background-color:var(--pa-glass-rail);
+  border-color:var(--pa-glass-border);
+  box-shadow:inset 1px 0 var(--pa-glass-edge);
+ }
+ :root[data-pref-glass="liquid"] body :is(dialog,#commands)[open]:not(.sidebar-page,.settings-embedded,.composer-effort-dialog),
+ :root[data-pref-glass="liquid"] body :is(.context-menu:popover-open,.project-actions-menu,#desktop-native-menu[open],.glide-select__menu){
+  background-color:var(--pa-glass-modal);
+  border-color:var(--pa-glass-border);
+  box-shadow:inset 0 1px var(--pa-glass-edge),0 12px 30px var(--pa-glass-ambient);
+ }
+ :root[data-pref-glass="liquid"] body dialog:modal:not(.sidebar-page,.composer-effort-dialog)::backdrop{
+  background:var(--pa-glass-scrim);
+ }
+ :root[data-pref-glass="liquid"] body :is(
+   #activity,.message.user,.tool,.chat-code-box,.permission,.agent-question,.agent-team-panel,
+   #agent-checklist,.team-chat-card,.pa-context-message,.pa-conversation-load-history,
+   .work-leader,.work-team-message,.work-team-empty,
+   .appearance-preview,.first-launch-card,.hosted-project,.cloud-project-item,
+   #media-studio-page .media-layout>section,#media-studio-page .media-preview,
+   #account-overview .usage-headline,#account-overview .usage-quota,#account-overview .usage-more
+ ){
+  background-color:var(--pa-glass-card);
+  border-color:var(--pa-glass-border);
+  box-shadow:inset 0 1px var(--pa-glass-edge);
+ }
+ :root[data-pref-glass="liquid"] body #chat-float :is(#composer,#activity),
+ :root[data-pref-glass="liquid"] body #agent-checklist{
+  background-color:var(--pa-glass-card);
+  border-color:var(--pa-glass-border);
+  box-shadow:inset 0 1px var(--pa-glass-edge),0 7px 22px var(--pa-glass-ambient);
+ }
+ :root[data-pref-glass="liquid"] body :is(dialog,#rail,.onboarding,.thread-message-search) :is(input:not([type="radio"],[type="checkbox"],[type="range"],[type="file"]),textarea,select){
+  background-color:var(--pa-glass-input);
+  border-color:var(--pa-glass-border);
+ }
+ /* The search field is already one control with its shell and icon. */
+ :root[data-pref-glass="liquid"] body #rail .session-search{
+  background-color:var(--pa-glass-quiet);border-color:var(--pa-glass-border);
+  box-shadow:inset 0 1px var(--pa-glass-edge);
+ }
+ :root[data-pref-glass="liquid"] body #rail #session-search{
+  background:transparent!important;box-shadow:none;border:0;
+ }
+ :root[data-pref-glass="liquid"] body :is(.rail-tabs,.model-picker,.glide-select__trigger,.work-team-list button,.pa-modal-dismiss button,
+    .suggestions button,.settings-tabs button,.composer-tools button:not(#send,#stop),#project-rail-folders .project-rail-folder){
+  background-color:var(--pa-glass-quiet);
+  border-color:var(--pa-glass-border);
+ }
+ :root[data-pref-glass="liquid"] body :is(.pa-modal-dismiss button,.suggestions button,.settings-tabs button,.work-team-list button):hover:not(:disabled),
+ :root[data-pref-glass="liquid"] body :is(.rail-tabs button,.settings-tabs button,.project-rail-folder):is([aria-selected="true"],[aria-current="true"],[aria-pressed="true"]){
+  background-color:var(--pa-glass-active);
+ }
+ :root[data-pref-glass="liquid"] body #chat-float #composer :is(#draft-model,.composer-model-face,.model-picker){
+  background-color:var(--pa-glass-quiet);
+  border-radius:9px;
+ }
+ :root[data-pref-glass="liquid"] body #rail :is(.project-rail-chat,.sessions>button)[aria-current="true"],
+ :root[data-pref-glass="liquid"] body #rail :is(.project-rail-chat,.sessions>button)[aria-pressed="true"]{
+  background-color:var(--pa-glass-active);
+  border-color:var(--pa-glass-border);
+ }
+ :root[data-pref-glass="liquid"] body #chat-float #composer:focus-within{
+  border-color:var(--blue);
+ }
+
+ :root[data-pref-glass="liquid"] body :is(
+   #composer,#agent-checklist,#activity,.message.user,.tool,.agent-question,.permission,
+   .appearance-row,.appearance-glass-row,.appearance-preview,.work-team-message,
+   #media-studio-page .media-layout>section,#media-studio-page .media-preview,
+   .cloud-project-item,.hosted-project,#account-overview .usage-headline,
+   #rail .session-search,.glide-select__trigger,.model-picker,.settings-tabs button,
+   dialog:modal:not(.sidebar-page,.composer-effort-dialog),.context-menu:popover-open
+ ){
+  background-image:none;
+  box-shadow:inset 0 1px var(--pa-glass-edge),inset 0 -1px color-mix(in srgb,var(--pa-glass-edge) 44%,transparent);
+ }
+ :root[data-pref-glass="liquid"] body:not(:has(dialog:modal,:popover-open)) #chat-float #composer,
+ :root[data-pref-glass="liquid"] body:not(:has(dialog:modal,:popover-open,.pa-header-menu[data-open=true])) .workspace>main>.topbar{
+  backdrop-filter:blur(4px);
+ }
+ :root[data-pref-glass="liquid"] body :is(dialog:modal:not(.sidebar-page,.composer-effort-dialog),.context-menu:popover-open,#desktop-native-menu[open],.glide-select__menu){
+  backdrop-filter:blur(5px);
+ }
+ :root[data-pref-glass="liquid"] body :is(.topbar,#composer){
+  box-shadow:inset 0 1px var(--pa-glass-edge),inset 0 -1px color-mix(in srgb,var(--pa-glass-edge) 55%,transparent),0 8px 26px var(--pa-glass-ambient);
+ }
+ :root[data-pref-glass="liquid"] body :is(#rail .rail-home,#rail .rail-shortcuts button,.settings-tabs button,.glide-select__trigger,.work-team-list button,.suggestions button):hover:not(:disabled){
+  box-shadow:inset 0 1px var(--pa-glass-edge),0 2px 6px var(--pa-glass-ambient);
+ }
+ :root[data-pref-glass="liquid"] #sidebar-settings .appearance-preview{position:relative;display:grid;align-items:center;min-height:130px;overflow:hidden}
+ :root[data-pref-glass="liquid"] #sidebar-settings .appearance-preview-glass-scene{
+  position:absolute;display:grid;gap:8px;align-content:center;inset-block:16px;
+  inset-inline-end:12px;width:clamp(116px,32%,214px);padding:10px;
+  border:1px solid var(--line);border-radius:16px;background:var(--soft);pointer-events:none;
+ }
+ :root[data-pref-glass="liquid"] #sidebar-settings .appearance-preview-glass-scene span{
+  width:67%;height:12px;border-radius:20px;
+  background:color-mix(in srgb,var(--ink) 20%,var(--soft));
+ }
+ :root[data-pref-glass="liquid"] #sidebar-settings .appearance-preview-glass-scene span:nth-child(2){
+  width:76%;justify-self:end;background:color-mix(in srgb,var(--blue) 58%,var(--soft));
+ }
+ :root[data-pref-glass="liquid"] #sidebar-settings .appearance-preview-glass-scene span:nth-child(3){width:49%}
+ :root[data-pref-glass="liquid"] #sidebar-settings .appearance-preview-copy{
+  position:relative;width:min(78%,650px);padding:9px 14px;border:1px solid var(--pa-glass-border);border-radius:13px;
+  background-color:color-mix(in srgb,var(--soft) 57%,transparent);
+  box-shadow:inset 0 1px var(--pa-glass-edge),inset 0 -1px color-mix(in srgb,var(--pa-glass-edge) 45%,transparent),0 4px 12px var(--pa-glass-ambient);
+  backdrop-filter:blur(2px);
+ }
+ @media(max-width:480px){
+  :root[data-pref-glass="liquid"] #sidebar-settings .appearance-preview{min-height:125px}
+  :root[data-pref-glass="liquid"] #sidebar-settings .appearance-preview-copy{width:84%;padding-inline:8px}
+  :root[data-pref-glass="liquid"] #sidebar-settings .appearance-preview-glass-scene{width:84px;inset-inline-end:7px}
+ }
+ /* SVG support is Chromium-specific; other engines retain the neutral material. */
+ 
+}
+
+
+.appearance-preview-glass-scene{display:none}
+@media (prefers-reduced-transparency:no-preference) and (forced-colors:none){
+ :root[data-pref-glass="liquid"] #sidebar-settings .appearance-preview-glass-scene{display:grid}
+}
+
+/* Shared Liquid Glass material for the actual surface families, including
+   pieces whose CSS is lazy-loaded by feature modules. Keep this explicit:
+   widgets, status pills, primary actions, code, images and embedded sites
+   own their colors; none should be accidentally skinned as a card. */
+@media (prefers-reduced-transparency:no-preference) and (forced-colors:none){
+ html[data-pref-glass=liquid] body{
+  --pc-glass-rim:inset 0 1px var(--pa-glass-edge),inset 0 -1px color-mix(in srgb,var(--pa-glass-edge) 34%,transparent);
+  --pc-glass-surface-shadow:var(--pc-glass-rim),0 3px 12px var(--pa-glass-ambient);
+  --pc-glass-card-fill:color-mix(in srgb,var(--soft) 64%,transparent);
+ }
+ html[data-pref-glass=liquid] body :is(
+  #messages .pc-farsify-tool.tool.chat-surface,#conversation #agent-checklist.pc-farsify-task-card,
+  .pc-farsify-task-card .progress-toggle,.attachment-card,.pc-diag-card,.pc-support-card,.pa-binary-file-tile,
+  .agent-team-draft,.team-leader-report,#agent-team-panel [data-team-results] details[data-worker],
+  .team-chat-card,.work-leader,.work-team-message,.work-team-empty,.work-team-list>button,
+  .work-team-history>button,
+  .aura-evo-card,.aura-file-entry,.device,.sync-revoke-summary,.diff-collection,
+  #sync-review-dialog .sync-review-messages article,.git-file>button,
+  .integration-preset,.integration-row,.skill-library-item,.mcp-guided-setup,.mcp-preset-guide[open],
+  #account-overview .usage-headline,#account-overview .usage-quota,#account-overview .usage-more,
+  .billing-plan,.billing-quota,.billing-note,.billing-confirm,#subscription-onboarding,
+  .hosted-account,.hosted-project,.cloud-project-item,#desktop-cloud-page .cloud-project-option,
+  .deployment-facts,.deploy-job,.deploy-review,#updates-dialog .pc-update-versions div,
+  #import-dialog #import-review,#import-dialog #import-result:not(:empty),
+  #media-studio-page .media-studio-compose,#media-studio-page .media-studio-preview,#media-studio-page .media-studio-output,
+  .media-studio-key-panel,.media-studio-mode-panel,.media-studio-dock,.media-studio-stage,.media-rate-overview,.media-rate-detail,
+  .media-studio-project-grid>button,.media-picker-model,
+  #workspace-kit .workspace-kit-preview,#workspace-kit .workspace-kit-recent-file,
+  #workspace-kit .workspace-kit-search,.workspace-changes,.workspace-browser-login,
+  .pa-model-cost,.pa-model-cost-primary,.pa-model-cost-result,
+  dialog.pa-model-shell :is(.pa-model-option,.pa-rate-option):not([aria-selected=true],[aria-current=true],[aria-pressed=true])
+ ){
+  --pc-glass-treated:card;
+  --spotlight-card-surface:var(--pc-glass-card-fill);
+  --spotlight-card-shadow:var(--pc-glass-surface-shadow);
+  background-color:var(--pc-glass-card-fill);
+  background-image:none;
+  border-color:var(--pa-glass-border);
+  box-shadow:var(--pc-glass-surface-shadow);
+ }
+ html[data-pref-glass=liquid] body #rail :is(
+   .pc-rail-navigation button,.rail-action,.rail-tabs button,.rail-shortcuts button,
+   #project-rail-folders .project-rail-folder,.project-rail-chat,.sessions>button
+ ):not(.new-session,[data-active=true],[aria-current=true],[aria-selected=true],[aria-pressed=true]){
+  --pc-glass-treated:rail;
+  background-color:var(--pa-glass-quiet);
+  background-image:none;
+  box-shadow:var(--pc-glass-rim);
+  border-color:var(--pa-glass-border);
+ }
+ html[data-pref-glass=liquid] body #rail :is(.pc-rail-navigation button,.rail-action,.project-rail-chat,.sessions>button):hover:not(:disabled,.new-session){
+  background-color:var(--pa-glass-active);
+ }
+ html[data-pref-glass=liquid] body :is(
+  .topbar .pa-header-menu[data-open=true]>div>div:first-child,.project-actions-menu,
+  .prompt-mentions,.thread-message-search,.pa-select-menu:not([hidden]),.glide-select__menu,
+  .context-menu:popover-open,#desktop-native-menu[open]
+ ){
+  --pc-glass-treated:overlay;
+  background-color:color-mix(in srgb,var(--bg) 72%,transparent);
+  background-image:none;
+  border-color:var(--pa-glass-border);
+  box-shadow:var(--pc-glass-rim),0 12px 30px var(--pa-glass-ambient);
+  backdrop-filter:blur(4px);
+ }
+ html[data-pref-glass=liquid] body .topbar .pa-header-menu[data-open=true] ul{
+  background:transparent;box-shadow:none;
+ }
+ /* Keep semantic selection and keyboard focus distinct from the neutral glass. */
+ html[data-pref-glass=liquid] body :is(.media-picker-model[data-selected=true],.cloud-project-option[aria-current=true],.deploy-job[aria-current=true]){
+  background-color:var(--pa-glass-active);
+  border-color:var(--line-strong,var(--muted));
+ }
+ html[data-pref-glass=liquid] body .pa-starter-card>span[aria-hidden=true]{display:none}
+ /* Lenses on real floating surfaces and an actively inspected card. Do not
+    composite each of the hundreds of scrollable rows simultaneously. */
+ 
+}
+
+/* Floating treatment is deliberately only part of the opt-in material.
+   Use normal-flow insets instead of transforms/fixed copies: Electron's
+   titlebar, hit targets, compose clearance and logical keyboard order stay intact. */
+@media (prefers-reduced-transparency:no-preference) and (forced-colors:none){
+ html[data-pref-glass=liquid] body{
+  --pc-float-gap:clamp(7px,1vw,12px);
+  --pc-float-radius:17px;
+  --pc-float-shadow:var(--pc-glass-rim),0 3px 12px var(--pa-glass-ambient);
+ }
+ html[data-pref-glass=liquid] body:not(.split) .workspace>main>.topbar{
+  margin:var(--pc-float-gap) var(--pc-float-gap) 3px;
+  min-inline-size:0;
+  border:1px solid var(--pa-glass-border);
+  border-radius:var(--pc-float-radius);
+  box-shadow:var(--pc-float-shadow);
+ }
+ html[data-pref-glass=liquid] body:not(.split) .workspace>#rail{
+  margin:var(--pc-float-gap);
+  border:1px solid var(--pa-glass-border);
+  border-radius:var(--pc-float-radius);
+  box-shadow:var(--pc-float-shadow);
+  background-color:var(--pa-glass-rail);
+ }
+ html[data-pref-glass=liquid] body.desktop:not(.split) .workspace>#rail{
+  padding-inline:clamp(8px,1vw,12px);
+ }
+ html[data-pref-glass=liquid] body #rail .rail-mobile-header{
+  border-radius:9px;background:var(--pa-glass-rail);
+ }
+ html[data-pref-glass=liquid] body #rail :is(.rail-tabs,.rail-shortcuts){
+  box-sizing:border-box;
+  background:var(--pa-glass-quiet);
+  border:1px solid var(--pa-glass-border);
+  border-radius:13px;
+  padding:3px;
+  gap:3px;
+  box-shadow:var(--pc-float-shadow);
+ }
+ html[data-pref-glass=liquid] body #rail .rail-tabs button{
+  flex:1 1 0;min-inline-size:0;
+  border:1px solid transparent;
+  border-radius:9px;
+  box-shadow:none;
+  background:transparent;
+ }
+ html[data-pref-glass=liquid] body #rail .rail-tabs button[aria-pressed=true]{
+  background-color:var(--pa-glass-active);
+  border-color:var(--pa-glass-border);
+  box-shadow:var(--pc-glass-rim);
+ }
+ html[data-pref-glass=liquid] body #rail :is(.rail-cloud-group>summary,#billing-open,#subscription-summary,.account){
+  background-color:var(--pa-glass-quiet);
+  border:1px solid var(--pa-glass-border);
+  border-radius:11px;
+  box-shadow:var(--pc-glass-rim);
+ }
+ html[data-pref-glass=liquid] body #rail .account{padding-inline:7px}
+ html[data-pref-glass=liquid] body #rail .rail-cloud-group>summary:hover{
+  background-color:var(--pa-glass-active);
+ }
+ html[data-pref-glass=liquid] body .workspace>main>dialog.sidebar-page[open]:not(.settings-embedded)> :is(.dialog-heading,.media-studio-heading){
+  position:sticky;inset-block-start:0;z-index:3;min-inline-size:0;
+  margin-block-end:clamp(10px,1.4vw,16px);
+  padding:7px clamp(8px,1.2vw,14px);
+  background-color:var(--pa-glass-modal);
+  border:1px solid var(--pa-glass-border);
+  border-radius:14px;
+  box-shadow:var(--pc-float-shadow);
+  backdrop-filter:blur(4px);
+ }
+ html[data-pref-glass=liquid] body .workspace>main #chat-float #composer{
+  border-radius:clamp(14px,1.45vw,20px);
+ }
+ html[data-pref-glass=liquid] body .workspace>main #chat-float #activity:not([hidden]){
+  border-radius:13px;box-shadow:var(--pc-float-shadow);
+ }
+ 
+}
+
+/* Keep the application canvas flat. Apply the glass material to controls,
+   not to a decorative scene behind the workspace. */
+@media (prefers-reduced-transparency:no-preference) and (forced-colors:none){
+ html[data-pref-glass=liquid] body.desktop #empty .pa-starter-host .pa-starter-card{
+  background:transparent;
+  box-shadow:none;
+  isolation:auto;
+ }
+ html[data-pref-glass=liquid] body #empty :is(.pa-starter-action,.suggestions button),
+ html[data-pref-glass=liquid] body #project-task-list button,
+ html[data-pref-glass=liquid] body #workspace-kit :is(.workspace-kit-launchers button,.workspace-kit-actions button,.workspace-kit-recent-file){
+  --pc-glass-treated:card;
+  background-color:color-mix(in srgb,var(--soft) 54%,transparent);
+  background-image:none;
+  box-shadow:var(--pc-glass-rim),0 4px 12px var(--pa-glass-ambient);
+  border-color:var(--pa-glass-border);
+  border-radius:12px;
+ }
+ html[data-pref-glass=liquid] body #empty :is(.pa-starter-action,.suggestions button):is(:hover,:focus-visible),
+ html[data-pref-glass=liquid] body #project-task-list button:is(:hover,:focus-visible),
+ html[data-pref-glass=liquid] body #workspace-kit :is(.workspace-kit-launchers button,.workspace-kit-actions button,.workspace-kit-recent-file):is(:hover,:focus-visible){
+  background-color:var(--pa-glass-active);
+  border-color:color-mix(in srgb,var(--blue) 42%,var(--pa-glass-border));
+ }
+ html[data-pref-glass=liquid] body #empty :is(.pa-starter-action,.suggestions button):focus-visible{
+  outline:2px solid var(--blue);
+  outline-offset:1px;
+ }
+ html[data-pref-glass=liquid] body.desktop #rail #new{white-space:nowrap;line-height:1.35}
+ @media(max-width:1300px){
+  html[data-pref-glass=liquid] body.desktop #rail #new kbd{display:none}
+ }
+ 
+}
+
+
+/* Glass list spacing. Scrollbar overrides must beat the older important default in workspace-polish. */
+@media (prefers-reduced-transparency:no-preference) and (forced-colors:none){
+ html[data-pref-glass=liquid] body #rail{
+  gap:4px;padding-block:12px;
+  scrollbar-width:thin!important;
+  scrollbar-color:transparent transparent!important;
+ }
+ html[data-pref-glass=liquid] body #rail[data-rail-scrolling]{
+  scrollbar-color:color-mix(in srgb,var(--muted) 42%,transparent) transparent!important;
+ }
+ @supports selector(::-webkit-scrollbar){
+  /* Keep the native drag target. Painting neither the track nor the thumb
+     at rest avoids a long vertical stripe through the glass. */
+  html[data-pref-glass=liquid] body #rail:not([data-rail-scrolling]),
+  html[data-pref-glass=liquid] body #rail[data-rail-scrolling]{
+   scrollbar-width:auto!important;scrollbar-color:auto!important;
+  }
+  html[data-pref-glass=liquid] body #rail::-webkit-scrollbar{width:5px;height:5px}
+  html[data-pref-glass=liquid] body #rail::-webkit-scrollbar-track,
+  html[data-pref-glass=liquid] body #rail::-webkit-scrollbar-corner{background:transparent}
+  html[data-pref-glass=liquid] body #rail::-webkit-scrollbar-thumb{
+   background:transparent;border:1px solid transparent;background-clip:padding-box;
+   border-radius:999px;min-height:32px;
+  }
+  html[data-pref-glass=liquid] body #rail[data-rail-scrolling]::-webkit-scrollbar-thumb{
+   background-color:color-mix(in srgb,var(--muted) 48%,transparent);
+  }
+ }
+ html[data-pref-glass=liquid] body.desktop #rail>#sessions{
+  flex:1 0 auto;min-block-size:0;max-block-size:none;overflow:visible;scrollbar-gutter:auto;
+ }
+ html[data-pref-glass=liquid] body #rail :is(
+   .pc-rail-navigation button,.rail-cloud-group>summary,#billing-open,
+   #project-rail-folders .project-rail-folder,#project-rail-folders .project-rail-chat,
+   #sessions>button[data-session]
+ ){
+  min-block-size:37px;
+  padding-block:6px;
+  padding-inline:10px;
+ }
+ html[data-pref-glass=liquid] body #rail .pc-rail-navigation{gap:5px}
+ html[data-pref-glass=liquid] body #rail .rail-tabs{margin-block:5px 3px;padding:4px}
+ html[data-pref-glass=liquid] body #rail .session-search{margin-block:4px}
+ html[data-pref-glass=liquid] body #rail .rail-shortcuts{padding:4px;gap:4px}
+ html[data-pref-glass=liquid] body #rail .account{padding:8px 9px}
+ html[data-pref-glass=liquid] body #rail #project-rail-folders{gap:5px}
+ html[data-pref-glass=liquid] body #rail #project-rail-folders .project-rail-chats{
+  gap:4px;margin-block:5px 8px;padding-inline-start:6px;
+ }
+ html[data-pref-glass=liquid] body :is(.pa-model-list,.pa-rate-list,.pa-estimate-scroll,.media-model-menu .options){
+  scrollbar-width:thin!important;scrollbar-color:color-mix(in srgb,var(--muted) 28%,transparent) transparent!important;
+ }
+ html[data-pref-glass=liquid] body dialog.pa-model-shell :is(.pa-model-option,.pa-rate-option),
+ html[data-pref-glass=liquid] body dialog.media-model-menu .options .media-picker-model,
+ html[data-pref-glass=liquid] body .pa-select-menu:not([hidden]) .pa-select-option{
+  min-block-size:40px;
+  margin-block-end:5px;
+  padding-block:7px;
+  padding-inline:10px;
+  border-radius:10px;
+ }
+ html[data-pref-glass=liquid] body dialog.media-model-menu .options .media-picker-model{
+  padding:0;
+ }
+ html[data-pref-glass=liquid] body dialog.media-model-menu .options .media-picker-model>button{
+  min-block-size:40px;padding:7px 10px;
+ }
+ html[data-pref-glass=liquid] body dialog.pa-model-shell :is(.pa-model-option,.pa-rate-option):not([aria-pressed=true],[aria-current=true]){
+  border-color:color-mix(in srgb,var(--line) 75%,transparent);
+  box-shadow:inset 0 1px color-mix(in srgb,var(--pa-glass-edge) 55%,transparent);
+ }
+}
+
+/* One refractive slab, not a row of little boxed cards. The bright edge
+   belongs to the material; the workspace canvas stays flat. */
+@media (prefers-reduced-transparency:no-preference) and (forced-colors:none){
+ html[data-pref-glass=liquid] body .workspace>#rail{
+  --pa-rail-thumb:color-mix(in srgb,var(--blue) 22%,var(--soft));
+  background-color:color-mix(in srgb,var(--rail) 69%,transparent);
+  border-color:color-mix(in srgb,var(--line),var(--pa-glass-edge) 30%);
+  box-shadow:inset 0 1px var(--pa-glass-edge),inset 0 -1px color-mix(in srgb,var(--pa-glass-edge) 40%,transparent),0 6px 21px var(--pa-glass-ambient);
+ }
+ html[data-pref-glass=liquid] body:not(:has(dialog:modal,:popover-open)) .workspace>#rail{
+  backdrop-filter:blur(8px);
+ }
+ 
+ html[data-pref-glass=liquid] body #rail :is(.pc-rail-navigation button,.rail-action,
+  #project-rail-folders .project-rail-folder,.project-rail-chat,.sessions>button,
+  .rail-shortcuts button,.rail-cloud-group>summary,#billing-open):not(.new-session){
+  border-color:transparent;box-shadow:none;background-color:transparent;
+ }
+ html[data-pref-glass=liquid] body #rail :is(.pc-rail-navigation button,.rail-action,
+  #project-rail-folders .project-rail-folder,.project-rail-chat,.sessions>button,
+  .rail-shortcuts button,.rail-cloud-group>summary,#billing-open):is(:hover,:focus-visible,[aria-current=true],[aria-pressed=true],[data-active=true]):not(:disabled,.new-session){
+  background-color:var(--pa-glass-quiet);
+  border-color:color-mix(in srgb,var(--line),transparent 25%);
+ }
+ html[data-pref-glass=liquid] body #rail :is(.rail-tabs,.rail-shortcuts,.session-search,.account){
+  border-color:color-mix(in srgb,var(--line),transparent 18%);
+  box-shadow:inset 0 1px color-mix(in srgb,var(--pa-glass-edge) 54%,transparent);
+ }
+ html[data-pref-glass=liquid] body #rail .rail-tabs{
+  position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:0;padding:4px;
+ }
+ html[data-pref-glass=liquid] body #rail .rail-tabs>button{
+  white-space:nowrap;position:relative;z-index:1;font-weight:600;
+ }
+ html[data-pref-glass=liquid] body #rail .rail-tabs[data-rail-glass-thumb]>button{
+  background:transparent!important;box-shadow:none!important;border-color:transparent!important;
+ }
+ .pa-rail-glass-thumb{
+  display:block;position:absolute;inset:4px;pointer-events:none;
+ }
+ .pa-rail-glass-thumb .rubber-segment{display:grid;height:100%;width:100%;box-sizing:border-box}
+ .pa-rail-glass-thumb .rubber-segment__item{opacity:0!important}
+ .pa-rail-glass-thumb .rubber-segment__thumb{
+  box-shadow:inset 0 1px var(--pa-glass-edge),inset 0 -1px color-mix(in srgb,var(--pa-glass-edge) 35%,transparent);
+ }
+}
+.pa-rail-glass-thumb[hidden]{display:none!important}
+
+/* A material on the card itself, not just its hover state. Scope the
+   cascade to the actual chat lane so denser feature styles cannot paint
+   opaque squares over it. Readable content colors are never filtered. */
+@media (prefers-reduced-transparency:no-preference) and (forced-colors:none){
+ html[data-pref-glass=liquid] body .workspace>main:not([data-sidebar-page]) #conversation{
+  --pa-chat-glass-fill:color-mix(in srgb,var(--soft) 64%,transparent);
+  --pa-chat-glass-raised:color-mix(in srgb,var(--soft) 78%,transparent);
+  --pa-chat-glass-line:color-mix(in srgb,var(--line),var(--pa-glass-edge) 36%);
+  --pa-chat-glass-rim:inset 0 1px color-mix(in srgb,var(--pa-glass-edge) 85%,transparent),
+   inset 0 -1px color-mix(in srgb,var(--pa-glass-edge) 33%,transparent);
+ }
+ html[data-pref-glass=liquid] body .workspace>main:not([data-sidebar-page]) #conversation :is(
+  #messages>.message.user,#messages .pc-farsify-tool.tool.chat-surface,
+  #messages .chat-code-box,#messages .pc-support-card,
+  #messages .attachment-card,#messages .pa-binary-file-tile,
+  #agent-checklist.pc-farsify-task-card,#permissions :is(.permission,.agent-question),
+  .pa-conversation-load-history,.team-chat-card
+ ){
+  --pc-glass-treated:card;
+  min-inline-size:0;max-inline-size:100%;
+  background-color:var(--pa-chat-glass-fill);
+  background-image:none;
+  border-color:var(--pa-chat-glass-line);
+  box-shadow:var(--pa-chat-glass-rim);
+  backdrop-filter:blur(3px);
+ }
+ html[data-pref-glass=liquid] body .workspace>main:not([data-sidebar-page]) #conversation :is(
+  #messages>.message.user,#agent-checklist.pc-farsify-task-card,
+  #messages .pc-farsify-tool.tool.chat-surface[open],#permissions :is(.permission,.agent-question)
+ ){
+  background-color:var(--pa-chat-glass-raised);
+ }
+ html[data-pref-glass=liquid] body .workspace>main:not([data-sidebar-page]) #conversation
+ #messages .pc-farsify-tool.tool[data-status=error]{
+  border-color:color-mix(in srgb,var(--danger) 26%,var(--pa-chat-glass-line));
+ }
+ /* Nested cards share the glass of their parent and don't create a second
+    compositor layer. Preserve the code viewport, selection and focus. */
+ html[data-pref-glass=liquid] body .workspace>main:not([data-sidebar-page]) #conversation :is(
+  #messages>.message.user :is(.chat-code-box,.attachment-card,.pa-binary-file-tile),
+  #messages .pc-farsify-tool .pc-tool-panel .chat-code-box
+ ){backdrop-filter:none}
+ html[data-pref-glass=liquid] body .workspace>main:not([data-sidebar-page]) #conversation :is(
+  #messages .pc-farsify-tool .tool-output,#agent-checklist.pc-farsify-task-card .progress-toggle
+ ){background-color:transparent;box-shadow:none}
+ 
+}
+
+/* Skills, project knowledge and caption menu used to paint dense, opaque
+   surfaces of their own; attach the material to the visible elements
+   instead of to an outer dialog behind them. */
+@media (prefers-reduced-transparency:no-preference) and (forced-colors:none){
+ html[data-pref-glass=liquid] body .workspace>main>dialog.sidebar-page[open]:is(#tools-page,.knowledge-dialog,#account-overview)>.dialog-heading{
+  --pc-glass-treated:panel;
+  padding:clamp(7px,1vw,11px) clamp(8px,1.3vw,15px);
+  background-color:color-mix(in srgb,var(--soft) 38%,var(--pa-glass-modal));
+  background-image:none;
+  box-shadow:var(--pc-glass-rim),0 4px 12px var(--pa-glass-ambient);
+ }
+ html[data-pref-glass=liquid] body #tools-page [data-panel=skills]:not([hidden]){
+  background:transparent;border-color:color-mix(in srgb,var(--line),transparent 25%);box-shadow:none;
+ }
+ html[data-pref-glass=liquid] body #tools-page :is([data-skills],.skill-library-group){
+  display:grid;gap:7px;min-inline-size:0;
+ }
+ html[data-pref-glass=liquid] body #tools-page :is([data-skills]>.integration-row,.skill-library-group>.skill-library-item){
+  --pc-glass-treated:card;
+  min-inline-size:0;max-inline-size:100%;
+  border:1px solid color-mix(in srgb,var(--line),var(--pa-glass-edge) 23%);
+  border-radius:12px;padding:10px 12px;
+  background:color-mix(in srgb,var(--soft) 63%,transparent);
+  box-shadow:var(--pc-glass-rim);
+  backdrop-filter:blur(3px);
+ }
+ html[data-pref-glass=liquid] body #tools-page [data-skills]>.integration-row>div:first-child{min-inline-size:0;overflow-wrap:anywhere}
+ html[data-pref-glass=liquid] body #tools-page .skill-library-group>h4{
+  margin:2px 0 0;padding:4px 2px;border:0;
+ }
+ html[data-pref-glass=liquid] body #tools-page .skill-library-item>details[open] .skill-library-info{
+  margin-inline:0;padding:8px 10px;
+  border:1px solid color-mix(in srgb,var(--line),transparent 28%);
+  border-radius:8px;background:var(--pa-glass-input);
+ }
+ html[data-pref-glass=liquid] body #tools-page :is(.integration-create>summary,[data-workspace-tools]>details){
+  border:1px solid var(--pa-glass-border);border-radius:10px;
+  background-color:var(--pa-glass-quiet);box-shadow:var(--pc-glass-rim);
+ }
+ html[data-pref-glass=liquid] body #tools-page [data-workspace-tools]>details{
+  padding:5px 9px;margin-block:0 10px;
+ }
+ html[data-pref-glass=liquid] body .knowledge-dialog[open] :is(#knowledge-content,.knowledge-preview,.knowledge-foot){
+  --pc-glass-treated:card;
+  min-inline-size:0;max-inline-size:100%;border:1px solid var(--pa-glass-border);border-radius:12px;
+  background:var(--pa-glass-input);box-shadow:var(--pc-glass-rim);
+ }
+ html[data-pref-glass=liquid] body :is(#tools-page .integrations-tabs,.knowledge-dialog .knowledge-modes,#account-overview .account-usage-tabs)
+ .pa-settings-original-tabs [role=group]{
+  background-color:var(--pa-glass-quiet);
+  border-color:var(--pa-glass-border);box-shadow:var(--pc-glass-rim);
+ }
+ html[data-pref-glass=liquid] body .knowledge-dialog[open] #knowledge-content:placeholder-shown{direction:rtl;text-align:start}
+ html[data-pref-glass=liquid] body .knowledge-dialog[open] .knowledge-foot{
+  padding:7px 10px;gap:8px;backdrop-filter:blur(5px);
+ }
+ html[data-pref-glass=liquid] body .knowledge-dialog[open] :is(.knowledge-modes,.knowledge-snippets)>button{
+  background-color:var(--pa-glass-quiet);
+ }
+ html[data-pref-glass=liquid] body.desktop #desktop-bar{
+  /* Keep the native Window Controls Overlay and drag geometry untouched. */
+  background:color-mix(in srgb,var(--desktop-caption-surface) 92%,var(--soft));
+  border-color:color-mix(in srgb,var(--line),transparent 27%);
+  box-shadow:inset 0 -1px color-mix(in srgb,var(--pa-glass-edge),transparent 68%);
+ }
+ html[data-pref-glass=liquid] body.desktop #desktop-bar #desktop-native-menu[open]{
+  background:transparent;border:0;box-shadow:none;backdrop-filter:none;
+ }
+ html[data-pref-glass=liquid] body.desktop #desktop-bar #desktop-native-menu[open]>#app-menus{
+  --pc-glass-treated:overlay;
+  background:var(--pa-glass-modal);border:1px solid var(--pa-glass-border);
+  border-radius:12px;box-shadow:var(--pc-glass-rim),0 8px 20px var(--pa-glass-ambient);
+  backdrop-filter:blur(7px);max-inline-size:calc(100vw - 16px);
+ }
+ html[data-pref-glass=liquid] body.desktop #desktop-bar #app-menus .desktop-follow-edits{
+  border-color:color-mix(in srgb,var(--line),transparent 35%);
+ }
+ 
+ @media (max-width:480px){
+  html[data-pref-glass=liquid] body #tools-page :is([data-skills]>.integration-row,.skill-library-group>.skill-library-item){padding:9px;gap:4px 8px}
+  html[data-pref-glass=liquid] body .knowledge-dialog[open] .knowledge-foot{padding:7px}
+ }
+}
+
+
+/* Smooth optical edges on the actual chat surfaces. The SVG samples only
+   the backdrop; foreground text and animations stay untouched. */
+@media (prefers-reduced-transparency:no-preference) and (forced-colors:none){
+ html[data-pref-glass=liquid] body .workspace>main:not([data-sidebar-page]) #conversation{
+  --pa-chat-glass-fill:color-mix(in srgb,var(--soft) 53%,transparent);
+  --pa-chat-glass-raised:color-mix(in srgb,var(--soft) 62%,transparent);
+  --pa-chat-glass-rim:inset 0 1px color-mix(in srgb,var(--pa-glass-edge) 94%,transparent),
+   inset 1px 0 color-mix(in srgb,var(--pa-glass-edge) 43%,transparent),
+   inset 0 -1px color-mix(in srgb,var(--pa-glass-edge) 62%,transparent),
+   0 4px 14px color-mix(in srgb,var(--pa-glass-ambient) 78%,transparent);
+ }
+ html[data-pref-glass=liquid] body .workspace>main:not([data-sidebar-page]) #conversation :is(
+   #messages>.message.user,#messages .pc-farsify-tool.tool.chat-surface,
+   #messages .pc-support-card,
+   #agent-checklist.pc-farsify-task-card,#permissions :is(.permission,.agent-question)
+ ){
+   border-radius:clamp(14px,1.6vw,22px);
+ }
+ html[data-pref-glass=liquid] body .workspace>main:not([data-sidebar-page]) #chat-float>#composer{
+  background-color:color-mix(in srgb,var(--soft) 62%,transparent);
+  border-radius:clamp(17px,2vw,26px);
+ }
+ 
+}
+
+/* Vaso paints behind text and clips to the exact surface shape. */
+:where([data-pa-vaso-static]){position:relative}
+[data-pa-vaso]{isolation:isolate;backdrop-filter:none!important}
+.pc-vaso-host{
+ display:block;position:absolute;inset:0;z-index:-1;
+ pointer-events:none;overflow:clip;border-radius:inherit;
+}
+.pc-vaso-host>[data-vaso]{pointer-events:none}
+
+/* Keep busy backdrops legible under entered text, without losing the lens. */
+#composer[data-pa-vaso]:has(#prompt:not(:placeholder-shown))>.pc-vaso-host::after{
+ content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;
+ background-color:color-mix(in srgb,var(--soft) 32%,transparent);
+}
+@media(max-width:520px){
+ #composer[data-pa-vaso]:has(#prompt:not(:placeholder-shown))>.pc-vaso-host::after{
+  background-color:color-mix(in srgb,var(--soft) 58%,transparent);
+ }
+}

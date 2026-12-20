@@ -1,4 +1,4 @@
-import {labelDialog,icon} from './components.js';
+import {labelDialog,icon,statusMark} from './components.js';
 /** @param {Document | HTMLElement} root
  * @param {{ signal?: AbortSignal, standalone?: boolean, onBalanceChange?: (balance: number) => void }} [options] */
 export function mountBilling(root = document, options = {}) {
@@ -10,7 +10,7 @@ $('subscription-cancel').prepend(icon('wallet'));
 const uuid='[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}',ownerPattern=new RegExp(`^${uuid}:${uuid}$`,'i');
 let expectedOwner=new URLSearchParams(location.search).get('owner')||new URLSearchParams(location.hash.slice(1)).get('owner')||null,state=null,busy=false,intent=null,limitDirty=false,verified=false,invalidRecovery=false;
 if(expectedOwner&&!ownerPattern.test(expectedOwner))expectedOwner='invalid';
-const money=value=>Number(value).toLocaleString('fa-IR')+' تومان',date=value=>new Date(value).toLocaleDateString('fa-IR');
+const money=value=>Number(value).toLocaleString('fa-IR-u-nu-latn')+' تومان',date=value=>new Date(value).toLocaleDateString('fa-IR-u-nu-latn');
 const modeName=mode=>({payg:'مصرف با کیف پول',subscription:'اشتراک',paused:'مصرف تازه متوقف است'}[mode]||'نامشخص');
 const node=(tag,text,cls)=>{const element=document.createElement(tag);if(text!==undefined)element.textContent=text;if(cls)element.className=cls;return element;};
 const feedback=(message,error=false)=>{if(signal?.aborted)return;$('billing-feedback').textContent=message;$('billing-feedback').dataset.error=String(error);};
@@ -41,7 +41,7 @@ async function api(body){
   return result;
 }
 function quota(label,value,reset){
-  const remaining=Math.max(0,Math.min(100,Math.floor(value.remainingToman/Math.max(1,value.limitToman)*100))),percent=n=>n.toLocaleString('fa-IR')+'٪';
+  const remaining=Math.max(0,Math.min(100,Math.floor(value.remainingToman/Math.max(1,value.limitToman)*100))),percent=n=>n.toLocaleString('fa-IR-u-nu-latn')+'٪';
   const wrap=node('div',undefined,'billing-quota'),top=node('div',undefined,'billing-quota-top'),bar=node('progress'),foot=node('div',undefined,'billing-quota-foot');
   top.append(node('strong',label),node('span',percent(remaining)+' باقی‌مانده'));bar.max=Math.max(1,value.limitToman);bar.value=Math.min(value.limitToman,value.usedToman);bar.setAttribute('aria-label',label+'؛ '+percent(100-remaining)+' مصرف و رزرو');
   foot.append(node('span',percent(100-remaining)+' مصرف و رزرو'),node('span',reset?'بازنشانی '+date(reset):'بدون بازنشانی خودکار'));wrap.append(top,bar,foot);return wrap;
@@ -61,7 +61,7 @@ function render(){
   if(signal?.aborted)return;
   options.onBalanceChange?.(Number(state.account.balanceToman));
   $('billing-content').hidden=false;$('billing-login').hidden=true;$('billing-name').textContent=state.account.name;$('billing-balance').textContent='موجودی آزاد: '+money(state.account.balanceToman);
-  $('billing-mode').textContent=modeName(state.mode);$('billing-unavailable').hidden=state.saleEnabled===true;
+  $('billing-mode').replaceChildren(statusMark(state.mode==='paused'?'waiting':state.mode==='subscription'?'done':'pending'),document.createTextNode(modeName(state.mode)));$('billing-unavailable').hidden=state.saleEnabled===true;
   $('billing-unavailable').textContent='خرید اشتراک و تغییر سقف کیف پول فعلاً در دسترس نیست. توقف مصرف تازه همچنان ممکن است.'+(state.upcoming?' لغو تمدیدِ شروع‌نشده را می‌توانید از بخش اشتراک بررسی کنید.':'');
   $('billing-review').hidden=!(state.mode==='subscription'?state.current?.reviewRequired:state.mode==='payg'?state.paygBudget?.reviewRequired:false);
   $('subscription-period').textContent=state.current?'تا '+date(state.current.endsAt):'';if(options.standalone===false)$('subscription-detail').closest('section').hidden=!state.current&&!state.upcoming&&!state.lastCancellation&&state.state==='none';
@@ -71,15 +71,15 @@ function render(){
     const quotas=[['week','سهمیهٔ این هفته'],['period','سهمیهٔ ماهانه']];for(const [key,label] of [['burst','مصرف کوتاه‌مدت'],['professional','مدل‌های حرفه‌ای']])if(state.current.quotas[key].limitToman<state.current.quotas.week.limitToman)quotas.push([key,label]);for(const [key,label] of quotas){const value=state.current.quotas[key];$('subscription-quotas').append(quota(label,value,value.resetAt));}
   }else $('subscription-detail').append(node('p',state.state==='expired'?'اشتراک پایان یافته است. ادامه با کیف پول نیاز به انتخاب جداگانه دارد.':'اشتراک فعالی ندارید. بستهٔ مناسب خود را از بالای صفحه انتخاب کنید.','billing-help'));
   $('subscription-use').hidden=!state.current||state.mode==='subscription';
-  $('subscription-pending').hidden=!state.current?.pendingRequests;$('subscription-pending').textContent=(state.current?.pendingRequests||0).toLocaleString('fa-IR')+' درخواست در انتظار تعیین هزینهٔ نهایی است؛ رزرو آن‌ها هنوز آزاد نشده است.';
+  $('subscription-pending').hidden=!state.current?.pendingRequests;$('subscription-pending').textContent=(state.current?.pendingRequests||0).toLocaleString('fa-IR-u-nu-latn')+' درخواست در انتظار تعیین هزینهٔ نهایی است؛ رزرو آن‌ها هنوز آزاد نشده است.';
   $('subscription-upcoming').hidden=!state.upcoming;$('subscription-upcoming').textContent=state.upcoming?state.upcoming.plan.name+' از '+date(state.upcoming.startsAt)+' فعال می‌شود. دورهٔ فعلی تا پایان باقی می‌ماند.':'';
   $('subscription-cancel').hidden=!state.upcoming;
   $('subscription-refund').hidden=!state.lastCancellation;$('subscription-refund').textContent=state.lastCancellation?'تمدید با آغاز '+date(state.lastCancellation.startsAt)+' لغو شد؛ '+money(state.lastCancellation.refundToman)+' در '+date(state.lastCancellation.refundedAt)+' به کیف پول برگشت.':'';
   $('wallet-resume-label').hidden=!state.current;if(!state.current)$('wallet-resume').checked=false;
   const budget=state.paygBudget;$('wallet-quota').replaceChildren();$('wallet-state').textContent=budget.configured?'از '+date(budget.startedAt):'سقف مشترک انتخاب نشده';
   if(budget.configured)$('wallet-quota').append(quota('سقف مشترک کیف پول',{limitToman:budget.limitToman,usedToman:budget.usedToman,remainingToman:budget.remainingToman}));
-  $('wallet-pending').hidden=!budget.pendingRequests;$('wallet-pending').textContent=budget.pendingRequests.toLocaleString('fa-IR')+' رزرو تا دریافت هزینهٔ قطعی در سقف و کیف پول باقی می‌ماند؛ مانده پس از تسویه برمی‌گردد.';
-  if(!limitDirty)$('wallet-limit').value=budget.limitToman?.toLocaleString('fa-IR')||'';
+  $('wallet-pending').hidden=!budget.pendingRequests;$('wallet-pending').textContent=budget.pendingRequests.toLocaleString('fa-IR-u-nu-latn')+' رزرو تا دریافت هزینهٔ قطعی در سقف و کیف پول باقی می‌ماند؛ مانده پس از تسویه برمی‌گردد.';
+  if(!limitDirty)$('wallet-limit').value=budget.limitToman?.toLocaleString('fa-IR-u-nu-latn')||'';
   $('billing-pause').textContent=state.mode==='paused'?'مصرف متوقف است':'توقف مصرف';
   $('plans-help').textContent=state.current?'برای دورهٔ بعد، بستهٔ موردنظر را انتخاب کنید. اشتراک فعلی تا پایان دوره در دسترس است.':'اشتراک ماهانه برای کدنویسی با پاستاکد. سهمیهٔ مناسب کار خود را انتخاب کنید.';
   $('billing-plans').replaceChildren();
@@ -88,7 +88,7 @@ function render(){
   for(const plan of plans){
     const row=node('article',undefined,'billing-plan'),details=node('div'),button=node('button',state.current?'تمدید اشتراک':'انتخاب بسته');
     details.append(node('h3',plan.name),node('p',plan.id==='paastacode-base'?'برای کارهای روزمره':plan.id==='paastacode-pro'?'برای پروژه‌های بزرگ‌تر':'برای استفادهٔ سنگین و پیوسته'));
-    const features=node('ul');for(const text of [plan.weeklyQuotaToman===baseQuota?'سهمیهٔ پایه':Number(plan.weeklyQuotaToman/baseQuota).toLocaleString('fa-IR')+' برابر سهمیهٔ پایه','بازنشانی هفتگی سهمیه','مدل‌های منتخب کدنویسی','وب، دسکتاپ، ترمینال و افزونه'])features.append(node('li',text));
+    const features=node('ul');for(const text of [plan.weeklyQuotaToman===baseQuota?'سهمیهٔ پایه':Number(plan.weeklyQuotaToman/baseQuota).toLocaleString('fa-IR-u-nu-latn')+' برابر سهمیهٔ پایه','بازنشانی هفتگی سهمیه','مدل‌های منتخب کدنویسی','وب، دسکتاپ، ترمینال و افزونه'])features.append(node('li',text));
     button.type='button';button.onclick=()=>preparePurchase(plan);row.append(details,node('span',money(plan.priceToman)+' / ماه','billing-plan-price'),features,button);$('billing-plans').append(row);
   }
   if(!state.catalogue?.length)$('billing-plans').append(node('p',state.upcoming?'یک دورهٔ آینده از قبل خریداری شده است.':state.saleEnabled?'بستهٔ قابل خرید فعلاً موجود نیست؛ کمی بعد تازه‌سازی کنید.':'پس از فعال‌شدن فروش، قیمت و مدل‌های هر بسته اینجا نمایش داده می‌شوند.','billing-help'));
@@ -123,7 +123,7 @@ function prepareMode(mode,limitToman){
   if(busy||!verified||!state||(mode!=='paused'&&!state.saleEnabled)||intent?.phase==='uncertain')return;
   intent={owner:expectedOwner,kind:'preferences',phase:'prepared',body:{action:'preferences',mode,revision:state.preferencesRevision,...(mode==='payg'?{limitToman,...($('wallet-resume').checked?{untilReset:true}: {})}:{})},label:mode==='paused'?'توقف مصرف تازه':mode==='subscription'?'استفاده از اشتراک':'انتخاب سقف کیف پول',description:'روش مصرف و سقف این حساب برای همهٔ دستگاه‌ها مشترک است.'};showIntent();
 }
-$('wallet-form').onsubmit=event=>{event.preventDefault();const text=$('wallet-limit').value.replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[٬,\s]/g,'');const limit=Number(text);if(!/^\d+$/.test(text)||!Number.isSafeInteger(limit)||limit<1||limit>1_000_000_000||limit<state.paygBudget.usedToman){feedback('سقف باید عددی بین ۱ تا ۱٬۰۰۰٬۰۰۰٬۰۰۰ تومان و دست‌کم برابر مصرف و رزرو فعلی باشد.',true);$('wallet-limit').focus();return;}prepareMode('payg',limit);};
+$('wallet-form').onsubmit=event=>{event.preventDefault();const text=$('wallet-limit').value.replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[٬,\s]/g,'');const limit=Number(text);if(!/^\d+$/.test(text)||!Number.isSafeInteger(limit)||limit<1||limit>1_000_000_000||limit<state.paygBudget.usedToman){feedback('سقف باید عددی بین 1 تا 1,000,000,000 تومان و دست‌کم برابر مصرف و رزرو فعلی باشد.',true);$('wallet-limit').focus();return;}prepareMode('payg',limit);};
 $('wallet-limit').oninput=()=>{limitDirty=true;};
 $('billing-pause').onclick=()=>prepareMode('paused');$('subscription-use').onclick=()=>prepareMode('subscription');$('billing-refresh').onclick=refresh;
 $('billing-resume').onclick=()=>{if(intent&&!busy)showIntent();};

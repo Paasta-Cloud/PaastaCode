@@ -1,0 +1,93 @@
+/* The wallpaper is opt-in and belongs only to the chat canvas. */
+.pc-chat-wallpaper{display:none}
+html[data-chat-wallpaper] body .workspace>main:has(>#conversation:not([hidden])):not([data-sidebar-page]){
+ isolation:isolate;
+}
+html[data-chat-wallpaper] body .workspace>main:has(>#conversation:not([hidden])):not([data-sidebar-page])>.pc-chat-wallpaper:not([hidden]){
+ display:block;position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+}
+html[data-pref-glass=liquid][data-chat-wallpaper] body .workspace:has(>main>#conversation:not([hidden])):not(:has(>main[data-sidebar-page])){
+ position:relative;isolation:isolate;
+}
+html[data-pref-glass=liquid][data-chat-wallpaper] body .workspace:has(>main>#conversation:not([hidden])):not(:has(>main[data-sidebar-page]))>.pc-chat-wallpaper:not([hidden]){
+ display:block;position:absolute;inset:0;inset-inline-start:var(--pc-wallpaper-inline-start,0px);z-index:-1;overflow:hidden;pointer-events:none;
+}
+/* The split dock is a sibling of the isolated wallpaper stack, not a
+   descendant of the chat. Keep its opaque work surface above that stack
+   but below the split grip and tabs. Only the reserved rail gutter
+   should show the wallpaper through its own frosted panel. */
+html[data-pref-glass=liquid][data-chat-wallpaper] body.desktop.split:has(>.workspace>main:not([data-sidebar-page])>#conversation:not([hidden]))>#desk-slot{z-index:3}
+html[data-pref-glass=liquid][data-chat-wallpaper] body.desktop.split.show-rail>.workspace>.pc-chat-wallpaper:not([hidden]){
+ --pc-wallpaper-inline-start:calc(0px - var(--dock-right,0px));
+}
+@media(min-width:1240px){
+ html[data-pref-glass=liquid][data-chat-wallpaper] body.desktop.split.show-rail>.workspace>.pc-chat-wallpaper:not([hidden]){
+  --pc-wallpaper-inline-start:calc(0px - var(--desk,0px) - var(--dock-right,0px));
+ }
+}
+@media (prefers-reduced-transparency:no-preference) and (forced-colors:none){
+ html[data-pref-glass=liquid][data-chat-wallpaper] body .workspace:has(>.pc-chat-wallpaper:not([hidden])):has(>main>#conversation:not([hidden])):not(:has(>main[data-sidebar-page]))>main,
+ html[data-pref-glass=liquid][data-chat-wallpaper] body .workspace:has(>.pc-chat-wallpaper:not([hidden])):not(:has(>main[data-sidebar-page]))>main>#conversation{
+  background-color:transparent;
+ }
+ html[data-pref-glass=liquid][data-chat-wallpaper] body .workspace:has(>.pc-chat-wallpaper:not([hidden])):has(>main>#conversation:not([hidden])):not(:has(>main[data-sidebar-page]))>#rail{
+  background-color:color-mix(in srgb,var(--rail) 49%,transparent);
+ }
+ html[data-pref-glass=liquid][data-chat-wallpaper][data-theme=light] body .workspace:has(>.pc-chat-wallpaper:not([hidden])):has(>main>#conversation:not([hidden])):not(:has(>main[data-sidebar-page]))>#rail{
+  background-color:color-mix(in srgb,var(--rail) 60%,transparent);
+ }
+ html[data-pref-glass=liquid][data-chat-wallpaper] body.desktop.split .workspace:has(>.pc-chat-wallpaper:not([hidden])):has(>main>#conversation:not([hidden])):not(:has(>main[data-sidebar-page]))>#rail{
+  margin:var(--pc-float-gap);border:1px solid var(--pa-glass-border);border-radius:var(--pc-float-radius);
+ }
+ @media(min-width:1240px){
+  html[data-pref-glass=liquid][data-chat-wallpaper] body.desktop.split.show-rail>.workspace:has(>.pc-chat-wallpaper:not([hidden]))>#rail{
+   box-sizing:border-box;width:calc(var(--dock-right) - var(--pc-float-gap) - var(--pc-float-gap));
+  }
+ }
+ html[data-pref-glass=liquid][data-chat-wallpaper] body .workspace:has(>.pc-chat-wallpaper:not([hidden])):has(>#rail.open)>#rail-backdrop:not([hidden]){
+  background:rgb(8 11 18 / 22%);
+ }
+}
+.pc-chat-wallpaper>img,.pc-chat-wallpaper-veil{position:absolute;inset:0;width:100%;height:100%}
+.pc-chat-wallpaper>img{object-fit:cover;object-position:center}
+.pc-chat-wallpaper-veil{background:color-mix(in srgb,var(--bg) 43%,transparent)}
+html[data-theme=light] .pc-chat-wallpaper-veil{background:color-mix(in srgb,var(--bg) 79%,transparent)}
+.pc-chat-wallpaper[data-frost=true]>.pc-chat-wallpaper-veil{
+ background:color-mix(in srgb,var(--bg) 65%,transparent);
+ backdrop-filter:blur(4px);
+ box-shadow:inset 0 1px color-mix(in srgb,var(--ink) 17%,transparent);
+}
+html[data-theme=light] .pc-chat-wallpaper[data-frost=true]>.pc-chat-wallpaper-veil{background:color-mix(in srgb,var(--bg) 86%,transparent)}
+@media(forced-colors:active),(prefers-reduced-transparency:reduce){
+ .pc-chat-wallpaper{display:none!important}
+}
+.pc-wallpaper-settings{
+ display:grid;gap:12px;min-inline-size:0;margin-block:16px;padding:clamp(10px,2vw,17px);
+ background:var(--soft);border:1px solid var(--line);border-radius:13px;
+}
+.pc-wallpaper-settings :is(h3,p){margin:0}
+.pc-wallpaper-settings p{font-size:.84rem;line-height:1.75}
+.pc-wallpaper-presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,119px),1fr));gap:7px;min-inline-size:0}
+.pc-wallpaper-option{
+ display:grid;gap:5px;padding:5px;min-inline-size:0;align-content:start;
+ border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit;font-size:.81rem;text-align:center;
+}
+.pc-wallpaper-option:is(:hover,[aria-pressed=true]){border-color:var(--blue)}
+.pc-wallpaper-option[aria-pressed=true]{background:var(--selected)}
+.pc-wallpaper-option :is(img,.pc-wallpaper-blank){
+ display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:6px;min-inline-size:0;
+}
+.pc-wallpaper-option .pc-wallpaper-blank{display:grid;place-items:center;background:var(--rail);color:var(--muted)}
+.pc-wallpaper-files{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pc-wallpaper-controls{display:grid;grid-template-columns:max-content minmax(24px,180px) minmax(27px,max-content);gap:5px 8px;align-items:center;min-inline-size:0}
+.pc-wallpaper-files button{padding:5px 9px;border-radius:8px;font-size:.82rem}
+.pc-wallpaper-controls input[type=range]{accent-color:var(--blue);inline-size:100%;min-inline-size:0;max-inline-size:200px;margin:0}
+.pc-wallpaper-controls output{direction:ltr;unicode-bidi:isolate;min-inline-size:35px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.pc-wallpaper-frost{grid-column:1/-1;display:inline-flex;align-items:center;gap:6px;min-block-size:32px}
+.pc-wallpaper-settings [hidden]{display:none!important}
+.pc-wallpaper-status:empty{display:none}
+@media (prefers-reduced-transparency:no-preference) and (forced-colors:none){
+ html[data-pref-glass=liquid] .pc-wallpaper-settings{
+  background-color:var(--pa-glass-card);border-color:var(--pa-glass-border);box-shadow:var(--pc-glass-rim);
+ }
+}
