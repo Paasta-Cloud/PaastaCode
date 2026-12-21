@@ -76,12 +76,17 @@ runs:
       env:
         INSTALL_FLAGS: ${{ inputs.install-flags }}
       run: |
+        flags=()
         if [ -n "$INSTALL_FLAGS" ]; then
           read -r -a flags <<< "$INSTALL_FLAGS"
-          bun install --frozen-lockfile "${flags[@]}"
-        else
-          bun install --frozen-lockfile
         fi
+        for attempt in 1 2 3; do
+          if bun install --frozen-lockfile --network-concurrency=8 "${flags[@]}"; then
+            exit 0
+          fi
+          if [ "$attempt" -eq 3 ]; then exit 1; fi
+          sleep "$((attempt * 15))"
+        done
 
     - name: Save Bun dependencies
       if: inputs.cache != 'false' && runner.os != 'Windows' && steps.bun-cache.outputs.cache-hit != 'true' && github.event_name != 'pull_request' && github.event_name != 'pull_request_target'

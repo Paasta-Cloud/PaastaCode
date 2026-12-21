@@ -1,3 +1,36 @@
+<p align="center"><img src="extensions/paastacode/web/brand.png" width="96" alt="PaastaCode" /></p>
+
+# PaastaCode | پاستاکد
+
+**Powered by OpenCode.** PaastaCode is an independent MIT-licensed fork of [OpenCode](https://github.com/anomalyco/opencode), developed by Paasta. Upstream history, copyright and third-party notices are retained.
+
+[راهنمای فارسی](README.fa.md) · [Downloads](https://github.com/Paasta-Cloud/PaastaCode/releases) · [Client guide](extensions/paastacode/README.md)
+
+## OpenCode 2.6.6 upgrade
+
+The 0.3.0-beta.1 candidate uses the pinned OpenCode 2.6.6 engine and the Rune interface built from the same upstream version, with PaastaCode branding. The Paasta account broker retains subscription sign-in, model access, task budgets, permissions and existing workspace history.
+
+The release keeps the existing desktop installer and automatic update path. Windows x64, Linux x64/arm64 and macOS x64/arm64 packages, portable CLI bundles and platform-specific VSIX files are built by [the package workflow](.github/workflows/paastacode-release.yml). Public publication is gated on package and installed-client acceptance.
+
+The native-only Rust/Rune prototype remains available on [native-prototype](https://github.com/Paasta-Cloud/PaastaCode/tree/native-prototype) for a separate migration. See [the migration review](extensions/paastacode/docs/operations/pr47-prototype.md). The earlier Android web wrapper is outside this release.
+
+## Build and run
+
+Install the pinned Bun runtime, Node.js 22+, Rust 1.99.1, the WebAssembly target and matching wasm-bindgen CLI. See [the UI build instructions](extensions/paastacode/README.md#ساخت-رابط-جدید-از-سورس) for platform prerequisites.
+
+```sh
+cd extensions/paastacode
+npm ci
+npm run build:ui
+npm test
+npm start -- --workspace=/absolute/path/to/project
+```
+
+The extension version is 0.3.0. Packaging requires the verified branded Rune bundle; the old engine is a development-only migration fixture.
+
+<details>
+<summary>Original upstream README and project links</summary>
+
 # PaastaCode | پاستاکد
 
 **Powered by OpenCode.** An independent, MIT-licensed fork of [anomalyco/opencode](https://github.com/anomalyco/opencode), developed by Paasta. This is not an official OpenCode product. Upstream history, source and copyright notices are retained.
@@ -139,3 +172,5 @@ If you are working on a project that's related to OpenCode and is using "opencod
 ---
 
 **Join our community** [Discord](https://discord.gg/opencode) | [X.com](https://x.com/opencode)
+
+</details>

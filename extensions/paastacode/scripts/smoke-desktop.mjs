@@ -1,4 +1,4 @@
-import {spawn} from "node:child_process";
+import {spawnSync} from "node:child_process";
 import {createRequire} from "node:module";
 import {mkdir,readFile,stat} from "node:fs/promises";
 import {existsSync} from "node:fs";
@@ -15,30 +15,16 @@ const resources=process.platform==='darwin'?join(dirname(binary),'../Resources')
 // Historical installed releases predate the browser helper; the source release must always provide it.
 const sourceVersion=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8')).version;
 if(version===sourceVersion||existsSync(join(resources,'app.asar.unpacked/bin/browser-mcp.cjs')))await smokeBrowser(binary,join(resources,'app.asar.unpacked'),qa);
-const {chromium}=createRequire(import.meta.url)("playwright");
+const {_electron}=createRequire(import.meta.url)("playwright");
 const env={...process.env,PAASTACODE_HOME:join(qa,"account")};
 delete env.PAASTACODE_DESKTOP_SMOKE;
 delete env.ELECTRON_RUN_AS_NODE;
-const child=spawn(binary,["--workspace="+qa,"--user-data-dir="+join(qa,"user-data"),"--remote-debugging-port=0",...(process.env.CI?["--disable-gpu","--disable-dev-shm-usage"]:[])],{env,windowsHide:true,stdio:["ignore","ignore","pipe"]});
-child.stderr.resume();
-let launchError,browser;
-child.once("error",error=>{launchError=error;});
+let application,closing,nativePid;
 try{
-  const deadline=Date.now()+60000;
-  let port;
-  while(Date.now()<deadline&&!port){
-    if(launchError)throw launchError;
-    if(child.exitCode!==null)throw new Error("Packaged desktop exited before opening its window.");
-    try{port=Number((await readFile(join(qa,"user-data","DevToolsActivePort"),"utf8")).split("\n")[0]);}catch(error){if(error.code!=="ENOENT")throw error;}
-    if(!port)await new Promise(done=>setTimeout(done,100));
-  }
-  if(!Number.isInteger(port)||port<1||port>65535)throw new Error("Packaged desktop did not expose its isolated acceptance port.");
-  browser=await chromium.connectOverCDP("http://127.0.0.1:"+port,{timeout:60000});
-  const context=browser.contexts()[0];
-  const page=context.pages()[0]||await context.waitForEvent("page",{timeout:60000});
+  application=await _electron.launch({executablePath:binary,args:["--workspace="+qa,"--user-data-dir="+join(qa,"user-data"),...(process.env.CI?["--disable-gpu","--disable-dev-shm-usage"]:[])],env,timeout:60000});
+  const page=await application.firstWindow({timeout:60000});
   await page.waitForLoadState("domcontentloaded",{timeout:60000});
-  await page.waitForFunction(()=>!!window.paastacodeDesktop);
-  const actualVersion=await page.evaluate(async()=>(await window.paastacodeDesktop.update("state")).version);
+  const actualVersion=await application.evaluate(({app})=>app.getVersion());
   if(actualVersion!==version)throw new Error("Desktop package version does not match the release being verified.");
   const result=await page.evaluate(async()=>{
     await document.fonts.load("16px Vazirmatn","پاستاکد");
@@ -50,17 +36,22 @@ try{
   if(result.rtl!=="rtl"||!result.login||!loaded||!result.desktop||!result.updates)throw new Error("Installed desktop RTL, font, preload or update controls failed.");
   await mkdir(capture,{recursive:true});
   await page.screenshot({path:join(capture,"desktop.png")});
-  const exited=new Promise((done,reject)=>{
-    const timer=setTimeout(()=>reject(new Error("Packaged desktop did not quit after closing.")),30000);
-    child.once("exit",code=>{clearTimeout(timer);code===0?done():reject(new Error("Packaged desktop exited with code "+code));});
-  });
-  const cdp=await browser.newBrowserCDPSession();
-  void cdp.send("Browser.close").catch(()=>{});
-  await exited;
-}finally{
-  if(child.exitCode===null)child.kill();
-  await browser?.close().catch(()=>{});
-}
+  const receipt=join(qa,"native-quit.json");
+  nativePid=await application.evaluate(({app},{receipt})=>{
+    app.once("quit",(_event,code)=>process.getBuiltinModule("fs").writeFileSync(receipt,JSON.stringify({pid:process.pid,code})));
+    return process.pid;
+  },{receipt});
+  const windowClosed=page.waitForEvent("close",{timeout:30000});
+  closing=application.close();
+  closing.catch(()=>{});
+  await windowClosed;
+  let quit;
+  const quitDeadline=Date.now()+30000;
+  while(!quit&&Date.now()<quitDeadline){
+    try{quit=JSON.parse(await readFile(receipt,"utf8"));}catch(error){if(error.code!=="ENOENT")throw error;}
+    if(!quit)await new Promise(done=>setTimeout(done,100));
+  }
+  if(quit?.pid!==nativePid||quit.code!==0)throw new Error("Native desktop did not report a successful quit.");
 const png=await readFile(join(capture,"desktop.png"));
 if(png.subarray(0,8).toString("hex")!=="89504e470d0a1a0a"||(await stat(join(capture,"desktop.png"))).size<10000)throw new Error("Desktop capture missing or invalid");
 console.log("Packaged desktop executed with an isolated profile; Persian RTL, local font and preload passed on "+process.platform+"/"+process.arch);
@@ -72,3 +63,18 @@ if(!connection?.daemon)throw new Error("Desktop did not start the independent wo
 const headers={Authorization:"Bearer "+connection.capability};
 if(!(await fetch(connection.url+"/api/state",{headers})).ok)throw new Error("Closing the desktop stopped the shared workspace");
 const {stopWorkspace}=await import("../src/workspace-service.mjs");await stopWorkspace(qa);
+
+  console.log("Installed desktop window closed and the shared broker survived its native quit.");
+}finally{
+  // Release only this instrumented process tree, after assertions and broker QA.
+  // On Windows Playwright launches Electron through a cmd.exe wrapper.
+  const launcher=application?.process();
+  if(nativePid||launcher?.exitCode===null){
+    if(process.platform==="win32")spawnSync("taskkill",["/PID",String(nativePid||launcher.pid),"/T","/F"],{windowsHide:true,stdio:"ignore"});
+    else launcher.kill("SIGKILL");
+  }
+  if(closing)await Promise.race([closing.catch(()=>{}),new Promise(done=>setTimeout(done,5000))]);
+}
+// The standalone driver has completed every assertion and released its QA processes.
+// Playwright can retain inspector sockets after the Windows launcher has exited.
+process.exit(0);
