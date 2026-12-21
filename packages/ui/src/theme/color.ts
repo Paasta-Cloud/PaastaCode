@@ -1,4 +1,4 @@
-import type { HexColor, OklchColor } from "./types"
+import type { HexColor, OklchColor, RgbaColor } from "./types"
 
 export interface RgbColor {
   r: number
@@ -362,7 +362,7 @@ export function blend(color: HexColor, background: HexColor, alpha: number): Hex
   )
 }
 
-export function withAlpha(color: HexColor, alpha: number): string {
+export function withAlpha(color: HexColor, alpha: number): RgbaColor {
   const { r, g, b } = hexToRgb(color)
 
   return `rgba(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}, ${alpha})`
