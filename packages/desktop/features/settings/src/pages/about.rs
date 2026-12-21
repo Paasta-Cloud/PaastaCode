@@ -12,6 +12,7 @@ use opencode_i18n::t;
 use rune::{Cursor, El, Icon, Link, LinkPaint, TextStyle, Tx, col, el, icon, row, text};
 use opencode_ui::focus::FocusExt;
 use opencode_ui::palette::Pal;
+use opencode_ui::virtual_key::{format_u64, with_stack_key_parts};
 
 pub use self::notices::{NoticesState, close as close_notices, dialog as notices_dialog};
 use crate::host::SettingsHost;
@@ -93,82 +94,39 @@ pub fn view<H: SettingsHost + 'static>(s: &H, p: &Pal) -> El {
         .on_press(move |s: &mut H, tx: &mut Tx| copy_version(s, &copy, tx))
         .child(text(label).font(BODY).color(p.muted).group_color(p.text));
     let link_hover = LinkPaint::new().color(p.text).underline(p.text);
-    let site_words = t!("settings.about.website");
+    let (site_words, site_url) = if opencode_ui::brand::ENABLED {
+        ("PaastaCode", "https://github.com/Paasta-Cloud/PaastaCode")
+    } else {
+        (t!("settings.about.website"), "https://opencode.ai")
+    };
     let site = text(site_words)
         .key("settings-about-site")
         .dir(rune::Direction::Ltr)
         .font(BODY)
         .color(p.faint)
-        .link(Link::new(0..site_words.len(), "https://opencode.ai").role("link").label(site_words).hover(link_hover))
+        .link(Link::new(0..site_words.len(), site_url).role("link").label(site_words).hover(link_hover))
         .on_link(|s: &mut H, url: &str, tx: &mut Tx| crate::open_external(s, url, tx));
     let notices_words = t!("settings.about.notices.title");
-    let notices = text(notices_words)
-        .key("settings-about-notices")
-        .font(BODY)
-        .color(p.muted)
-        .link(Link::new(0..notices_words.len(), "notices").role("button").label(notices_words).hover(link_hover))
-        .on_link(|s: &mut H, _: &str, tx: &mut Tx| open_notices(s, tx));
-    let fa = opencode_i18n::locale().id() == "fa";
-    let paasta_mark = s.paasta_settings_mark(p);
-    if paasta_mark.is_some() {
-        let gh = "github.com/Paasta-Cloud/PaastaCode";
-        let gh_link = text(gh)
-            .key("settings-about-site")
-            .dir(rune::Direction::Ltr)
-            .font(BODY)
-            .color(p.accent)
-            .link(Link::new(0..gh.len(), "https://github.com/Paasta-Cloud/PaastaCode").role("link").label(gh).hover(link_hover))
-            .on_link(|s: &mut H, url: &str, tx: &mut Tx| crate::open_external(s, url, tx));
-        let web = "paasta.cloud";
-        let web_link = text(web)
-            .key("settings-about-paasta-web")
-            .dir(rune::Direction::Ltr)
-            .font(BODY)
-            .color(p.accent)
-            .link(Link::new(0..web.len(), "https://paasta.cloud").role("link").label(web).hover(link_hover))
-            .on_link(|s: &mut H, url: &str, tx: &mut Tx| crate::open_external(s, url, tx));
-        let content = col()
-            .key("settings-about-content")
-            .w_full()
-            .max_w(520.0)
-            .pt(80.0)
-            .pb(80.0)
-            .gap(18.0)
-            .items_center()
-            .child(col().key("settings-about-intro").items_center().gap(10.0).child(version_button))
-            .children(paasta_mark)
-            .child(
-                text(if fa {
-                    "پاستاکد — محیط هوشمند کدنویسی و مدیریت ابری پاستاکلود"
-                } else {
-                    "PaastaCode — AI coding & cloud desktop by PaastaCloud"
-                })
-                .font(BODY)
-                .color(p.text)
-                .wrap()
-                .align(rune::Align::Center),
-            )
-            .child(row().gap(16.0).center_y().child(web_link).child(gh_link))
-            .child(
-                text(if fa {
-                    "قدرت گرفته از هستهٔ متن‌باز OpenCode (مجوز MIT)"
-                } else {
-                    "Powered by open-source OpenCode core (MIT License)"
-                })
-                .font(BODY)
-                .color(p.faint)
-                .wrap()
-                .align(rune::Align::Center),
-            )
-            .child(notices)
-            .child(
-                text("© PaastaCloud · MIT License")
-                    .font(BODY)
-                    .color(p.faint)
-                    .align(rune::Align::Center),
-            );
-        return col().key("settings-about").w_full().px(24.0).items_center().child(content);
-    }
+    let notices = row()
+        .key(notices::TRIGGER_KEY)
+        .role("button")
+        .label_static(notices_words)
+        .cursor(Cursor::Pointer)
+        .focus_default(p)
+        .hover_group_focus()
+        .radius(4.0)
+        .on_press(|s: &mut H, tx: &mut Tx| open_notices(s, tx))
+        .child(
+            col()
+                .child(text(notices_words).font(BODY).color(p.muted).group_color(p.text))
+                .child(
+                    el()
+                        .pin(Some(0.0), None, Some(0.0), Some(1.0))
+                        .h(1.0)
+                        .fill(p.text)
+                        .group_opacity(0.0, 1.0),
+                ),
+        );
     build_about_page::<H>(s, p, info.other_contributors, version_button, site, notices)
 }
 
@@ -205,7 +163,7 @@ fn build_about_page<H: SettingsHost + 'static>(s: &H, p: &Pal, others: u32, vers
         .gap(24.0)
         .items_center()
         .child(col().key("settings-about-intro").items_center().gap(14.0).child(version_button).child(line("license", t!("settings.about.license"), false)))
-        .child(s.paasta_settings_mark(p).unwrap_or(wordmark))
+        .child(wordmark)
         .child(
             col()
                 .key("settings-about-credits")
@@ -254,15 +212,15 @@ const TARGET: [u8; 8] = [0, 1, 2, 3, 4, 0, 5, 2];
 /// The letters a scramble draws from: o, p, e, n, c, d.
 const CHOICES: u8 = 6;
 /// Each letter's rects in its 24 by 42 cell (`settings-about-letter-*`), `true` for its shadow.
-type LetterRect = (f32, f32, f32, f32, bool);
+type LetterRect = (u8, u8, u8, u8, bool);
 
 const LETTERS: [&[LetterRect]; 6] = [
-    &[(0., 6., 24., 6., false), (0., 12., 6., 24., false), (18., 12., 6., 24., false), (6., 30., 12., 6., false), (6., 18., 12., 12., true)],
-    &[(0., 6., 24., 6., false), (0., 12., 6., 30., false), (18., 12., 6., 24., false), (6., 30., 12., 6., false), (6., 18., 12., 12., true)],
-    &[(0., 6., 24., 6., false), (0., 12., 6., 24., false), (18., 12., 6., 12., false), (6., 18., 12., 6., false), (6., 30., 18., 6., false), (6., 24., 18., 6., true)],
-    &[(0., 6., 18., 6., false), (0., 12., 6., 24., false), (18., 12., 6., 24., false), (6., 18., 12., 18., true)],
-    &[(0., 6., 24., 6., false), (0., 12., 6., 18., false), (0., 30., 24., 6., false), (6., 18., 18., 12., true)],
-    &[(0., 6., 18., 6., false), (18., 0., 6., 36., false), (0., 12., 6., 24., false), (6., 30., 12., 6., false), (6., 18., 12., 12., true)],
+    &[(0, 6, 24, 6, false), (0, 12, 6, 24, false), (18, 12, 6, 24, false), (6, 30, 12, 6, false), (6, 18, 12, 12, true)],
+    &[(0, 6, 24, 6, false), (0, 12, 6, 30, false), (18, 12, 6, 24, false), (6, 30, 12, 6, false), (6, 18, 12, 12, true)],
+    &[(0, 6, 24, 6, false), (0, 12, 6, 24, false), (18, 12, 6, 12, false), (6, 18, 12, 6, false), (6, 30, 18, 6, false), (6, 24, 18, 6, true)],
+    &[(0, 6, 18, 6, false), (0, 12, 6, 24, false), (18, 12, 6, 24, false), (6, 18, 12, 18, true)],
+    &[(0, 6, 24, 6, false), (0, 12, 6, 18, false), (0, 30, 24, 6, false), (6, 18, 18, 12, true)],
+    &[(0, 6, 18, 6, false), (18, 0, 6, 36, false), (0, 12, 6, 24, false), (6, 30, 12, 6, false), (6, 18, 12, 12, true)],
 ];
 /// A scramble's step (`tick * 75` ms).
 const TICK: f64 = 0.075;
@@ -579,14 +537,34 @@ mod brush_web {
 /// Matches `.settings-about-wordmark { width: 178px; height: 32px; }` (avoiding `42 * 178/234 = 31.95`
 /// flooring by 1 px at 1.5x scale).
 fn wordmark(letters: &[u8; 8], k: f32, stem: rune::Color, weak: rune::Color) -> El {
+    if opencode_ui::brand::ENABLED {
+        return opencode_ui::brand::wordmark(234.0 * k, 42.0 * k, stem);
+    }
     let mut logo = el().size((234.0 * k).round(), (42.0 * k).round()).dir(rune::Direction::Ltr).pixel_snap(false);
+    let (mut ib, mut xb, mut yb, mut wb, mut hb) =
+        ([0u8; 20], [0u8; 20], [0u8; 20], [0u8; 20], [0u8; 20]);
     for (i, &letter) in letters.iter().enumerate() {
+        let idx = format_u64(i as u64, &mut ib);
         for &(x, y, w, h, shadow) in LETTERS[usize::from(letter) % LETTERS.len()] {
             logo = logo.child(
-                el().key(format!("l{i}-{x}-{y}-{w}-{h}"))
-                    .absolute((x + i as f32 * 30.0) * k, y * k)
-                    .size(w * k, h * k)
-                    .fill(if shadow { weak } else { stem }),
+                with_stack_key_parts(
+                    &[
+                        "l",
+                        idx,
+                        "-",
+                        format_u64(u64::from(x), &mut xb),
+                        "-",
+                        format_u64(u64::from(y), &mut yb),
+                        "-",
+                        format_u64(u64::from(w), &mut wb),
+                        "-",
+                        format_u64(u64::from(h), &mut hb),
+                    ],
+                    |key| el().key(key),
+                )
+                .absolute((f32::from(x) + i as f32 * 30.0) * k, f32::from(y) * k)
+                .size(f32::from(w) * k, f32::from(h) * k)
+                .fill(if shadow { weak } else { stem }),
             );
         }
     }

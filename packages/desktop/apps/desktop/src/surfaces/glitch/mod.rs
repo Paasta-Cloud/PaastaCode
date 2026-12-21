@@ -1,9 +1,9 @@
-//! Rewind (Settings › Developer, on by default): anything that just moved wrong. While it's on, Rune
+//! Rewind (Settings › Developer, off by default): anything that just moved wrong. While it's on, Rune
 //! records the last minute of the window's frames (`rune::rewind`): each keyed element's rect and
-//! opacity, never pixels. ⌘⇧⌥R freezes the window and lays the scrubber over it, with what moved
-//! in each frame outlined and the jumps marked on its track. Send writes the selected stretch as
-//! a folder (summary, motion trace, contact sheet) in the app's data folder and sends it to the
-//! open session as a message.
+//! opacity, never pixels. ⌘⇧⌥R enables recording if it is off, or freezes the window and lays the
+//! scrubber over it, with what moved in each frame outlined and the jumps marked on its track. Send
+//! writes the selected stretch as a folder (summary, motion trace, contact sheet) in the app's data
+//! folder and sends it to the open session as a message.
 
 mod split;
 #[cfg(all(not(target_arch = "wasm32"), feature = "stories"))]
@@ -189,6 +189,12 @@ impl Glitch {
     }
 }
 
+/// True when `glitch.split` has neither a freeze request nor a pending devtools split load.
+#[inline]
+pub(crate) fn split_is_idle(s: &App) -> bool {
+    !rune::Tracked::untracked(&s.diag.glitch).is_freezing() && !split::split_needs_poll(s)
+}
+
 /// Registers the live Rewind recorder poll and lazy `devtools` scrubber split loader.
 pub(crate) fn register(b: &mut KernelBuilder<App>) {
     b.register_slot(&split::DEVTOOLS_SPLIT);
@@ -230,7 +236,7 @@ fn is_chord(ev: &KeyEvent, tx: &Tx) -> bool {
     crate::keymap::Bind::Rewind.matches_tx(ev, tx)
 }
 
-/// ⌘⇧⌥R freezes the window (and closes the scrubber again); while it's open, it takes every key.
+/// ⌘⇧⌥R enables recording if it is off, or freezes the window (and closes the scrubber again); while it's open, it takes every key.
 pub fn key(s: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
     if s.diag.glitch.is_frozen() {
         if is_chord(ev, tx) {
@@ -250,11 +256,22 @@ pub fn key(s: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
         split::key_scrub(s, ev, tx);
         return true;
     }
-    if !is_chord(ev, tx) {
+    if crate::keys::is_bare_escape(ev, tx) || !is_chord(ev, tx) {
         return false;
     }
     if !s.diag.glitch.is_attached() {
-        crate::status_toast::say(s, "Rewind is off", "Turn on Rewind in Settings › Developer.");
+        if !s.settings.record_glitches {
+            s.change_settings(|st| st.record_glitches = true);
+        }
+        let _ = poll(s, tx);
+        crate::status_toast::say(
+            s,
+            "Rewind enabled",
+            format!(
+                "Recording the last minute of frames. Press {} again to freeze.",
+                crate::keymap::Bind::Rewind.label()
+            ),
+        );
         return true;
     }
     freeze_with_tx(s, Some(tx));
@@ -340,18 +357,10 @@ pub(super) fn close(s: &mut App, session: &str) {
 /// Settings › Developer.
 pub fn settings_section(s: &App, p: &Pal) -> El {
     let on = s.settings.record_glitches;
-    let fa = opencode_i18n::locale().id() == "fa";
-    let heading = if fa { "توسعه‌دهنده" } else { "Developer" };
-    let title = if fa { "بازگردانی لحظه‌ای" } else { "Rewind" };
-    let desc = if fa {
-        format!("یک دقیقهٔ پایانی پنجره را نگه می‌دارد. با {} می‌توانید لحظه‌ای را فریز کنید و به جلسه ارسال نمایید.", crate::keymap::Bind::Rewind.label())
-    } else {
-        format!("Keep the last minute of the window. {} freezes it so you can step back to what you didn't like and send it to the session.", crate::keymap::Bind::Rewind.label())
-    };
-    crate::settings::section(p, heading, crate::settings::settings_card(p, "developer-list", [(
+    crate::settings::section(p, "Developer", crate::settings::settings_card(p, "developer-list", [(
         "record-glitches",
-        title,
-        &desc,
+        "Rewind",
+        &format!("Keep the last minute of the window. {} freezes it so you can step back to what you didn't like and send it to the session.", crate::keymap::Bind::Rewind.label()),
         crate::settings::switch(p, "record-glitches-switch", on).on_press(|s: &mut App| s.change_settings(|st| st.record_glitches = !st.record_glitches)),
     )]))
 }

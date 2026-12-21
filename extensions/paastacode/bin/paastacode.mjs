@@ -31,40 +31,9 @@ async function main(){
     console.log("در حال دریافت و بررسی بسته…");const download=await downloadUpdate(release);await installPortable(download,installation);console.log("به‌روزرسانی آماده است. اجرای بعدی پاستاکد از نسخهٔ "+download.version+" استفاده می‌کند. کارهای جاری و فایل‌ها باقی مانده‌اند.");return;
   }
   if(["version","--version","-v"].includes(command)){console.log("PaastaCode "+version);return;}
-  if(command==="about"){
-    if(args.length>2||(args.length===2&&args[1]!=="--json"))throw new Error("راهنما: paastacode about [--json]");
-    let signIn="not_saved", connection="not_saved";
-    try{
-      // The unbound local account loader only decrypts/reads saved credentials.
-      // Do not call context(), identity(), or any provider here.
-      const {credentials}=await new PaastaAccount().load();
-      if(typeof credentials?.token==="string"&&/^paasta_[A-Za-z0-9_-]{43}$/.test(credentials.token)){
-        signIn="saved";
-        if(typeof credentials.aiKey==="string"&&credentials.aiKey.length>0)connection="saved";
-      }
-    }catch{signIn=connection="unavailable";}
-    const info={name:"PaastaCode",version,platform:process.platform,architecture:process.arch,
-      runtime:{name:process.versions.electron?"Electron":"Node.js",version:process.versions.electron||process.versions.node},
-      account:{signIn,connection,verifiedOnline:false}};
-    if(args[1]==="--json")console.log(JSON.stringify(info));
-    else{
-      const names={saved:"ذخیره شده",not_saved:"ذخیره نشده",unavailable:"در دسترس نیست"};
-      console.log("PaastaCode "+version+" / دربارهٔ برنامه\n"
-        +"پلتفرم: "+info.platform+" ("+info.architecture+")\n"
-        +"محیط اجرا: "+info.runtime.name+" "+info.runtime.version+"\n"
-        +"ورود: "+names[signIn]+" | اتصال مدل‌ها: "+names[connection]+"\n"
-        +"این وضعیت از داده‌های محلی است؛ اعتبار آنلاین بررسی نشد.");
-    }
-    return;
-  }
   if(command==="mcp"){await import("./mcp.mjs");return;}
   if(["help","--help","-h"].includes(command)){
-    console.log("PaastaCode "+version+" / پاستاکد\nPowered by OpenCode · MIT\nOpen-source fork: https://github.com/Paasta-Cloud/PaastaCode\n\n  paastacode web [--workspace=PATH] [--hosted] [--no-open]\n  paastacode login\n  paastacode cli [--workspace=PATH]\n  paastacode models\n  paastacode knowledge [--file=MARKDOWN] [--export=PATH] [--workspace=PATH]\n  paastacode review [--path=FILE] [--session=ID] [--workspace=PATH]\n  paastacode tools [--file=PATH|--skill=DIR|--browser=on|off|--auth=NAME|--install-browser]\n  paastacode billing [--check]\n  paastacode ask --model=ID --text=TEXT [--phase=plan] [--auto] [--execution-model=ID] [--session=ID] [--restart|--execute-plan]\n  paastacode import --source=codex|claude|cursor [--file=PATH] [--no-rules] [--apply] [--workspace=PATH]\n  paastacode deploy-login\n  paastacode deploy [--name=NAME] [--plan=ID] [--region=ID]\n  paastacode mcp [--workspace=PATH]\n  paastacode stop [--workspace=PATH]\n  paastacode logout\n  paastacode update [--check]\n  paastacode about [--json]\n  paastacode --version\n\nورود و مدل‌ها از حساب پاستا؛ وب و CLI برای پوشهٔ یکسان یک موتور مشترک دارند.");return;
-  }
-  // Reject the retired billing flag before account load or device authorization.
-  if(command==="login"&&args.length!==1){
-    if(args.slice(1).some(arg=>arg==="--daily-limit"||arg.startsWith("--daily-limit=")))throw new Error("گزینهٔ سقف روزانه در ورود پشتیبانی نمی‌شود. برای ورود paastacode login را بدون گزینه اجرا کنید.");
-    throw new Error("دستور ورود گزینه‌ای نمی‌گیرد: paastacode login");
+    console.log("PaastaCode "+version+" / پاستاکد\nPowered by OpenCode · MIT\nOpen-source fork: https://github.com/Paasta-Cloud/PaastaCode\n\n  paastacode web [--workspace=PATH] [--hosted] [--no-open]\n  paastacode login [--daily-limit=TOMAN]\n  paastacode cli [--workspace=PATH]\n  paastacode models\n  paastacode knowledge [--file=MARKDOWN] [--export=PATH] [--workspace=PATH]\n  paastacode review [--path=FILE] [--session=ID] [--workspace=PATH]\n  paastacode tools [--file=PATH|--skill=DIR|--browser=on|off|--auth=NAME|--install-browser]\n  paastacode billing [--check]\n  paastacode ask --budget=50000 --model=ID --text=TEXT [--phase=plan] [--auto] [--execution-model=ID] [--session=ID] [--restart|--execute-plan]\n  paastacode import --source=codex|claude|cursor [--file=PATH] [--no-rules] [--apply] [--workspace=PATH]\n  paastacode deploy-login\n  paastacode deploy [--name=NAME] [--plan=ID] [--region=ID]\n  paastacode mcp [--workspace=PATH]\n  paastacode stop [--workspace=PATH]\n  paastacode logout\n  paastacode update [--check]\n  paastacode --version\n\nورود و مدل‌ها از حساب پاستا؛ وب و CLI برای پوشهٔ یکسان یک موتور مشترک دارند.");return;
   }
   const workspace=await realpath(resolve(args.find(a=>a.startsWith("--workspace="))?.slice(12)||process.cwd()));
   const account=await new PaastaAccount().load();
@@ -120,13 +89,17 @@ async function main(){
     if(presetId&&!preset)throw new Error("این ترکیب اکنون در دسترس نیست؛ paastacode models --presets را بررسی کنید.");
     if(!preset&&!value("model")||(!value("text")&&!attachments.length&&!args.includes("--restart")&&!args.includes("--execute-plan")))throw new Error("مدل و متن درخواست را مشخص کنید؛ paastacode help را ببینید.");
     const id=value("session")||(await api("sessions",{})).id;
-    const result=await api("prompt",{id,text:value("text")||(attachments.length?"پیوست‌ها را بررسی کن.":"ادامهٔ درخواست"),attachments,model:preset?(preset.phase==="auto"?preset.planModel:preset.buildModel):value("model"),phase:preset?(preset.phase==="auto"?"plan":"build"):args.includes("--auto")?"plan":value("phase")||"build",executionModel:preset?.phase==="auto"?preset.buildModel:value("execution-model"),autoExecute:preset?preset.phase==="auto":args.includes("--auto"),restart:args.includes("--restart"),executePlan:args.includes("--execute-plan")});
+    const result=await api("prompt",{id,...(value("budget")!==undefined?{budgetToman:Number(value("budget"))}:{}),text:value("text")||(attachments.length?"پیوست‌ها را بررسی کن.":"ادامهٔ درخواست"),attachments,model:preset?(preset.phase==="auto"?preset.planModel:preset.buildModel):value("model"),phase:preset?(preset.phase==="auto"?"plan":"build"):args.includes("--auto")?"plan":value("phase")||"build",executionModel:preset?.phase==="auto"?preset.buildModel:value("execution-model"),autoExecute:preset?preset.phase==="auto":args.includes("--auto"),restart:args.includes("--restart"),executePlan:args.includes("--execute-plan")});
     console.log("درخواست پذیرفته شد: "+id+" · "+result.workflow.phase+"\nبرای مشاهدهٔ خروجی: paastacode cli یا paastacode web");return;
   }
   if(command==="login"){
+    const budgetArg=args.find(a=>a.startsWith("--daily-limit="));
+    const budget=budgetArg?Number(budgetArg.slice(14)):null;
+    if(budgetArg&&(!Number.isInteger(budget)||budget<1||budget>1000000))throw new Error("سقف روزانه باید عددی بین ۱ و ۱٬۰۰۰٬۰۰۰ تومان باشد.");
     const device=await account.begin();console.log("کد ورود: "+device.code+"\n"+device.url);openBrowser(device.url);
     while((await account.poll()).pending)await new Promise(r=>setTimeout(r,3000));
-    console.log("ورود انجام شد. برای اتصال دستیار به همین حساب، paastacode web را اجرا کنید.");await refreshAccounts();return;
+    if(budgetArg){await account.connect(budget);console.log("ورود انجام شد. سقف روزانه: "+budget.toLocaleString("fa-IR")+" تومان. برای شروع paastacode cli را اجرا کنید.");}
+    else console.log("ورود انجام شد. برای انتخاب مدل و تأیید سقف مصرف، paastacode web را اجرا کنید.");await refreshAccounts();return;
   }
   if(command==="logout"){await account.logout();await refreshAccounts();console.log("دسترسی دستگاه لغو شد.");return;}
   if(command==="stop"){const result=await stopWorkspace(workspace);console.log(result.stopped?"اجرای مشترک این پروژه متوقف شد. فایل‌ها و گفتگوها باقی می‌مانند.":"این پروژه اجرای فعالی ندارد.");return;}
@@ -161,7 +134,7 @@ async function main(){
     console.log("پروژه آماده است: "+status.result.domain);return;
   }
   if(command==="cli"){
-    const service=await connectWorkspace({workspace}),engine=await service.ensureReady({nativeClient:true});
+    const service=await connectWorkspace({workspace}),engine=await service.ensureReady();
     const child=engineCommand(["attach",engine.url,"--dir",workspace],{stdio:"inherit",env:{...process.env,OPENCODE_SERVER_PASSWORD:engine.password}});
     child.on("exit",code=>{process.exitCode=code||0;});
     child.on("error",()=>{console.error("اجرای موتور کدنویسی ممکن نشد.");process.exitCode=1;});return;

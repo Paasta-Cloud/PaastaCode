@@ -24,7 +24,7 @@ test("request titles preserve explicit names, repair legacy display, persist fir
   const api=(path,body)=>fetch(app.url+"/api/"+path,{method:body?"POST":"GET",headers:{Authorization:"Bearer "+app.capability,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
   try{
     await api("state");const list=await (await api("sessions")).json();
-    assert.equal(list.length,2);assert(!list.some(item=>item.id==="ses_new"));assert.equal(list[0].title,"رفع خطای ورود کاربران");assert.equal(list[1].title,"نام انتخابی من");assert.equal(sessions[0].title,"گفتگوی جدید","GET repairs display without mutating stored data");
+    assert.equal(list.length,3);assert.equal(list[0].title,"رفع خطای ورود کاربران");assert.equal(list[2].title,"نام انتخابی من");assert.equal(sessions[0].title,"گفتگوی جدید","GET repairs display without mutating stored data");
     const readCount=historyReads;await api("sessions");assert.equal(historyReads,readCount+1,"only an empty untitled session needs another history read");
     let before=writes;assert.equal((await api("prompt",{id:"ses_foreign",text:"no",model:"model"})).status,400);assert.equal(writes,before);
     assert.equal((await api("prompt",{id:"ses_new",text:"ساخت صفحهٔ تنظیمات",model:"model"})).status,200);assert.equal(sessions[1].title,"ساخت صفحهٔ تنظیمات");

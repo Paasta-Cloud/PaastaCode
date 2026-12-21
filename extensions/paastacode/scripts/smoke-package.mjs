@@ -5,7 +5,8 @@ import {tmpdir} from "node:os";
 import {join,resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 import {smokeBrowser} from './smoke-browser.mjs';
-const packageVersion=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8")).version;
+const packageMetadata=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
+const packageVersion=packageMetadata.version,engineVersion=packageMetadata.dependencies['@opencode/cli'];
 const bundle=resolve(process.argv[2]||".artifacts/package/PaastaCode-"+packageVersion+"-"+process.platform+"-"+process.arch);
 const node=join(bundle,"runtime",process.platform==="win32"?"node.exe":"node");
 const client=join(bundle,"client"),bin=join(client,"bin/paastacode.mjs");
@@ -23,10 +24,10 @@ try{
   for(const name of ['ponytail','persian-writing','ui-ux-design'])await integrations.update({kind:'skill',action:'preset',name});
   assert.equal(Object.keys((await integrations.read()).skills).length,3);
   await smokeBrowser(node,client,home);
-  const version=spawnSync(node,[bin,"--version"],{encoding:"utf8",cwd:home});assert.equal(version.status,0);assert.match(version.stdout,/PaastaCode 0\.2/);
-  const engine=spawnSync(join(client,"engine",process.platform==="win32"?"opencode.exe":"opencode"),["--version"],{encoding:"utf8",cwd:home,timeout:30000});assert.equal(engine.status,0);assert.match(engine.stdout,/1\.19\.0/);
+  const version=spawnSync(node,[bin,"--version"],{encoding:"utf8",cwd:home});assert.equal(version.status,0);assert.equal(version.stdout.trim(),'PaastaCode '+packageVersion);
+  const engine=spawnSync(join(client,"engine",process.platform==="win32"?"opencode.exe":"opencode"),["--version"],{encoding:"utf8",cwd:home,timeout:30000});assert.equal(engine.status,0);assert.equal(engine.stdout.trim(),'opencode v'+engineVersion);
   const launcher=process.platform==="win32"?join(bundle,"paastacode.cmd"):join(bundle,"paastacode");
-  const launch=spawnSync(launcher,["--version"],{encoding:"utf8",cwd:home,shell:process.platform==="win32"});assert.equal(launch.status,0);assert.match(launch.stdout,/PaastaCode 0\.2/);
+  const launch=spawnSync(launcher,["--version"],{encoding:"utf8",cwd:home,shell:process.platform==="win32"});assert.equal(launch.status,0);assert.equal(launch.stdout.trim(),'PaastaCode '+packageVersion);
   child=spawn(node,[bin,"web","--no-open","--workspace="+home],{cwd:home,env:{...process.env,PAASTACODE_HOME:home},stdio:["ignore","ignore","pipe"],windowsHide:true});child.stderr.resume();
   let connection;
   for(let i=0;i<50;i++){try{connection=await readPrivate(join(home,"workspace-"+workspaceKey(home)+".json"));if(connection)break;}catch{}await new Promise(r=>setTimeout(r,100));}

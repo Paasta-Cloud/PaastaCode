@@ -22,36 +22,6 @@ use crate::palette::Pal;
 /// Appends the native Updates fallback section when `updater` has not produced its live section,
 /// logging one deduplicated diagnostic line naming every gating state.
 pub(super) fn maybe_push(app: &App, p: &Pal, sections: &mut Vec<El>) {
-    if crate::updater::product_updates_disabled() {
-        let fa = opencode_i18n::locale().id() == "fa";
-        let (title, _) = crate::updater::unavailable_copy();
-        let ver = option_env!("OPENCODE_RUNE_VERSION").unwrap_or("0.2.0-beta.27");
-        let desc = if fa {
-            format!("نسخهٔ فعلی: {ver} · بررسی و دریافت نسخه‌های جدید از صفحهٔ رسمی Releases در گیت‌هاب پاستاکلود.")
-        } else {
-            format!("Current version: {ver} · Check and download the latest build from PaastaCode GitHub Releases.")
-        };
-        let check_btn = opencode_ui::widgets::button(
-            if fa { "بررسی به‌روزرسانی در گیت‌هاب" } else { "Check GitHub Releases" },
-            rune_kit::ButtonVariant::Neutral,
-        )
-        .on_press(|_s: &mut App, _tx: &mut Tx| {
-            crate::paasta_cloud_cli::open_external_url(
-                "https://github.com/Paasta-Cloud/PaastaCode/releases".to_owned(),
-            );
-        })
-        .build(&crate::palette::kit(p))
-        .key("settings-paasta-check-updates");
-        let body = rune::col()
-            .w_full()
-            .gap(10.0)
-            .child(rune::text(desc).role("status").wrap().w_full().color(p.muted))
-            .child(check_btn);
-        sections.push(crate::settings::pages::section(
-            p, "settings-paasta-updates", Some(title), body,
-        ));
-        return;
-    }
     if crate::plugin_host::has_live_settings_section(app, "updater", "general") {
         return;
     }
@@ -145,7 +115,7 @@ fn disabled_description(error: Option<&str>) -> String {
         return msg("check.isolated", "Updates are off in this isolated run (RUNE_DIRS_ROOT).");
     }
     let _ = error;
-    msg("check.unavailable", "این نسخه خارج از پاستاکد به‌روزرسانی می‌شود.")
+    msg("check.unavailable", "This build is updated outside OpenCode, for example by your package manager.")
 }
 
 fn updater_error(app: &App) -> Option<String> {
@@ -167,13 +137,13 @@ fn view(app: &App, p: &Pal) -> El {
         Some("checking") => ("action.checking", "Checking…", "check.description", "Manually check for updates and install if available", None),
         Some("downloading") => ("action.downloading", "Downloading…", "check.description", "Manually check for updates and install if available", None),
         Some("ready") => ("action.installRestart", "Install and restart", "check.description", "Manually check for updates and install if available", Some("install")),
-        Some("download-required") => ("action.download", "دانلود پاستاکد", "check.description", "بررسی دستی به‌روزرسانی و نصب در صورت وجود", Some("install")),
+        Some("download-required") => ("action.download", "Download OpenCode", "check.description", "Manually check for updates and install if available", Some("install")),
         Some("installing") => ("action.installing", "Installing…", "check.description", "Manually check for updates and install if available", None),
         Some("disabled") => (
             "action.unavailable",
             "Updates unavailable",
             "check.unavailable",
-            "این نسخه خارج از پاستاکد به‌روزرسانی می‌شود.",
+            "This build is updated outside OpenCode, for example by your package manager.",
             None,
         ),
         Some(_) => ("action.checkNow", "Check now", "check.description", "Manually check for updates and install if available", Some("check")),
@@ -230,7 +200,7 @@ fn view(app: &App, p: &Pal) -> El {
         let auto_title = msg("autoCheck.title", "Check for updates automatically");
         let auto_desc = msg(
             "autoCheck.description",
-            "بررسی هنگام اجرای پاستاکد و هر ۱۰ دقیقه در حین کار",
+            "Check when OpenCode starts and every 10 minutes while it runs",
         );
         let mut auto_sw = rune_kit::Switch::new(auto_on)
             .web()
@@ -259,7 +229,7 @@ fn view(app: &App, p: &Pal) -> El {
             let quit_title = msg("installOnQuit.title", "Install updates on quit");
             let quit_desc = msg(
                 "installOnQuit.description",
-                "نصب خودکار به‌روزرسانی‌های دانلودشده هنگام بستن پاستاکد",
+                "Automatically install downloaded updates when you quit OpenCode",
             );
             let mut quit_sw = rune_kit::Switch::new(quit_on)
                 .web()

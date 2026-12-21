@@ -1,4 +1,3 @@
-import {openAgents,closeAgents} from "./open-agent-page.mjs";
 import assert from "node:assert/strict";
 import {mkdir,readFile} from "node:fs/promises";
 import {createRequire} from "node:module";
@@ -42,47 +41,24 @@ const runtime={url:null,password:"synthetic",
   }};
 await mkdir(".artifacts",{recursive:true});
 const app=await startServer({account,runtime});console.log("Browser fixture started");
-const browser=await chromium.launch({headless:true,channel:process.env.PAASTACODE_BROWSER_CHANNEL||(process.platform==="win32"?"msedge":undefined)});
+const browserServer=await chromium.launchServer({headless:true,channel:process.env.PAASTACODE_BROWSER_CHANNEL||(process.platform==="win32"?"msedge":undefined)});
+const browser=await chromium.connect(browserServer.wsEndpoint());
 console.log("Browser launched");const page=await browser.newPage({viewport:{width:1440,height:1000}});
 const errors=[];page.on("pageerror",error=>errors.push(error.message));
 try{
   assert.equal((await fetch(app.url+"/api/state")).status,401);
   assert.equal((await fetch(app.url+"/api/login",{method:"POST",headers:{Authorization:"Bearer "+app.capability,Origin:"https://evil.test"}})).status,403);
-  console.log("Opening workbench");await page.goto(app.launchUrl);await page.locator("#first-launch-skip").click();await page.locator("#login").waitFor();
+  console.log("Opening workbench");await page.goto(app.launchUrl);await page.locator("#login").waitFor();
   await page.evaluate(()=>document.fonts.ready);
   assert(await page.evaluate(()=>document.fonts.check("16px YekanBakh")||document.fonts.check("16px Vazirmatn")),"Licensed Yekan or bundled open-source fallback must load");
   assert.equal(await page.evaluate(()=>document.documentElement.dir),"rtl");
   assert.equal(await page.getByText("Powered by OpenCode",{exact:true}).getAttribute("href"),"https://opencode.ai");
   assert.equal(await page.getByText("فورک متن‌باز پاستا",{exact:true}).getAttribute("href"),"https://github.com/Paasta-Cloud/PaastaCode");
   await page.screenshot({path:".artifacts/onboarding-desktop.png"});
-  await page.keyboard.press("Control+k");
-  await page.locator("#commands input").fill("ویدیو");
-  await page.locator("#commands input").press("Enter");
-  const studioPage=page.locator("#media-studio-page[open]");
-  await studioPage.waitFor();
-  await page.screenshot({path:".artifacts/studio.png"});
-  // Authenticated generation and download are covered in media-studio-browser.mjs.
-  assert(await studioPage.locator(".media-studio-entry .primary").isVisible());
-  await studioPage.locator("#media-studio-back").click();
   await page.locator("#login").click();await page.locator("#budget").waitFor({state:"visible",timeout:10000});
-  await page.locator("#subscription-continue").click();await page.locator("#composer").waitFor({state:"visible"});
-  assert(connected);assert.equal(lastDailyLimit,undefined,'no app-defined daily cap');
+  await page.locator("#budget-form button").click();await page.locator("#composer").waitFor({state:"visible"});
+  assert(connected);
   assert.equal(await page.locator("#model").inputValue(),"synthetic","A named premium model is no longer the automatic default");
-  await page.locator("#model").click();
-  await page.locator(".picker input[type=search]").fill("synthetic");
-  assert.equal(await page.locator(".picker .options .model-choice").count(),1);
-  await page.locator(".code-model-rate").first().click();
-  await page.locator(".pa-model-cost-manual summary").click();
-  const manual=page.locator(".pa-model-cost-manual input");
-  await manual.nth(0).fill("1000000");
-  await manual.nth(1).fill("0");
-  assert.match(await page.locator("[data-cost-value=total]").innerText(),/100 تومان/);
-  await page.keyboard.press("Escape");
-  await page.screenshot({path:".artifacts/model-picker.png",animations:"disabled"});
-  await page.locator(".picker .options .model-choice").click();
-  await page.locator("#prompt").click({button:"right"});
-  await page.locator(".context-menu").waitFor();
-  await page.keyboard.press("Escape");
   await page.locator("#model").selectOption("synthetic");
   failCreate=true;await page.locator("#prompt").fill("درخواست حفظ‌شده");await page.locator("#send").click();
   await page.getByText("خطای آزمایشی ساخت گفتگو",{exact:true}).waitFor();
@@ -93,11 +69,8 @@ try{
   await page.locator("#permissions .permission").waitFor({state:"detached"});
   assert.equal(grants,1);
   assert.equal(await page.locator("#messages script").count(),0);
-  if(!await page.locator("#save").isVisible())await page.locator("#project-actions summary").first().click();
   await page.locator("#save").click();await page.locator("#confirm-save").click();
-  await page.locator("#project-actions summary").first().click();
   await page.getByText("در حساب ذخیره شد",{exact:true}).waitFor();assert.equal(saves,1);
-  if(!await page.locator("#save").isVisible())await page.locator("#project-actions summary").first().click();
   await page.locator("#save").click();await page.keyboard.press("Escape");await page.waitForTimeout(200);assert.equal(saves,1,"Escape must not reuse previous save consent or upload again");
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   await page.screenshot({path:".artifacts/conversation-desktop.png",fullPage:true});
@@ -106,19 +79,17 @@ try{
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,"mobile overflow "+width);
     await page.locator("#menu").click();assert.equal(await page.locator("#rail").isVisible(),true);
     await page.locator("#rail-close").click();assert.equal(await page.locator("#rail").isVisible(),false);
-    await page.locator("#project-actions summary").first().click();
-    assert(await page.locator("#save-state").isVisible());
-    await page.keyboard.press("Escape");
+    assert(await page.locator("#price").isVisible());assert(await page.locator("#save-state").isVisible());
     await page.screenshot({path:".artifacts/conversation-"+width+".png",fullPage:true});
   }
   await page.emulateMedia({colorScheme:"dark"});
   await page.waitForFunction(()=>document.documentElement.dataset.theme==="dark");
   await page.screenshot({path:".artifacts/conversation-dark.png",fullPage:true,animations:"disabled"});
-  await openAgents(page);await page.locator("#model-settings summary").click();await page.locator("#workflow-phase").selectOption("build");await page.locator("#model-settings summary").click();await closeAgents(page);
+  await page.locator("#model-settings summary").click();await page.locator("#workflow-phase").selectOption("build");await page.locator("#model-settings summary").click();
   await page.locator("#prompt").fill("یک بررسی دیگر");
   await page.locator("#send").click();await page.waitForFunction(()=>document.querySelector("#prompt").value==="");
   assert.equal(messages.at(-1).parts[0].text,"یک بررسی دیگر");
-  await page.waitForFunction(()=>document.querySelector("#send").dataset.composerAction==="stop");
+  await page.waitForFunction(()=>document.querySelector("#send").disabled);
   await page.setViewportSize({width:1440,height:1000});
   await page.locator("#cloud-tab").click();pending=true;
   assert.equal(await page.locator("#composer").isVisible(),false,"Switching to account previews cannot keep the local send target");
@@ -136,7 +107,7 @@ try{
   assert.equal(await page.getByRole("button",{name:"حذف از حساب",exact:true}).isDisabled(),true,"an old local broker must not drop the revision check");
   await page.unroute(app.url+"/api/state");await page.reload();await page.locator("#cloud-tab").click();await page.locator("#sessions button").first().click();await page.waitForFunction(()=>document.querySelector(".cloud-actions .danger-action")?.disabled===false);
   const downloadPromise=page.waitForEvent("download");await page.getByText("دریافت فایل گفتگو",{exact:true}).click();
-  const download=await downloadPromise;const exported=JSON.parse(await readFile(await download.path(),"utf8"));
+  const download=await downloadPromise,downloadPath=resolve('.artifacts/browser-export-'+process.pid+'.json');await download.saveAs(downloadPath);const exported=JSON.parse(await readFile(downloadPath,"utf8"));
   assert.deepEqual(exported,{version:1,title:account.saved.title,messages:account.saved.snapshot.messages});
   for(const width of [1440,320]){
     await page.setViewportSize({width,height:900});await page.getByRole("button",{name:"حذف از حساب",exact:true}).click();
@@ -159,21 +130,20 @@ try{
   await page.getByRole("button",{name:"حذف از حساب",exact:true}).click();await page.locator("#cloud-delete-confirm").click();
   await page.waitForFunction(()=>document.querySelector("#save-state").textContent==="نسخهٔ حساب حذف شد"&&!document.querySelector("#sessions button"));assert.equal(deletes,1);assert.equal(await page.locator("#sessions button").count(),0);
   await page.locator("#local-tab").click();await page.locator("#sessions button").first().click();
-  if(!await page.locator("#save").isVisible())await page.locator("#project-actions summary").first().click();
   await page.locator("#save").click();await page.locator("#confirm-save").click();await page.waitForFunction(()=>document.querySelector("#save-state").textContent.includes("ذخیره"));await page.locator("#cloud-tab").click();await page.locator("#sessions button").first().click();
   assert.notEqual(account.saved.id,deletedId,"an explicit fresh backup must not resurrect the deleted cloud ID");
   await page.getByRole("button",{name:"حذف از حساب",exact:true}).click();await page.keyboard.press("Escape");assert.equal(deletes,1,"Escape must reset the previous delete consent");
   await page.getByText("ادامه در این پروژه",{exact:true}).click();
   await page.locator("#logout").click();await page.locator("#login").waitFor({state:"visible"});
   assert.equal(await page.locator("#sessions button").count(),0);identity="synthetic-account-b";
-  await page.locator("#login").click();await page.locator("#subscription-continue").waitFor({state:"visible",timeout:10000});await page.locator("#subscription-continue").click();
+  await page.locator("#login").click();await page.locator("#budget-form button").waitFor({state:"visible",timeout:10000});await page.locator("#budget-form button").click();
   await page.locator("#sessions button").first().click();await page.locator("#prompt").fill("حساب دوم");await page.locator("#send").click();
   await page.waitForFunction(()=>document.querySelector("#prompt").value==="");
   assert.equal(lastParts.length,1,"previous account context must never enter another account prompt");
   await page.locator('#logout').click();coding={active:true,mode:'subscription',canConnectWithoutLimit:true};
   let opened=0;page.on('popup',()=>{opened++;});await page.context().route('https://console.paasta.cloud/cli/authorize**',route=>route.fulfill({contentType:'text/html',body:'<p>Synthetic approval page</p>'}));
   await page.locator('#login').click();await page.locator('#composer').waitFor({state:'visible',timeout:15000});
-  await page.locator('#subscription-summary').waitFor({state:'visible'});assert.match(await page.locator('#subscription-week-label').textContent(),/75/);assert.equal(lastDailyLimit,undefined,'subscription connect must not invent a per-device cap');
+  await page.locator('#subscription-summary').waitFor({state:'visible'});assert.match(await page.locator('#subscription-week-label').textContent(),/۷۵/);assert.equal(lastDailyLimit,undefined,'subscription connect must not invent a per-device cap');
   assert.equal(await page.locator('#budget-form').isVisible(),false,'active subscriber must bypass the legacy daily-budget form');assert(opened>0,'approval browser opens automatically');
   await page.locator('#logout').click();coding={active:false,mode:'paused',canConnectWithoutLimit:false};await page.locator('#login').click();await page.locator('#subscription-onboarding').waitFor({state:'visible',timeout:10000});
   assert.equal(await page.locator('#budget-form').isVisible(),false);assert(await page.locator('#subscription-buy').isVisible());assert.equal(await page.locator('#subscription-continue').isVisible(),false);
@@ -182,7 +152,4 @@ try{
   await page.locator('#logout').click();coding={active:false,mode:'payg',canConnectWithoutLimit:true};await page.locator('#login').click();await page.locator('#subscription-continue').waitFor({state:'visible',timeout:10000});await page.locator('#subscription-continue').click();await page.locator('#composer').waitFor({state:'visible'});
   assert(!await page.locator('#notice').textContent().then(text=>text.includes('پاسخ قدیمی')),'superseded login polling must not show an error');assert.deepEqual(errors,[]);
   console.log("PaastaCode browser tests passed: login, budget, permission, save/readback, XSS, desktop, 390/320px, dark, send.");
-}finally{await browser.close();await app.close();}
-
-
-
+}finally{await browserServer.kill();await browser.close();await app.close();}

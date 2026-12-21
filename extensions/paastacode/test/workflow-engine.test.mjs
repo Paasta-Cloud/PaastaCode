@@ -14,7 +14,7 @@ test("real engine denies plan writes under Full Access and executes the same pla
     requests.push({...input,taskId:req.headers["x-paasta-task-id"],taskBudget:req.headers["x-paasta-task-budget"]});
     const finished=input.messages.slice(input.messages.findLastIndex(m=>m.role==="user")).some(m=>m.role==="tool");
     // Deliberately emit a forbidden write even if it is absent from the tool catalogue.
-    const delta=finished?{content:input.model==="professional"?"PLAN: create hello.txt and verify content.":"Executed plan."}:{tool_calls:[{index:0,id:"call_fixture",type:"function",function:{name:"write",arguments:JSON.stringify({filePath:join(workspace,"hello.txt"),content:"verified execution"})}}]};
+    const delta=finished?{content:input.model==="professional"?"PLAN: create hello.txt and verify content.":"Executed plan."}:{tool_calls:[{index:0,id:"call_fixture",type:"function",function:{name:"write",arguments:JSON.stringify({path:join(workspace,"hello.txt"),content:"verified execution"})}}]};
     res.writeHead(200,{"Content-Type":"text/event-stream"});
     for(const chunk of [{role:"assistant",...delta},{}])res.write("data: "+JSON.stringify({id:"fixture",object:"chat.completion.chunk",created:1,model:input.model,choices:[{index:0,delta:chunk,finish_reason:Object.keys(chunk).length?null:finished?"stop":"tool_calls"}]})+"\n\n");res.end("data: [DONE]\n\n");
   });await new Promise(r=>provider.listen(0,"127.0.0.1",r));
@@ -30,16 +30,24 @@ test("real engine denies plan writes under Full Access and executes the same pla
     await assert.rejects(readFile(join(workspace,"hello.txt")),error=>error.code==="ENOENT");
     assert.equal((await api("permissions")).length,0);
     const planTools=requests.filter(r=>r.model==="professional").flatMap(r=>r.tools?.map(t=>t.function.name)||[]);
-    assert(!planTools.some(t=>["write","edit","bash","task"].includes(t)),"Planning tools must remain read-only even with workspace Full Access");
+    assert(!planTools.some(t=>["write","edit","bash","task","shell","subagent","execute"].includes(t)),"Planning tools must remain read-only even with workspace Full Access");
     await api("prompt",{id:session.id,text:"Execute",phase:"build",model:"economy",executePlan:true});
     await wait(async()=>{try{return(await readFile(join(workspace,"hello.txt"),"utf8"))==="verified execution";}catch{return false;}});
-    assert(requests.every(r=>r.taskId===undefined&&r.taskBudget===undefined),"No real engine call adds a task cap, including planning handoff");
-    assert.equal(new Set(requests.map(r=>r.taskId)).size,1,"Planning and execution both omit task budgets");
+    assert(requests.every(r=>r.taskId&&r.taskBudget==="50000"),"Every real engine call must carry the same task guard, including planning handoff");
+    assert.equal(new Set(requests.map(r=>r.taskId)).size,1,"Planning and execution must spend the same task budget");
     assert(requests.some(r=>r.model==="economy"&&JSON.stringify(r.messages).includes("PLAN: create hello.txt")),"Executor must receive the professional plan in the same session");
     await wait(async()=>!(await api("status"))[session.id]);
     await rm(join(workspace,"hello.txt"));const automatic=await api("sessions",{});
     await api("prompt",{id:automatic.id,text:"Create hello.txt following a reviewed plan",phase:"plan",model:"professional",executionModel:"economy",autoExecute:true});
     await wait(async()=>{try{return(await readFile(join(workspace,"hello.txt"),"utf8"))==="verified execution";}catch{return false;}});
     assert.equal((await api("workflow?id="+automatic.id)).phase,"build","Broker automatically transitions without another client prompt");
+    await wait(async()=>!(await api('status'))[automatic.id]);
+    const nativeSession=(await app.runtime.requestV2('/api/session',{method:'POST',body:{title:'Rune budget admission',location:{directory:workspace}}})).data;
+    const workbench=await api('workbench'),before=requests.length;
+    const admitted=await fetch(workbench.url+'api/session/'+nativeSession.id+'/prompt',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:'Create the synthetic file through Rune'})});
+    assert.equal(admitted.status,200);
+    await wait(()=>requests.length>before);
+    assert(requests.slice(before).every(request=>request.taskId&&request.taskBudget==='50000'),'Rune prompts must retain the Paasta task-budget gateway');
+    assert.notEqual(requests[before].taskId,requests[0].taskId,'A fresh Rune request owns its own task budget');
   }finally{await app.close();provider.closeAllConnections();await new Promise(r=>provider.close(r));assert(workspace.startsWith(join(await realpath(tmpdir()),"paastacode-workflow-")));await rm(workspace,{recursive:true,force:true,maxRetries:5,retryDelay:200});}
 });

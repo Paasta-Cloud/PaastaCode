@@ -207,7 +207,7 @@ fn desktop() -> &'static [Arc<Info>] {
         }
         let asset = |json| Tokens::Asset { json, read: RwLock::new(None) };
         let default = list.iter().find(|(h, _)| h.id == DEFAULT).map_or_else(|| Tokens::Given(Default::default()), |(_, json)| asset(*json));
-        std::iter::once(Arc::new(Info { id: DEFAULT.into(), name: "PaastaCode".into(), source: ThemeSource::Bundled, tokens: default }))
+        std::iter::once(Arc::new(Info { id: DEFAULT.into(), name: "OpenCode".into(), source: ThemeSource::Bundled, tokens: default }))
             .chain(list.into_iter().filter(|(h, _)| h.id != DEFAULT).map(|(h, json)| Arc::new(Info { id: h.id, name: h.name, source: ThemeSource::Bundled, tokens: asset(json) })))
             .collect()
     })
@@ -216,6 +216,16 @@ fn desktop() -> &'static [Arc<Info>] {
 #[cfg(target_arch = "wasm32")]
 fn desktop() -> &'static [Arc<Info>] {
     DESKTOP.get_or_init(web::initial_desktop)
+}
+
+/// Whether `id` names one of Desktop's bundled themes (case-sensitive, matching [`index`] and
+/// [`sync_custom_themes`]). Reads only bundled headers without parsing token maps or populating
+/// [`all`], and short-circuits [`DEFAULT`] without scanning `themes.json`.
+pub fn is_bundled(id: &str) -> bool {
+    if id == DEFAULT {
+        return true;
+    }
+    !id.is_empty() && desktop().iter().any(|t| t.id == id)
 }
 
 /// The list, Desktop's themes then the ones the host registered (reference-counted so replacing

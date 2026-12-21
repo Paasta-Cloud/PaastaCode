@@ -25,8 +25,8 @@ test('curated installs are opt-in, preserve existing settings and materialize li
   const home=await realpath(await mkdtemp(join(tmpdir(),'paastacode-presets-')));
   try{
     const manager=new WorkspaceIntegrations('/project','catalog-owner',{home}),other=new WorkspaceIntegrations('/project','other',{home});
-    const state=await manager.publicState({call:async()=>({})});assert.equal(state.servers.filter(item=>!item.managed).length,0);assert.equal(state.skills.filter(s=>!s.builtIn).length,0);assert.equal(state.skills.filter(s=>s.builtIn&&s.enabled).length,4);assert.equal(state.proxy.enabled,false);
-    assert(state.catalog.mcp.find(item=>item.id==='figma'));assert.equal(state.catalog.skills.length,5);
+    const state=await manager.publicState({call:async()=>({})});assert.equal(state.servers.length,0);assert.equal(state.skills.length,0);assert.equal(state.proxy.enabled,false);
+    assert(state.catalog.mcp.find(item=>item.id==='figma'));assert.equal(state.catalog.skills.length,3);
     for(const preset of state.catalog.skills)await manager.update({kind:'skill',action:'preset',name:preset.id});
     await manager.update({kind:'mcp',action:'preset',name:'figma'});await manager.update({kind:'mcp',action:'toggle',name:'figma',enabled:false});
     await assert.rejects(manager.update({kind:'mcp',action:'preset',name:'figma'}));assert.equal((await manager.read()).servers.figma.enabled,false);
@@ -84,4 +84,3 @@ test('broker protects integration mutations, refuses active work and rejects OAu
     assert.equal((await post('integrations/auth',{name:'figma',callback:'http://127.0.0.1/callback?code=synthetic&state=fixture-state'})).status,400);assert.equal(callbacks,1);
   }finally{await app.close();assert(workspace.startsWith(join(await realpath(tmpdir()),'paastacode-integration-api-')));await rm(workspace,{recursive:true,force:true});}
 });
-

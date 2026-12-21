@@ -125,10 +125,6 @@ pub const NAME_REGULAR: TextStyle = TextStyle::new(13.0, 440.0).lh(16.0).trackin
 pub const BODY: TextStyle = TextStyle::new(13.0, 440.0).lh(20.0);
 pub const LINE: TextStyle = TextStyle::new(13.0, 440.0).lh(24.0);
 
-fn paasta_models_provider_page(host: &dyn SettingsHost, page: &Page) -> bool {
-    matches!(page, Page::Providers | Page::Models) && host.paasta_settings_account().is_some()
-}
-
 /// Shows `page` (Desktop's `surface.select`): resets ephemeral page UI state and kicks off loads
 /// for pages that read from the server.
 pub fn show_page(host: &mut dyn SettingsHost, page: Page) {
@@ -152,12 +148,10 @@ pub fn show_page(host: &mut dyn SettingsHost, page: Page) {
     let _ = host.settings_pages_mut().shortcuts.capture.step(shortcuts::Event::Cancelled);
     host.settings_pages_mut().blur_fields();
     let key = host.settings_pages().server.key.clone();
-    let paasta_account_only = paasta_models_provider_page(host, &page);
-    if !paasta_account_only && page.per_server() && host.is_server_listed(&key) {
+    if page.per_server() && host.is_server_listed(&key) {
         host.switch_server(&key);
     }
     match &page {
-        Page::Providers | Page::Models if paasta_account_only => {}
         Page::Providers => {
             host.sync_catalogs(None);
             go_usage::load(host);
@@ -219,7 +213,7 @@ pub fn show_page(host: &mut dyn SettingsHost, page: Page) {
     host.settings_pages_mut().page = page;
     // Wake plugins contributing to the newly selected page synchronously so Frame N renders the
     // page (and any search reveal target) immediately without dropping `Tx::scroll_center`.
-    if host.settings_open() && !paasta_account_only {
+    if host.settings_open() {
         host.wake_settings_plugins();
     }
 }
@@ -299,82 +293,6 @@ pub fn catalog_with(p: &Pal, key: &str, rows: Vec<El>, rules: bool) -> El {
 }
 
 /// A page: its sticky header over its body (`.settings-panel`, 4 pt in for the cards' rings).
-
-// Paasta's branded Settings never advertises stock accounts or a provider as an automatic fallback.
-pub(super) fn paasta_access_page<H: crate::host::SettingsHost + 'static>(
-    s: &H, p: &Pal, key: &'static str, models: bool, access: crate::host::PaastaSettingsAccount,
-) -> rune::El {
-    use crate::host::PaastaSettingsAccount::*;
-    let fa = opencode_i18n::locale().id() == "fa";
-    let t = |farsi: &'static str, english: &'static str| if fa { farsi } else { english };
-    let direction = if fa { rune::Direction::Rtl } else { rune::Direction::Ltr };
-    let title = if models { t("مدل‌ها", "Models") } else { t("ارائه‌دهندگان", "Providers") };
-    let description = if models {
-        t("فهرست زندهٔ مدل‌های چت، تصویرساز و ویدیوساز پاستاکلود همراه با تعرفه", "Live PaastaCloud chat, image, and video models with pricing")
-    } else {
-        t("پیکربندی ارائه‌دهندهٔ اختصاصی پاستاکلود و کلید API جداگانه", "Configure PaastaCloud provider and optional separate API key")
-    };
-    let status = match access {
-        Disconnected => t("حساب پاستا هنوز متصل نیست. هیچ ارائه‌دهندهٔ جایگزینی فعال نمی‌شود.",
-            "No Paasta account is connected. No fallback provider will be enabled."),
-        Pending => t("ورود پاستا را در مرورگر کامل کنید.", "Finish signing in to Paasta in your browser."),
-        Verified => if models {
-            t("حساب پاستا تأیید شده است. ۱۰۳ مدل فعال در دسترس‌اند (چت و کدنویسی، تصویرساز و ویدیوساز).",
-              "Paasta account verified. 103 live models available across chat, image, and video.")
-        } else {
-            t("ارائه‌دهندهٔ اصلی: پاستاکلود (متصل از طریق اشتراک حساب). امکان تعریف کلید API جداگانه (کیف پول یا حساب دیگر) نیز فراهم است.",
-              "Primary provider: PaastaCloud (connected via account subscription). You can also add a separate API key for wallet/media models or another account.")
-        },
-    };
-    let card = |title_txt: &'static str, body_txt: &'static str, badge_txt: &'static str, active: bool| {
-        rune::col().w_full().min_w(0.0).gap(6.0).padding(14.0).radius(10.0)
-            .fill(p.layer1).box_shadow(Pal::ring_in(p.border_muted))
-            .child(rune::row().dir(direction).w_full().justify_between().center_y().gap(8.0)
-                .child(rune::text(title_txt).dir(direction).font(rune::TextStyle::new(14.0, 600.0)).color(p.text))
-                .child(rune::row().px(8.0).py(2.0).radius(999.0).fill(if active { p.accent.alpha(0.14) } else { p.bg_base })
-                    .child(rune::text(badge_txt).dir(direction).font(rune::TextStyle::new(11.0, 560.0)).color(if active { p.accent } else { p.muted }))))
-            .child(rune::text(body_txt).dir(direction).align(rune::Align::Start).w_full().wrap().font(rune::TextStyle::new(12.5, 430.0)).color(p.muted))
-    };
-    let nav = opencode_ui::widgets::button(t("اشتراک و مصرف", "Subscription and usage"), rune_kit::ButtonVariant::Neutral)
-        .on_press(|s: &mut H, tx: &mut rune::Tx| s.open_paasta_settings_usage(tx))
-        .build(&opencode_ui::palette::kit(p)).key("settings-paasta-open-usage");
-    let keys_btn = opencode_ui::widgets::button(t("مدیریت کلید API در کنسول پاستا", "Manage API keys in Paasta Console"), rune_kit::ButtonVariant::Neutral)
-        .on_press(|_s: &mut H, tx: &mut rune::Tx| { let _ = tx.open_url("https://console.paasta.cloud/ai/keys"); })
-        .build(&opencode_ui::palette::kit(p)).key("settings-paasta-api-keys");
-    let mut body = rune::col().w_full().min_w(0.0).dir(direction).gap(12.0)
-        .child(rune::text(status).role("status").dir(direction).align(rune::Align::Start).w_full().wrap().color(p.muted));
-    if models {
-        if let Some(live) = s.paasta_settings_models_body(p) {
-            body = body.child(live);
-        } else {
-            body = body
-                .child(card(t("چت و کدنویسی (۱۸ مدل)", "Chat & Coding (18 models)"),
-                    t("مصرف بر اساس ۱ میلیون توکن و ضریب کریدیت اشتراک · پشتیبانی از سطح تفکر (کم / متوسط / زیاد) و ابزارهای MCP.", "Billed per 1M tokens with subscription credit weights · reasoning effort levels & MCP tools."),
-                    t("فعال با اشتراک", "Subscription"), access == Verified))
-                .child(card(t("تصویرساز (۵۸ مدل)", "Image Generation (58 models)"),
-                    t("کاتالوگ و قیمت زنده به ازای هر ۱ تصویر (با برآورد حدودی برای مدل‌های بدون نرخ ثابت) · ساخت تصویر نیازمند کلید کیف پول است.", "Live catalog & per-image pricing · generation requires a wallet AI key."),
-                    t("نیازمند کلید کیف پول", "Wallet key"), false))
-                .child(card(t("ویدیوساز (۲۷ مدل)", "Video Generation (27 models)"),
-                    t("کاتالوگ و قیمت زنده به ازای هر ۱ ثانیه · ساخت ویدیو نیازمند کلید کیف پول است.", "Live catalog & per-second pricing · generation requires a wallet AI key."),
-                    t("نیازمند کلید کیف پول", "Wallet key"), false));
-        }
-    } else if let Some(live) = s.paasta_settings_providers_body(p) {
-        body = body.child(live);
-    } else {
-        body = body
-            .child(card(t("پاستاکلود (اشتراک متصل)", "PaastaCloud (Connected subscription)"),
-                t("ارائه‌دهندهٔ اختصاصی پاستاکد — تمام درخواست‌های چت، ابزارها و MCP از طریق حساب پاستای شما انجام می‌شوند.", "Dedicated PaastaCode provider — all chat, tool, and MCP requests run through your Paasta account."),
-                if access == Verified { t("متصل", "Connected") } else { t("قطع", "Disconnected") },
-                access == Verified))
-            .child(card(t("کلید API جداگانهٔ پاستاکلود (PAASTA_MEDIA_KEY)", "Separate PaastaCloud API Key (PAASTA_MEDIA_KEY)"),
-                t("اگر حساب دیگری دارید یا می‌خواهید مدل‌های تصویرساز/ویدیوساز را فعال کنید، یک کلید API عادی کیف پول از کنسول پاستاکلود بسازید و در متغیر محیطی PAASTA_MEDIA_KEY تنظیم کنید.", "Create a wallet AI key in PaastaCloud Console and set PAASTA_MEDIA_KEY to enable image/video generation or use a separate account."),
-                t("اختیاری", "Optional"), false))
-            .child(keys_btn);
-    }
-    body = body.child(nav);
-    page(p, key, header(p, title, description), body)
-}
-
 pub fn page(p: &Pal, key: &str, header: El, body: El) -> El {
     page_with(p, key, header, body, false)
 }
@@ -546,7 +464,7 @@ pub(crate) fn filter_page_key(s: &mut dyn SettingsHost, ev: &KeyEvent, tx: &mut 
     }
     let st = s.settings_pages();
     let any_focused = st.search.focused || st.projects.filter.focused || st.shortcuts.filter.focused || st.find.query.focused;
-    if any_focused || st.shortcuts.capture.is_capturing() {
+    if any_focused || st.shortcuts.capture.is_capturing() || st.shortcuts.capture.is_conflicting() {
         return false;
     }
     let f = match st.page {
@@ -604,7 +522,8 @@ pub(crate) fn filter_field_with<H: SettingsHost + 'static>(p: &Pal, key: &str, p
     let input = filter_input_face(p, key, placeholder, edit)
         .on_edit(move |s: &mut H| field(s.settings_pages_mut()))
         .on_input_change(|_: &mut H, tx: &mut Tx| tx.instant())
-        .on_input_key(move |s: &mut H, ev, tx| filter_field_escape(s, field, ev, tx));
+        .on_input_key(move |s: &mut H, ev, tx| filter_field_escape(s, field, ev, tx))
+        .on_focus_change(|s: &mut H, focused, tx| { if focused { shortcuts::cancel_on_input_focus(s, tx); } });
     filter_box(p, key, edit.focused, typed, input, clear, trailing)
 }
 
@@ -812,14 +731,6 @@ fn unavailable_page_meta(s: &dyn SettingsHost, page: &Page) -> Option<(&'static 
 /// `SettingsServerUnavailable` under its own header.
 pub fn view<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal) -> El {
     let page = resolved_page(s);
-    // Branded account status is independent of the upstream engine/server connection.
-    if paasta_models_provider_page(s, &page) {
-        return match page {
-            Page::Providers => providers::view(s, p),
-            Page::Models => models::view(s, p),
-            _ => unreachable!(),
-        };
-    }
     if let Some((key, title, description)) = unavailable_page_meta(s, &page) {
         return servers::unavailable::view(s, p, key, title, description);
     }

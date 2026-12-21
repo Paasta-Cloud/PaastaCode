@@ -47,13 +47,3 @@ test('verification uses recorded exit codes and never infers success from output
 });
 
 test('zero exit without executed tests remains unknown',()=>{assert.equal(recap([user,assistant([tool('bash',{status:'completed',input:{command:'node --test'},metadata:{exit:0},output:'# tests 0'})])]).checks[0].status,'unknown');});
-
-test("visible checklist comes from the current request's last completed todo write",()=>{
- const task=(content,status)=>({content,status});
- const user={info:{role:"user"},parts:[]};
- const update=(todos,status="completed")=>({info:{role:"assistant"},parts:[{type:"tool",tool:"todowrite",state:{status,input:{todos}}}]});
- const tasks=[task("Plan","completed"),task("Tests","in_progress"),task("bad","invalid")];
- assert.deepEqual(globalThis.PaastaTasks.todoList([user,update(tasks),update([], "pending")]),tasks.slice(0,2));
- assert.deepEqual(globalThis.PaastaTasks.todoList([user,update(tasks),user]),[]);
- assert.deepEqual(globalThis.PaastaTasks.todoList([user,update(tasks),update([])]),[]);
-});

@@ -1,93 +1,51 @@
 <!doctype html>
 <html lang="fa" dir="rtl" translate="no">
-<head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#1c1d21"><link rel="manifest" href="/manifest.webmanifest"><title>پاستاکد | PaastaCode</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/workspace-kit.css"><link rel="stylesheet" href="/message-search.css"><link rel="stylesheet" href="/reasoning-control.css"><link rel="stylesheet" href="/integrations.css"><link rel="stylesheet" href="/review.css"><link rel="stylesheet" href="/agent-teams.css"><link rel="stylesheet" href="/first-launch.css"><script type="module" src="/app.js"></script><link rel="stylesheet" href="/agent-questions.css">
-</head>
-<body data-first-launch="boot">
-<div id="caption-brand" aria-hidden="true"><img src="/brand.png" width="21" height="21" alt=""><span dir="ltr">PaastaCode</span></div>
+<head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1c1d21"><link rel="manifest" href="/manifest.webmanifest"><title>پاستاکد | PaastaCode</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/integrations.css"><link rel="stylesheet" href="/review.css"><script type="module" src="/app.js"></script></head>
+<body>
 <div id="network-status" class="network-status" role="status" hidden>اتصال اینترنت قطع شده؛ پس از اتصال، وضعیت درخواست قبلی را بررسی کنید.</div>
-<dialog id="hosted-dialog" class="hosted-dialog"><div class="dialog-heading"><h2>فضاهای کار ابری</h2><button id="hosted-close" type="button">بازگشت</button></div><div id="hosted-dialog-body"></div></dialog>
-<section id="first-launch" aria-label="راه‌اندازی PaastaCode">
-  <article class="first-launch-card">
-    <header class="first-launch-brand"><img src="/brand.png" width="40" height="40" alt=""><bdi lang="en" dir="ltr">PaastaCode</bdi></header>
-    <p id="first-launch-loading" role="status">در حال بررسی وضعیت ورود…</p>
-    <ol class="first-launch-progress" id="first-launch-progress" aria-label="مراحل راه‌اندازی" hidden><li aria-current="step">خوش‌آمد</li><li>آماده‌سازی</li></ol>
-    <section id="first-launch-welcome" hidden>
-      <h1 tabindex="-1">به پاستاکد خوش اومدی</h1>
-      <p>روی پروژه‌ات کار کن، فایل‌ها و طراحی محلی را باز کن، یا حساب پاستا را وصل کن تا از مدل‌های هوش مصنوعی استفاده کنی.</p>
-      <div id="first-launch-preferences" class="first-launch-preferences">
-        <fieldset data-setup-group="locale"><legend>زبان برنامه</legend><div class="first-launch-choices">
-          <label><input type="radio" name="first-launch-locale" value="fa" checked><span lang="fa">فارسی</span></label>
-          <label><input type="radio" name="first-launch-locale" value="en"><span lang="en">English</span></label>
-        </div></fieldset>
-        <fieldset data-setup-group="theme"><legend>ظاهر برنامه</legend><div class="first-launch-choices">
-          <label><input type="radio" name="first-launch-theme" value="light"><span data-setup-theme="light">روشن</span></label>
-          <label><input type="radio" name="first-launch-theme" value="dark" checked><span data-setup-theme="dark">تیره</span></label>
-        </div></fieldset>
-      </div>
-      <div class="first-launch-actions"><button type="button" class="primary" id="first-launch-next">شروع راه‌اندازی</button><button type="button" id="first-launch-skip">ادامه بدون ورود</button></div>
-    </section>
-    <section id="first-launch-connect" hidden>
-      <h1 tabindex="-1">نحوهٔ شروع رو انتخاب کن</h1>
-      <p>برای اتصال حساب، تأیید ورود در مرورگر پاستا انجام می‌شود. در این مرحله هیچ اشتراکی خریداری نمی‌شود.</p>
-      <div id="first-launch-login-slot" class="first-launch-actions"></div>
-      <div id="first-launch-device-slot"></div>
-      <p id="first-launch-status" role="status" hidden></p>
-      <div class="first-launch-actions">
-        <button type="button" id="first-launch-import" aria-haspopup="dialog" hidden>ورود گفتگو از ابزار دیگر</button>
-        <button type="button" id="first-launch-local">ادامه بدون ورود</button>
-        <button type="button" id="first-launch-back">بازگشت</button>
-      </div>
-    </section>
-  </article>
-</section>
+<dialog id="hosted-dialog" class="hosted-dialog"><div class="dialog-heading"><h2>فضاهای کار</h2><button id="hosted-close" type="button">بستن</button></div><div id="hosted-dialog-body"></div></dialog>
+<!-- THESIS: A Persian developer's working desk with unmistakable task context.
+OWN-WORLD: Charcoal surfaces, embedded Yekan, precise blue selection, compact tool rows.
+STORY: Find a request, see what is running, inspect output, continue in the same project.
+FIRST VIEWPORT: Right task rail, project toolbar, active title, transcript, anchored composer.
+FORM: Owner-selected Codex-like convention; existing authorization delegates layout decisions. -->
 <div class="workspace">
   <button id="rail-backdrop" class="rail-backdrop" aria-label="بستن گفتگوها" tabindex="-1" hidden></button>
   <aside id="rail" class="rail" aria-label="گفتگوها و حساب">
-    <div class="rail-mobile-header"><button id="rail-close" class="mobile-menu" aria-label="بستن گفتگوها">بستن ×</button></div>
+    <button id="rail-close" class="mobile-menu" aria-label="بستن گفتگوها">بستن ×</button>
     <a class="brand wordmark" href="#"><img src="/brand.png" width="30" height="30" alt=""><strong lang="en" dir="ltr">PaastaCode</strong><span>پاستاکد</span></a>
     <button id="new" class="new-session" type="button"><span aria-hidden="true">＋</span> گفتگوی جدید <kbd>Ctrl N</kbd></button>
-    <button id="agent-page-open" class="rail-action" type="button" disabled>تیم‌ها</button>
-    <button class="rail-action" id="media-studio-open" type="button">استودیو</button>
     <button id="project-home" class="rail-action project-home" type="button" disabled>نمای پروژه</button>
-    <button id="paasta-cloud-open" class="rail-action" type="button" aria-haspopup="dialog">پاستاکلود</button>
-    <div hidden aria-hidden="true"><button id="hosted-open" class="rail-action" type="button" hidden>فضاهای کار</button>
-    <button id="deploy-open" class="rail-action" type="button" disabled>انتشار روی پاستا</button></div>
+    <button id="hosted-open" class="rail-action" type="button" hidden>فضاهای کار</button>
+    <button id="deploy-open" class="rail-action" type="button" disabled>انتشار روی پاستا</button>
     <button id="import-open" class="rail-action" type="button" hidden>ورود از ابزارهای دیگر</button>
-    <div class="rail-tabs f-discrete-tabs" role="group" aria-label="محل گفتگو"><button id="local-tab" aria-pressed="true">این دستگاه</button><button id="cloud-tab" aria-pressed="false">حساب پاستا</button></div>
-    <div class="session-search" role="search" aria-label="جست‌وجوی گفتگوها"><input id="session-search" type="search" dir="auto" aria-label="جست‌وجوی گفتگوها" aria-controls="sessions" placeholder="جست‌وجوی گفتگوها…" autocomplete="off" spellcheck="false"><button id="session-search-clear" type="button" aria-label="پاک کردن جست‌وجو" title="پاک کردن جست‌وجو" hidden></button></div>
-    <div class="session-heading"><span>گفتگوها</span><div class="session-heading-actions"><span id="session-count" aria-live="polite" aria-atomic="true">0</span><button id="manage-sessions" type="button" aria-pressed="false" aria-label="مدیریت گفتگوها" title="مدیریت گفتگوها" hidden>مدیریت</button></div></div>
-    <div id="session-management" hidden><div class="session-management-controls"><span id="session-selected-count" aria-live="polite"></span><button id="session-select-all" type="button">انتخاب نتایج</button><button id="session-rename" type="button" disabled>تغییر نام</button><button id="session-fork" type="button" disabled hidden>ساخت شاخه</button><button id="session-delete" type="button" class="danger-action" disabled>حذف</button></div><p id="session-management-status" class="muted" role="status"></p></div>
-    <div id="task-filters" class="task-filters" role="group" aria-label="فیلتر کارها"><button type="button" data-filter="all" aria-pressed="true">همه <span>0</span></button><button type="button" data-filter="active" aria-pressed="false">در جریان <span>0</span></button><button type="button" data-filter="waiting" aria-pressed="false">نیاز به تأیید <span>0</span></button></div>
+    <div class="rail-tabs" role="group" aria-label="محل گفتگو"><button id="local-tab" aria-pressed="true">این دستگاه</button><button id="cloud-tab" aria-pressed="false">حساب پاستا</button></div>
+    <label class="session-search"><span class="sr-only">جست‌وجوی گفتگوها</span><input id="session-search" type="search" placeholder="جست‌وجوی گفتگوها…" autocomplete="off"></label>
+    <div class="session-heading"><span>کارهای پروژه</span><span id="session-count">۰</span></div>
+    <div id="task-filters" class="task-filters" role="group" aria-label="فیلتر کارها"><button type="button" data-filter="all" aria-pressed="true">همه <span>۰</span></button><button type="button" data-filter="active" aria-pressed="false">در جریان <span>۰</span></button><button type="button" data-filter="waiting" aria-pressed="false">نیاز به تأیید <span>۰</span></button></div>
     <div id="sessions" class="sessions"><p class="muted">بعد از ورود، گفتگوها اینجا دیده میشن.</p></div>
     <p id="session-no-results" class="muted" hidden>کاری با این جست‌وجو و فیلتر پیدا نشد.</p>
     <button id="theme-toggle" class="rail-action theme-toggle" type="button" aria-pressed="false">نمای روشن</button>
     <button id="devices-open" class="rail-action" type="button" disabled>اتصال‌های پاستاکد</button>
-    <button id="knowledge-open" class="rail-action" type="button" disabled>دانش پروژه</button><button id="integrations-open" class="rail-action" type="button" disabled>ابزارها و مهارت‌ها</button><button id="mcp-open" class="rail-action" type="button" disabled>اتصال‌های MCP</button>
+    <button id="knowledge-open" type="button" disabled>دانش پروژه</button><button id="integrations-open" class="rail-action" type="button" disabled>ابزارها و مهارت‌ها</button>
     <a id="billing-open" class="rail-action" href="https://code.paasta.cloud/billing.html" target="_blank" rel="noopener noreferrer" hidden>اشتراک و مصرف</a>
-    <section id="subscription-summary" class="subscription-summary" aria-label="وضعیت اشتراک" hidden>
-      <div class="subscription-head"><strong id="subscription-plan"></strong><small id="subscription-dates"></small><button id="subscription-week-toggle" type="button" aria-controls="subscription-week-row" aria-expanded="false" aria-label="نمایش سهمیهٔ هفتگی" title="نمایش سهمیهٔ هفتگی" hidden></button></div>
-      <small id="subscription-mode" class="subscription-mode" hidden></small>
-      <div id="subscription-windows" class="subscription-windows" hidden>
-        <div class="subscription-row"><div class="subscription-window-head"><b id="subscription-burst-title">5 ساعته</b><label id="subscription-burst-label" for="subscription-burst"></label></div><progress id="subscription-burst" max="100" aria-label="درصد ماندهٔ پنجرهٔ پنج‌ساعته" hidden></progress><small id="subscription-burst-reset" class="subscription-reset"></small></div>
-        <div id="subscription-week-row" class="subscription-row" hidden><div class="subscription-window-head"><b>هفتگی</b><label id="subscription-week-label" for="subscription-week"></label></div><progress id="subscription-week" max="100" aria-label="درصد ماندهٔ پنجرهٔ هفتگی" hidden></progress><small id="subscription-reset" class="subscription-reset"></small></div>
-      </div>
-    </section>
+    <section id="subscription-summary" class="subscription-summary" aria-label="وضعیت اشتراک" hidden><strong id="subscription-plan"></strong><small id="subscription-dates"></small><label id="subscription-week-label" for="subscription-week"></label><progress id="subscription-week" max="100" value="0"></progress><small id="subscription-reset"></small></section>
     <button id="updates-open" class="rail-action" type="button" hidden>به‌روزرسانی برنامه</button>
     <div class="account"><span class="account-dot" aria-hidden="true"></span><div><strong id="account-name">حساب پاستا</strong><small id="account-detail">هنوز وارد نشدی</small></div><button id="logout" class="subtle" hidden>خروج</button></div>
   </aside>
   <main>
-    <header class="topbar"><button id="menu" class="mobile-menu" aria-label="نمایش گفتگوها" aria-expanded="false">☰</button><div class="topbar-brand wordmark" aria-label="پاستاکد"><img src="/brand.png" width="28" height="28" alt=""><strong lang="en" dir="ltr">PaastaCode</strong></div><div class="workspace-name"><div class="project-identity"><small>پروژهٔ فعلی</small><strong id="workspace-name" dir="ltr">PaastaCode</strong></div><button id="open-workspace" type="button" aria-label="باز کردن پروژهٔ دیگر" title="باز کردن پروژهٔ دیگر" hidden></button></div><div class="header-actions"><details id="project-actions"><summary aria-label="بیشتر: کارهای پروژه" title="کارهای پروژه"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>بیشتر</span></summary><div class="project-actions-menu"><button id="commands-open" type="button" aria-keyshortcuts="Control+K Meta+K"><span>فرمان‌ها</span></button><button id="git-open" class="git-open" type="button" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="5" r="2"/><circle cx="17" cy="6" r="2"/><circle cx="7" cy="19" r="2"/><path d="M7 7v10m10-9v2a4 4 0 0 1-4 4H7"/></svg><span>تغییرات گیت</span><bdi id="git-branch-label" dir="ltr"></bdi><span id="git-count" hidden></span></button><button id="save" type="button" disabled>ذخیرهٔ گفت‌وگو در حساب</button><small id="save-state" class="muted">روی این دستگاه</small></div></details></div></header>
+    <header class="topbar"><button id="menu" class="mobile-menu" aria-label="نمایش گفتگوها" aria-expanded="false">☰</button><div class="topbar-brand wordmark" aria-label="پاستاکد"><img src="/brand.png" width="28" height="28" alt=""><strong lang="en" dir="ltr">PaastaCode</strong></div><div class="workspace-name"><span class="muted">پروژه</span><strong id="workspace-name" dir="ltr">PaastaCode</strong><button id="open-workspace" hidden>باز کردن پروژه</button></div><div class="header-actions"><button id="git-open" class="git-open" type="button" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="5" r="2"/><circle cx="17" cy="6" r="2"/><circle cx="7" cy="19" r="2"/><path d="M7 7v10m10-9v2a4 4 0 0 1-4 4H7"/></svg><bdi id="git-branch-label" dir="ltr">گیت</bdi><span id="git-count">۰</span></button><span id="save-state" class="muted">روی این دستگاه</span><button id="save" disabled>ذخیره در حساب</button></div></header>
     <div class="thread-heading"><div><span id="thread-location">گفتگوی پروژه</span><h1 id="conversation-title">گفتگوی جدید</h1></div><span id="thread-state" role="status">آماده</span></div>
     <section id="sync-controls" class="sync-controls" hidden aria-label="ذخیرهٔ خودکار همین گفتگو"><button id="sync-open" type="button">ذخیرهٔ خودکار: خاموش</button><span id="sync-detail" class="muted" role="status"></span><button id="sync-review" type="button" hidden>بررسی نسخهٔ حساب</button><button id="sync-copy" type="button" hidden>ذخیرهٔ نسخهٔ مستقل</button></section>
     <div id="notice" class="notice" role="status" hidden></div>
     <section id="background-activity" class="background-activity" aria-label="فعالیت گفت‌وگوهای دیگر" hidden></section>
     <section id="hosted-hub" class="hosted-hub" hidden aria-label="فضاهای کار پاستاکد">
-      <header class="hosted-heading"><div><span class="intro-label">پاستاکد تحت وب</span><h1>فضاهای کار ابری</h1><p>کد روی سرور پاستا اجرا می‌شود، نه روی دستگاهت.</p></div><span class="hosted-mark" aria-hidden="true">⌘</span></header>
+      <header class="hosted-heading"><div><span class="intro-label">پاستاکد تحت وب</span><h1>از اینجا شروع کنید.</h1><p>یک فضای کار انتخاب کنید و ادامهٔ پروژه را به پاستاکد بسپارید.</p></div><span class="hosted-mark" aria-hidden="true">⌘</span></header>
       <div class="hosted-account"><div><strong id="hosted-account-name">حساب پاستا</strong><span id="hosted-account-detail" class="muted">در حال بررسی ورود…</span></div><div class="hosted-actions"><a id="hosted-login" class="button-link" href="https://console.paasta.cloud/login" target="_blank" rel="noopener noreferrer" hidden>ورود با پاستا ↗</a><a id="hosted-billing" class="button-link" href="/billing.html" target="_blank" rel="noopener noreferrer" hidden>اشتراک و مصرف</a><button id="hosted-refresh" type="button">تازه‌سازی</button></div></div>
       <p id="hosted-feedback" class="hosted-feedback" role="status" aria-live="polite"></p>
       <p id="hosted-export-note" class="hosted-project-note" hidden>خروجی پروژه شامل فایل‌های کد، تاریخچهٔ گیت و فایل‌های تنظیمات مانند <bdi dir="ltr">.env</bdi> است؛ فایل ZIP را در جای امن نگه دارید.</p>
-      <section class="hosted-projects" aria-labelledby="hosted-projects-title"><div class="hosted-section-heading"><h2 id="hosted-projects-title">فضاهای کار ابری</h2><span class="hosted-badge">بدون نصب</span></div><p class="muted">فایل‌ها در همان فضای ابری می‌مانند.</p><div id="hosted-list" aria-live="polite"></div></section>
-      <details id="hosted-create" class="hosted-create" hidden><summary>＋ فضای کار ابری جدید</summary><form id="hosted-create-form"><div class="hosted-fields"><label>نام پروژه<input id="hosted-name" required maxlength="160" placeholder="مثلاً وب‌سایت فروشگاه" autocomplete="off"></label><label>پلن اجرا<select id="hosted-plan" data-pa-native-select="true" required></select></label><label>محل نگه‌داری فایل‌ها<select id="hosted-storage" data-pa-native-select="true" required></select></label><label>حجم دیسک، گیگابایت<input id="hosted-size" type="number" inputmode="numeric" min="1" step="1" required value="5"></label></div><p class="muted">پرداخت منابع ماهانه است. هزینهٔ مصرف مدل‌های هوش مصنوعی جداگانه محاسبه می‌شود.</p><button class="primary" id="hosted-quote" type="submit">بررسی هزینه</button></form></details>
+      <section class="hosted-projects" aria-labelledby="hosted-projects-title"><div class="hosted-section-heading"><h2 id="hosted-projects-title">فضاهای کار ابری</h2><span class="hosted-badge">بدون نصب</span></div><p class="muted">فایل‌ها و اجرای پروژه روی پاستا می‌مانند؛ بستن این صفحه کار را متوقف نمی‌کند.</p><div id="hosted-list" aria-live="polite"></div></section>
+      <details id="hosted-create" class="hosted-create" hidden><summary>＋ فضای کار ابری جدید</summary><form id="hosted-create-form"><div class="hosted-fields"><label>نام پروژه<input id="hosted-name" required maxlength="160" placeholder="مثلاً وب‌سایت فروشگاه" autocomplete="off"></label><label>پلن اجرا<select id="hosted-plan" required></select></label><label>محل نگه‌داری فایل‌ها<select id="hosted-storage" required></select></label><label>حجم دیسک، گیگابایت<input id="hosted-size" type="number" inputmode="numeric" min="1" step="1" required value="5"></label></div><p class="muted">پرداخت منابع ماهانه است. هزینهٔ مصرف مدل‌های هوش مصنوعی جداگانه محاسبه می‌شود.</p><button class="primary" id="hosted-quote" type="submit">بررسی هزینه</button></form></details>
       <section id="hosted-review" class="hosted-review" hidden aria-labelledby="hosted-review-title"><span class="intro-label">پیش از تأیید</span><h2 id="hosted-review-title">بررسی سفارش</h2><p id="hosted-review-name" dir="auto"></p><dl id="hosted-costs"></dl><p id="hosted-terms"></p><p id="hosted-expiry" class="muted"></p><div class="hosted-actions"><button id="hosted-confirm" class="primary" type="button">تأیید</button><button id="hosted-dismiss" type="button">بازگشت</button></div></section>
       <details id="hosted-local" class="hosted-local"><summary>اتصال به پروژه روی کامپیوتر خودم <span>با برنامه یا CLI پاستاکد</span></summary><div id="hosted-local-content"></div></details>
       <p class="hosted-foot">Powered by OpenCode · پاستاکد، فورک متن‌باز OpenCode</p>
@@ -102,83 +60,40 @@
       <small>پیوند اتصال را خصوصی نگه دارید. برای ورود، مدل‌ها و ذخیرهٔ گفتگوها از حساب پاستا استفاده می‌شود.</small>
     </form>
     <section id="onboarding" class="onboarding">
-      <h1>فضای کار پاستاکد</h1>
-      <p id="workspace-intro">برای دستیار و تولید رسانه با حساب پاستا وارد شو. ویرایشگر نیاز به ورود ندارد.</p>
-      <div id="workspace-actions" class="onboarding-actions workspace-actions">
-        <button id="workspace-editor" type="button" class="primary" hidden>باز کردن ویرایشگر</button>
-        <button id="studio-start" type="button">استودیوی عکس و ویدیو</button>
-        <button id="login" type="button">ورود با پاستا <span aria-hidden="true">←</span></button>
-      </div>
+      <span class="intro-label">از ایده تا تغییر در کد</span>
+      <h1>از همین‌جا<br>شروع کنیم.</h1>
+      <p>پروژه‌ات را بررسی کن، تغییرات را بساز و گفتگو را با حساب پاستا نگه دار.</p>
+      <div class="onboarding-actions"><button id="login" class="primary">ورود با پاستا <span aria-hidden="true">←</span></button><span>با همان حساب و اعتبار پاستا</span></div>
       <div id="device" class="device" hidden><p>کد را در صفحهٔ ورود پاستا تطبیق بده:</p><strong id="device-code" dir="ltr"></strong><a id="device-link" target="_blank" rel="noopener noreferrer">باز کردن صفحهٔ تأیید</a></div>
-      <section id="subscription-onboarding" aria-labelledby="subscription-heading" hidden>
-        <p id="subscription-identity" class="subscription-identity"><span class="subscription-dot" aria-hidden="true"></span>حساب پاستا متصل است</p>
-        <h2 id="subscription-heading" tabindex="-1">دستیار کدنویسی</h2>
-        <p id="subscription-description"></p>
-        <div class="coding-connection-actions">
-          <a id="subscription-buy" class="primary" target="_blank" rel="noopener noreferrer">تنظیم مصرف در مرورگر</a>
-          <button id="subscription-continue" class="primary" hidden>اتصال و شروع</button>
-          <button type="button" id="coding-recheck">بررسی وضعیت</button>
-        </div>
-        <p id="subscription-browser-note" class="subscription-browser-note" hidden>اگر در مرورگر وارد پاستا هستی، از همان نشست استفاده می‌شود.</p>
-      </section>
+      <section id="subscription-onboarding" hidden><h2 id="subscription-heading">با اشتراک کدنویسی شروع کنید</h2><p id="subscription-description">یک اشتراک برای پاستاکد و ابزارهای کدنویسی شما؛ سهمیهٔ مشترک و وضعیت مصرف در حساب پاستا.</p><a id="subscription-buy" class="primary" target="_blank" rel="noopener noreferrer">دیدن بسته‌ها و خرید اشتراک</a><button id="subscription-continue" class="primary" hidden>اتصال و شروع</button><p><a id="subscription-wallet" target="_blank" rel="noopener noreferrer">مصرف با کیف پول و تعیین سقف مشترک</a></p></section><form id="budget-form" hidden><h2>سقف مصرف را تعیین کن</h2><p>هزینهٔ مدل از اعتبار پاستا کم میشه. این سقف برای اتصال همین دستگاهه.</p><label for="budget">سقف روزانه، تومان</label><div class="budget-row"><input id="budget" type="number" value="50000" min="1" max="1000000" required><button class="primary">تأیید و شروع</button></div></form>
       <div class="intro-foot"><span>اجرا روی دستگاه؛ پردازش با مدل پاستا</span><span>تغییر فایل و اجرای دستور با تأیید تو</span></div>
     </section>
     <section id="conversation" class="conversation" aria-label="گفتگو" hidden>
-      <div id="empty" class="empty"><span class="intro-label">دستیار کدنویسی</span><h1>روی چی کار کنیم؟</h1><p>یک کار انتخاب کن یا درخواستت را بنویس.</p><div class="suggestions"><button data-prompt="ساختار این پروژه را بررسی کن و توضیح بده از کجا شروع کنم.">پروژه را بشناس</button><button data-prompt="مسیر اصلی برنامه را بررسی کن و خطاهای احتمالی را با دلیل نشان بده. فعلاً فایلی را تغییر نده.">بازبینی کد</button><button data-prompt="با PowerShell نسخهٔ ابزارهای لازم برای این پروژه را بررسی کن. فقط موارد گمشده یا ناسازگار را گزارش کن. چیزی نصب نکن.">بررسی ویندوز</button><button data-prompt="وضعیت Git و خلاصهٔ تغییرات را بررسی کن. برای انتشار روی GitHub یک عنوان و متن PR پیشنهاد بده. چیزی ارسال نکن.">آماده‌سازی PR</button></div></div>
+      <div id="empty" class="empty"><span class="intro-label">یک پروژه، یک قدم بعدی</span><h1>قدم بعدی پروژه چیست؟</h1><p>یک کار را ادامه بده یا درخواست تازه‌ای بنویس.</p><div class="suggestions"><button data-prompt="ساختار این پروژه را بررسی کن و توضیح بده از کجا شروع کنم.">پروژه را بشناس</button><button data-prompt="مسیر اصلی برنامه را بررسی کن و خطاهای احتمالی را با دلیل نشان بده. فعلاً فایلی را تغییر نده.">یک بررسی دقیق</button></div></div>
       <section id="project-tasks" class="project-tasks" hidden aria-label="کارهای اخیر پروژه"><h2>ادامهٔ کارها</h2><div id="project-task-list"></div></section>
       <div id="messages" class="messages" aria-live="polite" aria-relevant="additions"></div>
-      <section id="workflow-actions" class="workflow-actions" aria-label="وضعیت برنامه‌ریزی" hidden>
-        <span id="workflow-summary" role="status" hidden></span>
-        <button id="switch-build" type="button" hidden>تغییر به حالت اجرا</button>
-        <button id="execute-plan" type="button" hidden disabled>اجرای برنامهٔ ایجنت</button>
-        <button id="model-restart" type="button" hidden>توقف و ادامه با مدل جدید</button>
-        <button id="workflow-resume" type="button" hidden>بررسی و ادامهٔ کار</button>
-      </section>
       <div id="permissions" class="permissions"></div>
-      <section id="agent-checklist" class="agent-checklist chat-surface" aria-labelledby="agent-checklist-title" hidden>
-        <header><h2 id="agent-checklist-title">کارهای ایجنت</h2><span id="agent-checklist-count" role="status"></span></header>
-        <ul id="agent-checklist-list"></ul>
-      </section>
+      <section id="run-recap" class="run-recap" aria-label="خلاصهٔ اجرا" hidden><div class="recap-heading"><span class="recap-symbol" aria-hidden="true"></span><strong id="recap-title"></strong></div><p id="recap-counts"></p><p id="recap-detail" class="muted"></p><div class="recap-actions"><button id="recap-review" type="button">مرور تغییرات پروژه</button><button id="recap-output" type="button">بررسی خروجی اجرا</button></div></section>
     </section>
-    <div id="chat-float" class="chat-float">
-    <button id="follow-output" class="follow-output" type="button" aria-controls="conversation" aria-label="رفتن به آخرین خروجی" title="رفتن به آخرین خروجی" hidden><svg aria-hidden="true" focusable="false" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v13m-5-5 5 5 5-5"/></svg></button>
-    <section id="activity" class="activity chat-surface f-thought-line" aria-label="وضعیت درخواست" hidden><div id="activity-react"></div><div id="activity-fallback" role="status"><span class="f-thought-marker" aria-hidden="true"></span><strong id="activity-label">در انتظار پاسخ مدل…</strong></div></section>
+    <button id="follow-output" class="follow-output" type="button" hidden>رفتن به آخرین خروجی ↓</button>
+    <section id="activity" class="activity" role="status" hidden><span class="activity-indicator" aria-hidden="true"></span><div><strong id="activity-label">در حال کار</strong><span id="activity-detail"></span></div><span id="activity-time"></span></section>
     <form id="composer" class="composer" hidden>
+      <div id="workflow-controls" class="workflow-controls" hidden><span id="workflow-summary" class="workflow-summary" role="status">برنامه‌ریزی و اجرا با پاستاکد</span><details id="model-settings" class="model-settings"><summary>تنظیمات مدل‌ها</summary><div class="model-settings-body"><label for="model-preset">ترکیب پیشنهادی</label><select id="model-preset"></select><p id="preset-description" class="muted"></p><label for="workflow-phase" class="sr-only">حالت کار</label><select id="workflow-phase"><option value="auto">برنامه‌ریزی و اجرای خودکار</option><option value="build">اجرا با یک مدل</option><option value="plan">فقط برنامه‌ریزی</option></select><span id="workflow-hint" class="muted"></span><div id="plan-controls" class="plan-controls" hidden><label for="execution-model">مدل اجرای برنامه</label><select id="execution-model"></select><span id="execution-price" class="muted"></span><button id="execute-plan" type="button" disabled>اجرای برنامه با این مدل</button></div></div></details><button id="model-restart" type="button" hidden>توقف و ادامه با مدل جدید</button></div>
+      <button id="workflow-resume" type="button" hidden>بررسی و ادامهٔ کار</button>
       <label class="sr-only" for="prompt">درخواست از پاستاکد</label><textarea id="prompt" rows="2" placeholder="تغییر بعدی را توضیح دهید…" maxlength="50000"></textarea>
 <div id="attachments" class="attachments" aria-label="فایل‌های پیوست" aria-live="polite"></div><input id="attachment-files" type="file" multiple hidden>
 
-      <div class="composer-toolbar">
-        <div class="composer-tools" role="group" aria-label="ابزارها و دسترسی">
-          <button id="attach" class="attach-button" type="button" aria-label="پیوست فایل">پیوست فایل</button>
-          <div class="access-picker"><span class="sr-only">دسترسی ابزارها</span><select id="access-mode" aria-describedby="access-description" aria-label="دسترسی ابزارها"><option value="review">با تأیید شما</option><option value="full">دسترسی کامل</option></select></div>
-        </div>
-        <div class="composer-submit" role="group" aria-label="مدل و ارسال">
-          <label class="model-picker"><span id="model-role" class="sr-only">مدل پاستا</span><select id="model" aria-label="مدل پاستا"></select><span class="composer-model-face" aria-hidden="true"><bdi id="composer-model-name">انتخاب مدل</bdi></span></label>
-          <button id="stop" type="button" hidden aria-label="توقف اجرای درخواست"><span aria-hidden="true">■</span> توقف</button>
-          <button id="send" class="primary send" aria-label="ارسال درخواست"><span aria-hidden="true">↑</span><span class="sr-only">ارسال</span></button>
-        </div>
-      </div>
-      <div class="composer-meta"><span id="price" class="price"></span><span id="model-cost-warning" class="muted" role="status" hidden>این انتخاب هزینهٔ بیشتری دارد. ترکیب‌های پیشنهادی را در تنظیمات مدل‌ها برای کاهش مصرف بررسی کنید.</span><span id="economic-estimate" class="muted" role="status"></span><small id="access-description" class="sr-only">تغییر فایل و اجرای دستور با تأیید شما</small></div>
+      <div class="composer-toolbar"><button id="attach" class="attach-button" type="button" aria-label="پیوست فایل">پیوست فایل</button><label class="model-picker"><span id="model-role" class="sr-only">مدل پاستا</span><select id="model" aria-label="مدل پاستا"></select></label><label class="access-picker"><span class="sr-only">دسترسی ابزارها</span><select id="access-mode" aria-label="دسترسی ابزارها"><option value="review">با تأیید شما</option><option value="full">Full Access</option></select></label><button id="stop" type="button" hidden aria-label="توقف اجرای درخواست"><span aria-hidden="true">■</span> توقف</button><button id="send" class="primary send" aria-label="ارسال درخواست"><span aria-hidden="true">↑</span><span class="sr-only">ارسال</span></button></div>
+      <div id="task-budget-controls" class="task-budget-controls" hidden><label for="task-budget-limit">بودجهٔ این تسک، تومان</label><input id="task-budget-limit" type="number" inputmode="numeric" min="1" max="1000000000" step="1" aria-describedby="task-budget-help"><small id="task-budget-help">محدودیت اختیاری این کار؛ قابل افزایش است و سهمیهٔ خریداری‌شده را تغییر نمی‌دهد.</small><span id="task-budget-status" role="status"></span></div>
+      <div class="composer-meta"><span id="price" class="price"></span><span id="model-cost-warning" class="muted" role="status" hidden>این انتخاب هزینهٔ بیشتری دارد. ترکیب‌های پیشنهادی را در تنظیمات مدل‌ها برای کاهش مصرف بررسی کنید.</span><span id="economic-estimate" class="muted" role="status"></span><small id="access-description" class="composer-foot">تغییر فایل و اجرای دستور با تأیید شما</small><span class="prompt-keys"><kbd>Enter</kbd> ارسال · <kbd>Shift + Enter</kbd> خط بعد</span></div>
     </form>
-    </div>
     <footer class="app-footer"><span class="attribution"><a href="https://opencode.ai" target="_blank" rel="noopener noreferrer" dir="ltr">Powered by OpenCode</a><a href="https://github.com/Paasta-Cloud/PaastaCode" target="_blank" rel="noopener noreferrer">فورک متن‌باز پاستا</a></span><span id="connection-state">اتصال محلی</span></footer>
   </main>
 </div>
-<dialog id="agent-page"><div class="dialog-heading"><h2>ایجنت‌ها</h2><button id="agent-page-back" type="button">بازگشت</button></div>
-  <div class="agent-page-content">
-    <section class="agent-desk-intro" aria-label="ایجنت گفتگو">
-      <div class="agent-desk-title" id="agent-current-title"><div><h3>ایجنت گفتگو</h3><p class="muted">تنهایی روی یک کار تمرکز کن.</p></div></div>
-      <div class="agent-desk-actions"><button type="button" class="primary" id="agent-go-chat">باز کردن گفتگو</button><button type="button" id="agent-plan-once" hidden>فقط برنامه‌ریزی</button></div>
-    </section>
-    <section id="agent-team-entry"><div class="agent-desk-title" id="agent-team-label"><div><h3>تیم‌های آماده</h3><p class="muted">یک هدف مشترک، با اجرای هم‌زمان، مرحله‌ای یا بازبینی نهایی.</p></div></div><div id="agent-team-templates" class="agent-templates"></div><div id="agent-team-links" class="agent-desk-actions"></div></section>
-    <div id="workflow-controls" class="workflow-controls" hidden><details id="model-settings" class="model-settings"><summary>تنظیمات مدل‌ها</summary><div class="model-settings-body"><label for="model-preset">ترکیب پیشنهادی</label><select id="model-preset" data-pa-native-select="true" data-farsify-field aria-label="پیش‌تنظیم اقتصادی"></select><p id="preset-description" class="muted"></p><p class="muted"><a href="https://paasta.cloud/ai-api/free" target="_blank" rel="noopener noreferrer">فهرست رسمی مدل‌های رایگان پاستا</a></p><label for="workflow-phase">روش پیش‌فرض کار</label><select id="workflow-phase" data-pa-native-select="true" data-farsify-field aria-label="حالت کار گفتگو"><option value="auto">برنامه‌ریزی و اجرای خودکار</option><option value="build">اجرا با یک مدل</option><option value="plan">فقط برنامه‌ریزی</option></select><span id="workflow-hint" class="muted"></span></div></details></div>
-
-  </div>
-</dialog>
-<dialog id="import-dialog"><div class="dialog-heading"><h2>ادامهٔ پروژه در پاستاکد</h2><button id="import-close" type="button">بستن</button></div><p id="import-description">فقط داده‌های انتخابی را می‌بینی. فایل‌های پروژه و تنظیمات ورود تغییری نمی‌کنند.</p><form id="import-form" class="deploy-form"><label for="import-source">ابزار قبلی</label><select id="import-source"><option value="codex">Codex</option><option value="claude">Claude Code</option><option value="vscode">VS Code</option><option value="grok">Grok</option><option value="cursor">Cursor</option></select><label id="import-rules-row" class="sync-option"><input id="import-rules" type="checkbox" checked>خواندن قواعد ریشهٔ همین پروژه</label><label id="import-file-label" for="import-file">فایل گفتگو، اختیاری</label><input id="import-file" type="file" accept=".md,.txt,.jsonl" aria-describedby="import-format-help"><small id="import-format-help"></small><button type="submit">پیش‌نمایش ورود</button></form><p id="import-result" role="status"></p><section id="import-review" aria-label="پیش‌نمایش انتقال" hidden><h3>متن قابل انتقال</h3><p id="import-files" dir="auto"></p><pre id="import-text" dir="auto"></pre><p id="import-review-note">این متن فقط با ارسال درخواست بعدی به مدل می‌رسد. فایل‌های پروژه و تاریخچهٔ اجرای ابزارها کپی نمی‌شوند.</p><button id="import-setup-back" type="button" hidden>بازگشت به راه‌اندازی</button><button id="import-confirm" class="primary" type="button">ورود و باز کردن گفتگو</button></section></dialog>
-<dialog id="git-dialog" class="git-dialog" data-git-view="loading"><div class="dialog-heading git-titlebar"><div class="git-title"><span id="git-title-icon"></span><h2>تغییرات پروژه</h2></div><button id="git-close" type="button" title="بستن" aria-label="بستن پنجرهٔ گیت" autofocus></button></div><p id="git-result" role="status" aria-atomic="true"></p><div id="git-empty" class="git-empty" hidden><span class="git-empty-icon"></span><h3>هنوز مخزن Git نداری</h3><p>برای دیدن تغییرات و ثبت نسخه‌ها، Git را در همین پوشه راه‌اندازی کن.</p><button id="git-init" class="primary" type="button">ساخت مخزن Git</button></div><section id="git-repository" hidden><div class="git-heading"><div class="git-branch-info"><bdi id="git-current-branch" dir="ltr"></bdi><strong id="git-summary"></strong></div><button id="git-refresh" type="button">تازه‌سازی</button></div><p id="git-clean" class="git-clean" hidden>تغییر ثبت‌نشده‌ای در این پوشه نیست.</p><div class="review-layout"><div id="git-files" class="git-files" aria-label="فایل‌های تغییریافته"></div><details id="git-diff-section" hidden open><summary>تفاوت فایل</summary><div id="git-diff" dir="ltr"></div></details></div><form id="git-commit-form"><button type="button" id="git-select">انتخاب همه</button><label for="git-message">پیام کامیت</label><input id="git-message" required maxlength="2000" placeholder="توضیح تغییرات"><button id="git-commit" type="submit" class="primary">کامیت فایل‌های انتخاب‌شده</button></form><p id="git-sync-state" class="muted"></p><div class="git-operations"><button id="git-fetch" type="button">دریافت اطلاعات مخزن</button><button id="git-pull" type="button">دریافت تغییرات (Pull)</button><button id="git-push" type="button">ارسال تغییرات (Push)</button></div><details><summary>شاخه‌ها</summary><form id="git-branch-form"><label for="git-branch-input">نام شاخه</label><input id="git-branch-input" dir="ltr" required maxlength="150"><label class="sync-option"><input id="git-branch-create" type="checkbox">ساخت شاخهٔ جدید</label><button id="git-branch-save" type="submit">باز کردن شاخه</button></form></details><details><summary>اتصال GitHub یا مخزن دیگر</summary><form id="git-remote-form"><label for="git-remote-url">نشانی مخزن (HTTPS یا SSH)</label><input id="git-remote-url" dir="ltr" required autocomplete="off" placeholder="git@github.com:team/project.git"><p>از ورود موجود Git روی دستگاه استفاده می‌شود. رمز یا توکن را در نشانی وارد نکنید.</p><button id="git-remote-save" type="submit">اتصال مخزن</button></form></details></section></dialog>
-<dialog id="save-dialog"><form method="dialog"><div class="dialog-heading pa-review-heading"><h2>ذخیرهٔ گفتگو در حساب پاستا</h2><button type="submit" value="cancel" formnovalidate data-pa-safe-dismiss aria-label="بستن پنجره">بستن</button></div><p>متن درخواست‌ها و پاسخ‌ها به حساب پاستا فرستاده میشه. فایل‌های پروژه و خروجی ابزارها ذخیره نمیشن. اگر در متن گفتگو اطلاعات محرمانه داری، اول آن را بررسی کن.</p><div class="dialog-actions"><button value="cancel">بازگشت</button><button id="confirm-save" value="save" class="primary">ذخیرهٔ همین گفتگو</button></div></form></dialog>
-<dialog id="updates-dialog"><div class="dialog-heading"><h2>به‌روزرسانی پاستاکد</h2><button id="updates-close" type="button">بستن</button></div><dl class="pc-update-versions"><div><dt>نسخهٔ فعلی</dt><dd><bdi id="update-version" dir="ltr">—</bdi></dd></div><div><dt>نسخهٔ بعدی</dt><dd><bdi id="update-next" dir="ltr">—</bdi></dd></div></dl><section class="pc-update-stage" aria-label="وضعیت به‌روزرسانی"><p id="update-status" role="status"></p><progress id="update-progress" max="100" value="0" aria-label="پیشرفت دریافت به‌روزرسانی" hidden></progress></section><label class="sync-option"><input id="update-automatic" type="checkbox" role="switch">بررسی و دریافت خودکار نسخهٔ جدید</label><p>نصب خودکار هنگام خروج و پس از پایان کار پروژه‌ها انجام می‌شود. نصب دستی، برنامه را دوباره باز می‌کند؛ فایل‌ها و گفتگوها باقی می‌مانند.</p><div class="dialog-actions"><button id="update-check" type="button">بررسی نسخهٔ جدید</button><button id="update-download" type="button" hidden>دریافت به‌روزرسانی</button><button id="update-install" class="primary" type="button" hidden>نصب و بازگشایی</button></div></dialog>
+<dialog id="import-dialog"><div class="dialog-heading"><h2>ادامهٔ پروژه در پاستاکد</h2><button id="import-close" type="button">بستن</button></div><p>ابتدا همان پوشهٔ پروژه را در پاستاکد باز کنید. کدها و گیت در جای خود می‌مانند؛ قواعد و متن گفتگو به یک گفتگوی تازه اضافه می‌شوند.</p><form id="import-form" class="deploy-form"><label for="import-source">ابزار قبلی</label><select id="import-source"><option value="codex">Codex</option><option value="claude">Claude Code</option><option value="cursor">Cursor</option></select><label class="sync-option"><input id="import-rules" type="checkbox" checked>خواندن قواعد ریشهٔ همین پروژه</label><label for="import-file">فایل گفتگو، اختیاری</label><input id="import-file" type="file" accept=".md,.txt,.jsonl"><small>Markdown یا متن؛ برای Codex و Claude Code، فایل JSONL هم پشتیبانی می‌شود. تنظیمات ورود و هوک‌ها وارد نمی‌شوند.</small><button type="submit">پیش‌نمایش ورود</button></form><p id="import-result" role="status"></p><section id="import-review" hidden><h3>متن قابل انتقال</h3><p id="import-files" dir="auto"></p><pre id="import-text" dir="auto"></pre><p>این متن با درخواست بعدی به مدل پاستا فرستاده می‌شود. پیش از ورود، محتوای آن را بررسی کنید. فایل‌های پروژه و تاریخچهٔ اجرای ابزارها کپی نمی‌شوند.</p><button id="import-confirm" class="primary" type="button">ورود و باز کردن گفتگو</button></section></dialog>
+<dialog id="git-dialog" class="git-dialog"><div class="dialog-heading"><h2>تغییرات پروژه</h2><button id="git-close" type="button" aria-label="بستن پنجرهٔ گیت">بستن</button></div><p>شاخه و تغییرات را بررسی کنید، کامیت بسازید و با مخزن همگام شوید.</p><p id="git-result" role="status"></p><div id="git-empty" hidden><p>این پوشه هنوز مخزن گیت ندارد.</p><button id="git-init" type="button">ساخت مخزن گیت</button></div><section id="git-repository" hidden><div class="git-heading"><strong id="git-summary"></strong><button id="git-refresh" type="button">تازه‌سازی</button></div><div class="review-layout"><div id="git-files" class="git-files" aria-label="فایل‌های تغییرکرده"></div><details id="git-diff-section" hidden open><summary>تفاوت فایل</summary><div id="git-diff" dir="ltr"></div></details></div><form id="git-commit-form"><label for="git-message">پیام کامیت</label><input id="git-message" required maxlength="2000" placeholder="توضیح تغییرات"><button id="git-commit" type="submit" class="primary">کامیت فایل‌های انتخاب‌شده</button></form><p id="git-sync-state" class="muted"></p><div class="git-operations"><button id="git-fetch" type="button">دریافت اطلاعات مخزن</button><button id="git-pull" type="button">Pull</button><button id="git-push" type="button">Push</button></div><details><summary>شاخه‌ها</summary><form id="git-branch-form"><label for="git-branch-input">نام شاخه</label><input id="git-branch-input" dir="ltr" required maxlength="150"><label class="sync-option"><input id="git-branch-create" type="checkbox">ساخت شاخهٔ جدید</label><button id="git-branch-save" type="submit">باز کردن شاخه</button></form></details><details><summary>اتصال مخزن</summary><form id="git-remote-form"><label for="git-remote-url">نشانی مخزن (HTTPS یا SSH)</label><input id="git-remote-url" dir="ltr" required autocomplete="off" placeholder="git@github.com:team/project.git"><p>از ورود موجود Git روی دستگاه استفاده می‌شود. رمز یا توکن را در نشانی وارد نکنید.</p><button id="git-remote-save" type="submit">اتصال مخزن</button></form></details></section></dialog>
+<dialog id="save-dialog"><form method="dialog"><h2>ذخیرهٔ گفتگو در حساب پاستا</h2><p>متن درخواست‌ها و پاسخ‌ها به حساب پاستا فرستاده میشه. فایل‌های پروژه و خروجی ابزارها ذخیره نمیشن. اگر در متن گفتگو اطلاعات محرمانه داری، اول آن را بررسی کن.</p><div class="dialog-actions"><button value="cancel">بازگشت</button><button id="confirm-save" value="save" class="primary">ذخیرهٔ همین گفتگو</button></div></form></dialog>
+<dialog id="updates-dialog"><div class="dialog-heading"><h2>به‌روزرسانی پاستاکد</h2><button id="updates-close" type="button">بستن</button></div><p>نسخهٔ نصب‌شده: <bdi id="update-version" dir="ltr"></bdi><br>نسخهٔ جدید: <bdi id="update-next" dir="ltr"></bdi></p><p id="update-status" role="status"></p><progress id="update-progress" max="100" value="0" aria-label="پیشرفت دریافت به‌روزرسانی" hidden></progress><label class="sync-option"><input id="update-automatic" type="checkbox">بررسی و دریافت خودکار نسخهٔ جدید</label><p>نصب خودکار هنگام خروج و پس از پایان کار پروژه‌ها انجام می‌شود. نصب دستی، برنامه را دوباره باز می‌کند؛ فایل‌ها و گفتگوها باقی می‌مانند.</p><div class="dialog-actions"><button id="update-check" type="button">بررسی نسخهٔ جدید</button><button id="update-download" type="button" hidden>دریافت به‌روزرسانی</button><button id="update-install" class="primary" type="button" hidden>نصب و بازگشایی</button></div></dialog>
 <dialog id="deployment-dialog" class="deployment-dialog">
   <div class="dialog-heading"><h2>انتشار روی پاستا</h2><button id="deploy-close" type="button" aria-label="بستن پنجرهٔ انتشار">بستن</button></div>
   <p>پروژه و هزینهٔ سرویس را بررسی کنید. سورس فقط پس از تأیید همین پیش‌نمایش فرستاده می‌شود.</p>
@@ -187,9 +102,9 @@
   </section>
   <form id="deploy-form" class="deploy-form" hidden>
     <label for="deploy-name">نام پروژه در پاستا</label><input id="deploy-name" dir="ltr" required pattern="[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?" maxlength="63" autocomplete="off">
-    <label for="deploy-plan">پلن سرویس</label><select id="deploy-plan" data-pa-native-select="true" required></select>
-    <label for="deploy-region">محل میزبانی</label><select id="deploy-region" data-pa-native-select="true" required></select>
-    <label for="deploy-billing">روش پرداخت</label><select id="deploy-billing" data-pa-native-select="true"><option value="payg">براساس مصرف</option><option value="monthly">ماهانه با پرداخت پیشاپیش</option></select>
+    <label for="deploy-plan">پلن سرویس</label><select id="deploy-plan" required></select>
+    <label for="deploy-region">محل میزبانی</label><select id="deploy-region" required></select>
+    <label for="deploy-billing">روش پرداخت</label><select id="deploy-billing"><option value="payg">براساس مصرف</option><option value="monthly">ماهانه با پرداخت پیشاپیش</option></select>
     <button id="deploy-preview" type="submit">بررسی سورس و هزینه</button>
   </form>
   <section id="deploy-review" class="deploy-review" hidden>
@@ -204,15 +119,9 @@
   <div id="deploy-jobs" class="deploy-jobs" aria-label="درخواست‌های انتشار"></div>
   <button id="deploy-disconnect" class="subtle" type="button" hidden>قطع اتصال انتشار</button>
 </dialog>
-<dialog id="session-manage-dialog" class="session-manage-dialog">
-  <form method="dialog"><div class="dialog-heading"><h2 id="session-manage-title"></h2><button id="session-manage-close" value="cancel" type="submit" formnovalidate autofocus data-pa-safe-dismiss aria-label="بستن مدیریت گفتگو">انصراف</button></div>
-  <p id="session-manage-detail"></p><ul id="session-manage-list"></ul>
-  <label for="session-manage-name" id="session-manage-label">عنوان جدید</label><input id="session-manage-name" autocomplete="off" dir="auto" maxlength="160" required>
-  <div class="dialog-actions"><button value="apply" type="submit" id="session-manage-apply"></button></div></form>
-</dialog>
 <dialog id="cloud-delete-dialog">
   <form method="dialog">
-    <div class="dialog-heading pa-review-heading"><h2>این گفتگو از حساب حذف شود؟</h2><button type="submit" value="cancel" formnovalidate data-pa-safe-dismiss aria-label="بستن پنجره">بستن</button></div>
+    <h2>این گفتگو از حساب حذف شود؟</h2>
     <p>نسخهٔ ذخیره‌شدهٔ «<bdi id="cloud-delete-name"></bdi>» از حساب پاستا حذف می‌شود. فایل‌های پروژه و نسخه‌های محلی گفتگو باقی می‌مانند. پیش از حذف می‌توانید فایل گفتگو را دریافت کنید.</p>
     <div class="dialog-actions"><button type="submit" value="cancel" autofocus>بازگشت</button><button id="cloud-delete-confirm" class="danger-action" type="submit" value="delete">حذف از حساب</button></div>
   </form>
@@ -223,18 +132,7 @@
   <div class="dialog-actions"><button id="devices-refresh" type="button">تازه‌سازی</button><button id="devices-close" type="button">بستن</button></div>
 </dialog>
 <dialog id="device-revoke-dialog"><form method="dialog"><h2>این اتصال قطع شود؟</h2><p>دسترسی «<bdi id="device-revoke-name"></bdi>» و کلید مدل وابسته به آن لغو می‌شود. اگر همین اتصال را قطع کنید، اجرای جاری متوقف و مجوز انتشار این دستگاه هم قطع می‌شود. برای ادامه باید دوباره وارد شوید. گفتگوها و فایل‌های پروژه باقی می‌مانند.</p><div class="dialog-actions"><button value="cancel" autofocus>بازگشت</button><button value="revoke" class="danger-action">قطع اتصال</button></div></form></dialog>
-<dialog id="sync-dialog"><form method="dialog"><h2>ذخیرهٔ خودکار همین گفتگو</h2><p>با روشن‌کردن این گزینه، پس از پایان هر درخواست، متن پیام‌ها و پاسخ‌های این گفتگو در حساب پاستا ذخیره می‌شود؛ تا وقتی ابزار محلی این پروژه باز است. فایل‌ها و خروجی ابزارها فرستاده نمی‌شوند. اگر نسخهٔ حساب در دستگاه دیگری تغییر کند، ذخیره متوقف می‌شود تا خودتان آن را بررسی کنید.</p><label class="sync-option"><input id="sync-enabled" type="checkbox" role="switch"> ذخیرهٔ خودکار برای این گفتگو روشن باشد</label><div class="dialog-actions"><button value="cancel" autofocus>بازگشت</button><button value="apply" class="primary">اعمال</button></div></form></dialog>
+<dialog id="sync-dialog"><form method="dialog"><h2>ذخیرهٔ خودکار همین گفتگو</h2><p>با روشن‌کردن این گزینه، پس از پایان هر درخواست، متن پیام‌ها و پاسخ‌های این گفتگو در حساب پاستا ذخیره می‌شود؛ تا وقتی ابزار محلی این پروژه باز است. فایل‌ها و خروجی ابزارها فرستاده نمی‌شوند. اگر نسخهٔ حساب در دستگاه دیگری تغییر کند، ذخیره متوقف می‌شود تا خودتان آن را بررسی کنید.</p><label class="sync-option"><input id="sync-enabled" type="checkbox"> ذخیرهٔ خودکار برای این گفتگو روشن باشد</label><div class="dialog-actions"><button value="cancel" autofocus>بازگشت</button><button value="apply" class="primary">اعمال</button></div></form></dialog>
 <dialog id="sync-copy-dialog"><form method="dialog"><h2>نسخهٔ مستقلی ذخیره شود؟</h2><p>متن محلی این گفتگو با شناسهٔ تازه در حساب ذخیره می‌شود. نسخهٔ قبلی حساب باقی می‌ماند. اگر ذخیرهٔ خودکار روشن باشد، از این پس همین نسخهٔ تازه را به‌روز می‌کند.</p><div class="dialog-actions"><button value="cancel" autofocus>بازگشت</button><button value="apply" class="primary">ذخیرهٔ نسخهٔ مستقل</button></div></form></dialog>
 <dialog id="sync-review-dialog"><h2>نسخهٔ ذخیره‌شده در حساب</h2><p>این متن فقط برای بررسی نمایش داده می‌شود؛ متن محلی و نسخهٔ حساب تغییری نمی‌کنند.</p><h3 id="sync-review-title" dir="auto"></h3><div id="sync-review-messages" class="sync-review-messages"></div><div class="dialog-actions"><button id="sync-review-close" type="button">بستن</button></div></dialog>
-<dialog id="commands">
-  <div class="dialog-heading"><h2>فرمان‌ها</h2><button id="commands-close">بستن</button></div>
-  <input type="search" autofocus placeholder="جست‌وجوی فرمان…" aria-label="جست‌وجوی فرمان">
-  <div id="command-list" aria-label="نتایج فرمان‌ها"></div>
-  <div class="pa-command-footer" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> جابه‌جایی</span><span><kbd>Enter</kbd> اجرا</span><span><kbd>Esc</kbd> بستن</span></div>
-</dialog>
-<link rel="stylesheet" href="/media-studio.css"><link rel="stylesheet" href="/sidebar-pages.css"><link rel="stylesheet" href="/farsify.css"><link rel="stylesheet" href="/model-cost.css"><link rel="stylesheet" href="/model-dialog.css"><link rel="stylesheet" href="/react-controls.css"><link rel="stylesheet" href="/workspace-polish.css"><link rel="stylesheet" href="/service-panels.css"><link rel="stylesheet" href="/aura-evolution.css"><link rel="stylesheet" href="/binary-inspector.css"><link rel="stylesheet" href="/farsify-activity.css"><link rel="stylesheet" href="/farsify-tool-cards.css"><link rel="stylesheet" href="/project-tool.css"><link rel="stylesheet" href="/farsify-task-cards.css"><link rel="stylesheet" href="/farsify-chat-support.css"><script type="module" src="/sidebar-pages.js"></script>
-<div id="access-toast-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
-<div id="access-toast" class="access-toast" hidden><span id="access-toast-text" aria-hidden="true"></span><button id="access-toast-close" type="button" aria-label="بستن اعلان" title="بستن اعلان">×</button></div>
-<link rel="stylesheet" href="/dialog-shell.css"><link rel="stylesheet" href="/liquid-glass.css"><link rel="stylesheet" href="/chat-wallpaper.css"><script defer src="/liquid-glass.js"></script><script type="module" src="/dialog-shell.js"></script>
-<link rel="stylesheet" href="/chat-layout.css">
 </body></html>

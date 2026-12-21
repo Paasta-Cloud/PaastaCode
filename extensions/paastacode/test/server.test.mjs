@@ -15,36 +15,16 @@ test("expired credentials can be cleared while transport failures retain retry s
   await assert.rejects(account.logout());assert.equal(account.credentials.token,"synthetic");
 });
 
-test("update handoff refuses busy or unverifiable work, fences mutations, and requires the same lease",async()=>{
-  let status={ses_test:{type:"busy"}},permissions=[],questions=[],stops=0;
-  const runtime={url:"http://127.0.0.1:1",async stop(){stops++;},
-    async call(path){if(path==="/session/status")return status;if(path==="/permission")return permissions;if(path==="/question")return questions;throw Error("unexpected check");}};
-  const app=await startServer({account:{credentials:{token:"fixture",aiKey:"fixture"}},runtime,daemon:true});
-  const headers={Authorization:"Bearer "+app.capability},lease="a".repeat(32),other="b".repeat(32);
-  const post=(path,key=lease,extra={})=>fetch(app.url+"/api/"+path,{method:"POST",
-    headers:{...headers,...(key?{"X-PaastaCode-Update":key}:{}),...extra}});
+test("update preparation refuses active work and blocks new mutations until cancelled",async()=>{
+  let busy=true;const runtime={url:"http://127.0.0.1:1",async stop(){},async call(path){assert.equal(path,"/session/status");return busy?{ses_test:{type:"busy"}}:{};}};
+  const app=await startServer({account:{credentials:null},runtime}),headers={Authorization:"Bearer "+app.capability};
+  const post=path=>fetch(app.url+"/api/"+path,{method:"POST",headers});
   try{
     assert.equal((await fetch(app.url+"/api/update/prepare",{method:"POST"})).status,401);
-    assert.equal((await post("update/prepare",null)).status,403);
-    assert.equal((await post("update/prepare",lease,{Origin:app.url})).status,403);
-    assert.equal((await post("update/prepare")).status,409);
-    status=null;assert.equal((await post("update/prepare")).status,409);
-    status={};permissions=[{id:"perm_test"}];assert.equal((await post("update/prepare")).status,409);
-    permissions=[];questions=[{id:"question_test"}];assert.equal((await post("update/prepare")).status,409);
-    questions=[];
+    assert.equal((await post("update/prepare")).status,400);busy=false;
     assert.equal((await post("update/prepare")).status,200);
-    const blocked=await post("prompt",null);assert.equal(blocked.status,409);assert.match((await blocked.json()).error,/به‌روزرسانی/);
-    assert.equal((await post("shutdown",null)).status,409);
-    assert.equal((await post("update/cancel",other)).status,409);
-    assert.equal((await post("shutdown",other)).status,409);
-    status={ses_late:{type:"busy"}};
-    assert.equal((await post("shutdown")).status,409);
-    assert.equal(stops,0);
-    status={};assert.equal((await post("update/prepare")).status,200);
+    const blocked=await post("prompt");assert.equal(blocked.status,400);assert.match((await blocked.json()).error,/به‌روزرسانی/);
     assert.equal((await post("update/cancel")).status,200);
-    assert.equal((await post("ready",null,{"X-PaastaCode-Native-Client":"1"})).status,200);
-    const attached=await post("update/prepare");assert.equal(attached.status,409);
-    assert.equal((await attached.json()).code,"native-client");
   }finally{await app.close();}
 });
 
@@ -116,17 +96,4 @@ test("web and desktop share one authenticated service for the same directory",as
     await stopped;
     await assert.rejects(fetch(owner.url+"/api/state"));
   }finally{for(const service of services)await service.close();assert(workspace.startsWith(join(await realpath(tmpdir()),"paastacode-server-")));await rm(workspace,{recursive:true,force:true});}
-});
-
-test("desktop renderer can import both V2 action modules from the regular asset server",async()=>{
-  const workspace=await mkdtemp(join(tmpdir(),"paasta-desktop-assets-"));
-  const app=await startServer({workspace,account:{credentials:null},runtime:{async stop(){}},auraCanary:false});
-  try{
-    for(const [name,entry] of [["opencode-v2-actions.js","mountOpenCodeV2Actions"],["opencode-v2-manual-command.js","createManualDeveloperCommandCard"]]){
-      const asset=await fetch(app.url+"/"+name);
-      assert.equal(asset.status,200,name);
-      assert.match(asset.headers.get("content-type"),/^text\/javascript/);
-      assert.match(await asset.text(),new RegExp("export function "+entry));
-    }
-  }finally{await app.close();await rm(workspace,{recursive:true,force:true});}
 });

@@ -25,29 +25,11 @@ test('personal task budgets are bounded, editable amounts, not changed plan quot
   assert.equal(taskBudgetLimit('875000'),875000);
 });
 test('local relay binds engine session, rejects unauthorized requests and fails closed before paid dispatch',async()=>{
- let allowed=true,forwarded=0,rejected=false;
+ let allowed=true,forwarded=0;
  const upstream=createServer(async(req,res)=>{if(req.method==='GET'){assert.equal(req.headers.authorization,'Bearer broker-cap');assert.equal(new URL(req.url,'http://test').searchParams.get('id'),'ses_owned');res.writeHead(allowed?200:403,{'content-type':'application/json'}).end(JSON.stringify({id:'00000000-0000-4000-8000-000000000001',limitToman:43750}));return;}
-  forwarded++;assert.equal(req.headers.authorization,'Bearer real-provider-key');assert.equal(req.headers['x-paasta-task-budget'],undefined);assert.equal(req.headers['x-paasta-task-id'],undefined);assert.equal(req.headers['x-opencode-session-id'],undefined);for await(const _ of req){}if(rejected)return res.writeHead(409,{'content-type':'application/json'}).end(JSON.stringify({error:{code:'task_budget_exceeded'}}));res.end('data: OK\n\n');});
+  forwarded++;assert.equal(req.headers.authorization,'Bearer real-provider-key');assert.equal(req.headers['x-paasta-task-budget'],'43750');assert.equal(req.headers['x-paasta-task-id'],'00000000-0000-4000-8000-000000000001');assert.equal(req.headers['x-opencode-session-id'],undefined);for await(const _ of req){}res.end('data: OK\n\n');});
  await new Promise(r=>upstream.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+upstream.address().port;
  const relay=await startTaskBudgetRelay({upstream:origin,apiKey:'real-provider-key',bridge:{url:origin+'/budget',capability:'broker-cap'}});
  const send=token=>fetch(relay.baseURL+'/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+token,'x-opencode-session-id':'ses_owned','x-paasta-task-budget':'999999'},body:'{}'});
- try{assert.equal((await send('forged')).status,403);assert.equal(forwarded,0);const response=await send(relay.apiKey);assert.equal(response.status,200);assert.equal(await response.text(),'data: OK\n\n');assert.equal(forwarded,1);allowed=false;assert.equal((await send(relay.apiKey)).status,503);assert.equal(forwarded,1,'a failed budget lookup must not reach the model');allowed=true;rejected=true;const denied=await send(relay.apiKey);assert.equal(denied.status,400);assert.equal((await denied.json()).error.code,'task_budget_exceeded');assert.equal(forwarded,2);}finally{await relay.close();upstream.closeAllConnections();await new Promise(r=>upstream.close(r));}
-});
-
-test("an uncapped coding session never forwards an old task ID or caller-supplied budget",async()=>{
- let forwarded=0;
- const source=createServer(async(req,res)=>{
-  if(req.method==="GET"){assert.equal(new URL(req.url,"http://test").searchParams.get("id"),"ses_owned");res.end("{}");return;}
-  assert.equal(req.headers["x-paasta-task-id"],undefined);
-  assert.equal(req.headers["x-paasta-task-budget"],undefined);
-  for await(const _ of req){}
-  forwarded++;res.end("ok");
- });
- await new Promise(r=>source.listen(0,"127.0.0.1",r));
- const origin="http://127.0.0.1:"+source.address().port;
- const relay=await startTaskBudgetRelay({upstream:origin,apiKey:"fixture",bridge:{url:origin+"/budget",capability:"fixture-broker"}});
- try{
-  const response=await fetch(relay.baseURL+"/chat/completions",{method:"POST",headers:{Authorization:"Bearer "+relay.apiKey,"x-opencode-session-id":"ses_owned","x-paasta-task-id":"retired","x-paasta-task-budget":"10"},body:"{}"});
-  assert.equal(response.status,200);assert.equal(await response.text(),"ok");assert.equal(forwarded,1);
- }finally{await relay.close();source.closeAllConnections();await new Promise(r=>source.close(r));}
+ try{assert.equal((await send('forged')).status,403);assert.equal(forwarded,0);const response=await send(relay.apiKey);assert.equal(response.status,200);assert.equal(await response.text(),'data: OK\n\n');assert.equal(forwarded,1);allowed=false;assert.equal((await send(relay.apiKey)).status,503);assert.equal(forwarded,1,'a failed budget lookup must not reach the model');}finally{await relay.close();upstream.closeAllConnections();await new Promise(r=>upstream.close(r));}
 });

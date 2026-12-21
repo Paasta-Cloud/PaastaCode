@@ -1,3 +1,0 @@
-# Local build inspector
-
-Enter `/binary` in a local workspace or choose «بررسی فایل اجرایی» from the slash menu. Start with a build artifact you own or are authorized to inspect. The panel reads file headers for PE, ELF, Mach-O, and WebAssembly. It shows basic format, architecture, width, section count when available, size and a SHA-256 for supported files up to 16 MiB. The file is never executed, transferred, added to the conversation or sent to inference. Unsupported or incomplete data fails closed. This is a separate PaastaCode tool; the full REA package, dynamic tooling and upstream integrations are not installed.

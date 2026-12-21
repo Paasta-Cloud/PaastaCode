@@ -117,7 +117,11 @@ mod web {
             let at = [(sx - bx) as f32, (sy - by) as f32];
             let (stem, weak) = letter_colors(p);
             let (stem, weak) = (stem.alpha(stem.a * 0.16), weak.alpha(weak.a * 0.16));
-            let still = logo_at(k, stem, weak).key("wordmark").absolute(at[0], at[1]);
+            let still = if opencode_ui::brand::ENABLED {
+                opencode_ui::brand::wordmark(234.0 * k, 42.0 * k, p.muted)
+            } else {
+                logo_at(k, stem, weak)
+            }.key("wordmark").absolute(at[0], at[1]);
             let boxed =
                 el().key("wordmark-box").w(bw as f32).h(bh as f32).instant_changes().child(still);
             row().key("wordmark-row").w_full().justify_center().child(boxed)

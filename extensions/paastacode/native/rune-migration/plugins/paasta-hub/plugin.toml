@@ -1,7 +1,0 @@
-id = "paasta-hub"
-name = "PaastaCode Hub"
-version = "0.1.0"
-contract = "1.22"
-entry = "init.js"
-description = "Native Paasta entries without replacing the OpenCode shell"
-app = "app.js"

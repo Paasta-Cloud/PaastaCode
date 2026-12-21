@@ -86,7 +86,9 @@ impl ToolbarModelMeta {
         let selected = s.selection();
         let presets = s.picker_model_presets();
         let show_agent = s.picker_show_agent();
-        let (has_effort, badge_stamp) = {
+        let (has_effort, badge_stamp) = if presets {
+            (false, None)
+        } else {
             let catalog = &*s.composer_ext.pickers.catalog;
             let provider = selected.model.provider.as_str();
             let model_id = selected.model.id.as_str();
@@ -99,7 +101,7 @@ impl ToolbarModelMeta {
                     by_key.filter(|m| m.id() == model_id && m.provider() == provider)
                 };
                 let has_effort = exact_model.is_some_and(|m| !m.variants.is_empty());
-                let badge_stamp = (!presets && !model_id.is_empty())
+                let badge_stamp = (!model_id.is_empty())
                     .then(|| {
                         let model = by_key?;
                         let left = (!model.free())
@@ -137,25 +139,13 @@ impl ToolbarModelMeta {
                 };
                 narrow::text_w(effort.as_ref(), UI)
             });
-            let agent = self.show_agent.then(|| {
-                if opencode_i18n::locale().id() == "fa" {
-                    match self.selected.agent.as_str() {
-                        "build" => "ساخت".to_owned(),
-                        "plan" => "برنامه‌ریزی".to_owned(),
-                        "general" => "عمومی".to_owned(),
-                        "explore" => "کاوش".to_owned(),
-                        _ => model::capitalize(&self.selected.agent),
-                    }
-                } else {
-                    model::capitalize(&self.selected.agent)
-                }
-            });
+            let agent = self.show_agent.then(|| model::capitalize(&self.selected.agent));
             let model_name = s.composer_ext.pickers.model_name(model);
             let provider = s.composer_ext.pickers.provider_label(model);
             let model_w = if self.presets {
-                session_view::pickers::presets::view::trigger_label_w(s, |w| narrow::text_w(w, UI))
+                opencode_pickers::presets::view::trigger_label_w(s, |w| narrow::text_w(w, UI))
             } else {
-                session_view::pickers::view::model_label_w(
+                opencode_pickers::view::model_label_w(
                     &s.diag.knobs,
                     model,
                     provider.as_deref(),
@@ -166,7 +156,7 @@ impl ToolbarModelMeta {
             let badge = resolve_badge(s, model, self.badge_stamp);
             let agent_w = agent.as_deref().map(|name| narrow::text_w(name, UI));
             let badge_w = badge.as_ref().map_or(0.0, |(b, _)| {
-                4.0 + 8.0 + narrow::text_w(b, session_view::pickers::view::TRIGGER_BADGE)
+                4.0 + 8.0 + narrow::text_w(b, opencode_pickers::view::TRIGGER_BADGE)
             });
             ToolbarMeasured {
                 default_effort,
@@ -201,6 +191,10 @@ pub(super) fn items(s: &App, p: &Pal, scope: &str, queues: bool) -> Vec<El> {
             rune::Tracked::untracked(&s.route),
             Route::Session { id, .. } if !crate::queue::rows(s, id).is_empty()
         );
+    let toolbar_slots_ver = crate::plugin_host::ui::slots::slot_surfaces_version(
+        s,
+        opencode_plugin_spec::SlotName::ComposerToolbar,
+    );
     let key = super::super::header::scoped(scope, "composer-toolbar-items");
     let inputs = (
         (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
@@ -211,7 +205,14 @@ pub(super) fn items(s: &App, p: &Pal, scope: &str, queues: bool) -> Vec<El> {
         (s.narrow(), s.layout.narrow.sm()),
         crate::keymap::overrides::version(),
         crate::speech::listening(s),
-        (queues, editing_ready, has_queue, meta.has_effort),
+        (
+            queues,
+            editing_ready,
+            has_queue,
+            meta.has_effort,
+            toolbar_slots_ver,
+            (toolbar_slots_ver != 0).then(|| crate::plugin_host::composer_surfaces_version(s)),
+        ),
         (
             &meta.selected.model,
             &meta.selected.agent,
@@ -283,7 +284,7 @@ fn resolve_badge(
     match badge_stamp {
         Some((true, _)) => Some((t!("model.tag.free").into(), false)),
         Some((false, Some(_))) => super::super::header::plugins::with_colon_key(&model.provider, &model.id, |key| {
-            session_view::pickers::view::model_trigger_badge(s, key)
+            opencode_pickers::view::model_trigger_badge(s, key)
         }),
         _ => None,
     }
@@ -320,13 +321,10 @@ fn items_inner(
     let mut out = vec![crate::add_menu::trigger(s, p)];
     out.extend(agent.map(hidden));
     if meta.presets {
-        out.push(hidden(session_view::pickers::presets::view::trigger(s, p, fold.chevrons).shrink().min_w(0.0)));
-        if effort_shows {
-            out.push(hidden(session_view::pickers::view::effort_trigger(s, p, &model.variant, fold.chevrons)));
-        }
+        out.push(hidden(opencode_pickers::presets::view::trigger(s, p, fold.chevrons).shrink().min_w(0.0)));
     } else {
         out.push(hidden(
-            session_view::pickers::view::model_trigger(
+            opencode_pickers::view::model_trigger(
                 s,
                 p,
                 model,
@@ -339,9 +337,9 @@ fn items_inner(
             .min_w(0.0),
         ));
         if effort_shows {
-            out.push(hidden(session_view::pickers::view::effort_trigger(s, p, &model.variant, fold.chevrons)));
+            out.push(hidden(opencode_pickers::view::effort_trigger(s, p, &model.variant, fold.chevrons)));
         }
-        if let Some(sp) = session_view::pickers::view::speed_trigger(s, p, fold.chevrons) {
+        if let Some(sp) = opencode_pickers::view::speed_trigger(s, p, fold.chevrons) {
             out.push(hidden(sp));
         }
     }
@@ -455,5 +453,5 @@ fn folds(
 }
 
 fn agent_icon(s: &App, p: &Pal, name: &str) -> El {
-    session_view::pickers::view::agent_icon(s, p, name)
+    opencode_pickers::view::agent_icon(s, p, name)
 }

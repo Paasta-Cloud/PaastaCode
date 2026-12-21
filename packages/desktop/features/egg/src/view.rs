@@ -5,6 +5,7 @@
 
 use rune::{Anim, Curve, Cursor, El, Easing, PointerEvent, Transition, Tx, el, row, text};
 use opencode_ui::palette::Pal;
+use opencode_ui::virtual_key::with_u64_key;
 
 use super::lodger::{HOLE, Stage};
 use super::wordmark::{self, Grip, State};
@@ -98,6 +99,10 @@ fn wordmark_row(boxed: El, lifted: bool) -> El {
 /// rounded in the panel (`fitStage`). `width` and `height` are the panel's, from the last layout;
 /// `top` is the box's top in the panel.
 pub fn wordmark<H: EggHost + 'static>(s: &H, p: &Pal, width: f32, top: Option<f32>, dark: bool) -> El {
+    if opencode_ui::brand::ENABLED {
+        let geo = rest_geo(width, top, dark);
+        return wordmark_row(opencode_ui::brand::wordmark(geo.logo[2] as f32, geo.logo[3] as f32, p.muted), false);
+    }
     let WordmarkParts { mut boxed, geo, stage, near, grip, lifted } = wordmark_parts(s, p, width, top, dark);
     if let Some((near, zone)) = near {
         boxed = boxed.child(
@@ -134,6 +139,9 @@ pub fn wordmark<H: EggHost + 'static>(s: &H, p: &Pal, width: f32, top: Option<f3
 /// The logo's blocks at `k` points a unit (234 x 42 units): letters in `stem`, the counters'
 /// lower halves in `weak`.
 pub fn logo_at(k: f32, stem: rune::Color, weak: rune::Color) -> El {
+    if opencode_ui::brand::ENABLED {
+        return opencode_ui::brand::wordmark(234.0 * k, 42.0 * k, stem);
+    }
     // x, y, w, h in the logo's 234x42 units; `true` for a counter's lower half.
     const RECTS: [(f32, f32, f32, f32, bool); 40] = [
         (0., 6., 24., 6., false), (0., 12., 6., 24., false), (18., 12., 6., 24., false), (6., 30., 12., 6., false), (6., 18., 12., 12., true),
@@ -234,7 +242,7 @@ fn over_parts(s: &dyn EggHost, p: &Pal) -> Option<(El, El)> {
     let css = || Anim::new(Curve::tween(0.3, Easing::cubic(0.4, 0.0, 0.2, 1.0)));
     let pills = (0..super::brick::machine::LIVES - 1).map(|i| {
         let left = i < g.spares;
-        el().key(format!("egg-spare-{i}")).size(20.0, 6.0).radius(3.0).fill(p.icon_faint)
+        with_u64_key("egg-spare-", u64::from(i), |k| el().key(k)).size(20.0, 6.0).radius(3.0).fill(p.icon_faint)
             .opacity(if left { 1.0 } else { 0.0 }).offset(0.0, if left { 0.0 } else { 4.0 })
             .opacity_motion(css()).offset_motion(css())
     });

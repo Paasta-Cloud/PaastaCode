@@ -1,6 +1,0 @@
-id = "paasta-about"
-name = "About PaastaCode"
-version = "0.2.0-beta.27"
-contract = "1.5"
-description = "PaastaCode 0.2.0-beta.27 version and status information"
-entry = "init.js"

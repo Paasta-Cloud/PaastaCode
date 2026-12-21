@@ -12,29 +12,3 @@
 @media(max-width:760px){.billing-return{display:flex;grid-column:1/-1;padding-inline:0}}
 
 @media(max-width:760px){.billing-plan{grid-template-columns:1fr}.billing-plan button{grid-column:1;justify-self:start}.billing-plan-price{grid-row:2}.billing-plan-models bdi{max-width:100%}}
-
-/* Fit the standalone, externally confirmed billing page to the same neutral palette. */
-.billing-nav[aria-current]{background:var(--hover);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
-.billing-state{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
-.billing-state .f-status-mark[data-state=waiting]{color:var(--muted)}
-.billing-section{min-width:0;padding-block:21px}
-.billing-plan,.billing-quota{padding:14px;border:1px solid var(--line);border-radius:11px;background:var(--soft)}
-.billing-plan+.billing-plan{margin-block-start:8px}
-.billing-quota progress{accent-color:var(--muted)}
-.billing-quota progress::-webkit-progress-value{background:color-mix(in srgb,var(--ink) 49%,var(--line));border-radius:8px}
-.billing-quota progress::-moz-progress-bar{background:color-mix(in srgb,var(--ink) 49%,var(--line));border-radius:8px}
-.billing-plan-price{white-space:normal;overflow-wrap:anywhere}
-.billing-confirm .dialog-heading>button{min-height:36px;border-radius:9px}
-.billing-confirm-actions{border-block-start:1px solid var(--line);padding-block-start:14px}
-@media (max-width:390px){.billing-main{padding-inline:12px}.billing-quota,.billing-plan{padding:10px}.billing-confirm{padding:14px}}
-
-.billing-section>label[for=discount-code]{display:block;margin-block:10px 6px;font-size:.86rem}
-#discount-code{width:min(100%,230px);min-height:40px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--soft)}
-@media(max-width:760px){
- .billing-rail{align-items:center;gap:8px 12px}
- .billing-rail .brand{grid-column:1;grid-row:1}
- .billing-rail #billing-theme{grid-column:2;grid-row:1;min-height:37px}
- .billing-rail .billing-return{grid-column:1/-1;grid-row:2;min-height:32px;padding-block:2px}
- .billing-rail .billing-identity{grid-column:1/-1;grid-row:3}
- .billing-rail .billing-attribution{grid-column:1/-1;grid-row:4}
-}

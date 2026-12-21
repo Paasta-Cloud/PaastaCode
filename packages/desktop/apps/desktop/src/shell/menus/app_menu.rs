@@ -20,8 +20,11 @@ const KEY: &str = "app-menu";
 const W: f32 = 160.0;
 
 /// Help › Share feedback and Report a bug (`packages/app/src/shell/commands/desktop-menu.ts`,
-/// Official PaastaCode documentation, shared by both desktop Help menus.
-pub(crate) const PAASTA_DOCS_URL: &str = "https://paasta.cloud/docs/paastacode";
+/// pointing at `anomalyco/opencode`'s `feature-request.yml` and `bug-report.yml` templates).
+pub(crate) const FEEDBACK_URL: &str =
+    "https://github.com/anomalyco/opencode/issues/new?template=feature-request.yml";
+pub(crate) const BUG_URL: &str =
+    "https://github.com/anomalyco/opencode/issues/new?template=bug-report.yml";
 
 /// What an item does.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -33,6 +36,8 @@ pub(crate) enum Act {
     CloseWindow,
     /// macOS's File › Close All, Close Window's Option alternate.
     CloseAll,
+    /// Quits the app across all windows (non-macOS File › Quit).
+    Quit,
     /// An Edit item: the key it sends to the focused field.
     Edit(EditKey),
     ToggleSidebar,
@@ -91,9 +96,11 @@ const MENUS: [(&str, opencode_i18n::Key, &[Row]); 6] = [
     ("File", opencode_i18n::key!("desktop.menu.file"), &[
         it(opencode_i18n::key!("desktop.menu.newSession"), Act::NewSession, Keys::Command(Bind::TabNew)),
         it(opencode_i18n::key!("desktop.menu.settings"), Act::Settings, Keys::Command(Bind::Settings)),
-        it(opencode_i18n::key!("desktop.menu.newWindow"), Act::NewWindow, Keys::Fixed("Ctrl+Shift+N")),
+        it(opencode_i18n::key!("desktop.menu.newWindow"), Act::NewWindow, Keys::Command(Bind::WindowNew)),
         None,
-        it(opencode_i18n::key!("desktop.menu.closeWindow"), Act::CloseWindow, Keys::Fixed("Ctrl+Shift+W")),
+        it(opencode_i18n::key!("desktop.menu.closeWindow"), Act::CloseWindow, Keys::Command(Bind::WindowClose)),
+        None,
+        it(opencode_i18n::key!("desktop.backgroundNotice.quit"), Act::Quit, Keys::Command(Bind::AppQuit)),
     ]),
     ("Edit", opencode_i18n::key!("desktop.menu.edit"), &[
         it(opencode_i18n::key!("desktop.menu.undo"), Act::Edit(EditKey::Undo), Keys::Fixed("Ctrl+Z")),
@@ -112,9 +119,9 @@ const MENUS: [(&str, opencode_i18n::Key, &[Row]); 6] = [
         it(opencode_i18n::key!("desktop.menu.reload"), Act::Reload, Keys::None),
         it(opencode_i18n::key!("desktop.menu.toggleDeveloperTools"), Act::DevTools, Keys::Command(Bind::Knobs)),
         None,
-        it(opencode_i18n::key!("desktop.menu.actualSize"), Act::ActualSize, Keys::Fixed("Ctrl+0")),
-        it(opencode_i18n::key!("desktop.menu.zoomIn"), Act::ZoomIn, Keys::Fixed("Ctrl++")),
-        it(opencode_i18n::key!("desktop.menu.zoomOut"), Act::ZoomOut, Keys::Fixed("Ctrl+-")),
+        it(opencode_i18n::key!("desktop.menu.actualSize"), Act::ActualSize, Keys::Command(Bind::ZoomReset)),
+        it(opencode_i18n::key!("desktop.menu.zoomIn"), Act::ZoomIn, Keys::Command(Bind::ZoomIn)),
+        it(opencode_i18n::key!("desktop.menu.zoomOut"), Act::ZoomOut, Keys::Command(Bind::ZoomOut)),
         None,
         it(opencode_i18n::key!("desktop.menu.toggleFullScreen"), Act::FullScreen, Keys::None),
     ]),
@@ -132,9 +139,13 @@ const MENUS: [(&str, opencode_i18n::Key, &[Row]); 6] = [
         it(opencode_i18n::key!("desktop.menu.closeWindow"), Act::CloseWindow, Keys::None),
     ]),
     ("Help", opencode_i18n::key!("desktop.menu.help"), &[
-        it(opencode_i18n::key!("desktop.menu.documentation"), Act::Open(PAASTA_DOCS_URL), Keys::None),
+        it(opencode_i18n::key!("desktop.menu.documentation"), Act::Open("https://opencode.ai/docs"), Keys::None),
+        it(opencode_i18n::key!("desktop.menu.supportForum"), Act::Open("https://discord.com/invite/opencode"), Keys::None),
         it(opencode_i18n::key!("desktop.menu.exportLogs"), Act::ExportLogs, Keys::None),
         it(opencode_i18n::key!("plugin.updater.menu.check"), Act::CheckForUpdates, Keys::None),
+        None,
+        it(opencode_i18n::key!("desktop.menu.shareFeedback"), Act::Open(FEEDBACK_URL), Keys::None),
+        it(opencode_i18n::key!("desktop.menu.reportBug"), Act::Open(BUG_URL), Keys::None),
     ]),
 ];
 
@@ -149,7 +160,7 @@ fn glyph_button(s: &App, p: &Pal) -> El {
     rune::el()
         .key(KEY)
         .role("button")
-        .label_static(if crate::paasta_brand::enabled() { crate::paasta_brand::menu_label() } else { opencode_i18n::t!("desktop.menu.ariaLabel") })
+        .label_static(opencode_i18n::t!("desktop.menu.ariaLabel"))
         .expanded(open)
         .size(28.0, 28.0)
         .radius(6.0)
@@ -158,7 +169,6 @@ fn glyph_button(s: &App, p: &Pal) -> El {
         .fill(if open { p.pressed } else { rune::Color::TRANSPARENT })
         .hover(if open { rune::Color::TRANSPARENT } else { p.hover })
         .press(p.pressed)
-        .hover_motion(crate::view::INSTANT, crate::view::INSTANT)
         // Desktop remembers the focused field and puts it back for the Edit items.
         .keeps_text_selection()
         .menu_button(KEY, open_menu)
@@ -191,11 +201,20 @@ fn menu(s: &App) -> Menu {
         let mut placed = vec![false; theirs.len()];
         let make_plugin_item = |e: &crate::plugin_host::contrib::MenubarEntry| {
             let mut item = Item::new([PLUGIN, e.key].concat(), e.title.clone()).enabled(e.enabled);
-            if let Some(bind) = e.bind.as_deref()
-                && let Ok(kb) = bind.parse::<rune::Keybind>()
-                && let Some(chord) = kb.chords().first().copied()
-            {
-                item = item.keycaps(crate::keymap::caps(chord)).shortcut(crate::keymap::label(chord));
+            let strokes = match crate::keymap::overrides::bindings(e.key) {
+                Some(kb) => kb.first().map_or_else(Vec::new, |seq| seq.chords().to_vec()),
+                None => e
+                    .bind
+                    .as_deref()
+                    .and_then(|bind| bind.parse::<rune::Keybind>().ok())
+                    .and_then(|kb| kb.chords().first().copied())
+                    .into_iter()
+                    .collect(),
+            };
+            if !strokes.is_empty() {
+                item = item
+                    .keycaps(crate::keymap::sequence::caps(&strokes))
+                    .shortcut(crate::keymap::sequence::label(&strokes));
             }
             item
         };
@@ -249,8 +268,7 @@ fn menu(s: &App) -> Menu {
         }
         (m, title, sub)
     });
-    let product = if crate::paasta_brand::enabled() { "PaastaCode" } else { opencode_i18n::t!("desktop.menu.app") };
-    menus.fold(Menu::new(product).standard(W).remembers_focus().group(product), |menu, (m, title, sub)| {
+    menus.fold(Menu::new(opencode_i18n::t!("desktop.menu.app")).standard(W).remembers_focus().group(opencode_i18n::t!("desktop.menu.app")), |menu, (m, title, sub)| {
         menu.submenu(format!("app-menu-{m}"), title, sub)
     })
 }
@@ -263,6 +281,7 @@ fn act_slug(act: Act) -> &'static str {
         Act::CloseTab => "close-tab",
         Act::CloseWindow => "close-window",
         Act::CloseAll => "close-all",
+        Act::Quit => "quit",
         Act::Edit(EditKey::Undo) => "undo",
         Act::Edit(EditKey::Redo) => "redo",
         Act::Edit(EditKey::Cut) => "cut",
@@ -347,14 +366,14 @@ fn enabled(s: &App, act: Act) -> bool {
         Act::ToggleSidebar => s.shows_sidebar(),
         Act::CloseTab => !close_tab_blocked_by_modal(s),
         // Off where no updater runs, as the app menu's item is (`main.ts:123`).
-        Act::CheckForUpdates => crate::updater::product_updates_disabled() || crate::updater::shared_enabled(),
+        Act::CheckForUpdates => crate::updater::shared_enabled(),
         _ => true,
     }
 }
 
 pub(crate) fn run(s: &mut App, act: Act, tx: &mut Tx) {
     // An item that acts in the window brings back the last window Close Window hid.
-    let revealed = !matches!(act, Act::CloseWindow | Act::CloseAll | Act::Open(_) | Act::ExportLogs) && s.reveal();
+    let revealed = !matches!(act, Act::CloseWindow | Act::CloseAll | Act::Quit | Act::Open(_) | Act::ExportLogs) && s.reveal();
     match act {
         Act::NewSession => s.new_session(tx),
         Act::Settings => {
@@ -374,6 +393,7 @@ pub(crate) fn run(s: &mut App, act: Act, tx: &mut Tx) {
         }
         Act::CloseWindow => s.close_window(tx),
         Act::CloseAll => s.close_all_windows(tx),
+        Act::Quit => s.quit(tx),
         Act::Edit(key) => {
             // Back to the field focused as the menu opened, then the key (`windows-menu.tsx:69`).
             if let Some(field) = s.popup.remembered().map(str::to_owned) {
@@ -388,6 +408,10 @@ pub(crate) fn run(s: &mut App, act: Act, tx: &mut Tx) {
         Act::Reload => {
             s.resync_shared();
             s.resync_view();
+            #[cfg(not(target_arch = "wasm32"))]
+            if s.reload_visible_browser_tab() {
+                tx.instant();
+            }
         }
         Act::DevTools => {
             crate::knobs::toggle(s, tx);

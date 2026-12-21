@@ -28,39 +28,3 @@ test("account errors explain undeployed endpoints and refuse legacy device grant
   }finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
   await assert.rejects(account.context(),/اتصال به پاستا برقرار نشد/);
 });
-
-test("connection retries a temporary gateway error only once and never retries a rejected login",async()=>{
-  const statuses=[502,200,401,503,503];
-  const server=createServer((request,response)=>{
-    response.writeHead(statuses.shift(),{"Content-Type":"application/json"});
-    response.end(JSON.stringify({ok:true}));
-  });
-  await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
-  try{
-    const account=new PaastaAccount("http://127.0.0.1:"+server.address().port);
-    assert.deepEqual(await account.context(),{ok:true});
-    await assert.rejects(account.context(),{status:401});
-    await assert.rejects(account.context(),{status:503});
-    assert.equal(statuses.length,0);
-  }finally{server.close();}
-});
-
-test("device connect sends no app spending cap even when supplied by an old caller",async t=>{
-  const {mkdtemp,rm}=await import("node:fs/promises");
-  const {tmpdir}=await import("node:os");
-  const {join}=await import("node:path");
-  const home=await mkdtemp(join(tmpdir(),"paasta-unlimited-connect-"));
-  const app=new PaastaAccount("https://example.test",home);
-  app.credentials={token:"fixture",aiKey:"old"};
-  let calls=0;
-  app.request=async(path,{method,body})=>{
-    calls++;
-    assert.equal(path,"/api/paastacode/connection");
-    assert.equal(method,"POST");
-    assert.deepEqual(body,{});
-    return {key:"fixture",dailyLimitToman:900};
-  };
-  t.after(()=>rm(home,{recursive:true,force:true}));
-  assert.deepEqual(await app.connect(50000),{dailyLimitToman:900});
-  assert.equal(calls,1);
-});

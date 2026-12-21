@@ -5,6 +5,6 @@ export function defaultTaskBudget(coding,profile){
 }
 export function taskBudgetLimit(value){
   const limit=Number(value);
-  if(!Number.isSafeInteger(limit)||limit<1||limit>1_000_000_000)throw new Error('بودجهٔ تسک باید مبلغی بین 1 و یک میلیارد تومان باشد.');
+  if(!Number.isSafeInteger(limit)||limit<1||limit>1_000_000_000)throw new Error('بودجهٔ تسک باید مبلغی بین ۱ و یک میلیارد تومان باشد.');
   return limit;
 }

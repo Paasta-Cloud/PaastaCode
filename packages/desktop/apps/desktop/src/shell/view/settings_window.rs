@@ -17,8 +17,7 @@ const TITLE: TextStyle = TextStyle::new(13.0, 500.0).lh(16.0);
 
 /// Localized OS window title for the popped-out Settings window (`shell.tsx:99`).
 pub(crate) fn window_title() -> String {
-    let product = if crate::paasta_brand::enabled() { "PaastaCode" } else { "OpenCode" };
-    [t!("sidebar.settings"), " \u{00b7} ", product].concat()
+    [t!("sidebar.settings"), " \u{00b7} OpenCode"].concat()
 }
 
 /// Dedicated Settings window layout (`SettingsWindowShell`).
@@ -40,7 +39,7 @@ pub(super) fn shell(s: &App, cx: &mut Cx<App>) -> El {
                 .px(96.0)
                 .center()
                 .fill(p.bg_deep)
-                .window_drag()
+                .window_drag_thresholded()
                 .child(label)
         } else {
             let h = titlebar_height(zoom) / zoom;
@@ -53,7 +52,7 @@ pub(super) fn shell(s: &App, cx: &mut Cx<App>) -> El {
                 .pr(chrome().caption_w)
                 .center_y()
                 .fill(p.bg_deep)
-                .window_drag()
+                .window_drag_thresholded()
                 .child(label)
         }
     });

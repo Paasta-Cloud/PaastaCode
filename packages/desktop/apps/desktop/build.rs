@@ -50,6 +50,7 @@ fn main() {
     }
     println!("cargo:rerun-if-env-changed=CARGO_ENCODED_RUSTFLAGS");
     println!("cargo:rerun-if-env-changed=OPENCODE_RUNE_EMBED_PLUGINS");
+    println!("cargo:rerun-if-env-changed=OPENCODE_RUNE_DISK_BUILTINS");
     if env("CARGO_ENCODED_RUSTFLAGS").is_some_and(|flags| flags.split('\x1f').any(|f| f.contains("profile-generate"))) {
         println!("cargo:rustc-cfg=pgo_generate");
     }
@@ -65,16 +66,18 @@ fn main() {
     #[cfg(feature = "embed-plugins")]
     let office = std::env::var_os("CARGO_FEATURE_OFFICE").is_some();
     let force_embed = env("OPENCODE_RUNE_EMBED_PLUGINS").as_deref() == Some("1");
+    let disk_builtins = env("OPENCODE_RUNE_DISK_BUILTINS").as_deref() == Some("1");
     #[cfg_attr(not(feature = "embed-plugins"), allow(unused_variables))]
     let rune_pin = embed_rune_pin_commit(manifest_path);
-    if packaged || release_profile || wasm || force_embed {
+    if packaged || wasm || force_embed || (release_profile && !disk_builtins) {
         #[cfg(feature = "embed-plugins")]
         embed_js_plugins(manifest_path, out_path, wasm, office, rune_pin.as_deref());
         #[cfg(not(feature = "embed-plugins"))]
         panic!(
             "opencode-desktop requires the `embed-plugins` Cargo feature for packaged, release, \
-             wasm32, or OPENCODE_RUNE_EMBED_PLUGINS=1 builds (pass `--features embed-plugins` or \
-             keep default features enabled)."
+             wasm32, or OPENCODE_RUNE_EMBED_PLUGINS=1 builds (pass `--features embed-plugins`, keep \
+             default features enabled, or set OPENCODE_RUNE_DISK_BUILTINS=1 for local non-packaged \
+             release/perf builds)."
         );
     } else {
         println!("cargo:rustc-cfg=disk_builtins");
@@ -113,8 +116,7 @@ fn main() {
     let title = env("OPENCODE_RUNE_WINDOW_TITLE").unwrap_or_else(|| win_install::default_name(env("OPENCODE_RUNE_BUILD_CHANNEL").as_deref()).into());
     let version = env("OPENCODE_RUNE_VERSION").or_else(|| env("CARGO_PKG_VERSION")).unwrap_or_default();
     let dir = std::path::PathBuf::from(env("CARGO_MANIFEST_DIR").unwrap_or_default());
-    println!("cargo:rerun-if-changed=assets/paasta-brand/icon.ico");
-    let icon = dir.join(if env("CARGO_FEATURE_PAASTA_NATIVE_BRAND").is_some() { "assets/paasta-brand/icon.ico" } else if env("OPENCODE_RUNE_BUILD_CHANNEL").as_deref() == Some("stable") { "assets/icon-prod/icon.ico" } else { "assets/icon-dev/icon.ico" });
+    let icon = dir.join(if env("OPENCODE_RUNE_BUILD_CHANNEL").as_deref() == Some("stable") { "assets/icon-prod/icon.ico" } else { "assets/icon-dev/icon.ico" });
     let manifest = dir.join("assets/windows/app.manifest");
     let resources = win_install::resources::Resources::new(&icon, &manifest, win_install::EXE, &version).names(&title, &title, win_install::PUBLISHER);
     if let Err(e) = win_install::resources::embed(&resources) {
@@ -122,9 +124,9 @@ fn main() {
     }
 }
 
-/// Empty `js_builtins.rs` for native local debug builds (`disk_builtins`), which load
-/// built-in plugins directly from `plugins/` on disk without watching or embedding them at
-/// build time.
+/// Empty `js_builtins.rs` for native local debug builds (and local non-packaged release/perf
+/// builds with `OPENCODE_RUNE_DISK_BUILTINS=1`, `disk_builtins`), which load built-in plugins
+/// directly from `plugins/` on disk without watching or embedding them at build time.
 fn write_disk_builtins_stub(out: &std::path::Path) {
     const STUB: &str = "\
 #[allow(dead_code)]
@@ -195,7 +197,7 @@ fn embed_build_commit(manifest_dir: &std::path::Path, track_git_head: bool) {
 }
 
 /// The pinned `anomalyco/rune` short revision (`OPENCODE_RUNE_PIN_COMMIT`), parsed from
-/// `[workspace.dependencies]` in the workspace `Cargo.toml` without `toml_edit` so exported
+/// `[workspace.dependencies]` in the workspace `Cargo.toml` without `rune-toml` so exported
 /// `rune.perf.v1` traces stay in sync with the pinned Rune commit and `.psbc` cache keys
 /// invalidate on pin bumps even when `embed-plugins` is disabled.
 fn embed_rune_pin_commit(manifest_dir: &std::path::Path) -> Option<String> {

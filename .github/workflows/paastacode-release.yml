@@ -16,7 +16,10 @@ concurrency:
   group: paastacode-packages-${{ github.ref }}
   cancel-in-progress: false
 jobs:
+  rune-ui:
+    uses: ./.github/workflows/paastacode-rune.yml
   package:
+    needs: rune-ui
     strategy:
       fail-fast: false
       matrix:
@@ -62,6 +65,10 @@ jobs:
           cache: false
       - name: Install development tools
         run: npm ci
+      - uses: actions/download-artifact@v6
+        with:
+          name: paastacode-rune-ui
+          path: extensions/paastacode/engine-ui
       - name: Check source and production dependencies
         run: |
           npm run check
@@ -79,6 +86,7 @@ jobs:
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Browser acceptance
         run: |
+          node test/rune-browser.mjs
           node test/native-browser.mjs
           node test/project-review-browser.mjs
           node test/model-presets-browser.mjs
@@ -112,53 +120,19 @@ jobs:
           node test/workspace-export-integration.mjs
       - name: Build standalone VSIX
         run: npm run package:vscode
-      - name: Stage and verify the official Windows x64 desktop engine
-        if: matrix.platform == 'win32' && matrix.arch == 'x64'
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $stage = Join-Path $env:RUNNER_TEMP ('paasta-engine-v2-' + [Guid]::NewGuid().ToString('N'))
-          [IO.Directory]::CreateDirectory($stage) | Out-Null
-          $version = node --input-type=module -e 'import { openCodeV2Contract } from "./src/opencode-v2-contract.mjs"; console.log(openCodeV2Contract.version)'
-          if ($LASTEXITCODE -ne 0 -or $version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid OpenCode pin' }
-          $package = npm pack --ignore-scripts --registry=https://registry.npmjs.org --pack-destination "$stage" "@opencode/cli-windows-x64@$version" --json | ConvertFrom-Json
-          if ($LASTEXITCODE -ne 0 -or $package.Count -ne 1 -or $package[0].name -ne '@opencode/cli-windows-x64' -or $package[0].version -ne $version -or $package[0].filename -ne "opencode-cli-windows-x64-$version.tgz") { throw 'Unexpected OpenCode package' }
-          tar -xf (Join-Path $stage $package[0].filename) -C "$stage" package/bin/opencode.exe
-          if ($LASTEXITCODE -ne 0) { throw 'Failed to extract pinned OpenCode executable' }
-          $engine = Join-Path $stage 'package/bin/opencode.exe'
-          node scripts/check-opencode-candidate.mjs "$engine"
-          if ($LASTEXITCODE -ne 0) { throw 'OpenCode candidate acceptance failed' }
-          "PAASTACODE_WINDOWS_V2_BINARY=$engine" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-      - name: Install Rust toolchain for native Rune desktop
-        uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: '1.99.1'
-      - name: Install Linux desktop system dependencies
+      - name: Build desktop installers
+        run: npm run package:desktop
+      - name: Install Linux desktop package
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libasound2-dev libfontconfig1-dev libfreetype6-dev libx11-dev libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libvulkan-dev pkg-config lld
-      - name: Build native Rust/Rune desktop app
-        working-directory: packages/desktop
-        env:
-          OPENCODE_RUNE_VERSION: '0.2.0-beta.27'
-          OPENCODE_RUNE_BUILD_CHANNEL: beta
-          OPENCODE_BROWSER_ENGINE_SOURCE: https://opencode.ai/update/api/latest/browser-engine/opencode
-        run: |
-          cargo build --release --locked -p opencode-desktop --features paasta-native-brand
-      - name: Package native desktop binary
-        shell: bash
-        run: |
-          mkdir -p dist
-          if [ "${{ runner.os }}" = "Windows" ]; then
-            cp "../../packages/desktop/target/release/opencode-desktop.exe" "dist/PaastaCode-${{ matrix.platform }}-${{ matrix.arch }}.exe"
-          elif [ "${{ runner.os }}" = "macOS" ]; then
-            cp "../../packages/desktop/target/release/opencode-desktop" "dist/PaastaCode-${{ matrix.platform }}-${{ matrix.arch }}"
-            tar -czf "dist/PaastaCode-${{ matrix.platform }}-${{ matrix.arch }}.tar.gz" -C "dist" "PaastaCode-${{ matrix.platform }}-${{ matrix.arch }}"
-          else
-            cp "../../packages/desktop/target/release/opencode-desktop" "dist/PaastaCode-${{ matrix.platform }}-${{ matrix.arch }}"
-            tar -czf "dist/PaastaCode-${{ matrix.platform }}-${{ matrix.arch }}.tar.gz" -C "dist" "PaastaCode-${{ matrix.platform }}-${{ matrix.arch }}"
-          fi
+          sudo apt-get install -y ./dist/PaastaCode-*.deb
+      - name: Run installed Linux desktop
+        if: runner.os == 'Linux'
+        run: dbus-run-session -- xvfb-run -a node scripts/smoke-desktop.mjs
+      - name: Run packaged Windows and macOS desktop
+        if: runner.os != 'Linux'
+        run: node scripts/smoke-desktop.mjs
       - name: Generate artifact checksums
         run: node scripts/release-manifest.mjs
       - uses: actions/upload-artifact@v6

@@ -1,33 +1,32 @@
-import {cp,mkdir,mkdtemp,readFile,writeFile,copyFile,chmod,realpath,rm} from "node:fs/promises";
+import {cp,mkdir,mkdtemp,rm,readFile,writeFile,copyFile,chmod,realpath} from "node:fs/promises";
 import {existsSync} from "node:fs";
 import {createHash} from "node:crypto";
 import {spawnSync} from "node:child_process";
 import {createRequire} from "node:module";
-import {dirname,join,resolve} from "node:path";
+import {basename,dirname,join,resolve} from "node:path";
 import {fileURLToPath} from "node:url";
-import {assertVerifiedWindowsV2Engine,desktopPackageManifest,stageVerifiedWindowsV2Engine,usesPackagedWindowsV2} from "./package-engine.mjs";
 
 const require=createRequire(import.meta.url),root=resolve(fileURLToPath(new URL("../",import.meta.url)));
 const pkg=JSON.parse(await readFile(join(root,"package.json"),"utf8"));
 const target=process.argv[2]||"portable",arch=process.arch,platform=process.platform;
 if(!["desktop","vscode","portable"].includes(target))throw new Error("Unknown package target: "+target);
-const stage=join(root,".artifacts/package"),dist=process.env.PAASTACODE_PACKAGE_OUTPUT?resolve(process.env.PAASTACODE_PACKAGE_OUTPUT):join(root,"dist");
-await mkdir(stage,{recursive:true});await mkdir(dist,{recursive:true});
-const stageRoot=await realpath(stage),client=await mkdtemp(join(stageRoot,"client-"));
-const mode={target,platform,arch};
+const stageRoot=join(root,".artifacts/package"),dist=join(root,"dist");
+await mkdir(stageRoot,{recursive:true});await mkdir(dist,{recursive:true});
+const stageParent=await realpath(stageRoot),stage=await mkdtemp(join(stageParent,"build-")),client=join(stage,"client");
 try{
-// Rebuild only our known files into a fresh client so one target cannot inherit another engine.
-if(usesPackagedWindowsV2(mode)){
-  const source=process.env.PAASTACODE_WINDOWS_V2_BINARY||join(root,"engine-v2","opencode.exe");
-  await stageVerifiedWindowsV2Engine({source,client});
-}
-const included=["bin","src","web","licenses","docs","paasta-cli","LICENSE","OPENCODE_LICENSE","THIRD_PARTY_NOTICES.md","README.md","API.md","CHANGELOG.md"];
-for(const file of included)if(existsSync(join(root,file)))await cp(join(root,file),join(client,file),{recursive:true});
+await mkdir(client);
+// Rebuild only our known staging files; never copy credentials, workspaces or node_modules.
+const included=["bin","src","web","licenses","docs","desktop","paasta-cli","LICENSE","OPENCODE_LICENSE","THIRD_PARTY_NOTICES.md","README.md","API.md","CHANGELOG.md"];
+for(const file of included)await cp(join(root,file),join(client,file),{recursive:true});
+const uiRoot=resolve(process.env.PAASTACODE_UI_DIR||join(root,'engine-ui'));
+const uiMetadata=JSON.parse(await readFile(join(uiRoot,'paastacode-ui.json'),'utf8').catch(()=>{throw new Error('Build the branded Rune bundle with npm run build:ui before packaging');}));
+if(uiMetadata.brand!=='PaastaCode'||uiMetadata.engineVersion!==pkg.dependencies['@opencode/cli']||uiMetadata.wasmSha256!==createHash('sha256').update(await readFile(join(uiRoot,'app_bg.wasm'))).digest('hex'))throw new Error('PaastaCode UI must match the pinned engine and its verified build');
+await cp(uiRoot,join(client,'engine-ui'),{recursive:true});
 // Commercial font stays outside the MIT source tree; licensed distributors supply it.
 const yekan=process.env.PAASTACODE_YEKAN_FONT||resolve(root,"../../public/fonts/yekan-bakh/yekan-bakh-variable.ttf");
 if(process.env.PAASTACODE_YEKAN_FONT&&!existsSync(yekan))throw new Error("Publisher Yekan font path is invalid; refusing a release with a missing font");
 if(existsSync(yekan))await copyFile(yekan,join(client,"web/fonts/YekanBakh.ttf"));
-await writeFile(join(client,"package.json"),JSON.stringify(desktopPackageManifest(pkg,mode),null,2));
+await writeFile(join(client,"package.json"),JSON.stringify({...pkg,name:"paastacode",dependencies:{},devDependencies:{},scripts:{}},null,2));
 // Preserve driver assets outside node_modules (VSIX excludes dependency folders).
 const browserPackages=new Map();
 async function bundleBrowser(name,resolver,destination){
@@ -59,36 +58,24 @@ async function bundleVendor(name,output,external=[]){
     for(const filename of ['LICENSE','LICENSE.txt','LICENSE.md','license','license.md','NOTICE','NOTICE.txt'])if(existsSync(join(directory,filename)))await copyFile(join(directory,filename),join(destination,filename));
   }
 }
-await mkdir(join(client,"engine"),{recursive:true});
-if(!usesPackagedWindowsV2(mode)){
-const engineMeta=require("opencode-ai/package.json"),engineRoot=dirname(require.resolve("opencode-ai/package.json"));
+const engineMeta=require("@opencode/cli/package.json"),engineRoot=dirname(require.resolve("@opencode/cli/package.json"));
 let engine=join(engineRoot,engineMeta.bin.opencode);
 const bytes=await readFile(engine);
 if(bytes.subarray(0,2).toString()==="#!"){
-  const names=Object.keys(engineMeta.optionalDependencies||{}).filter(name=>name.startsWith("opencode-"+({win32:"windows",darwin:"darwin",linux:"linux"}[platform])+"-"+arch));
+  const names=Object.keys(engineMeta.optionalDependencies||{}).filter(name=>name.startsWith("@opencode/cli-"+({win32:"windows",darwin:"darwin",linux:"linux"}[platform])+"-"+arch));
   const name=names.find(name=>!name.includes("baseline")&&!name.includes("musl"));
   if(!name)throw new Error("No pinned engine for this platform");
   engine=join(dirname(require.resolve(name+"/package.json")),"bin","opencode"+(platform==="win32"?".exe":""));
 }
+await mkdir(join(client,"engine"),{recursive:true});
 await copyFile(engine,join(client,"engine","opencode"+(platform==="win32"?".exe":"")));
 if(platform!=="win32")await chmod(join(client,"engine/opencode"),0o755);
-}
 const run=(command,args,options={})=>{const result=spawnSync(command,args,{cwd:root,stdio:"inherit",...options});if(result.error)throw result.error;if(result.status!==0)throw new Error(command+" failed ("+result.status+")");};
 const cliName="paasta-"+({win32:"windows",darwin:"darwin",linux:"linux"}[platform])+"-"+({x64:"amd64",arm64:"arm64"}[arch])+(platform==="win32"?".exe":"");
 const cliBinary=join(client,"engine","paasta"+(platform==="win32"?".exe":""));
 const localCli=resolve(root,"../../public/cli/latest",cliName);
 const release=JSON.parse(await readFile(join(root,"src/paasta-cli-release.json"),"utf8"));
-const builtCli=process.env.PAASTACODE_BUILT_CLI;
-if(builtCli){
-  const checksum=process.env.PAASTACODE_BUILT_CLI_SHA256||"", cli=await readFile(resolve(builtCli));
-  if(!/^[a-f0-9]{64}$/.test(checksum)||createHash("sha256").update(cli).digest("hex")!==checksum)
-    throw new Error("Source-built CLI failed its release checksum");
-  if(platform!=="linux"||cli.length<64||cli.subarray(0,4).toString("hex")!=="7f454c46"||cli[4]!==2||cli[5]!==1||
-     cli.readUInt16LE(18)!==({x64:62,arm64:183}[arch]))
-    throw new Error("Source-built CLI does not match the Linux package architecture");
-  await writeFile(cliBinary,cli);
-}
-else if(existsSync(localCli)&&createHash("sha256").update(await readFile(localCli)).digest("hex")===release.files[cliName])await copyFile(localCli,cliBinary);
+if(existsSync(localCli)&&createHash("sha256").update(await readFile(localCli)).digest("hex")===release.files[cliName])await copyFile(localCli,cliBinary);
 else run("go",["build","-buildvcs=false","-trimpath","-ldflags=-s -w","-o",cliBinary,"."],{cwd:join(root,"paasta-cli"),env:{...process.env,CGO_ENABLED:"0",GOOS:{win32:"windows",darwin:"darwin",linux:"linux"}[platform],GOARCH:{x64:"amd64",arm64:"arm64"}[arch]}});
 if(platform!=="win32")await chmod(cliBinary,0o755);
 const portableName="PaastaCode-"+pkg.version+"-"+platform+"-"+arch;
@@ -106,47 +93,11 @@ async function bundleNode(destination){
   }
 }
 if(target==="desktop"){
-  const {buildDesk}=await import("./build-desk.mjs");
-  await buildDesk(join(root,"desktop"));
-  for(const file of ["desk.bundle.js","desk.bundle.css","desk.bundle.js.LEGAL.txt","desk.bundle.css.LEGAL.txt"])
-    if(existsSync(join(root,"desktop",file)))await copyFile(join(root,"desktop",file),join(client,"desktop",file));
-
-  const voice=join(client,"vendor/voice");
-  await mkdir(voice,{recursive:true});
-  await copyFile(join(root,"desktop/voice.cjs"),join(voice,"voice.cjs"));
-  browserPackages.clear();
-  await bundleBrowser("@huggingface/transformers",require,join(voice,"deps"));
-  for(const name of ["@img/sharp-"+platform+"-"+arch,"@img/sharp-libvips-"+platform+"-"+arch]){
-    const source=join(root,"node_modules",name);
-    if(existsSync(source))await cp(source,join(voice,"deps",name),{recursive:true});
-  }
-
-  const ptyRoot=join(root,"node_modules/node-pty"),native=join(client,"vendor/node-pty");
-  const prebuilt="prebuilds/"+platform+"-"+arch;
-  const nativeFolder=existsSync(join(ptyRoot,prebuilt,"pty.node"))?prebuilt:"build/Release";
-  if(!existsSync(join(ptyRoot,nativeFolder,"pty.node")))
-    throw new Error("Missing native node-pty for "+platform+"-"+arch+". Install release dependencies and build node-pty for this Electron target before packaging.");
-  for(const file of ["package.json","lib","LICENSE",nativeFolder])
-    await cp(join(ptyRoot,file),join(native,file),{recursive:true});
-  if(platform!=="win32"&&existsSync(join(native,nativeFolder,"spawn-helper")))
-    await chmod(join(native,nativeFolder,"spawn-helper"),0o755);
-  const electronPath=require("electron");
-  run(electronPath,["-e","require(process.argv[1])",native],{env:{...process.env,ELECTRON_RUN_AS_NODE:"1"}});
   await bundleVendor('electron-updater','desktop/updater-vendor.cjs',['electron']);
   const binary=require.resolve("electron-builder/cli.js");
   const env={...process.env};
   for(const key of ["CSC_LINK","CSC_KEY_PASSWORD","APPLE_ID","APPLE_APP_SPECIFIC_PASSWORD","APPLE_TEAM_ID"])if(!env[key])delete env[key];
-  const builderArgs=[binary,"--config","desktop/builder.cjs","--config.directories.app="+client,"--config.directories.output="+dist,"--publish","never"];
-  if(process.env.PAASTACODE_PACKAGE_DIR_ONLY==="1")builderArgs.push("--dir");
-  if(process.env.PAASTACODE_ELECTRON_DIST)builderArgs.push("--config.electronDist="+resolve(process.env.PAASTACODE_ELECTRON_DIST));
-  run(process.execPath,builderArgs,{env});
-  if(usesPackagedWindowsV2(mode)){
-    const installed=join(dist,"win-unpacked","resources","app.asar.unpacked");
-    await assertVerifiedWindowsV2Engine(join(installed,"engine-v2","opencode.exe"));
-    const manifest=JSON.parse(await readFile(join(installed,"package.json"),"utf8"));
-    if(manifest.paastaDesktopEngine!==desktopPackageManifest(pkg,mode).paastaDesktopEngine||existsSync(join(installed,"engine","opencode.exe")))
-      throw new Error("Windows x64 desktop package does not select exactly the verified V2 engine.");
-  }
+  run(process.execPath,[binary,"--config","desktop/builder.cjs","--config.directories.app="+client,"--config.directories.output="+dist,"--publish","never"],{env});
 }else if(target==="vscode"){
   const extension=join(stage,"vscode");await mkdir(extension,{recursive:true});
   for(const file of ["extension.cjs","native-workbench.cjs","README.md","LICENSE"])await copyFile(join(root,"vscode",file),join(extension,file));
@@ -174,7 +125,8 @@ if(target==="desktop"){
   if(smoke.status!==0||!smoke.stdout.includes(pkg.version))throw new Error("Portable version smoke failed");
 }else throw new Error("Unknown package target: "+target);
 console.log("PaastaCode "+target+" package ready for "+platform+"/"+arch);
+
 }finally{
-  const used=await realpath(client).catch(()=>null);
-  if(used===client&&dirname(used)===stageRoot)await rm(used,{recursive:true,force:true,maxRetries:4,retryDelay:120});
+  const used=await realpath(stage).catch(()=>null);
+  if(used===stage&&dirname(used)===stageParent&&basename(used).startsWith("build-"))await rm(used,{recursive:true,force:true,maxRetries:4,retryDelay:120});
 }

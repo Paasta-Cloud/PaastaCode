@@ -2,24 +2,6 @@
 // Only summarize observed tool results; an idle engine is not proof of success.
 globalThis.PaastaTasks = {
   toolStatus(part){return part.tool==='bash'&&part.state?.status==='completed'&&Number.isInteger(part.state.metadata?.exit)&&part.state.metadata.exit!==0?'error':part.state?.status||'completed';},
-  todoPayload(part){
-    const candidate=part?.state?.metadata?.todos??part?.state?.input?.todos;
-    return Array.isArray(candidate)?candidate:null;
-  },
-  quietTodo(part){
-    return part?.type==="tool"&&part.state?.status==="completed"&&(part.tool==="todoread"||part.tool==="todowrite"&&this.todoPayload(part)!==null);
-  },
-  todoList(messages=[]){
-    const start=messages.findLastIndex(message=>message.info?.role==="user");
-    const writes=messages.slice(start+1).filter(message=>message.info?.role==="assistant").flatMap(message=>message.parts||[]);
-    const latest=writes.findLast(part=>part.type==="tool"&&part.tool==="todowrite"&&part.state?.status==="completed"&&this.todoPayload(part)!==null);
-    if(!latest)return [];
-    return this.todoPayload(latest).slice(0,20).flatMap(todo=>{
-      const content=typeof todo?.content==="string"?todo.content.trim().slice(0,400):"";
-      const status=todo?.status==="canceled"?"cancelled":todo?.status;
-      return content&&["pending","in_progress","completed","cancelled"].includes(status)?[{content,status}]:[];
-    });
-  },
   checks(messages = []) {
     const start=messages.findLastIndex(message=>message.info?.role==='user');
     return messages.slice(start+1).filter(message=>message.info?.role==='assistant').flatMap(message=>message.parts||[])

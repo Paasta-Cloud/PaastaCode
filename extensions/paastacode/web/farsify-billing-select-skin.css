@@ -1,7 +1,0 @@
-.pa-glide-billing,.pa-glide-billing .glide-select,.pa-glide-billing .glide-select__trigger{min-width:0;width:100%}
-.pa-glide-billing:empty{display:none}
-.pa-glide-billing .glide-select__trigger{justify-content:space-between;border:1px solid var(--line)}
-
-.deploy-form select[hidden]{display:none}
-.deploy-form .pa-glide-billing .glide-select button{margin:0}
-.deploy-form .pa-glide-billing .glide-select__trigger{min-height:44px}

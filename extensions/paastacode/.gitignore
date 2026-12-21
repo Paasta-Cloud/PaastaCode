@@ -3,4 +3,4 @@ dist/
 .artifacts/
 .electron-cache/
 .electron-builder-cache/
-desktop/desk.bundle.*
+engine-ui/

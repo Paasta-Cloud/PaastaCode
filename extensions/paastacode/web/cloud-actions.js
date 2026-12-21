@@ -1,4 +1,3 @@
-import {icon} from "./components.js";
 export function conversationExport(saved){
   if(!/^[a-f0-9-]{36}$/i.test(saved.id)||saved.snapshot?.version!==1||!Array.isArray(saved.snapshot.messages))throw new Error("گفتگو برای خروجی گرفتن معتبر نیست.");
   return JSON.stringify({version:1,title:saved.title,messages:saved.snapshot.messages.map(({role,text})=>({role,text}))},null,2)+"\n";
@@ -6,7 +5,6 @@ export function conversationExport(saved){
 export function cloudActions({saved,api,run,notice,isCurrent,onDeleted,getState,readOnly=false}){
   const actions=document.createElement("div");actions.className="cloud-actions";
   const download=document.createElement("button");download.type="button";download.textContent="دریافت فایل گفتگو";
-  download.prepend(icon("import"));
   download.onclick=()=>run(download,async()=>{
     if(!isCurrent())return;
     const url=URL.createObjectURL(new Blob([conversationExport(saved)],{type:"application/json;charset=utf-8"}));
@@ -16,7 +14,6 @@ export function cloudActions({saved,api,run,notice,isCurrent,onDeleted,getState,
   const remove=document.createElement("button");remove.type="button";remove.className="danger-action";remove.textContent="حذف از حساب";
   const safeDelete=saved.features?.conditionalDelete===true&&getState().features?.conditionalDelete===true;
   remove.disabled=!safeDelete;
-  remove.prepend(icon("trash"));
   remove.onclick=()=>run(remove,async()=>{
     const dialog=document.getElementById("cloud-delete-dialog"),confirm=document.getElementById("cloud-delete-confirm");
     if(!safeDelete||!isCurrent()||dialog.open)return;

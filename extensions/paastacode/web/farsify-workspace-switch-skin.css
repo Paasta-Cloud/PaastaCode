@@ -1,7 +1,0 @@
-#desktop-native-menu .desktop-follow-edits[data-farsify]{cursor:default}
-#desktop-native-menu .desktop-follow-edits[data-farsify] .squish-switch-root{gap:7px;min-width:0;white-space:normal}
-#desktop-native-menu .desktop-follow-edits[data-farsify] .squish-switch{padding:0;margin:0;min-height:0;border:0;background:transparent;flex:none}
-#desktop-native-menu .desktop-follow-edits[data-farsify] .squish-switch__label{font-family:inherit;color:inherit;font-size:inherit;line-height:1.55}
-@media (prefers-reduced-motion:reduce){
-  #desktop-native-menu .desktop-follow-edits[data-farsify] :is(.squish-switch__track,.squish-switch__thumb){transition:none;animation:none}
-}

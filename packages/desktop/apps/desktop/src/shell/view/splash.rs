@@ -225,7 +225,6 @@ impl Splash {
 pub(crate) static SPLASH: Slot<Splash> = Slot::new();
 
 fn should_show(s: &App) -> bool {
-    if crate::paasta_brand::splash_fixture() { return true; }
     crate::launch::onboarding::eligible_for_splash(s)
         && !crate::launch::offline(s)
         && !s.settings_open()
@@ -237,7 +236,6 @@ fn should_show(s: &App) -> bool {
 /// Conditions under which an active `Hydrating` splash reveals immediately without a 300 ms fade:
 /// offline/non-local/Drive launch, in-window Settings opening, or restored tabs / route changes.
 fn should_reveal_immediately(s: &App) -> bool {
-    if crate::paasta_brand::splash_fixture() { return false; }
     !crate::launch::onboarding::eligible_for_splash(s)
         || crate::launch::offline(s)
         || s.settings_open()
@@ -526,15 +524,8 @@ pub(super) fn view(s: &App, p: &Pal, cx: &Cx<App>, safe: [f32; 4], reduced_motio
 
     let stroke = p.icon_faint.alpha(p.icon_faint.a * 0.5);
     let mark = (mark_w > 0.0 && mark_h > 0.0).then(|| {
-        if crate::paasta_brand::enabled() {
-            return rune::col()
-                .key("first-launch-splash-stage")
-                .pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0))
-                .dir(Direction::Ltr)
-                .unmirrored()
-                .center()
-                .child(crate::paasta_brand::splash_mark(p.text, progress, 340.0, 64.0).key("first-launch-splash-mark"));
-        }
+        // Match `main-content`'s `.paint_contained(main)` so fractional-DPI pixel snapping aligns
+        // the splash outline with `draft.rs` / `egg::view::wordmark` to 0 px.
         el().key("first-launch-splash-stage")
             .pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0))
             .dir(Direction::Ltr)
@@ -563,7 +554,7 @@ pub(super) fn view(s: &App, p: &Pal, cx: &Cx<App>, safe: [f32; 4], reduced_motio
             el().key("first-launch-splash-drag")
                 .pin(Some(0.0), Some(0.0), Some(c.caption_w), None)
                 .h(top_pad)
-                .window_drag()
+                .window_drag_thresholded()
                 .unmirrored()
         }))
         .children(mark);

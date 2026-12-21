@@ -350,7 +350,7 @@ fn result_entry(app: &App, view: StateView) -> Option<(Entry, Option<f64>, bool)
     let later = || button(msg("dialog.later", "Later"), "toast-update-later", false, UpdateButton::Later);
     Some(match view.phase {
         "up-to-date" => {
-            let description = msg("toast.latest.description", "You're running the latest version of PaastaCode.").replace("{{version}}", &super::display_version(app));
+            let description = msg("toast.latest.description", "You're running the latest version of OpenCode.").replace("{{version}}", &super::display_version(app));
             let entry = Entry { icon: Some(&rune_theme_opencode::icons::CIRCLE_CHECK), ..Entry::new(msg("toast.latest.title", "You're up to date"), Some(description), false) };
             (entry, Some(status_toast::DURATION), false)
         }

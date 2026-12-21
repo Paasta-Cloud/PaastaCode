@@ -59,7 +59,7 @@ fn any_connection(s: &App, dir: Option<&str>) -> Option<bool> {
 }
 
 fn render(s: &App, p: &Pal, from_settings: bool, dir: Option<&str>) -> Vec<El> {
-    if crate::paasta_brand::enabled() || !visible(s, dir) {
+    if !visible(s, dir) {
         return vec![];
     }
     let fade = el()

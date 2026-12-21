@@ -21,20 +21,6 @@ use crate::{Settings, list, setting, setting_with};
 const UI_DEFAULT: &str = "Inter";
 const CODE_DEFAULT: &str = "OpenMono";
 const TERMINAL_DEFAULT: &str = "OpenMono";
-fn shown_mono_default(s: &dyn SettingsHost, fallback: &'static str) -> &'static str {
-    if s.paasta_settings_account().is_none() { return fallback; }
-    if opencode_i18n::locale().id() == "fa" { "پاستا مونو" } else { "Paasta Mono" }
-}
-
-// Alias for presentation and input only. These values still resolve to the original bundled
-// OpenMono selection; font binaries, stored family names and notices are never renamed.
-fn original_mono_alias<'a>(s: &dyn SettingsHost, typed: &'a str) -> &'a str {
-    if s.paasta_settings_account().is_some() && (typed.eq_ignore_ascii_case("Paasta Mono") || typed == "پاستا مونو") {
-        CODE_DEFAULT
-    } else { typed }
-}
-
-
 
 fn terminal_preview_family(st: &Settings) -> Family {
     let custom = st.terminal_font_name.trim();
@@ -148,7 +134,7 @@ fn ui_changed(s: &mut dyn SettingsHost, tx: &mut Tx) {
 
 fn code_changed(s: &mut dyn SettingsHost, tx: &mut Tx) {
     let typed = s.settings_pages().fonts.code.text.trim().to_owned();
-    let (index, custom) = resolve_bundled_font(&CODE_FONTS, original_mono_alias(s, &typed));
+    let (index, custom) = resolve_bundled_font(&CODE_FONTS, &typed);
     s.set_code_font(index, custom, tx);
 }
 
@@ -171,7 +157,7 @@ fn terminal_matches_saved(st: &Settings, index: usize, custom: &str) -> bool {
 
 fn terminal_changed(s: &mut dyn SettingsHost, tx: &mut Tx) {
     let typed = s.settings_pages().fonts.terminal.text.trim().to_owned();
-    let (index, custom) = terminal_target(original_mono_alias(s, &typed));
+    let (index, custom) = terminal_target(&typed);
     let live_ready = custom.is_empty() || is_live_resolvable(custom);
     let effect = step_terminal_edit(
         &mut s.settings_pages_mut().fonts.terminal_edit,
@@ -191,7 +177,7 @@ fn take_pending_terminal_font(s: &mut dyn SettingsHost) -> Option<(usize, String
         return None;
     }
     let typed = s.settings_pages().fonts.terminal.text.trim().to_owned();
-    let (index, custom) = terminal_target(original_mono_alias(s, &typed));
+    let (index, custom) = terminal_target(&typed);
     (!terminal_matches_saved(s.settings(), index, custom)).then(|| (index, custom.to_owned()))
 }
 
@@ -277,7 +263,7 @@ pub fn view<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal) -> El {
         .color(p.muted)
         .wrap()
         .spans(vec![Span::new(more_start, more_start + more.len()).color(p.accent)])
-        .link(Link::new(more_start..more_start + more.len(), "https://github.com/Paasta-Cloud/PaastaCode").role("link").label(more).hover(LinkPaint::new().color(p.accent_hover)))
+        .link(Link::new(more_start..more_start + more.len(), "https://opencode.ai/docs/themes").role("link").label(more).hover(LinkPaint::new().color(p.accent_hover)))
         .on_link(|s: &mut H, url: &str, tx: &mut Tx| crate::open_external(s, url, tx));
     let current_zoom = s.zoom_level();
     let zoom_pct = st.zoom_percent(current_zoom);
@@ -291,10 +277,7 @@ pub fn view<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal) -> El {
     }
     let (current_theme, current_theme_name) = themes
         .get(opencode_ui::themes::index(&st.theme))
-        .map_or((opencode_ui::themes::DEFAULT, if opencode_i18n::locale().id() == "fa" { "پوستهٔ پیش‌فرض" } else { "Default theme" }), |t| (t.id.as_str(), t.name.as_str()));
-    let current_theme_name = if s.paasta_settings_account().is_some() && current_theme == opencode_ui::themes::DEFAULT {
-        if opencode_i18n::locale().id() == "fa" { "پوستهٔ پیش‌فرض" } else { "Default theme" }
-    } else { current_theme_name };
+        .map_or((opencode_ui::themes::DEFAULT, "OpenCode"), |t| (t.id.as_str(), t.name.as_str()));
     let face = |family: Family| {
         let mut t = TextStyle::new(13.0, 440.0).lh(16.0).tracking(-0.04);
         t.family = family;
@@ -330,7 +313,7 @@ pub fn view<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal) -> El {
                 "settings-code-font",
                 t!("settings.general.row.font.title"),
                 t!("settings.general.row.font.description"),
-                text_field::<H>(p, "settings-code-font-input", t!("settings.general.row.font.title"), shown_mono_default(s, CODE_DEFAULT), &f.code, face(Family::Mono), |st| &mut st.fonts.code, code_changed),
+                text_field::<H>(p, "settings-code-font-input", t!("settings.general.row.font.title"), CODE_DEFAULT, &f.code, face(Family::Mono), |st| &mut st.fonts.code, code_changed),
             ),
         ),
         (
@@ -344,7 +327,7 @@ pub fn view<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal) -> El {
                     p,
                     "settings-terminal-font-input",
                     t!("settings.general.row.terminalFont.title"),
-                    shown_mono_default(s, TERMINAL_DEFAULT),
+                    TERMINAL_DEFAULT,
                     &f.terminal,
                     face(terminal_preview_family(st)),
                     |st| &mut st.fonts.terminal,

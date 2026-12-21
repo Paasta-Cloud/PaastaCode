@@ -26,20 +26,16 @@ fn scan_error_words(e: ScanError) -> &'static str {
     match e {
         ScanError::Camera => t!("server.connect.camera.error"),
         ScanError::Invalid => t!("server.connect.scan.invalid"),
-        ScanError::Decode { stale: true } => {
-            if opencode_i18n::locale().id() == "fa" {
-                "نسخهٔ تازه‌ای در دسترس است. برای اسکن دوبارهٔ کد QR، صفحه را تازه‌سازی کنید."
-            } else {
-                "A new version is available. Reload the page to scan a QR code."
-            }
-        },
+        ScanError::Decode { stale: true } => "A new version is available. Reload the page to scan a QR code.",
         ScanError::Decode { stale: false } => t!("server.connect.scan.failed"),
     }
 }
 
 /// 160 pt OpenCode wordmark matching `@opencode/ui/wordmark` (`screen.css:19-23`).
 fn brand_wordmark(p: &Pal) -> El {
-    if crate::paasta_brand::enabled() { return crate::paasta_brand::mark_row(p, 160.0, 0.0).mb(16.0); }
+    if opencode_ui::brand::ENABLED {
+        return row().w_full().justify_center().mb(16.0).child(opencode_ui::brand::wordmark(160.0, 32.0, p.muted));
+    }
     const RECTS: [(f32, f32, f32, f32, bool); 40] = [
         (0., 6., 24., 6., false), (0., 12., 6., 24., false), (18., 12., 6., 24., false), (6., 30., 12., 6., false), (6., 18., 12., 12., true),
         (30., 6., 24., 6., false), (30., 12., 6., 30., false), (48., 12., 6., 24., false), (36., 30., 12., 6., false), (36., 18., 12., 12., true),
@@ -55,7 +51,7 @@ fn brand_wordmark(p: &Pal) -> El {
     let h = 42.0 * k;
     let stem: Color = p.text.alpha(if p.dark { 0.28 } else { 0.22 });
     let weak: Color = p.text.alpha(if p.dark { 0.12 } else { 0.08 });
-    let mut logo = el().key("server-connect-brand").role("img").label("PaastaCode").size(w, h).dir(Direction::Ltr);
+    let mut logo = el().key("server-connect-brand").role("img").label("OpenCode").size(w, h).dir(Direction::Ltr);
     for (x, y, rw, rh, counter) in RECTS {
         logo = logo.child(el().absolute(x * k, y * k).size(rw * k, rh * k).fill(if counter { weak } else { stem }));
     }
@@ -148,23 +144,6 @@ fn scanner_section(p: &Pal, k: &rune_kit::Kit, scan: ScanState, video_view: &run
     sec.child(cancel)
 }
 
-
-fn paasta_connection_view(p: &Pal, has_service: bool, failed: bool) -> El {
-    use crate::paasta_brand as brand;
-    let title = brand::connection_title(has_service);
-    let status = col().w_full().items_center().gap(10.0)
-        .child(text(title).role("heading").level(1).font(TextStyle::new(22.0, 530.0).lh(30.0)).color(p.text).align(Align::Center).wrap())
-        .child(text(brand::connection_summary(has_service)).font(TextStyle::new(14.0, 440.0).lh(23.0)).color(p.muted).align(Align::Center).wrap());
-    let card = if failed {
-        status.child(text(brand::connection_failed_label()).role("alert")
-            .font(TextStyle::new(13.0, 440.0).lh(20.0)).color(p.danger).align(Align::Center).wrap())
-    } else { status };
-    col().key("paasta-connect-primary").role("main").label(title)
-        .w_full().h_full().min_h(0.0).fill(p.bg_base).scroll(rune::ScrollSpec { stick_bottom: false })
-        .items_center().justify_center().pt(48.0).pb(32.0).px(24.0)
-        .child(col().w_full().max_w(420.0).gap(16.0).child(brand_wordmark(p)).child(card))
-}
-
 /// Renders the full-window `ConnectServerScreen` (`packages/app/src/servers/connect/screen.tsx`).
 #[allow(deprecated)]
 pub fn view(s: &App, p: &Pal, _cx: &Cx<App>) -> El {
@@ -174,10 +153,6 @@ pub fn view(s: &App, p: &Pal, _cx: &Cx<App>) -> El {
     };
     let state = &open.state;
     let v = machine::view(state);
-    if crate::paasta_brand::enabled() && !crate::paasta_brand::connection_engineering() {
-        let has_service = !super::super::registry::list(s).is_empty();
-        return paasta_connection_view(p, has_service, v.error.is_some());
-    }
     let k = &kit(p);
     let danger = session_view::palette::token(p.dark, "state-fg-danger").unwrap_or(p.danger);
     let desc = if state.method == Method::Link {
@@ -342,7 +317,7 @@ pub fn view(s: &App, p: &Pal, _cx: &Cx<App>) -> El {
             .child(switch);
         content = content.child(method_row);
 
-        if state.method == Method::Link && !crate::paasta_brand::enabled() {
+        if state.method == Method::Link {
             // `packages/app/src/servers/connect/screen.css:106` (`code { user-select: all }`).
             let code_pill = row()
                 .dir(Direction::Ltr)

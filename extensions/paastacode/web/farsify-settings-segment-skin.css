@@ -1,6 +1,0 @@
-.appearance-segment-original[hidden],.appearance-choices[hidden]{display:none!important}
-.appearance-segment-original{min-width:0;width:100%}
-.appearance-segment-original .rubber-segment{display:grid;width:100%;box-sizing:border-box;min-width:0}
-.appearance-segment-original .rubber-segment__item{min-width:0;padding-inline:4px}
-.appearance-segment-original .rubber-segment__item:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
-html[data-pref-motion="reduce"] .appearance-segment-original *{animation:none!important;transition:none!important}

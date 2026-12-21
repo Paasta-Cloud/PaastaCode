@@ -1,5 +1,0 @@
-{
-  "paasta.about.title": "About PaastaCode",
-  "paasta.about.description": "Show the status of the native migration build",
-  "paasta.about.status": "This is a Rune staging build. The current PaastaCode launcher and data were not migrated by this command."
-}

@@ -6,21 +6,14 @@ const {startServer}=await import("../src/server.mjs");
 const {sessionPermissions}=await import("../src/access.mjs");
 test("workflow changes serialize, retain models, protect plan under Full Access, and isolate imports",async()=>{
   const sessions=[{id:"ses_owned",directory:process.cwd()},{id:"ses_foreign",directory:resolve("../foreign")}],calls=[];
-  let busy=false,messages=[],syncCheck;
-  const reading=Promise.withResolvers(),submitting=Promise.withResolvers(),resume=Promise.withResolvers();
+  let busy=false,messages=[];
   const runtime={url:null,async start(){this.url="http://127.0.0.1:1";},async stop(){this.url=null;},async call(path,options={}){
     calls.push({path,...options});
-    if(syncCheck&&path==="/session/ses_owned"&&!options.method){
-      syncCheck=false;
-      reading.resolve();
-      await submitting.promise;
-      setImmediate(resume.resolve);
-    }
     if(path==="/session"){if(options.method==="POST"){const s={id:"ses_import"+sessions.length,directory:process.cwd(),title:options.body.title};sessions.push(s);return s;}return sessions;}
     if(path==="/session/status")return busy?{ses_owned:{type:"busy"}}:{};
     if(path==="/permission")return [];
     if(path.endsWith("/abort")){busy=false;return true;}
-    if(path.endsWith("/prompt_async")){submitting.resolve();await resume.promise;busy=true;return null;}
+    if(path.endsWith("/prompt_async")){busy=true;return null;}
     if(path.endsWith("/message"))return messages;
     const s=sessions.find(s=>path==="/session/"+s.id);if(s)return s;
     throw new Error("Unexpected route");
@@ -33,12 +26,7 @@ test("workflow changes serialize, retain models, protect plan under Full Access,
     await api("state");assert.equal((await api("access",{mode:"full"})).status,200);
     assert.equal((await api("prompt",{id:"ses_foreign",model:"professional",text:"no"})).status,400);
     assert.equal((await api("prompt",{id:"ses_owned",model:"missing",text:"no"})).status,400);
-    // The sync poll starts before prompt submission and finishes its ownership check during it.
-    syncCheck=true;
-    const poll=api("sync?id=ses_owned");
-    await reading.promise;
     assert.equal((await api("prompt",{id:"ses_owned",phase:"plan",model:"professional",executionModel:"economy",text:"plan"})).status,200);
-    assert.equal((await poll).status,200,"Submitting a prompt must not invalidate the sync identity");
     assert.deepEqual(calls.findLast(c=>c.method==="PATCH").body.permission,sessionPermissions("full","plan"));
     assert.equal(calls.findLast(c=>c.path.endsWith("prompt_async")).body.agent,"paasta-plan");
     assert.equal((await api("prompt",{id:"ses_owned",model:"economy",text:"concurrent"})).status,400);
