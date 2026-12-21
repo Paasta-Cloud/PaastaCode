@@ -196,6 +196,9 @@ async function refreshQuota(){
 setInterval(()=>void refreshQuota(),15000);
 async function loadState(){
   state=await api("state");
+  if(state.features?.runeWorkbench&&state.configured&&!state.error&&!new URLSearchParams(location.search).has('account')&&location.origin!==hostedOrigin&&!runtimeConnection?.kind){
+    location.replace('/workbench.html#cap='+encodeURIComponent(capability));return;
+  }
   state.models=prioritizeDomesticModels(state.models||[]);
   Object.assign(state,modelOptions(state.models||[],state.economicProfile));
   $("knowledge-open").disabled=!state.configured||!state.features?.projectKnowledge;

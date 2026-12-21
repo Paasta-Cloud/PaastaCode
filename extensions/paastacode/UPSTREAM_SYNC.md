@@ -1,5 +1,16 @@
 # Upstream synchronization
 
+## 2026-12-20 — OpenCode 2.6.6
+
+- Stable upstream tag: `v2.6.6`, commit `bd15a6c20e7fc1af357e209f5627f184e644c40c`.
+- Executable: `@opencode/cli@2.6.6`. The `opencode-v1` development alias is retained only for real 1.19 history-upgrade acceptance and is excluded from distributed packages.
+- Rune is the main workbench, with Persian as the initial locale, Paasta's account/subscription shell, account-bound loopback capabilities and Paasta task-budget admission for native prompts. CLI and VS Code use the v2 compatibility boundary.
+- Native durable instruction entries keep project knowledge current at the next request without restarting the server. Legacy history, permissions, streaming shell output, MCP OAuth, managed skills and PDF attachments use v2 APIs.
+- `npm run build:ui` sets `PAASTACODE_BRAND=1` for the Rune new-session, connect and about wordmarks and the Paasta provider mark. Packaging requires a matching branded `engine-ui` bundle and verifies its WebAssembly digest; the official engine bundle is only a development fallback before a source UI build.
+- Local validation: root `bun run check` (35 successful tasks); client suite (107 passed, 2 Unix signal tests skipped on Windows); real 1.19-to-2.6.6 history upgrade and restart; real model protocol/tool approval, task budgets, shell streaming, PDF catalogue refresh, plan/build handoff, MCP discovery/OAuth, and managed project instructions. Browser acceptance covered account controls and the upstream Rune desktop/mobile workbench, native budget admission and account-capability revocation.
+- Branded Rune source build completed (fast release, 45,855,592-byte main WebAssembly module, within its 50 MiB budget). The browser-specific static wordmark, native wordmark, About page, window title, favicon and PWA identity retain PaastaCode branding. Native guardrails passed 14/14. Upstream shell tests passed 107 with 25 platform skips; CLI upgrade tests passed 11/11 using one test at a time and a 90-second limit after overloaded parallel runs timed out. All 19 existing browser acceptance scripts passed; the real Rune desktop/mobile acceptance also passed against the packaged client. Installed portable smoke passed with bundled Node, OpenCode 2.6.6, browser MCP, protected APIs and the local Persian font. No release has been published.
+
+
 ## 2026-10-15
 
 - Paasta base: `7b960c1`.

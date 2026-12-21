@@ -14,6 +14,10 @@ await mkdir(client,{recursive:true});await mkdir(dist,{recursive:true});
 // Rebuild only our known staging files; never copy credentials, workspaces or node_modules.
 const included=["bin","src","web","licenses","docs","desktop","paasta-cli","LICENSE","OPENCODE_LICENSE","THIRD_PARTY_NOTICES.md","README.md","API.md","CHANGELOG.md"];
 for(const file of included)await cp(join(root,file),join(client,file),{recursive:true});
+const uiRoot=resolve(process.env.PAASTACODE_UI_DIR||join(root,'engine-ui'));
+const uiMetadata=JSON.parse(await readFile(join(uiRoot,'paastacode-ui.json'),'utf8').catch(()=>{throw new Error('Build the branded Rune bundle with npm run build:ui before packaging');}));
+if(uiMetadata.brand!=='PaastaCode'||uiMetadata.engineVersion!==pkg.dependencies['@opencode/cli']||uiMetadata.wasmSha256!==createHash('sha256').update(await readFile(join(uiRoot,'app_bg.wasm'))).digest('hex'))throw new Error('PaastaCode UI must match the pinned engine and its verified build');
+await cp(uiRoot,join(client,'engine-ui'),{recursive:true});
 // Commercial font stays outside the MIT source tree; licensed distributors supply it.
 const yekan=process.env.PAASTACODE_YEKAN_FONT||resolve(root,"../../public/fonts/yekan-bakh/yekan-bakh-variable.ttf");
 if(process.env.PAASTACODE_YEKAN_FONT&&!existsSync(yekan))throw new Error("Publisher Yekan font path is invalid; refusing a release with a missing font");
@@ -50,11 +54,11 @@ async function bundleVendor(name,output,external=[]){
     for(const filename of ['LICENSE','LICENSE.txt','LICENSE.md','license','license.md','NOTICE','NOTICE.txt'])if(existsSync(join(directory,filename)))await copyFile(join(directory,filename),join(destination,filename));
   }
 }
-const engineMeta=require("opencode-ai/package.json"),engineRoot=dirname(require.resolve("opencode-ai/package.json"));
+const engineMeta=require("@opencode/cli/package.json"),engineRoot=dirname(require.resolve("@opencode/cli/package.json"));
 let engine=join(engineRoot,engineMeta.bin.opencode);
 const bytes=await readFile(engine);
 if(bytes.subarray(0,2).toString()==="#!"){
-  const names=Object.keys(engineMeta.optionalDependencies||{}).filter(name=>name.startsWith("opencode-"+({win32:"windows",darwin:"darwin",linux:"linux"}[platform])+"-"+arch));
+  const names=Object.keys(engineMeta.optionalDependencies||{}).filter(name=>name.startsWith("@opencode/cli-"+({win32:"windows",darwin:"darwin",linux:"linux"}[platform])+"-"+arch));
   const name=names.find(name=>!name.includes("baseline")&&!name.includes("musl"));
   if(!name)throw new Error("No pinned engine for this platform");
   engine=join(dirname(require.resolve(name+"/package.json")),"bin","opencode"+(platform==="win32"?".exe":""));

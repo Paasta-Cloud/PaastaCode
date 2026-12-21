@@ -1,4 +1,5 @@
 import {relayCloud} from './cloud-relay.mjs';
+import {proxyWorkbench,proxyWorkbenchUpgrade} from './workbench-proxy.mjs';
 import {defaultTaskBudget,taskBudgetLimit} from '../web/task-budget.js';
 import {createServer} from "node:http";
 import {randomBytes,timingSafeEqual,createHash,randomUUID} from "node:crypto";
@@ -25,6 +26,7 @@ const mime={".webmanifest":"application/manifest+json; charset=utf-8",".png":"im
 assets.set('/task-budget.js','task-budget.js');assets.set('/model-policy.js','model-policy.js');assets.set('/drafts.js','drafts.js');assets.set('/cloud-projects.js','cloud-projects.js');assets.set('/desktop-cloud.js','desktop-cloud.js');
 assets.set('/integrations-ui.js','integrations-ui.js');assets.set('/integrations.css','integrations.css');
 for(const file of ["pwa.js","sw.js","offline.html","offline.css","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png"])assets.set("/"+file,file);
+for(const file of ['workbench.html','workbench-shell.css','workbench-shell.js'])assets.set('/'+file,file);
 assets.set('/task-state.js','task-state.js');
 assets.set('/project-knowledge.js','project-knowledge.js');assets.set('/review-ui.js','review-ui.js');assets.set('/review.css','review.css');
 export function validCapability(value,secret){
@@ -67,6 +69,7 @@ export async function startServer({workspace=process.cwd(),account,runtime,deplo
   exporter=exporter||new WorkspaceExport({workspace,privateRoot:stateHome});
   const writable=()=>{if(exporter.busy)throw new Error("دریافت خروجی پروژه در حال انجام است؛ برای تغییر فایل‌ها ابتدا آن را تمام یا لغو کنید.");};
   const capability=randomBytes(32).toString("base64url");
+  let workbenchCapability=null,workbenchRevision=null;
   let origin,context=null,starting=null,loginPolling=null,closed=false,accountChanging=false,updating=false,reconfiguring=false;
   const managers=new Map(),oauthFlows=new Map();
   const integrations=()=>{const identity=accountIdentity();if(!managers.has(identity))managers.set(identity,new WorkspaceIntegrations(workspace,identity,{cloud}));return managers.get(identity);};
@@ -232,6 +235,11 @@ export async function startServer({workspace=process.cwd(),account,runtime,deplo
       }
       if(request.method==="DELETE")return json(response,exporter.cancel(url.searchParams.get("id"),owner));
     }
+    if(route==="GET /api/workbench"){
+      await ready();
+      if(workbenchRevision!==accountRevision){workbenchCapability=randomBytes(32).toString('base64url');workbenchRevision=accountRevision;}
+      return json(response,{url:origin+'/rune/'+workbenchCapability+'/',token:workbenchCapability,taskBudgetDefault:context.features?.taskBudgets?defaultTaskBudget(context.coding,context.economicProfile):null});
+    }
     if(route==="POST /api/ready"){await ready();return json(response,{ok:true});}
     if(route==="POST /api/shutdown"){
       response.once("finish",()=>void close());return json(response,{ok:true});
@@ -240,7 +248,7 @@ export async function startServer({workspace=process.cwd(),account,runtime,deplo
       let error=null;
       if(account.credentials)try{context=await account.context();}catch(caught){context=null;error=caught.message;}
       return json(response,{version,workspace:basename(workspace),connected:!!account.credentials,configured:!!account.credentials?.aiKey,
-        account:context?.account,billingStatus:context?.coding,economicProfile:context?.economicProfile,billingUrl:context?billingUrl(account.origin,context.account):null,models:codingModels(context?.models||[]),...modelOptions(context?.models||[],context?.economicProfile),taskBudgetDefault:defaultTaskBudget(context?.coding,context?.economicProfile),dailyLimitToman:account.credentials?.dailyLimitToman,error,accountRevision,accessMode:accessMode(),features:{taskBudgets:context?.features?.taskBudgets===true,projectKnowledge:true,integrations:true,subscriptionUsage:context?.features?.codingUsage===true,promptAttachments:true,conditionalDelete:true,deviceManagement:true,backgroundSync:true,independentRuntime:daemon,workspaceAccess:true,git:true,modelWorkflow:true,automaticWorkflow:true,projectImport:true}});
+        account:context?.account,billingStatus:context?.coding,economicProfile:context?.economicProfile,billingUrl:context?billingUrl(account.origin,context.account):null,models:codingModels(context?.models||[]),...modelOptions(context?.models||[],context?.economicProfile),taskBudgetDefault:defaultTaskBudget(context?.coding,context?.economicProfile),dailyLimitToman:account.credentials?.dailyLimitToman,error,accountRevision,accessMode:accessMode(),features:{runeWorkbench:typeof runtime.requestV2==="function",taskBudgets:context?.features?.taskBudgets===true,projectKnowledge:true,integrations:true,subscriptionUsage:context?.features?.codingUsage===true,promptAttachments:true,conditionalDelete:true,deviceManagement:true,backgroundSync:true,independentRuntime:daemon,workspaceAccess:true,git:true,modelWorkflow:true,automaticWorkflow:true,projectImport:true}});
     }
     if(!cloud&&url.pathname.startsWith('/api/remote/')){
       const result=await relayCloud({account,url,method:request.method,headers:request.headers,body:request.method==='GET'?undefined:await body(request,url.pathname.endsWith('/prompt')?10*1024*1024:1_100_000)});
@@ -338,7 +346,7 @@ export async function startServer({workspace=process.cwd(),account,runtime,deplo
         if(input.callback){
           const flow=oauthFlows.get(key);let callback;try{callback=new URL(input.callback);}catch{throw new Error('نشانی کامل بازگشت مرورگر را وارد کنید.');}
           if(!flow||flow.expires<Date.now()||callback.searchParams.get('state')!==flow.state||!callback.searchParams.get('code')||callback.searchParams.get('code').length>8192)throw new Error('تأیید ورود منقضی یا نامعتبر است؛ دوباره وارد شوید.');
-          const status=await runtime.call('/mcp/'+engineName+'/auth/callback',{method:'POST',body:{code:callback.searchParams.get('code')},timeout:45000});oauthFlows.delete(key);return json(response,{status:status.status});
+          const status=await runtime.call('/mcp/'+engineName+'/auth/callback',{method:'POST',body:{code:callback.searchParams.get('code'),url:callback.href},timeout:45000});oauthFlows.delete(key);return json(response,{status:status.status});
         }
         const result=await runtime.call('/mcp/'+engineName+'/auth',{method:'POST',timeout:45000});let auth;try{auth=new URL(result.authorizationUrl);}catch{throw new Error('سرور نشانی ورود معتبری برنگرداند.');}
         if(auth.protocol!=='https:'||auth.username||auth.password||typeof result.oauthState!=='string')throw new Error('سرور نشانی ورود امنی برنگرداند.');
@@ -515,6 +523,32 @@ export async function startServer({workspace=process.cwd(),account,runtime,deplo
           response.writeHead(204,{"Access-Control-Allow-Methods":"GET, POST, DELETE","Access-Control-Allow-Headers":"Authorization, Content-Type, X-PaastaCode-Account","Access-Control-Allow-Private-Network":"true","Access-Control-Max-Age":"300"});response.end();return;
         }
       }
+      if(url.pathname.startsWith('/rune/')){
+        const prefix='/rune/'+workbenchCapability+'/';
+        if(!workbenchCapability||!url.pathname.startsWith(prefix)||workbenchRevision!==accountRevision){json(response,{error:'دسترسی مجاز نیست.'},401);return;}
+        if(request.headers.origin&&request.headers.origin!==origin){json(response,{error:'مبدأ درخواست معتبر نیست.'},403);return;}
+        await accountMutations;
+        if(workbenchRevision!==accountRevision||!url.pathname.startsWith('/rune/'+workbenchCapability+'/')){json(response,{error:'حساب تغییر کرده است.'},401);return;}
+        if(!runtime.url||updating){json(response,{error:'فضای کار آماده نیست.'},409);return;}
+        const path='/'+url.pathname.slice(prefix.length)+url.search;
+        const prompt=url.pathname.slice(prefix.length).match(/^api\/session\/(ses_[\w-]+)\/(?:prompt|command)$/);
+        if(request.method==='POST'&&prompt){
+          const revision=String(accountRevision);
+          const admission=accessChanges.then(()=>mutateAccount(async()=>{
+            writable();context=await account.context();
+            const session=await owned(prompt[1]),record=workflow(session.id);
+            const phase=['plan','paasta-plan'].includes(session.agent)?'plan':'build';
+            const next={...record,phase};
+            if(next.automatic)next.automatic={...next.automatic,state:'cancelled'};
+            if(context.features?.taskBudgets)next.taskBudget={id:randomUUID(),limitToman:taskBudgetLimit(defaultTaskBudget(context.coding,context.economicProfile))};
+            workflows[accountIdentity()+':'+session.id]=next;await writePrivate(workflowsPath,workflows);
+            await runtime.call('/session/'+session.id,{method:'PATCH',body:{permission:rules(session.id)}});
+            await runtime.prepareSession(session.id);
+          },revision));
+          accessChanges=admission.catch(()=>{});await admission;
+        }
+        await proxyWorkbench(request,response,{runtime,path,origin});return;
+      }
       if(url.pathname.startsWith("/api/")){await api(request,response,url);return;}
       if(request.method!=="GET"){json(response,{error:"روش مجاز نیست."},405);return;}
       let data,type;
@@ -532,7 +566,14 @@ export async function startServer({workspace=process.cwd(),account,runtime,deplo
       response.writeHead(200,{"Content-Type":type,"Cache-Control":"no-store","X-Content-Type-Options":"nosniff",
         "Content-Security-Policy":"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; "+(embed?"":"frame-ancestors 'self'; ")+"base-uri 'none'; form-action 'none'",
         "Referrer-Policy":"no-referrer"});response.end(data);
-    }catch(error){json(response,{error:error.message||"عملیات ناموفق بود.",...(error.accountChanged?{accountChanged:true}:{})},error.status||400);}
+    }catch(error){if(response.headersSent){response.destroy();return;}json(response,{error:error.message||"عملیات ناموفق بود.",...(error.accountChanged?{accountChanged:true}:{})},error.status||400);}
+  });
+  const sockets=new Set();
+  server.on('connection',socket=>{sockets.add(socket);socket.once('close',()=>sockets.delete(socket));});
+  server.on('upgrade',(request,socket,head)=>{
+    const url=new URL(request.url,origin),prefix='/rune/'+workbenchCapability+'/';
+    if(!workbenchCapability||workbenchRevision!==accountRevision||request.headers.host!==new URL(origin).host||request.headers.origin!==origin||!url.pathname.startsWith(prefix)||!runtime.url||accountChanging||updating){socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');return;}
+    proxyWorkbenchUpgrade(request,socket,head,{runtime,path:'/'+url.pathname.slice(prefix.length)+url.search});
   });
   await new Promise((resolveListen,reject)=>{server.once("error",reject);server.listen(port,"127.0.0.1",resolveListen);});
   origin="http://127.0.0.1:"+server.address().port;
@@ -551,6 +592,6 @@ export async function startServer({workspace=process.cwd(),account,runtime,deplo
       for(const permission of await runtime.call("/permission")){try{await owned(permission.sessionID);writable();await runtime.call("/permission/"+encodeURIComponent(permission.id)+"/reply",{method:"POST",body:{reply:fullAccess(permission.sessionID)?"once":"reject"}});}catch{/* Other workspaces and already answered requests are excluded. */}}
     });accessChanges=work.catch(()=>{}).finally(()=>{permissionPolling=false;});
   },1000);permissionTimer.unref();
-  const close=async()=>{if(closed)return;closed=true;exporter.close();clearInterval(accountTimer);clearInterval(permissionTimer);await accessChanges;if(accountReloading)await accountReloading;await syncManager.stop();await runtime.stop();server.closeAllConnections();await new Promise(r=>server.close(r));await rm(statePath,{force:true});if(lock){await lock.close();await rm(lockPath,{force:true});}onClosed?.();};
+  const close=async()=>{if(closed)return;closed=true;exporter.close();clearInterval(accountTimer);clearInterval(permissionTimer);await accessChanges;if(accountReloading)await accountReloading;await syncManager.stop();await runtime.stop();for(const socket of sockets)socket.destroy();server.closeAllConnections();await new Promise(r=>server.close(r));await rm(statePath,{force:true});if(lock){await lock.close();await rm(lockPath,{force:true});}onClosed?.();};
   return {url:origin,capability,runtime,close,server,ensureReady:ready,launchUrl:origin+"/#cap="+capability};
 }

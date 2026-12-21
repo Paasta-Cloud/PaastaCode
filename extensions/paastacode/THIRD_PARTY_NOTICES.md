@@ -1,6 +1,6 @@
 # Third-party software
 
-PaastaCode is an independent open-source fork of OpenCode, maintained at https://github.com/Paasta-Cloud/PaastaCode. The Paasta client currently runs the pinned, unmodified OpenCode 1.19.0 npm binary; it does not yet build a custom binary from the fork's source. OpenCode is Copyright (c) 2025 opencode and distributed under the MIT licence. Its full licence and existing notices must remain in shipped packages. PaastaCode is developed by Paasta and is not an official OpenCode product.
+PaastaCode is an independent open-source fork of OpenCode, maintained at https://github.com/Paasta-Cloud/PaastaCode. The Paasta client runs the pinned OpenCode 2.6.6 npm engine and builds the Rune UI from the retained upstream source with PaastaCode branding. The 1.19.0 binary is a development-only migration test fixture and is not shipped. OpenCode is Copyright (c) 2025 opencode and distributed under the MIT licence. Its full licence and existing notices must remain in shipped packages. PaastaCode is developed by Paasta and is not an official OpenCode product.
 
 Upstream: https://github.com/anomalyco/opencode
 
