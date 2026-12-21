@@ -58,5 +58,10 @@
     "esbuild": "0.28.2",
     "opencode-v1": "npm:opencode-ai@1.19.0",
     "playwright": "1.62.1"
+  },
+  "overrides": {
+    "electron-updater": {
+      "semver": "7.8.6"
+    }
   }
 }

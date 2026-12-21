@@ -88,6 +88,9 @@ jobs:
           git config --global user.email "bot@opencode.ai"
           git config --global user.name "opencode"
 
+      - name: Prepare verified ripgrep for offline unit tests
+        run: bun run script/setup-test-ripgrep.ts
+
       - name: Run unit tests
         timeout-minutes: 20
         run: |

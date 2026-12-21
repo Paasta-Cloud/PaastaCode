@@ -8,7 +8,7 @@ installed updates on every supported desktop platform.
 The original PR #47 also introduced experimental native account/cloud/team
 widgets and several unrelated client features. That work remains intact on
 [`native-prototype`](https://github.com/Paasta-Cloud/PaastaCode/tree/native-prototype),
-at commit `0736acb5490c7ed5f80ea285d84181310638821b`, for a separate migration.
+at commit `85b11b5c9866008fb8cc70df9e36942f8f7c8149`, for a separate migration.
 It is not enabled or bundled by this release.
 
 The prototype workflow packaged a bare native executable without its Node
