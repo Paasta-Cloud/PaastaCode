@@ -35,6 +35,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
+      - name: Install acceptance driver
+        run: npm ci --ignore-scripts
       - name: Download and verify published installers
         shell: pwsh
         run: |
