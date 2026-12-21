@@ -60,7 +60,12 @@ it.live("resumes a running video job in ServerProcess.start with the route servi
     const options = {
       app: { version: "test" },
       database: { path: database },
-      config: { directory, project: false },
+      config: {
+        directory,
+        project: false,
+        // Resume the durable video result without starting real inference for its session wake.
+        content: JSON.stringify({ policies: [{ action: "provider.use", resource: "*", effect: "deny" }] }),
+      },
       models: { fetch: false },
       fs: { filewatcher: false },
     }
