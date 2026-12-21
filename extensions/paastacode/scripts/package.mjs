@@ -155,7 +155,7 @@ if(target==="desktop"){
   const manifest=JSON.parse(await readFile(join(root,"vscode/package.json"),"utf8"));
   await writeFile(join(extension,"package.json"),JSON.stringify(manifest,null,2));
   await cp(client,join(extension,"client"),{recursive:true});await bundleNode(join(extension,"runtime"));
-  await copyFile(join(root,"desktop/icon.png"),join(extension,"icon.png"));
+  await copyFile(join(root,"web/brand.png"),join(extension,"icon.png"));
   await writeFile(join(extension,".vscodeignore"),"**/.DS_Store\n**/Thumbs.db\n");
   const vsce=join(dirname(require.resolve("@vscode/vsce/package.json")),require("@vscode/vsce/package.json").bin.vsce);
   run(process.execPath,[vsce,"package","--no-dependencies","--allow-missing-repository","--target",({win32:"win32",darwin:"darwin",linux:"linux"}[platform])+"-"+arch,"--out",join(dist,portableName+".vsix")],{cwd:extension});
