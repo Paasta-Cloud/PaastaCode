@@ -1,16 +1,20 @@
-import {cp,mkdir,readFile,writeFile,copyFile,chmod,realpath} from "node:fs/promises";
+import {cp,mkdir,mkdtemp,rm,readFile,writeFile,copyFile,chmod,realpath} from "node:fs/promises";
 import {existsSync} from "node:fs";
 import {createHash} from "node:crypto";
 import {spawnSync} from "node:child_process";
 import {createRequire} from "node:module";
-import {dirname,join,resolve} from "node:path";
+import {basename,dirname,join,resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 
 const require=createRequire(import.meta.url),root=resolve(fileURLToPath(new URL("../",import.meta.url)));
 const pkg=JSON.parse(await readFile(join(root,"package.json"),"utf8"));
 const target=process.argv[2]||"portable",arch=process.arch,platform=process.platform;
-const stage=join(root,".artifacts/package"),client=join(stage,"client"),dist=join(root,"dist");
-await mkdir(client,{recursive:true});await mkdir(dist,{recursive:true});
+if(!["desktop","vscode","portable"].includes(target))throw new Error("Unknown package target: "+target);
+const stageRoot=join(root,".artifacts/package"),dist=join(root,"dist");
+await mkdir(stageRoot,{recursive:true});await mkdir(dist,{recursive:true});
+const stageParent=await realpath(stageRoot),stage=await mkdtemp(join(stageParent,"build-")),client=join(stage,"client");
+try{
+await mkdir(client);
 // Rebuild only our known staging files; never copy credentials, workspaces or node_modules.
 const included=["bin","src","web","licenses","docs","desktop","paasta-cli","LICENSE","OPENCODE_LICENSE","THIRD_PARTY_NOTICES.md","README.md","API.md","CHANGELOG.md"];
 for(const file of included)await cp(join(root,file),join(client,file),{recursive:true});
@@ -93,7 +97,7 @@ if(target==="desktop"){
   const binary=require.resolve("electron-builder/cli.js");
   const env={...process.env};
   for(const key of ["CSC_LINK","CSC_KEY_PASSWORD","APPLE_ID","APPLE_APP_SPECIFIC_PASSWORD","APPLE_TEAM_ID"])if(!env[key])delete env[key];
-  run(process.execPath,[binary,"--config","desktop/builder.cjs","--publish","never"],{env});
+  run(process.execPath,[binary,"--config","desktop/builder.cjs","--config.directories.app="+client,"--config.directories.output="+dist,"--publish","never"],{env});
 }else if(target==="vscode"){
   const extension=join(stage,"vscode");await mkdir(extension,{recursive:true});
   for(const file of ["extension.cjs","native-workbench.cjs","README.md","LICENSE"])await copyFile(join(root,"vscode",file),join(extension,file));
@@ -102,7 +106,7 @@ if(target==="desktop"){
   const manifest=JSON.parse(await readFile(join(root,"vscode/package.json"),"utf8"));
   await writeFile(join(extension,"package.json"),JSON.stringify(manifest,null,2));
   await cp(client,join(extension,"client"),{recursive:true});await bundleNode(join(extension,"runtime"));
-  await copyFile(join(root,"desktop/icon.png"),join(extension,"icon.png"));
+  await copyFile(join(root,"web/brand.png"),join(extension,"icon.png"));
   await writeFile(join(extension,".vscodeignore"),"**/.DS_Store\n**/Thumbs.db\n");
   const vsce=join(dirname(require.resolve("@vscode/vsce/package.json")),require("@vscode/vsce/package.json").bin.vsce);
   run(process.execPath,[vsce,"package","--no-dependencies","--allow-missing-repository","--target",({win32:"win32",darwin:"darwin",linux:"linux"}[platform])+"-"+arch,"--out",join(dist,portableName+".vsix")],{cwd:extension});
@@ -121,3 +125,8 @@ if(target==="desktop"){
   if(smoke.status!==0||!smoke.stdout.includes(pkg.version))throw new Error("Portable version smoke failed");
 }else throw new Error("Unknown package target: "+target);
 console.log("PaastaCode "+target+" package ready for "+platform+"/"+arch);
+
+}finally{
+  const used=await realpath(stage).catch(()=>null);
+  if(used===stage&&dirname(used)===stageParent&&basename(used).startsWith("build-"))await rm(used,{recursive:true,force:true,maxRetries:4,retryDelay:120});
+}
