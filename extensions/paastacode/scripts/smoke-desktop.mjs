@@ -1,3 +1,4 @@
+import {randomUUID} from "node:crypto";
 import {spawnSync} from "node:child_process";
 import {createRequire} from "node:module";
 import {mkdir,readFile,stat} from "node:fs/promises";
@@ -19,9 +20,10 @@ const {_electron}=createRequire(import.meta.url)("playwright");
 const env={...process.env,PAASTACODE_HOME:join(qa,"account")};
 delete env.PAASTACODE_DESKTOP_SMOKE;
 delete env.ELECTRON_RUN_AS_NODE;
-let application,closing,nativePid;
+let application,launcher,closing,nativePid;
 try{
   application=await _electron.launch({executablePath:binary,args:["--workspace="+qa,"--user-data-dir="+join(qa,"user-data"),...(process.env.CI?["--disable-gpu","--disable-dev-shm-usage"]:[])],env,timeout:60000});
+  launcher=application.process();
   const page=await application.firstWindow({timeout:60000});
   await page.waitForLoadState("domcontentloaded",{timeout:60000});
   const actualVersion=await application.evaluate(({app})=>app.getVersion());
@@ -36,7 +38,7 @@ try{
   if(result.rtl!=="rtl"||!result.login||!loaded||!result.desktop||!result.updates)throw new Error("Installed desktop RTL, font, preload or update controls failed.");
   await mkdir(capture,{recursive:true});
   await page.screenshot({path:join(capture,"desktop.png")});
-  const receipt=join(qa,"native-quit.json");
+  const receipt=join(qa,"native-quit-"+randomUUID()+".json");
   nativePid=await application.evaluate(({app},{receipt})=>{
     app.once("quit",(_event,code)=>process.getBuiltinModule("fs").writeFileSync(receipt,JSON.stringify({pid:process.pid,code})));
     return process.pid;
@@ -68,7 +70,6 @@ const {stopWorkspace}=await import("../src/workspace-service.mjs");await stopWor
 }finally{
   // Release only this instrumented process tree, after assertions and broker QA.
   // On Windows Playwright launches Electron through a cmd.exe wrapper.
-  const launcher=application?.process();
   if(nativePid||launcher?.exitCode===null){
     if(process.platform==="win32")spawnSync("taskkill",["/PID",String(nativePid||launcher.pid),"/T","/F"],{windowsHide:true,stdio:"ignore"});
     else launcher.kill("SIGKILL");
