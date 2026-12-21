@@ -110,7 +110,7 @@ export class CodeRuntime{
     this.titleGenerationModel=config.small_model?.startsWith("paasta/")?config.small_model.slice(7):null;
     return this;
   }
-  async call(path,{method="GET",body,timeout=20000}={}){
+  async call(path,{method="GET",body,timeout=45000}={}){
     if(!this.url)throw new Error("موتور کدنویسی هنوز آماده نیست.");
     const url=new URL(this.url+path);url.searchParams.set("directory",this.workspace);
     const response=await fetch(url,{method,headers:{Authorization:"Basic "+Buffer.from("opencode:"+this.password).toString("base64"),"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(timeout)});

@@ -202,57 +202,7 @@ export async function startRuneReadOnlyStartupBridge({ app, approved = false, po
       const active = binding;
       if (postLoginRebind === true) {
         if (invalidated) return reply(res, 409, { _tag: "PaastaMetadataUnavailable" });
-        if (!active) {
-          if (upstreamPath === "/api/model" || upstreamPath === "/api/provider") {
-            const live = await request("/api/state", revision);
-            if (live.status === 200 && live.data?.connected === true && Number.isSafeInteger(live.data.accountRevision)) {
-              const rawModels = Array.isArray(live.data.models) ? live.data.models : [];
-              const mediaModels = Array.isArray(live.data.directImageModels) ? live.data.directImageModels : [];
-              const combined = [...rawModels, ...mediaModels];
-              if (combined.length > 0) {
-                if (upstreamPath === "/api/provider")
-                  return reply(res, 200, { data: [{ id: "paasta", name: "Paasta Cloud" }] });
-                const weights = live.data.creditWeights?.weights && typeof live.data.creditWeights.weights === "object"
-                  ? live.data.creditWeights.weights : {};
-                const seen = new Set(), data = [];
-                for (const row of combined) {
-                  const id = typeof row === "string" ? row : row?.id;
-                  if (typeof id !== "string" || !id || seen.has(id)) continue;
-                  seen.add(id);
-                  const isMedia = mediaModels.some(m => (typeof m === "string" ? m : m?.id) === id);
-                  const baseName = (typeof row?.name === "string" && row.name ? row.name : id).replace(/\s*·\s*مصرف بالا\s*/g, "").trim();
-                  const weight = typeof weights[id] === "number" && Number.isFinite(weights[id]) ? weights[id] : null;
-                  const inputCost = Number(row?.input_toman_per_million);
-                  const outputCost = Number(row?.output_toman_per_million);
-                  const ctxLen = Number(row?.context_length);
-                  const badgeParts = [];
-                  if (weight !== null) badgeParts.push(`${weight}x`);
-                  if (Number.isFinite(inputCost) && inputCost > 0)
-                    badgeParts.push(`1M: ${formatTomanShort(inputCost)}/${formatTomanShort(Number.isFinite(outputCost) ? outputCost : 0)}`);
-                  const displayName = badgeParts.length ? `${baseName} || ${badgeParts.join(" · ")}` : baseName;
-                  const inputMods = Array.isArray(row?.input_modalities) && row.input_modalities.length ? row.input_modalities : ["text"];
-                  data.push({
-                    id, modelID: id, name: displayName, providerID: "paasta", enabled: true, variants: [],
-                    ...(Number.isFinite(ctxLen) && ctxLen > 0 ? { limit: { context: ctxLen } } : {}),
-                    ...(Number.isFinite(inputCost) || Number.isFinite(outputCost)
-                      ? { cost: { input: Number.isFinite(inputCost) ? inputCost : 0, output: Number.isFinite(outputCost) ? outputCost : 0 } }
-                      : {}),
-                    capabilities: { tools: false, input: inputMods, output: isMedia ? ["image"] : ["text"] }
-                  });
-                }
-                const publicMedia = await loadPublicMediaModels();
-                for (const m of publicMedia) {
-                  if (!seen.has(m.id)) { seen.add(m.id); data.push(m); }
-                }
-                return reply(res, 200, { data });
-              }
-              const forwardedLive = await request(upstreamPath, live.data.accountRevision);
-              if (forwardedLive.status === 200 && Array.isArray(forwardedLive.data?.data) && forwardedLive.data.data.length > 0)
-                return reply(res, 200, forwardedLive.data);
-            }
-          }
-          return reply(res, 200, upstreamPath === index ? noSource : { data: [] });
-        }
+        if (!active) return reply(res, 200, upstreamPath === index ? noSource : { data: [] });
         const before = await checkBinding(active);
         if (before !== "current") return reply(res, before === "stale" ? 409 : 503, { _tag: "PaastaMetadataUnavailable" });
       } else if (!connected) return reply(res, 200, upstreamPath === index ? noSource : { data: [] });

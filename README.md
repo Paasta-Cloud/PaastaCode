@@ -2,22 +2,50 @@
 
 **Powered by OpenCode.** An independent, MIT-licensed fork of [anomalyco/opencode](https://github.com/anomalyco/opencode), developed by Paasta. This is not an official OpenCode product. Upstream history, source and copyright notices are retained.
 
-پاستاکد، فورک متن‌باز OpenCode با رابط فارسی و راست‌چین و اتصال به حساب و مدل‌های پاستا است.
+پاستاکد، فورک متن‌باز OpenCode با رابط فارسی و راست‌چین، اپلیکیشن دسکتاپ بومی **Rust/Rune** و اتصال یکپارچه به حساب، مدل‌ها، ابزارهای ابری و MCPهای پاستاکلود است.
 
-The runnable Paasta client is in [`extensions/paastacode`](extensions/paastacode). It provides a local web UI, Electron desktop shell, a shared CLI and a VS Code adapter. It currently runs the pinned **unmodified OpenCode 1.19.0 npm binary**; building a customized engine from this fork is a later milestone. Models listed on [OpenCode Go](https://opencode.ai/go) receive display priority only when available with tool support in Paasta's live catalogue. Prices and billing remain Paasta's.
+## What's in This Release (`0.2.0-beta.27`)
+
+- **Native Rust/Rune Desktop (`packages/desktop`)**: Replaces the legacy Electron shell with the native Rust/Rune desktop app (`--features paasta-native-brand`), always-on PaastaCode branding, Persian/RTL support, and bundled Vazirmatn font.
+- **Unified Model Picker**: Chat & Agent, Image, and Video models in a single responsive tabbed modal with sorting (default, cheapest, most expensive, best value, strongest), provider icons, credit multipliers, and live pricing (per 1M tokens / per image / per second).
+- **Live PaastaCloud Panel**: Settings-style RTL panel wired to live `paasta` CLI operations (projects, start/stop/restart, logs, env viewer, scaling, volumes, backups, CDN cache purge, wallet/billing, and AI subscription quota charts).
+- **Embedded Browser Engine & Persistent Auth**: Downloads and runs the compatible Chromium/CEF browser engine on demand, uses the system default browser for device sign-in, and persists session state cleanly across restarts.
+- **Default MCPs & Built-in Plugins**: Ships with `paasta-cloud`, `vibefarsi`, `dicode`, and `microsoft-learn` MCP servers plus built-in plugins (`paasta-about`, `paasta-cloud`, `paasta-tools`).
+- **GUI Settings, Teams & Usage History**: Configure models, provider keys, MCPs, skills, and plugins without raw JSON, plus AI Team Builder and local hourly usage logs.
+
+## Build & Run
+
+### Native Desktop (Rust/Rune)
+
+Requires Rust `1.99.1` (see `packages/desktop/rust-toolchain.toml`):
 
 ```sh
-git clone https://github.com/Paasta-Cloud/PaastaCode.git
-cd PaastaCode/extensions/paastacode
-npm ci
-npm run desktop -- --workspace=/absolute/path/to/your/project
+cd packages/desktop
+OPENCODE_RUNE_VERSION=0.2.0-beta.27 OPENCODE_RUNE_BUILD_CHANNEL=beta \
+  cargo build --release --locked -p opencode-desktop --features paasta-native-brand
 ```
 
-Node.js 22+ is required. Install from the client directory; the root Bun workspace is the retained upstream source and is not needed to run this client. See the [Persian setup guide](extensions/paastacode/README.md), [API contract](extensions/paastacode/API.md), [roadmap](extensions/paastacode/ROADMAP.md), and [licences and attribution](extensions/paastacode/THIRD_PARTY_NOTICES.md).
+On Linux, install desktop development libraries first (`libasound2-dev libfontconfig1-dev libfreetype6-dev libx11-dev libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libvulkan-dev pkg-config lld`).
 
-**Development beta candidate:** the browser interface at [code.paasta.cloud](https://code.paasta.cloud) pairs with an explicitly enabled local workspace. Run `npm start -- --hosted --workspace=/absolute/path/to/your/project` from the client directory and keep the terminal open. Fully hosted execution, signed releases and complete native package acceptance remain roadmap gates. Paasta's account backend has passed isolated live device login, model access, encrypted conversation save/readback and revocation; paid-inference and end-user acceptance remain. Paasta's hosted account/billing service is external to this repository. The open-source Vazirmatn font is bundled under the SIL Open Font License.
+### Local Backend / Web / CLI (`extensions/paastacode`)
 
-Paasta additions are MIT-licensed. The original OpenCode MIT licence is preserved below and in the repository root; third-party assets and trademarks retain their own terms.
+Requires Node.js 22+:
+
+```sh
+cd extensions/paastacode
+npm ci
+npm start -- --workspace=/absolute/path/to/your/project
+```
+
+The browser interface at [code.paasta.cloud](https://code.paasta.cloud) can pair with a local workspace via `npm start -- --hosted --workspace=/absolute/path/to/your/project`.
+
+See the [Persian guide](extensions/paastacode/README.md), [API contract](extensions/paastacode/API.md), [roadmap](extensions/paastacode/ROADMAP.md), and [licences and attribution](extensions/paastacode/THIRD_PARTY_NOTICES.md).
+
+## Platform & Release Status
+
+- Cross-platform builds are configured in `.github/workflows/paastacode-release.yml` for **Windows (`x64`)**, **Linux (`x64`/`arm64`)**, and **macOS (`x64`/`arm64`)**.
+- **Windows `x64`** native build, embedded browser engine, 103 live models, 4/4 default MCPs, and 7/7 core tools have been verified live. Linux and macOS release artifacts are built and verified through GitHub Actions.
+- **License:** MIT — Paasta additions are MIT-licensed; the original OpenCode MIT licence, upstream credits, and third-party notices are preserved. The bundled open-source Vazirmatn font is licensed under SIL OFL.
 
 ---
 

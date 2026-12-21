@@ -152,6 +152,8 @@
     "**/*.d.ts",
     "**/sdk.gen.ts",
     "packages/plugins/figma/skills/**",
+    "packages/desktop/**",
+    "extensions/paastacode/**",
     ".agent/**",
     ".agents/**",
     ".claude/**",

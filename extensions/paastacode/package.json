@@ -16,7 +16,7 @@
   },
   "scripts": {
     "start": "node bin/paastacode.mjs web",
-    "test": "node --test --test-concurrency=2 --test-reporter=tap test/*.test.mjs",
+    "test": "node --test --test-concurrency=1 --test-reporter=tap test/*.test.mjs",
     "check": "node scripts/check.mjs",
     "check:engine": "node scripts/check-opencode-candidate.mjs",
     "package": "node scripts/package.mjs",
@@ -41,6 +41,7 @@
   ],
   "dependencies": {
     "@playwright/mcp": "0.0.83",
+    "diff": "^9.0.0",
     "lucide-react": "0.468.0",
     "opencode-ai": "1.19.0",
     "proxy-chain": "3.0.1",
@@ -68,7 +69,6 @@
     "@xterm/xterm": "^6.0.0",
     "clsx": "2.1.1",
     "codemirror": "^6.0.2",
-    "diff": "^9.0.0",
     "esbuild": "0.28.2",
     "lucide": "^1.91.0",
     "motion": "12.23.24",

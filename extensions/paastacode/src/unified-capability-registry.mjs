@@ -73,10 +73,12 @@ export function buildUnifiedCapabilityRegistry({integrationState={},scoped=false
  degraded=[],misconfigured=[],cloud=false}={}){
  const offered=uniqueKnown(locallyCallable),trust={checking:uniqueKnown(checking),unavailable:uniqueKnown(unavailable),
   degraded:uniqueKnown(degraded),misconfigured:uniqueKnown(misconfigured)};
- const registryEntries=[],state=localV2IntegrationDirectory(integrationState,{cloud,scoped});
+ const registryEntries=[],seenIds=new Set(),state=localV2IntegrationDirectory(integrationState,{cloud,scoped});
  const scopedEnabled=id=>state?.mcp?.[id]==="scope";
  const linked={inventory:"filesystem",gitMetadata:"git",public:"dicode",design:"vibefarsi",publicWebSearch:"firecrawl"};
  function add(entry,availability,verified=false){
+  if(seenIds.has(entry.id))return;
+  seenIds.add(entry.id);
   const [available,health]=validateHealth({id:entry.id,availability,...trust,verified});
   registryEntries.push(freezeRow({...entry,availability:available,health_status:health}));
  }

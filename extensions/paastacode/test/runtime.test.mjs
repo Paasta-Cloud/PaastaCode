@@ -43,7 +43,7 @@ test("real pinned OpenCode runs a tool only after approval and retains its sessi
     await runtime.start(providerConfig([{id:"synthetic",name:"Synthetic",input_modalities:["text","image","file"],input_toman_per_million:100,output_toman_per_million:300,supported_parameters:["tools"],context_length:32000,max_output_tokens:4096}],"synthetic", "http://127.0.0.1:"+provider.address().port));
     const session=await runtime.call("/session",{method:"POST",body:{title:"synthetic test"}});
     sessionId=session.id;
-    const attachments=attachmentParts([{name:"source.ts",data:Buffer.from("attached-source-sentinel").toString("base64")},{name:"screen.png",data:(await readFile(new URL("../desktop/icon.png",import.meta.url))).toString("base64")},{name:"guide.pdf",data:Buffer.from("%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [] /Count 0 >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n").toString("base64")}],{input_modalities:["image","file"]});
+    const attachments=attachmentParts([{name:"source.ts",data:Buffer.from("attached-source-sentinel").toString("base64")},{name:"screen.png",data:(await readFile(new URL("../web/icons/icon-512.png",import.meta.url))).toString("base64")},{name:"guide.pdf",data:Buffer.from("%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [] /Count 0 >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n").toString("base64")}],{input_modalities:["image","file"]});
     attachments.push(...attachmentParts(Array.from({length:12},(_,i)=>({
       name:"capture-"+i+".zip",
       data:diagnosticZip([["capture.log","engine-capture-"+i+"-ok"]]).toString("base64")

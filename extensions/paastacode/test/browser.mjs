@@ -64,7 +64,7 @@ try{
   // Authenticated generation and download are covered in media-studio-browser.mjs.
   assert(await studioPage.locator(".media-studio-entry .primary").isVisible());
   await studioPage.locator("#media-studio-back").click();
-  await page.locator("#login").click();await page.locator("#budget").waitFor({state:"visible",timeout:10000});
+  await page.locator("#login").click();await page.locator("#subscription-continue").waitFor({state:"visible",timeout:10000});
   await page.locator("#subscription-continue").click();await page.locator("#composer").waitFor({state:"visible"});
   assert(connected);assert.equal(lastDailyLimit,undefined,'no app-defined daily cap');
   assert.equal(await page.locator("#model").inputValue(),"synthetic","A named premium model is no longer the automatic default");
