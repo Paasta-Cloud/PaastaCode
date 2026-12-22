@@ -180,7 +180,7 @@ export async function startRuneReadOnlyStartupBridge({ app, approved = false, po
         return reply(res, 200, { data: { name: serverName, connected: verb === "connect" } });
       }
       if (req.method !== "GET") return reply(res, 405, { _tag: "ReadOnly" });
-      if (basePath === "/api/info") return reply(res, 200, { data: { version: "2.6.4", paastacodeVersion: "0.2.0-beta.27" } });
+      if (basePath === "/api/info") return reply(res, 200, { data: { version: "2.6.6", paastacodeVersion: "0.2.0-beta.27" } });
       if (basePath === "/api/mcp") return reply(res, 200, { data: await defaultMcps.list() });
       if (basePath === "/api/skill") {
         const skills = Object.values(effectiveSkills({})).map((s) => ({

@@ -25,7 +25,7 @@ test("the v2 MCP adapter only lists names present in trusted local configuration
  body=entries;await assert.rejects(mcp.status(),/envelope/);
 });
 const candidate=process.env.PAASTACODE_V2_LAB_BINARY;
-test("official native 2.6.4 lists an existing synthetic MCP and leaves a configured disabled server untouched",{skip:!candidate,timeout:45000},async()=>{
+test("official native 2.6.6 lists an existing synthetic MCP and leaves a configured disabled server untouched",{skip:!candidate,timeout:45000},async()=>{
  const observed=[];
  const fixture=createServer(async(req,res)=>{
    const send=(status,body)=>{res.writeHead(status,{"Content-Type":"application/json"});res.end(body===undefined?undefined:JSON.stringify(body));};

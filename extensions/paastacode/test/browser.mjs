@@ -56,8 +56,8 @@ try{
   assert.equal(await page.getByText("فورک متن‌باز پاستا",{exact:true}).getAttribute("href"),"https://github.com/Paasta-Cloud/PaastaCode");
   await page.screenshot({path:".artifacts/onboarding-desktop.png"});
   await page.keyboard.press("Control+k");
-  await page.locator("#commands input").fill("ویدیو");
-  await page.locator("#commands input").press("Enter");
+  await page.locator('#commands input[aria-controls="command-list"]').fill("ویدیو");
+  await page.locator('#commands input[aria-controls="command-list"]').press("Enter");
   const studioPage=page.locator("#media-studio-page[open]");
   await studioPage.waitFor();
   await page.screenshot({path:".artifacts/studio.png"});
@@ -69,7 +69,8 @@ try{
   assert(connected);assert.equal(lastDailyLimit,undefined,'no app-defined daily cap');
   assert.equal(await page.locator("#model").inputValue(),"synthetic","A named premium model is no longer the automatic default");
   await page.locator("#model").click();
-  await page.locator(".picker input[type=search]").fill("synthetic");
+  await page.getByRole("searchbox",{name:"جست‌وجوی مدل‌ها"}).fill("synthetic");
+  await page.locator(".picker .options .model-choice").first().waitFor({state:"visible"});
   assert.equal(await page.locator(".picker .options .model-choice").count(),1);
   await page.locator(".code-model-rate").first().click();
   await page.locator(".pa-model-cost-manual summary").click();

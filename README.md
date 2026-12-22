@@ -6,7 +6,7 @@
 
 ## What's in This Release (`0.2.0-beta.27`)
 
-- **Native Rust/Rune Desktop (`packages/desktop`)**: Replaces the legacy Electron shell with the native Rust/Rune desktop app (`--features paasta-native-brand`), always-on PaastaCode branding, Persian/RTL support, and bundled Vazirmatn font.
+- **Native Rust/Rune Desktop (`packages/desktop`)**: Replaces the legacy Electron shell with the native Rust/Rune desktop app (`--features paasta-native-brand`), pinned to the **OpenCode `v2.6.6`** core contract, always-on PaastaCode branding, Persian/RTL support, and bundled Vazirmatn font.
 - **Unified Model Picker**: Chat & Agent, Image, and Video models in a single responsive tabbed modal with sorting (default, cheapest, most expensive, best value, strongest), provider icons, credit multipliers, and live pricing (per 1M tokens / per image / per second).
 - **Live PaastaCloud Panel**: Settings-style RTL panel wired to live `paasta` CLI operations (projects, start/stop/restart, logs, env viewer, scaling, volumes, backups, CDN cache purge, wallet/billing, and AI subscription quota charts).
 - **Embedded Browser Engine & Persistent Auth**: Downloads and runs the compatible Chromium/CEF browser engine on demand, uses the system default browser for device sign-in, and persists session state cleanly across restarts.

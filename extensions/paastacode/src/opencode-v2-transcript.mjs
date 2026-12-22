@@ -1,4 +1,4 @@
-// Read-only compatibility experiment. Verify wire rows with native 2.6.4 before
+// Read-only compatibility experiment. Verify wire rows with native 2.6.6 before
 // connecting. Not for workflow completion, billing, evidence, replay or prompts.
 // Tagged source: packages/schema/src/session-message.ts.
 import {qaVisionStatusCodes} from "./qa-vision-status.mjs";
@@ -105,7 +105,7 @@ function qaToolDisplay(part){
   }else if(state.status==='error'){
     status='error';qaVision={code:'qa-vision-interrupted'};
   }else if(state.status==='completed'&&moment(time.completed)&&time.completed>=time.created&&
-      // Scoped MCP results on native 2.6.4 may say executed:false even after a ran/completed interval.
+      // Scoped MCP results on native 2.6.6 may say executed:false even after a ran/completed interval.
       record(state.input)&&Object.keys(state.input).length===0&&!Object.hasOwn(state,'error')&&
       typeof part.executed==='boolean'&&moment(time.ran)&&time.ran>=time.created&&time.ran<=time.completed){
     qaVision=qaAssessment(state)??qaVision;

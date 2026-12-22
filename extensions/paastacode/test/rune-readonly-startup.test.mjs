@@ -29,7 +29,7 @@ test("Rune stock auth binds exact native boot shapes to actual read-only Paasta 
   assert.equal((await r("/api/info",{})).status,401);
   assert.equal((await r("/api/info",{Authorization:"Bearer "+app.capability})).status,401);
   assert.equal((await r("/api/info",{...auth,Origin:"http://127.0.0.1:99"})).status,405);
-  assert.deepEqual(await r("/api/info").then(r=>r.json()),{data:{version:"2.6.4",paastacodeVersion:"0.2.0-beta.27"}});
+  assert.deepEqual(await r("/api/info").then(r=>r.json()),{data:{version:"2.6.6",paastacodeVersion:"0.2.0-beta.27"}});
   assert.deepEqual(await r("/api/project").then(r=>r.json()),[]);
   assert.deepEqual(await r("/api/session/active").then(r=>r.json()),{data:[]});
   const index="/api/session?order=desc&limit=500&archived=false&parentID=null";

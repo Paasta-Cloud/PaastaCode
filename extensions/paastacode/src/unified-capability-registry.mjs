@@ -87,7 +87,7 @@ export function buildUnifiedCapabilityRegistry({integrationState={},scoped=false
   const disabled=linkedMode==="disabled",eligible=!cloud&&scoped&&(!link||
     (["filesystem","git"].includes(link)?scopedEnabled(link):linkedMode==="request"));
   const verified=eligible&&offered.has(id);
-  add({id,name,type:"native_tool",description,source:"PaastaCode scoped engine",version:"2.6.4",capabilities,required_permissions,dependencies},
+  add({id,name,type:"native_tool",description,source:"PaastaCode scoped engine",version:"2.6.6",capabilities,required_permissions,dependencies},
     disabled?"disabled":!eligible?"unavailable":verified?"available":"permission_required",verified);
  }
  if(!cloud){

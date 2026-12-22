@@ -9,7 +9,7 @@ const workspace=join(root,"workspace");await mkdir(workspace);process.env.PAASTA
 const {startServer}=await import("../src/server.mjs");
 let app,browser;
 try{
- app=await startServer({workspace,account:{credentials:null},runtime:{restricted:true,workspaceReadEnabled:true,engineVersion:"2.6.4",async stop(){}},auraCanary:false});
+ app=await startServer({workspace,account:{credentials:null},runtime:{restricted:true,workspaceReadEnabled:true,engineVersion:"2.6.6",async stop(){}},auraCanary:false});
  const policy=await fetch(app.url+"/pdfjs/pdf.worker.min.js");assert.ok(policy.ok);assert.match(policy.headers.get("content-security-policy"),/connect-src 'none'/);
  const privateFile=await fetch(app.url+"/pdfjs/PROVENANCE.md");assert.equal(privateFile.status,404);
  browser=await chromium.launch({channel:process.platform==="win32"?"msedge":undefined,headless:true});

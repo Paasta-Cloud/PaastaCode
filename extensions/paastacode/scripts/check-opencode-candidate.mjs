@@ -17,7 +17,7 @@ const recipe=Object.freeze({
   historyAndProfile:["history-migration","history-snapshot","history-stage","profile"],
   providerAndApp:["config","text-trial","attachments","app-integration","primary","resume","pdf-proof"],
   approvalsAndReadTools:["authorization","policy-parity","app-review","tool-cycle","workspace-read","workspace-inventory","workspace-qa","terminal-broker","plan-team","workspace-edit","edit-team","change-review","edit-selection","batch-team","manual-command","public-calculators"],
-  appParity:["parity-app","parallel-team-app","local-mcp-calculator-app","browser-layout-app","desktop-show-app"],
+  appParity:["parity-app","parallel-team-app","local-mcp-calculator-app","browser-layout-app"],
 });
 const localExe=p=>typeof p==="string"&&/^[A-Za-z]:[\\/].+\.exe$/i.test(p)&&!/[\0-\x1f]/.test(p)&&p.slice(2).indexOf(":")<0;
 const safeEnv=env=>Object.fromEntries(Object.entries(env).filter(([name])=>/^(path|pathext|systemroot|windir|comspec|systemdrive|number_of_processors)$/i.test(name)));

@@ -1,4 +1,4 @@
-// Isolated adapter for the observed OpenCode 2.6.4 HTTP contract. Not enabled by the runtime.
+// Isolated adapter for the observed OpenCode 2.6.6 HTTP contract. Not enabled by the runtime.
 import {isAbsolute,normalize} from "node:path";
 
 const sessionID=/^ses_[A-Za-z0-9_-]{1,128}$/;

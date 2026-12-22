@@ -1,4 +1,4 @@
-// Experimental native v2.6.4 lifecycle adapter. Consume only a trusted,
+// Experimental native v2.6.6 lifecycle adapter. Consume only a trusted,
 // authenticated local SSE feed; this does not authenticate the transport.
 // Output is a notification, never an action, full session, or permission reply.
 const eventID = /^evt_[a-z0-9]{1,124}$/i;

@@ -125,7 +125,7 @@ export class OpenCodeV2Runtime {
    if(process.platform!==openCodeV2Contract.platform||process.arch!==openCodeV2Contract.architecture||!/^[a-f0-9]{64}$/.test(this.identity??""))throw problem("Unsupported local OpenCode 2 profile.");
    const binary=this.binary;
    const artifact=await lstat(binary).catch(()=>null);
-   if(!artifact?.isFile()||artifact.size!==openCodeV2Contract.bytes||await digest(binary)!==windowsV2Digest)throw problem("Verified OpenCode 2.6.4 binary is missing or changed.");
+   if(!artifact?.isFile()||artifact.size!==openCodeV2Contract.bytes||await digest(binary)!==windowsV2Digest)throw problem("Verified OpenCode 2.6.6 binary is missing or changed.");
    this.workspace=await realpath(this.workspace);
    const profile=await openOpenCodeV2Profile({home:join(this.stateHome,"engine-v2",this.identity),legacyHome:join(this.stateHome,"engine",this.identity),binary});
    this.isMigratedSession=profile.isMigratedSession;this.migration=profile.migration;

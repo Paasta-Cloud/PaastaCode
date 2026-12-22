@@ -13,7 +13,7 @@ function fixture({accepted=true,modelStatus=204,replyStatus=200,resolveModel}={}
  const req=async(path,{method,body})=>{
   calls.push({path,method,body});
   const data={id,title,location:{directory:workspace},time:{created:1,updated:1}};
-  if(path==='/api/info')return {status:200,data:{version:'2.6.4',private:'do not expose'}};
+  if(path==='/api/info')return {status:200,data:{version:'2.6.6',private:'do not expose'}};
   if(path==='/api/location')return {status:200,data:{directory:workspace}};
   if(path==='/api/session'&&method==='POST')return {status:200,data:{data}};
   if(path===nativePath&&method==='GET')return {status:200,data:{data:{...data,title}}};
@@ -29,7 +29,7 @@ function fixture({accepted=true,modelStatus=204,replyStatus=200,resolveModel}={}
 }
 test('legacy health views and allow-shaped session rules remain deny-only',async()=>{
  const {api,calls}=fixture();
- assert.deepEqual(await api.call('/global/health'),{healthy:true,version:'2.6.4'});
+ assert.deepEqual(await api.call('/global/health'),{healthy:true,version:'2.6.6'});
  assert.equal((await api.call('/path')).directory,workspace);
  assert.deepEqual(await api.call('/mcp'),{});
  assert.deepEqual(await api.call('/permission'),[]);

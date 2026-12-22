@@ -9,7 +9,7 @@ import {workspaceInspect} from "./workspace-inspect.mjs";
 const terminalActions=Object.freeze({
   "node.version":Object.freeze({title:"Node version",command:"node --version",native:["--version"]}),
   "node.help":Object.freeze({title:"Node CLI help",command:"node --help",native:["--help"]}),
-  "node.test-file":Object.freeze({title:"Run one Node test file",command:"node --test --test-isolation=none --test-reporter=tap",projectTest:true,source:true}),
+  "node.test-file":Object.freeze({title:"Run one Node test file",command:"node --test --test-reporter=tap",projectTest:true,source:true}),
   "node.check-module":Object.freeze({title:"Check JavaScript module syntax",command:"node --check --input-type=module",native:["--check","--input-type=module"],syntax:"module"}),
   "node.check-commonjs":Object.freeze({title:"Check CommonJS syntax",command:"node --check --input-type=commonjs",native:["--check","--input-type=commonjs"],syntax:"commonjs"}),
   "project.package-info":Object.freeze({title:"Package metadata",command:"Read package.json metadata",file:"package.json"}),
@@ -169,7 +169,7 @@ function runNodeTest(root,source){
  return new Promise((resolve,reject)=>{
   const file=join(root,...source.split("/"));
   const env={ELECTRON_RUN_AS_NODE:"1",CI:"1",NO_COLOR:"1",...(process.platform==="win32"&&process.env.SystemRoot?{SystemRoot:process.env.SystemRoot}:{})};
-  const child=spawn(process.execPath,["--test","--test-isolation=none","--test-reporter=tap",file],{cwd:root,env,shell:false,windowsHide:true,stdio:["ignore","pipe","pipe"]});
+  const child=spawn(process.execPath,["--test","--test-reporter=tap",file],{cwd:root,env,shell:false,windowsHide:true,stdio:["ignore","pipe","pipe"]});
   let bytes=0,ended=false;
   const fail=(code,status)=>{if(ended)return;ended=true;clearTimeout(timer);child.kill();reject(err(code,status));};
   const timer=setTimeout(()=>fail("terminal_command_timed_out",504),15_000);

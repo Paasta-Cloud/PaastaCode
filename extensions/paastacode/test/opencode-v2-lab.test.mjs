@@ -11,7 +11,7 @@ test("isolated v2 transport validates API scope, authorization, shapes and in-ba
  const workspace=resolve(".artifacts/test-isolated-v2");
  const server=createServer((req,res)=>{
    requests.push({url:req.url,authorization:req.headers.authorization});
-   if(req.url==="/api/info")return res.writeHead(200,{"Content-Type":"application/json"}).end(JSON.stringify({data:{version:"2.6.4"}}));
+   if(req.url==="/api/info")return res.writeHead(200,{"Content-Type":"application/json"}).end(JSON.stringify({data:{version:"2.6.6"}}));
    if(req.url==="/api/model")return res.writeHead(200,{"Content-Type":"application/json"}).end(JSON.stringify({data:"A".repeat(2200000)}));
    if(req.url==="/api/agent")return res.writeHead(200,{"Content-Type":"text/html"}).end("<html>wrong protocol</html>");
    if(req.url==="/api/session/fixture")return res.writeHead(204).end();
@@ -29,7 +29,7 @@ test("isolated v2 transport validates API scope, authorization, shapes and in-ba
    await assert.rejects(transport.request("/api/session/%2fabout"),/unsupported/);
    await assert.rejects(transport.request("/api/model?"+new URLSearchParams({"location[directory]":resolve("unrelated")})),/another workspace/);
    assert.equal(requests.length,0);
-   assert.deepEqual(await transport.request("/api/info"),{status:200,data:{data:{version:"2.6.4"}}});
+   assert.deepEqual(await transport.request("/api/info"),{status:200,data:{data:{version:"2.6.6"}}});
    assert.equal(requests.at(-1).authorization,"Basic "+Buffer.from("opencode:synthetic").toString("base64"));
    assert.deepEqual(await transport.request("/api/session/fixture",{method:"PATCH",body:{title:"fixture"}}),{status:204,data:null});
    await assert.rejects(transport.request("/api/agent"),/not return JSON/);
@@ -39,9 +39,9 @@ test("isolated v2 transport validates API scope, authorization, shapes and in-ba
 });
 
 const candidate=process.env.PAASTACODE_V2_LAB_BINARY;
-test("official 2.6.4 native Windows candidate supports isolated synthetic session lifecycle",{skip:!candidate,timeout:45000},async()=>{
+test("official 2.6.6 native Windows candidate supports isolated synthetic session lifecycle",{skip:!candidate,timeout:45000},async()=>{
  await withOpenCodeV2Lab(candidate,async({request,openEventStream,version})=>{
-   assert.equal(version,"2.6.4");
+   assert.equal(version,"2.6.6");
    const connected=await openEventStream({timeout:12_000});
    const events=readOpenCodeV2LabEvents(connected.body);
    async function lifecycle(type,sessionId){

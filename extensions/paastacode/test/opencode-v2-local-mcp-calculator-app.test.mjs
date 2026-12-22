@@ -6,7 +6,7 @@ import {dirname,join} from "node:path";
 import {tmpdir} from "node:os";
 
 const binary=process.env.PAASTACODE_V2_LIVE_TEST_BINARY;
-test("normal app local calculator routes bind exact approval to an owned native 2.6.4 session",{skip:!binary,timeout:40000},async()=>{
+test("normal app local calculator routes bind exact approval to an owned native 2.6.6 session",{skip:!binary,timeout:40000},async()=>{
  const temp=await realpath(tmpdir()),root=await realpath(await mkdtemp(join(temp,"paasta-native-mcp-calculator-")));
  const workspace=join(root,"workspace"),home=join(root,"state");
  await mkdir(workspace);await mkdir(home);
@@ -36,7 +36,7 @@ test("normal app local calculator routes bind exact approval to an owned native 
    const response=await fetch(app.url+"/api/"+path,{method:body===undefined?"GET":"POST",headers:{...(authorized?{Authorization:"Bearer "+app.capability}:{}),"Content-Type":"application/json"},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(10_000)});
    return {status:response.status,data:await response.json()};
   };
-  assert.equal((await api("state")).data.engineVersion,"2.6.4");
+  assert.equal((await api("state")).data.engineVersion,"2.6.6");
   const own=await api("sessions",{}),other=await api("sessions",{});
   assert.equal(own.status,200);assert.equal(other.status,200);
   assert.notEqual(own.data.id,other.data.id);

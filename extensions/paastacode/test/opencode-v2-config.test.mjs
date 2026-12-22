@@ -60,7 +60,7 @@ test('refuses non-loopback, external paths, auth, and unexpected provider/defaul
 });
 
 const candidate = process.env.PAASTACODE_V2_BINARY;
-test('native OpenCode 2.6.4 registers both synthetic Paasta providers and streams synthetic chat', {skip:!candidate,timeout:45000}, async(t)=>{
+test('native OpenCode 2.6.6 registers both synthetic Paasta providers and streams synthetic chat', {skip:!candidate,timeout:45000}, async(t)=>{
   const [{createServer},{once},{withOpenCodeV2Lab}]=await Promise.all([
     import('node:http'),import('node:events'),import('../src/opencode-v2-lab.mjs'),
   ]);
@@ -96,7 +96,7 @@ test('native OpenCode 2.6.4 registers both synthetic Paasta providers and stream
         await new Promise(r=>setTimeout(r,200));
       }
       if(observedExtraProviders.size)t.diagnostic('Transient catalog providers before isolation readiness: '+JSON.stringify([...observedExtraProviders]));
-      assert.equal(version,'2.6.4');
+      assert.equal(version,'2.6.6');
       assert.equal(result.status,200);
       const entries=result.data?.data;
       assert.ok(Array.isArray(entries),'expected native v2 catalogue array');

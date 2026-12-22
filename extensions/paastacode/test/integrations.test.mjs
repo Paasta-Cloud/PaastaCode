@@ -25,7 +25,7 @@ test('curated installs are opt-in, preserve existing settings and materialize li
   const home=await realpath(await mkdtemp(join(tmpdir(),'paastacode-presets-')));
   try{
     const manager=new WorkspaceIntegrations('/project','catalog-owner',{home}),other=new WorkspaceIntegrations('/project','other',{home});
-    const state=await manager.publicState({call:async()=>({})});assert.equal(state.servers.filter(item=>!item.managed).length,0);assert.equal(state.skills.filter(s=>!s.builtIn).length,0);assert.equal(state.skills.filter(s=>s.builtIn&&s.enabled).length,4);assert.equal(state.proxy.enabled,false);
+    const state=await manager.publicState({call:async()=>({})});assert.equal(state.servers.filter(item=>!item.managed).length,0);assert.equal(state.skills.filter(s=>!s.builtIn).length,0);assert.equal(state.skills.filter(s=>s.builtIn&&s.enabled).length,32);assert.equal(state.proxy.enabled,false);
     assert(state.catalog.mcp.find(item=>item.id==='figma'));assert.equal(state.catalog.skills.length,5);
     for(const preset of state.catalog.skills)await manager.update({kind:'skill',action:'preset',name:preset.id});
     await manager.update({kind:'mcp',action:'preset',name:'figma'});await manager.update({kind:'mcp',action:'toggle',name:'figma',enabled:false});

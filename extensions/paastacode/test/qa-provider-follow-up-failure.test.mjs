@@ -51,7 +51,7 @@ try{
  let diag=[];
  for(let i=0;i<40;i++){diag=(await api("diagnostics/provider?id="+ses)).data.rows;if(diag.length>=2)break;await new Promise(r=>setTimeout(r,100));}
  const exported=(await api("diagnostics/provider?id="+ses+"&format=support")).data;
- assert.equal(exported.enginePin,"2.6.4");
+ assert.equal(exported.enginePin,"2.6.6");
  assert.ok(diag.some(x=>x.httpStatus===200&&x.streamFinish==="tool_calls"));
  const failed=diag.find(x=>x.failureCode==="stream_error");
  assert.equal(failed?.httpStatus,200);assert.equal(failed.streamEnd,"in-band-error");assert.equal(failed.streamVisibleTextSeen,true);

@@ -16,7 +16,7 @@ try{
    models:[glm,unsupported].map(id=>({id,name:id,input_modalities:["text"],supported_parameters:["tools"],context_length:32000,max_output_tokens:4096,input_toman_per_million:100,output_toman_per_million:200})),features:{}};},
   async request(){throw Error("unexpected external call");}};
  const current={id,directory:workspace,title:"Synthetic"};
- const runtime={engineVersion:"2.6.4",async start(){this.url="http://127.0.0.1:1";},async stop(){},async call(path,options){
+ const runtime={engineVersion:"2.6.6",async start(){this.url="http://127.0.0.1:1";},async stop(){},async call(path,options){
   if(path==="/session")return options?.method==="POST"?current:[current];
   if(path==="/session/"+id)return current;
   if(path==="/session/status")return {};

@@ -54,7 +54,7 @@ try{
  const legacyCompatible=["/global/health","/path","/session","/mcp"].every(jsonOk)&&checks["/event"].type==="text/event-stream"&&[401,403].includes(anonymous.status);
  // A synthetic session is created only inside the fresh candidate storage. No model is called.
  const v2Session={attempted:false,created:false,read:false,listed:false};
- if(version==="2.6.4"&&jsonOk("/api/info")&&jsonOk("/api/session")&&[401,403].includes(anonymous.status)){
+ if(version==="2.6.6"&&jsonOk("/api/info")&&jsonOk("/api/session")&&[401,403].includes(anonymous.status)){
    v2Session.attempted=true;
    const title="PaastaCode compatibility fixture";
    const req=async(path,method="GET",body)=>{

@@ -4,7 +4,13 @@ import {open,realpath,lstat} from 'node:fs/promises';
 function safeDraftPath(value) {
   if (typeof value !== "string" || !value || value.length > 512) return false;
   if (value.startsWith("/") || value.startsWith("\\") || /^[a-zA-Z]:/.test(value)) return false;
-  return !value.split(/[\\/]+/).some(part => !part || part === "." || part === ".." || part === ".git");
+  return !value.split(/[\\/]+/).some(part => {
+    const low = part.toLowerCase();
+    return !part || part === "." || part === ".." || part === ".git"
+      || low === ".env" || low.startsWith(".env.")
+      || low.endsWith(".pem") || low.endsWith(".key") || low.endsWith(".p12") || low.endsWith(".pfx")
+      || low === "id_rsa" || low === "id_ed25519";
+  });
 }
 import {linePair} from "../web/change-metrics.js";
 

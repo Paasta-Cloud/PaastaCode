@@ -126,7 +126,7 @@ try{
  }
  const state=await wait(async()=>{const r=await api("state");return r.data?.configured===true&&r.data},"connected synthetic account");
  console.log("native local V2 state configured");
- assert.equal(state.engineVersion,"2.6.4");
+ assert.equal(state.engineVersion,"2.6.6");
  assert.equal(state.features?.projectPreviewLifecycle,true);
  const session=(await api("sessions",{})).data.id, foreign=(await api("sessions",{})).data.id;
  assert.match(session,/^ses_/);assert.match(foreign,/^ses_/);

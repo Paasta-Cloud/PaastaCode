@@ -42,7 +42,7 @@ test("staging refuses grant-bearing history before starting a binary or persisti
 });
 
 const binary=process.env.PAASTACODE_V2_LAB_BINARY;
-test("installed V1 and pinned 2.6.4 reproduce isolated staging without any provider",{skip:!binary,timeout:65000},async t=>{
+test("installed V1 and pinned 2.6.6 reproduce isolated staging without any provider",{skip:!binary,timeout:65000},async t=>{
   const {root,snapshotRoot}=await setup(t);
   const env=Object.fromEntries(Object.entries(process.env).filter(([key])=>/^(path|pathext|systemroot|windir|comspec|temp|tmp|systemdrive|number_of_processors)$/i.test(key)));
   Object.assign(env,{HOME:root,USERPROFILE:root,APPDATA:join(root,"roaming"),LOCALAPPDATA:join(root,"local"),
@@ -79,7 +79,7 @@ test("installed V1 and pinned 2.6.4 reproduce isolated staging without any provi
     assert.deepEqual(manifest,result.manifest);
     assert.deepEqual(manifest.counts,{sessions:1,originalMessages:1,nativeMessages:1,plainUserMessages:1});
     assert.equal(manifest.nativeReadVerified,true);
-    assert.equal(manifest.version,"2.6.4");
+    assert.equal(manifest.version,"2.6.6");
     assert.equal(manifest.quickCheck,"ok");
     for(const [path,hash] of [[result.legacySnapshotPath,manifest.v1Sha256],[result.targetPath,manifest.v2Sha256]])
       assert.equal(createHash("sha256").update(await readFile(path)).digest("hex"),hash);

@@ -117,7 +117,7 @@ function batchOperations(args,inspectorOnly){
     ids.add(id);return {id,name:entry.tool,args:entry.args??{}};
   });
 }
-// OpenCode 2.6.4 (#65524/#72657) retains the start and end of long tool
+// OpenCode 2.6.6 (#65524/#72657) retains the start and end of long tool
 // results. Adapt that behavior to our already-sanitized read-only batch output.
 // Count JSON-escaped bytes, not UTF-16 code units, to avoid exceeding the wire cap.
 function middlePreview(text){

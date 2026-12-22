@@ -18,7 +18,7 @@ const identity={id:"synthetic-team-owner",tenantId:"synthetic-team-tenant"};
 const account={origin:"https://example.test",credentials:{token:"fixture",aiKey:"synthetic"},
   async identity(){return identity;},async context(){return {account:identity,models:[{id:"fixture",name:"Fixture",
     input_modalities:["text"],supported_parameters:["tools"],input_toman_per_million:100,output_toman_per_million:200}],coding:{mode:"subscription",active:true},features:{}};}};
-const runtime={engineVersion:"2.6.4",restricted:true,workspaceReadEnabled:true,url:null,
+const runtime={engineVersion:"2.6.6",restricted:true,workspaceReadEnabled:true,url:null,
  async start(){this.url="http://127.0.0.1:1";},async stop(){},async call(path,opts){
    if(path==="/session"&&opts?.method==="POST")return {id:"ses_fixture",title:"Fixture",directory:workspace,time:{created:0,updated:1}};
    if(path==="/session"||path==="/permission"||path==="/question")return [];
@@ -43,7 +43,7 @@ try{
  });
  const state=page.waitForResponse(r=>r.url().endsWith("/api/state")&&r.ok());
  await page.goto(app.launchUrl);
- assert.equal((await (await state).json()).engineVersion,"2.6.4");
+ assert.equal((await (await state).json()).engineVersion,"2.6.6");
  const prompt=page.locator("#prompt");
  const skip=page.locator("#first-launch-skip");
  if(await skip.isVisible())await skip.click();

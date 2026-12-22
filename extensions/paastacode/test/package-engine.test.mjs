@@ -14,7 +14,7 @@ test("only Windows x64 desktop package declares engine V2",()=>{
     assert.equal(usesPackagedWindowsV2(mode),expected);
     const manifest=desktopPackageManifest({name:"source",paastaDesktopEngine:"stale",dependencies:{a:"1"}},mode);
     assert.deepEqual(manifest.dependencies,{});
-    assert.equal(manifest.paastaDesktopEngine,expected?"2.6.4":undefined);
+    assert.equal(manifest.paastaDesktopEngine,expected?"2.6.6":undefined);
   }
 });
 test("target staging refuses missing and tampered executables without writing a fallback",async t=>{
@@ -28,7 +28,7 @@ test("target staging refuses missing and tampered executables without writing a 
 });
 
 const native=process.env.PAASTACODE_V2_LAB_BINARY;
-test("official 2.6.4 stages only in the unpacked V2 path",{skip:!native||process.platform!=="win32"},async t=>{
+test("official 2.6.6 stages only in the unpacked V2 path",{skip:!native||process.platform!=="win32"},async t=>{
   const dir=await mkdtemp(join(tmpdir(),"paasta-package-native-fixture-"));
   t.after(()=>rm(dir,{recursive:true,force:true}));
   const staged=await stageVerifiedWindowsV2Engine({source:native,client:dir});

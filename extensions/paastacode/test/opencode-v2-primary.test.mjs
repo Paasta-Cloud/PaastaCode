@@ -77,12 +77,12 @@ test("primary V2 routes new text through the Paasta app, preserves model boundar
  try{
   app=await startServer({workspace,account,runtime:new OpenCodeV2Runtime(workspace,{binary,home}),deployment:{async state(){return {connected:false};}},auraCanary:false,evolutionCanary:false});
   await app.ensureReady();
-  assert.equal(app.runtime.engineVersion,"2.6.4");
+  assert.equal(app.runtime.engineVersion,"2.6.6");
   async function api(path,body){
    const response=await fetch(app.url+"/api/"+path,{method:body===undefined?"GET":"POST",headers:{Authorization:"Bearer "+app.capability,"Content-Type":"application/json"},
      ...(body===undefined?{}:{body:JSON.stringify(body)})});return {status:response.status,data:await response.json()};
   }
-  const selected=await api("runtime");assert.equal(selected.data.engineVersion,"2.6.4");
+  const selected=await api("runtime");assert.equal(selected.data.engineVersion,"2.6.6");
   for(const attachments of [undefined,[{name:"fixture.txt",data:Buffer.from("standalone fixture note").toString("base64")},{name:"invoice.pdf.txt",data:Buffer.from("SYNTHETIC PDF TEXT").toString("base64")}],[{name:"fixture.png",data:png}]]){
     const created=await api("sessions",{});assert.equal(created.status,200,JSON.stringify(created.data));
     const id=created.data.id;assert.match(id,/^ses_/);

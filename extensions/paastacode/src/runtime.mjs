@@ -82,8 +82,9 @@ export class CodeRuntime{
     this.auraCompactionActive=false;
     if(this.auraCompaction===true){
       try{
-        const plugin=await materializeAuraPlugin(home);
-        config={...config,plugin:[...new Set([...(config.plugin||[]),plugin])]};
+        const pluginDir=join(home,"config","opencode","plugin");
+        await mkdir(pluginDir,{recursive:true,mode:0o700});
+        await materializeAuraPlugin(pluginDir);
         this.auraCompactionActive=true;
       }catch{/* Canary is additive; native compaction remains usable on packaging/filesystem failure. */}
     }

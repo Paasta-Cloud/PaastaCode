@@ -14,7 +14,7 @@ try{
  const account={origin:"http://127.0.0.1:1",credentials:{token:"fixture",aiKey:"fixture"},
    async context(){return {account:{id:"local",tenantId:"test-fixture",name:"Fixture"},coding:{mode:"subscription",active:true},
      models:[{id:glm,name:glm,codingSubscription:true,input_modalities:["text"],supported_parameters:["tools"],context_length:32000,max_output_tokens:4096,input_toman_per_million:100,output_toman_per_million:200}],features:{}};}};
- const runtime={restricted:true,workspaceReadEnabled:true,engineVersion:"2.6.4",async start(){this.url="http://127.0.0.1:1";},async stop(){},async call(path,options){
+ const runtime={restricted:true,workspaceReadEnabled:true,engineVersion:"2.6.6",async start(){this.url="http://127.0.0.1:1";},async stop(){},async call(path,options){
   if(path==="/session")return options?.method==="POST"?item:[item];
   if(path==="/session/"+id)return item;
   if(path==="/session/status")return {};

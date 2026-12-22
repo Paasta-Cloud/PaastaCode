@@ -2570,7 +2570,7 @@ export async function startServer({workspace=process.cwd(),account,runtime,deplo
     }
     if(route==="POST /api/prompt"){
       const input=await body(request,maxPromptBody);
-      if(runtime.restricted&&(input.phase==="plan"||input.autoExecute||input.executePlan||input.restart))return json(response,{error:"این عملیات هنوز در موتور OpenCode 2.6.4 پشتیبانی نمی‌شود. ارسال عادی پیام فعال است."},409);
+      if(runtime.restricted&&(input.phase==="plan"||input.autoExecute||input.executePlan||input.restart))return json(response,{error:"این عملیات هنوز در موتور OpenCode 2.6.6 پشتیبانی نمی‌شود. ارسال عادی پیام فعال است."},409);
       const change=accessChanges.then(()=>mutateAccount(async()=>{
       writable();
       const activeSession=await owned(input.id);

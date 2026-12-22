@@ -92,12 +92,12 @@ const {OpenCodeV2Runtime}=await import("../src/opencode-v2-runtime.mjs");
   const id=await seedV1(home,workspace,createHash("sha256").update(origin+":"+identity.tenantId+":"+identity.id).digest("hex"));
   app=await startServer({workspace,account,runtime:new OpenCodeV2Runtime(workspace,{binary,home}),deployment:{async state(){return {connected:false};}},auraCanary:false,evolutionCanary:false});
   await app.ensureReady();
-  assert.equal(app.runtime.engineVersion,"2.6.4");
+  assert.equal(app.runtime.engineVersion,"2.6.6");
   async function api(path,body){
    const response=await fetch(app.url+"/api/"+path,{method:body===undefined?"GET":"POST",headers:{Authorization:"Bearer "+app.capability,"Content-Type":"application/json"},
      ...(body===undefined?{}:{body:JSON.stringify(body)})});return {status:response.status,data:await response.json()};
   }
-  const selected=await api("runtime");assert.equal(selected.data.engineVersion,"2.6.4");
+  const selected=await api("runtime");assert.equal(selected.data.engineVersion,"2.6.6");
   const listing=await api("sessions"); assert.ok(listing.data.some(row=>row.id===id),"Migrated conversation was not listed");
   const history=await api("messages?id="+id);
   assert.equal(history.status,200);

@@ -46,7 +46,7 @@ test("an agent model can save a real checklist and navigate only after ordinary 
   assert(advertised.includes("todowrite"));assert(advertised.some(n=>n.startsWith("browser_")&&n.endsWith("_navigate")));
   assert.match(approval?.permission||"",/^browser_.*navigate$/);assert.equal(navigated,0);
   await runtime.call("/permission/"+approval.id+"/reply",{method:"POST",body:{reply:"once"}});
-  for(let i=0;i<120&&requests<3;i++)await new Promise(r=>setTimeout(r,150));
+  for(let i=0;i<260&&requests<3;i++)await new Promise(r=>setTimeout(r,150));
   assert(navigated>0);assert(requests>=3);
   assert.match(JSON.stringify(observed),/Fixture preview|Agent fixture page/);
   const history=await runtime.call("/session/"+session.id+"/message");

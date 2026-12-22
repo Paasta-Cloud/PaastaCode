@@ -1,4 +1,4 @@
-// Experimental only: generated v1 Paasta config -> OpenCode 2.6.4 catalogue probe.
+// Experimental only: generated v1 Paasta config -> OpenCode 2.6.6 catalogue probe.
 // Native format: https://opencode.ai/docs/migrate-v1/ and /docs/providers/.
 // This is deliberately not an engine switch, production sandbox, or plug-in port.
 export const openCodeV2RelayTokenEnv = 'PAASTA_OPENCODE_V2_RELAY_TOKEN';

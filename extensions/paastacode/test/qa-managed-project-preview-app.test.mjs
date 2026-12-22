@@ -29,7 +29,7 @@ test("normal app /qa uses a managed project build, without manual URL or extra m
    for(let i=0;i<80;i++){const reply=(await api("desk/next")).data;if(reply.id)return reply;await new Promise(r=>setTimeout(r,40));}
    assert.fail("Desktop task not received");
   };
-  assert.equal((await api("state")).data.engineVersion,"2.6.4");
+  assert.equal((await api("state")).data.engineVersion,"2.6.6");
   const {data:{id}}=await api("sessions",{});
   await api("desk/next");
   const pending=api("v2/qa/review",{id,model:main});

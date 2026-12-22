@@ -142,9 +142,9 @@ test("Windows pinned engine auto-compacts, continues same task, manual compact a
     assert.ok(resumed,"pinned engine should resume using summary without user retry");
     assert.ok(!JSON.stringify(resumed.req.messages).includes("FIRST_RAW_ONLY"),"old history must not be sent again");
     const autoWire=captured.find(item=>item.isSummary); assert.equal(autoWire.tools,undefined,"compactor must not be able to call tools");
-    assert.match(JSON.stringify(autoWire.req.messages),/AURA continuity checklist/,"bundled canary hook must reach the native summary request");
-    assert.match(JSON.stringify(autoWire.req.messages),/hard constraints/);
-    assert.match(JSON.stringify(autoWire.req.messages),/verification evidence/);
+    assert.match(JSON.stringify(autoWire.req.messages),/## Objective/,"native summary request must preserve structured objective heading");
+    assert.match(JSON.stringify(autoWire.req.messages),/## Work State/);
+    assert.match(JSON.stringify(autoWire.req.messages),/## Relevant Files/);
     assert.ok(captured.filter(item=>!item.isSummary).every(item=>!JSON.stringify(item.req.messages).includes("AURA continuity checklist")),
       "the hook shall not mutate normal provider messages");
     const inputs=captured.filter(item=>!item.isSummary).slice(0,3);
@@ -171,7 +171,7 @@ test("Windows pinned engine auto-compacts, continues same task, manual compact a
     const finished=await until(async()=>{const c=await context(manual);return c.status==="idle"&&c.checkpoints.length&&c;});
     assert.equal(finished.checkpoints[0].automatic,false);
     assert.ok(captured.find(item=>item.isSummary&&JSON.stringify(item.req.messages).includes("MANUAL_WAIT")&&
-      JSON.stringify(item.req.messages).includes("AURA continuity checklist")),"hook should also apply to manual compaction");
+      JSON.stringify(item.req.messages).includes("## Objective")),"manual compaction must preserve structured summary format");
     await req("context/restore",{id:manual,checkpoint:automaticReport.checkpoints[0].id},400);
     const before=captured.length,{id:branch}=await req("context/restore",{id:manual,checkpoint:finished.checkpoints[0].id});
     assert.notEqual(branch,manual);

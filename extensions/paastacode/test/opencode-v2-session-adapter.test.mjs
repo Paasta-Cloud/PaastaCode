@@ -62,9 +62,9 @@ test("deletion refuses possible implicit cascade",async()=>{
 });
 
 const binary=process.env.PAASTA_OPENCODE_V2_LAB_BINARY;
-test("real isolated OpenCode 2.6.4 handles lifecycle and does not dispatch a model",{skip:!binary},async()=>{
+test("real isolated OpenCode 2.6.6 handles lifecycle and does not dispatch a model",{skip:!binary},async()=>{
  await withOpenCodeV2Lab(binary,async({request,workspace,version})=>{
-   assert.equal(version,"2.6.4");
+   assert.equal(version,"2.6.6");
    const owned=new Set();
    const adapter=createOpenCodeV2SessionAdapter({request,workspace,ownsSession:id=>owned.has(id),recordSession:id=>owned.add(id),isolatedExclusive:true});
    const one=await adapter.call("/session",{method:"POST",body:{title:"Owned test"}});

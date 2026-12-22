@@ -1,4 +1,4 @@
-// OpenCode 2.6.4 receives only first-party, text-only snippets that the
+// OpenCode 2.6.6 receives only first-party, text-only snippets that the
 // current user explicitly selected. Never resolve a local skill path here.
 import {effectiveSkills,isDefaultSkill} from "./default-skills.mjs";
 
