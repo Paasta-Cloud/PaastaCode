@@ -75,7 +75,14 @@ export default defineApp({
     { checkpoint: "parent", until: "Ship it", deviation: [{ file: "X04-subagents-view", cells: 1491 }] },
     { keys: ["down"] },
     { keys: ["right"] },
-    { checkpoint: "shell", until: "bun run build", deviation: [{ file: "X04-subagents-view", cells: 1790 }] },
+    {
+      checkpoint: "shell",
+      until: "bun run build",
+      deviation: [
+        { file: "X04-subagents-view", cells: 256 },
+        { file: "X04-subagents-view", cells: 2456, styleOnly: true },
+      ],
+    },
     { keys: ["enter"] },
     { checkpoint: "output", until: "No captured output", deviation: [{ file: "X04-subagents-view", cells: 2563 }] },
     { keys: ["escape"] },
