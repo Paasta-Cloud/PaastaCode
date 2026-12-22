@@ -3,6 +3,7 @@
 #![cfg(target_os = "linux")]
 
 use std::ffi::OsString;
+use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command};
 use std::time::{Duration, SystemTime};
@@ -27,7 +28,8 @@ impl Drop for Killed {
 // forked meanwhile by a parallel test would inherit that descriptor, and running the copy would fail with ETXTBSY.
 fn start(sleep: &Path, path: &Path) -> Killed {
     assert!(Command::new("cp").arg(sleep).arg(path).status().unwrap().success());
-    Killed(Command::new(path).arg("60").spawn().unwrap())
+    // Multicall coreutils dispatches by argv[0], even when its executable was copied.
+    Killed(Command::new(path).arg0("sleep").arg("60").spawn().unwrap())
 }
 
 // Answers every request with `/api/info` for `pid`; returns the URL.
