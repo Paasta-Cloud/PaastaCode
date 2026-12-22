@@ -57,6 +57,13 @@ children of working sessions (their metadata only). `E.13b/shell-cut` and `E.13b
 click on the footer's `1 shell`, which opens Shell in both clients, so the shell output dialog still compares. The
 popup's keys are tested in `crates/tui/tests/all/composer.rs`.
 
+The `E.13b/composer` Shell checkpoint separately allows the dimmed popup background's
+color differences: 2456 style-only cells plus at most 256 cells with different
+symbols, within the same 2712-cell popup area. The previous combined allowance
+incorrectly counted the dimmed background against the text allowance. Shell
+navigation, output, interruption and the return to the prompt remain covered by
+the recording and the native composer tests.
+
 ## Reason
 
 A session that runs hundreds of subagents, Code Mode workers among them, did not fit a five-row drawer that took the
