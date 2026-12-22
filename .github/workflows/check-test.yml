@@ -94,7 +94,8 @@ jobs:
       - name: Run unit tests
         timeout-minutes: 20
         run: |
-          # The runners have four vCPUs, and each Bun test process performs its own concurrent work.
+          # Core, server and SDK tests each start their own Bun shards. Avoid
+          # oversubscribing shared hosted fork runners during cold SDK startup.
           if [ -n "$PACKAGES" ]; then
             if [[ "$PACKAGES" == *$'\n'* ]]; then
               echo "::error::packages input must be a single line of space-separated package names" >&2
@@ -113,17 +114,18 @@ jobs:
               fi
               filters+=(--filter="$pkg")
             done
-            GITHUB_ACTIONS=false bun turbo test "${filters[@]}" --concurrency=3
+            GITHUB_ACTIONS=false bun turbo test "${filters[@]}" --concurrency="$WORKSPACE_TEST_CONCURRENCY"
             exit 0
           fi
           if [ "$AFFECTED" = "true" ]; then
-            GITHUB_ACTIONS=false bun turbo test --affected --concurrency=3
+            GITHUB_ACTIONS=false bun turbo test --affected --concurrency="$WORKSPACE_TEST_CONCURRENCY"
             exit 0
           fi
-          GITHUB_ACTIONS=false bun turbo test --concurrency=3
+          GITHUB_ACTIONS=false bun turbo test --concurrency="$WORKSPACE_TEST_CONCURRENCY"
         env:
           OPENCODE_EXPERIMENTAL_DISABLE_FILEWATCHER: ${{ runner.os == 'Windows' && 'true' || 'false' }}
           PACKAGES: ${{ inputs.packages }}
+          WORKSPACE_TEST_CONCURRENCY: ${{ github.repository == 'anomalyco/opencode' && '3' || '1' }}
 
       - name: Run model-based tests
         if: runner.os == 'Linux' && !inputs.packages
