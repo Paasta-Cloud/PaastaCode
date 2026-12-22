@@ -2,6 +2,7 @@
 // createAppFixture. Writes parity/fixtures/<step>/<name>.app.json and one cell file per checkpoint.
 // `PARITY_SCENARIO=<step>/<name>` selects one scenario.
 import { test } from "bun:test"
+import { fileURLToPath } from "node:url"
 import { CodeRenderable, type Renderable } from "@opentui/core"
 import { Database } from "bun:sqlite"
 import type { ServerWebSocket } from "bun"
@@ -16,9 +17,10 @@ import { installFakePty } from "../lib/pty-socket"
 
 // Session lists group by local date; UTC keeps the recorded cells the same on every machine.
 process.env.TZ = "UTC"
-const parity = new URL("..", import.meta.url).pathname
+const parity = fileURLToPath(new URL("..", import.meta.url))
 const only = process.env.PARITY_SCENARIO
 const files = Array.from(new Bun.Glob("scenarios/*/*.app.ts").scanSync({ cwd: parity }))
+  .map((file) => file.replaceAll("\\", "/"))
   .sort()
   .filter((file) => !only || file === `scenarios/${only}.app.ts`)
 

@@ -3,9 +3,8 @@
 #![cfg(target_os = "linux")]
 
 use std::ffi::OsString;
-use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command};
+use std::process::{Child, Command, Stdio};
 use std::time::{Duration, SystemTime};
 
 use opencode_api::transport::Reqwest;
@@ -24,12 +23,15 @@ impl Drop for Killed {
     }
 }
 
-// Starts a copy of `sleep` at `path`. `cp` writes the copy, so this process never holds it open for writing: a child
+// Starts a copy of Bash at `path`. `cp` writes the copy, so this process never holds it open for writing: a child
 // forked meanwhile by a parallel test would inherit that descriptor, and running the copy would fail with ETXTBSY.
-fn start(sleep: &Path, path: &Path) -> Killed {
-    assert!(Command::new("cp").arg(sleep).arg(path).status().unwrap().success());
-    // Multicall coreutils dispatches by argv[0], even when its executable was copied.
-    Killed(Command::new(path).arg0("sleep").arg("60").spawn().unwrap())
+fn start(binary: &Path, path: &Path) -> Killed {
+    assert!(Command::new("cp").arg(binary).arg(path).status().unwrap().success());
+    // A copied multicall coreutils executable cannot reliably dispatch `sleep` under another name.
+    // Keep stdin open so Bash's builtin read waits without starting any descendant process.
+    Killed(
+        Command::new(path).args(["--noprofile", "--norc", "-c", "read -t 60"]).stdin(Stdio::piped()).spawn().unwrap(),
+    )
 }
 
 // Answers every request with `/api/info` for `pid`; returns the URL.
@@ -59,11 +61,11 @@ fn register(state: &Path, name: &str, url: &str, pid: u32, age: u64) {
     std::fs::File::options().write(true).open(&file).unwrap().set_modified(time).unwrap();
 }
 
-fn sleep_binary() -> PathBuf {
+fn waiting_binary() -> PathBuf {
     std::env::split_paths(&std::env::var_os("PATH").unwrap())
-        .map(|dir| dir.join("sleep"))
+        .map(|dir| dir.join("bash"))
         .find(|path| path.is_file())
-        .expect("sleep on PATH")
+        .expect("bash on PATH")
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -71,9 +73,9 @@ async fn prefers_the_service_of_the_typescript_binary_over_a_newer_one() {
     let dir = opencode_util::temp::tempdir().unwrap();
     let state = dir.path().join("state");
     std::fs::create_dir_all(dir.path().join("install")).unwrap();
-    let sleep = sleep_binary();
-    let ts = start(&sleep, &dir.path().join("install/opencode"));
-    let other = start(&sleep, &dir.path().join("install/opencode2"));
+    let binary = waiting_binary();
+    let ts = start(&binary, &dir.path().join("install/opencode"));
+    let other = start(&binary, &dir.path().join("install/opencode2"));
     // The TS binary is reached through a symlink, as an installed `opencode` may be.
     let link = dir.path().join("opencode");
     std::os::unix::fs::symlink(dir.path().join("install/opencode"), &link).unwrap();
@@ -104,10 +106,10 @@ async fn prefers_the_service_of_the_typescript_binary_over_a_newer_one() {
 fn a_process_does_not_run_the_binary_that_replaced_its_own() {
     let dir = opencode_util::temp::tempdir().unwrap();
     let path = dir.path().join("opencode");
-    let service = start(&sleep_binary(), &path);
+    let service = start(&waiting_binary(), &path);
     let command = TsCommand::new(&path);
     assert!(discover::runs(&command, service.0.id()));
-    std::fs::copy(sleep_binary(), dir.path().join("upgraded")).unwrap();
+    std::fs::copy(waiting_binary(), dir.path().join("upgraded")).unwrap();
     std::fs::rename(dir.path().join("upgraded"), &path).unwrap();
     assert!(!discover::runs(&command, service.0.id()));
     assert_eq!(process_executable(service.0.id()), Some(std::fs::canonicalize(&path).unwrap()));
