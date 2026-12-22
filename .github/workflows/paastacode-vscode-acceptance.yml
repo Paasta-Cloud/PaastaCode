@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(inputs.platform_group == 'macos' && '[{"runner":"macos-15-intel","platform":"darwin","arch":"x64"},{"runner":"macos-latest","platform":"darwin","arch":"arm64"}]' || '[{"runner":"windows-latest","platform":"win32","arch":"x64"},{"runner":"ubuntu-latest","platform":"linux","arch":"x64"},{"runner":"ubuntu-24.04-arm","platform":"linux","arch":"arm64"},{"runner":"macos-15-intel","platform":"darwin","arch":"x64"},{"runner":"macos-latest","platform":"darwin","arch":"arm64"}]') }}
+        include: ${{ fromJSON(inputs.platform_group == 'macos' && '[{"runner":"macos-15-intel","platform":"darwin","arch":"x64"},{"runner":"macos-15","platform":"darwin","arch":"arm64"}]' || '[{"runner":"windows-latest","platform":"win32","arch":"x64"},{"runner":"ubuntu-latest","platform":"linux","arch":"x64"},{"runner":"ubuntu-24.04-arm","platform":"linux","arch":"arm64"},{"runner":"macos-15-intel","platform":"darwin","arch":"x64"},{"runner":"macos-15","platform":"darwin","arch":"arm64"}]') }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     defaults:
@@ -50,6 +50,8 @@ jobs:
           NATIVE_ARTIFACT: paastacode-${{ matrix.platform }}-${{ matrix.arch }}
         run: |
           [[ "$PACKAGE_RUN" =~ ^[0-9]+$ && "$PACKAGE_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          [[ "$(git rev-parse HEAD)" = "$PACKAGE_SHA" ]] || exit 1
+          echo "VERIFIED_PACKAGE_SOURCE=$PACKAGE_SHA"
           actual=$(gh run view "$PACKAGE_RUN" --repo "$GITHUB_REPOSITORY" --json headSha,conclusion --jq '.headSha+" "+.conclusion')
           [[ "$actual" = "$PACKAGE_SHA success" ]] || exit 1
           gh run download "$PACKAGE_RUN" --repo "$GITHUB_REPOSITORY" --name "$NATIVE_ARTIFACT" --dir dist

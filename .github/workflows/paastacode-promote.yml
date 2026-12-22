@@ -51,6 +51,8 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PACKAGE_RUN/jobs?per_page=100" > package-jobs.json
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$ACCEPTANCE_RUN/jobs?per_page=100" > acceptance-jobs.json
           gh api "repos/$GITHUB_REPOSITORY/compare/$PACKAGE_SHA...dev" > ancestry.json
+          acceptance_sha=$(jq -r '.head_sha' acceptance.json)
+          gh api "repos/$GITHUB_REPOSITORY/compare/$acceptance_sha...dev" > acceptance-ancestry.json
           gh run view "$ACCEPTANCE_RUN" --repo "$GITHUB_REPOSITORY" --log > acceptance.log
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
@@ -60,7 +62,12 @@ jobs:
             const run=json(name);
             assert.equal(String(run.id),process.env[name==='package'?'PACKAGE_RUN':'ACCEPTANCE_RUN']);
             assert.equal(run.repository.full_name,process.env.GITHUB_REPOSITORY);
-            assert.equal(run.path,path);assert.equal(run.head_sha,process.env.PACKAGE_SHA);
+            assert.equal(run.path,path);
+            if(name==='package')assert.equal(run.head_sha,process.env.PACKAGE_SHA);
+            if(name==='acceptance' && run.head_sha!==process.env.PACKAGE_SHA){
+              assert.equal(run.head_branch,'dev');
+              assert(['ahead','identical'].includes(json('acceptance-ancestry').status),'Acceptance workflow must be in dev history');
+            }
             assert.equal(run.status,'completed');assert.equal(run.conclusion,'success');
             const jobs=json(name+'-jobs').jobs.filter(job=>job.name.startsWith(prefix+' ('));
             assert.equal(jobs.length,5);assert(jobs.every(job=>job.conclusion==='success'));
@@ -70,6 +77,11 @@ jobs:
           check('acceptance','.github/workflows/paastacode-vscode-acceptance.yml','installed-extension');
           assert(['ahead','identical'].includes(json('ancestry').status),'Package source must be in dev history');
           const logs=readFileSync('acceptance.log','utf8').split('\n');
+          if(json('acceptance').head_sha!==process.env.PACKAGE_SHA){
+            const receipts=logs.filter(line=>line.includes('VERIFIED_PACKAGE_SOURCE=') && !line.includes('echo '));
+            assert.equal(receipts.length,5);
+            assert(receipts.every(line=>line.trimEnd().endsWith('VERIFIED_PACKAGE_SOURCE='+process.env.PACKAGE_SHA)),'All five checkouts must match the package source');
+          }
           for(const [key,value] of [['PACKAGE_RUN',process.env.PACKAGE_RUN],['PACKAGE_SHA',process.env.PACKAGE_SHA]]){
             const lines=logs.filter(line=>line.includes(key+': '));
             assert.equal(lines.length,5);assert(lines.every(line=>line.trimEnd().endsWith(key+': '+value)),'Installed acceptance must use these exact packages');
