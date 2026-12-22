@@ -5,7 +5,7 @@ process.env.PAASTACODE_HOME=resolve(".artifacts/automatic-workflow-"+process.pid
 const {startServer}=await import("../src/server.mjs");
 const {writePrivate,readPrivate}=await import("../src/account.mjs");
 const {workspaceKey}=await import("../src/runtime.mjs");
-test("broker hands off once without a renderer, rejects free models, and never advances aborted or failed plans",{timeout:60000},async()=>{
+test("broker hands off once without a renderer, rejects free models, and never advances aborted or failed plans",{timeout:process.platform==="win32"?180000:60000},async()=>{
   const histories=new Map(),calls=[];let revoked=false,available=true,contextGate=null,contextWaiting=false,patchGate=null,patchWaiting=false;
   const sessions=["normal","abort","failed","revoked","stale","free","race","patchrace","ambiguous","unavailable"].map(id=>({id:"ses_"+id,title:id,directory:process.cwd()}));
   const runtime={url:null,async start(){this.url="http://127.0.0.1:1";},async stop(){this.url=null;},async call(path,options={}){

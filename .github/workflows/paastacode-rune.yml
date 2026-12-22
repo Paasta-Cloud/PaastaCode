@@ -1,0 +1,63 @@
+name: PaastaCode Rune UI
+on:
+  pull_request:
+    branches: [dev]
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  rune-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      RUSTUP_TOOLCHAIN: 1.99.1
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: extensions/paastacode/package-lock.json
+      # Rune builds in its Rust workspace; the helper scripts need the runtime,
+      # not the unrelated JavaScript monorepo dependency tree.
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version-file: package.json
+      - name: Install pinned Rust and WebAssembly target
+        working-directory: packages/desktop
+        run: |
+          rustup toolchain install 1.99.1 --profile minimal
+          rustup target add wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        with:
+          workspaces: packages/desktop -> target
+          key: paastacode-rune-web
+      - name: Install matching wasm-bindgen
+        shell: pwsh
+        working-directory: packages/desktop
+        run: |
+          $lock = Get-Content Cargo.lock -Raw
+          $version = [regex]::Match($lock, 'name = "wasm-bindgen"\r?\nversion = "([^"]+)"').Groups[1].Value
+          if (!$version) { throw 'wasm-bindgen version missing from Cargo.lock' }
+          cargo install wasm-bindgen-cli --version $version --locked
+      - name: Install client and pinned engine
+        working-directory: extensions/paastacode
+        run: |
+          npm ci --ignore-scripts
+          node node_modules/@opencode/cli/postinstall.mjs
+      - name: Build PaastaCode Rune bundle
+        working-directory: extensions/paastacode
+        run: npm run build:ui
+      - name: Install browser
+        working-directory: extensions/paastacode
+        run: npx playwright install --with-deps chromium
+      - name: Verify native UI with real engine
+        working-directory: extensions/paastacode
+        run: node test/rune-browser.mjs
+      - uses: actions/upload-artifact@v6
+        with:
+          name: paastacode-rune-ui
+          path: extensions/paastacode/engine-ui
+          if-no-files-found: error
+          retention-days: 7

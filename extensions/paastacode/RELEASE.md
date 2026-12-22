@@ -1,4 +1,6 @@
-# PaastaCode 0.2.0-beta.26 / پاستاکد
+# PaastaCode 0.3.0-beta.1 / پاستاکد
+
+بسته‌های این نسخه به artifact رابط نشان‌دار `paastacode-rune-ui` نیاز دارند. گردش `paastacode-rune.yml` آن را از همان کامیت با `PAASTACODE_BRAND=1` می‌سازد و مرورگر واقعی را روی موتور ۲٫۶٫۶ اجرا می‌کند. بسته‌ساز نسخه و هش WASM را پیش از ساخت هر بسته بررسی می‌کند.
 
 - پیشنهاد اقتصادی با تعرفهٔ ورودی، کش و خروجی و الگوی مصرف اخیر حساب؛ حفظ انتخاب صریح مدل.
 - بودجهٔ قابل افزایش برای هر تسک، مشترک بین برنامه‌ریزی و اجرا؛ توقف پیش از ارسال درخواست گران و نمایش جداگانهٔ مصرف و رزرو.
@@ -30,7 +32,7 @@
 - ارتقای اختیاری فضای کار قدیمی پس از پایان اجرا، بدون حذف فایل‌ها یا هزینهٔ تازه.
 - حفظ امکانات بتای ۱۹: ابزارها و مهارت‌های آماده، پراکسی اختیاری، پیوست فایل و خروجی زنده.
 
-افزونهٔ همراه نسخهٔ داخلی `0.2.23` دارد. VSIX مخصوص سیستم‌عامل و معماری خود را نصب کنید. Enter برای ارسال و Shift+Enter برای خط بعد است. بسته‌های مستقل، runtime و موتور لازم را همراه دارند.
+افزونهٔ همراه نسخهٔ داخلی `0.3.0` دارد. VSIX مخصوص سیستم‌عامل و معماری خود را نصب کنید. Enter برای ارسال و Shift+Enter برای خط بعد است. بسته‌های مستقل، runtime و موتور لازم را همراه دارند.
 
 در نسخهٔ وب، فضای کار را باز کنید و پروژه را انتخاب یا ایجاد کنید. در دسکتاپ، «فضاهای کار ابری» را بزنید. برای فضای قدیمی، ابتدا «به‌روزرسانی فضای کار» را انتخاب کنید. فعال‌شدن امکانات آنلاین به انتشار بخش سرور پاستا نیز وابسته است.
 
@@ -41,3 +43,5 @@
 These are unsigned beta packages. Choose the correct operating system/architecture and verify SHA256SUMS. Windows publisher signing and Apple signing/notarization are not included. All five native packages and installed VS Code extensions passed acceptance before publication.
 
 Powered by OpenCode. PaastaCode is an independent open-source fork of OpenCode under MIT; it is not an official OpenCode product.
+
+Dedicated macOS hardware performance verification was waived for this beta; macOS builds and functional acceptance still run in CI.

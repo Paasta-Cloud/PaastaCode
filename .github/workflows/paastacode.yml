@@ -17,7 +17,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 12
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: extensions/paastacode
@@ -28,7 +28,11 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: extensions/paastacode/package-lock.json
-      - run: npm ci --omit=dev
+      - run: npm ci --ignore-scripts
+      - name: Install current engine and the legacy migration fixture
+        run: |
+          node node_modules/@opencode/cli/postinstall.mjs
+          node node_modules/opencode-v1/postinstall.mjs
       - run: npm run check
       - run: npm test
       - uses: actions/setup-go@v6

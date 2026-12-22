@@ -5,16 +5,25 @@ import {tmpdir} from "node:os";
 import {join,resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 import {smokeBrowser} from './smoke-browser.mjs';
-const packageVersion=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8")).version;
-const bundle=resolve(process.argv[2]||".artifacts/package/PaastaCode-"+packageVersion+"-"+process.platform+"-"+process.arch);
+const packageMetadata=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
+const packageVersion=packageMetadata.version,engineVersion=packageMetadata.dependencies['@opencode/cli'];
+const portableName="PaastaCode-"+packageVersion+"-"+process.platform+"-"+process.arch;
+const extracted=process.argv[2]?null:await realpath(await mkdtemp(join(tmpdir(),"paastacode-archive-")));
+const bundle=resolve(process.argv[2]||join(extracted,portableName));
 const node=join(bundle,"runtime",process.platform==="win32"?"node.exe":"node");
 const client=join(bundle,"client"),bin=join(client,"bin/paastacode.mjs");
 const home=await realpath(await mkdtemp(join(tmpdir(),"paastacode-package-")));
 process.env.PAASTACODE_HOME=home;
-const {readPrivate}=await import(pathToFileURL(join(client,"src/account.mjs")).href);
-const {workspaceKey}=await import(pathToFileURL(join(client,"src/runtime.mjs")).href);
 let child;
 try{
+  if(extracted){
+    const tar=process.platform==="win32"?join(process.env.SystemRoot,"System32","tar.exe"):"tar";
+    const archive=resolve("dist",portableName+(process.platform==="win32"?".zip":".tar.gz"));
+    const unpack=spawnSync(tar,["-xf",archive,"-C",extracted],{encoding:"utf8"});
+    assert.equal(unpack.status,0,unpack.stderr||"Portable archive extraction failed");
+  }
+  const {readPrivate}=await import(pathToFileURL(join(client,"src/account.mjs")).href);
+  const {workspaceKey}=await import(pathToFileURL(join(client,"src/runtime.mjs")).href);
   assert((await readFile(join(client,'vendor/network.cjs'),'utf8')).length>0);
   const {startOutboundProxy}=await import(pathToFileURL(join(client,'src/outbound-proxy.mjs')).href);
   const proxy=await startOutboundProxy({enabled:true,url:'socks5://127.0.0.1:2080',username:'',password:''});await proxy.close();
@@ -23,10 +32,10 @@ try{
   for(const name of ['ponytail','persian-writing','ui-ux-design'])await integrations.update({kind:'skill',action:'preset',name});
   assert.equal(Object.keys((await integrations.read()).skills).length,3);
   await smokeBrowser(node,client,home);
-  const version=spawnSync(node,[bin,"--version"],{encoding:"utf8",cwd:home});assert.equal(version.status,0);assert.match(version.stdout,/PaastaCode 0\.2/);
-  const engine=spawnSync(join(client,"engine",process.platform==="win32"?"opencode.exe":"opencode"),["--version"],{encoding:"utf8",cwd:home,timeout:30000});assert.equal(engine.status,0);assert.match(engine.stdout,/1\.19\.0/);
+  const version=spawnSync(node,[bin,"--version"],{encoding:"utf8",cwd:home});assert.equal(version.status,0);assert.equal(version.stdout.trim(),'PaastaCode '+packageVersion);
+  const engine=spawnSync(join(client,"engine",process.platform==="win32"?"opencode.exe":"opencode"),["--version"],{encoding:"utf8",cwd:home,timeout:30000});assert.equal(engine.status,0);assert.equal(engine.stdout.trim(),'opencode v'+engineVersion);
   const launcher=process.platform==="win32"?join(bundle,"paastacode.cmd"):join(bundle,"paastacode");
-  const launch=spawnSync(launcher,["--version"],{encoding:"utf8",cwd:home,shell:process.platform==="win32"});assert.equal(launch.status,0);assert.match(launch.stdout,/PaastaCode 0\.2/);
+  const launch=spawnSync(launcher,["--version"],{encoding:"utf8",cwd:home,shell:process.platform==="win32"});assert.equal(launch.status,0);assert.equal(launch.stdout.trim(),'PaastaCode '+packageVersion);
   child=spawn(node,[bin,"web","--no-open","--workspace="+home],{cwd:home,env:{...process.env,PAASTACODE_HOME:home},stdio:["ignore","ignore","pipe"],windowsHide:true});child.stderr.resume();
   let connection;
   for(let i=0;i<50;i++){try{connection=await readPrivate(join(home,"workspace-"+workspaceKey(home)+".json"));if(connection)break;}catch{}await new Promise(r=>setTimeout(r,100));}
@@ -43,4 +52,5 @@ try{
 }finally{
   if(child&&child.exitCode===null){child.kill();await new Promise(r=>{child.once("exit",r);setTimeout(r,3000).unref();});}
   assert(home.startsWith(join(await realpath(tmpdir()),"paastacode-package-")));await rm(home,{recursive:true,force:true});
+  if(extracted){assert(extracted.startsWith(join(await realpath(tmpdir()),"paastacode-archive-")));await rm(extracted,{recursive:true,force:true});}
 }

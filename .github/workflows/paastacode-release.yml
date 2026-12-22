@@ -16,7 +16,10 @@ concurrency:
   group: paastacode-packages-${{ github.ref }}
   cancel-in-progress: false
 jobs:
+  rune-ui:
+    uses: ./.github/workflows/paastacode-rune.yml
   package:
+    needs: rune-ui
     strategy:
       fail-fast: false
       matrix:
@@ -62,6 +65,10 @@ jobs:
           cache: false
       - name: Install development tools
         run: npm ci
+      - uses: actions/download-artifact@v6
+        with:
+          name: paastacode-rune-ui
+          path: extensions/paastacode/engine-ui
       - name: Check source and production dependencies
         run: |
           npm run check
@@ -79,6 +86,7 @@ jobs:
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Browser acceptance
         run: |
+          node test/rune-browser.mjs
           node test/native-browser.mjs
           node test/project-review-browser.mjs
           node test/model-presets-browser.mjs

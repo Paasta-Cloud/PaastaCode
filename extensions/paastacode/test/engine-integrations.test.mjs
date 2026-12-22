@@ -13,7 +13,7 @@ test('real pinned engine discovers installed skills and the bundled browser with
   let target,referenceSeen=false;
   const provider=createServer(async(req,res)=>{let raw='';for await(const chunk of req)raw+=chunk;const input=JSON.parse(raw);assert(!raw.includes('private-outside-skill-sentinel'));
     const finished=input.messages.some(m=>m.role==='tool');if(finished&&raw.includes('keyboard-reference-sentinel'))referenceSeen=true;
-    const delta=finished?{content:'Synthetic reference check finished.'}:{tool_calls:[{index:0,id:'call_read_reference',type:'function',function:{name:'read',arguments:JSON.stringify({filePath:target})}}]};
+    const delta=finished?{content:'Synthetic reference check finished.'}:{tool_calls:[{index:0,id:'call_read_reference',type:'function',function:{name:'read',arguments:JSON.stringify({path:target})}}]};
     if(!input.stream){res.setHeader('Content-Type','application/json');res.end(JSON.stringify({choices:[{message:{role:'assistant',content:'synthetic'},finish_reason:'stop'}]}));return;}
     res.setHeader('Content-Type','text/event-stream');for(const [part,reason] of [[{role:'assistant',...delta},null],[{},finished?'stop':'tool_calls']])res.write('data: '+JSON.stringify({id:'synthetic',object:'chat.completion.chunk',created:1,model:'synthetic',choices:[{index:0,delta:part,finish_reason:reason}],usage:{prompt_tokens:10,completion_tokens:10,total_tokens:20}})+'\n\n');res.end('data: [DONE]\n\n');});await new Promise(r=>provider.listen(0,'127.0.0.1',r));
   try{

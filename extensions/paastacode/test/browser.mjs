@@ -41,7 +41,8 @@ const runtime={url:null,password:"synthetic",
   }};
 await mkdir(".artifacts",{recursive:true});
 const app=await startServer({account,runtime});console.log("Browser fixture started");
-const browser=await chromium.launch({headless:true,channel:process.env.PAASTACODE_BROWSER_CHANNEL||(process.platform==="win32"?"msedge":undefined)});
+const browserServer=await chromium.launchServer({headless:true,channel:process.env.PAASTACODE_BROWSER_CHANNEL||(process.platform==="win32"?"msedge":undefined)});
+const browser=await chromium.connect(browserServer.wsEndpoint());
 console.log("Browser launched");const page=await browser.newPage({viewport:{width:1440,height:1000}});
 const errors=[];page.on("pageerror",error=>errors.push(error.message));
 try{
@@ -106,7 +107,7 @@ try{
   assert.equal(await page.getByRole("button",{name:"حذف از حساب",exact:true}).isDisabled(),true,"an old local broker must not drop the revision check");
   await page.unroute(app.url+"/api/state");await page.reload();await page.locator("#cloud-tab").click();await page.locator("#sessions button").first().click();await page.waitForFunction(()=>document.querySelector(".cloud-actions .danger-action")?.disabled===false);
   const downloadPromise=page.waitForEvent("download");await page.getByText("دریافت فایل گفتگو",{exact:true}).click();
-  const download=await downloadPromise;const exported=JSON.parse(await readFile(await download.path(),"utf8"));
+  const download=await downloadPromise,downloadPath=resolve('.artifacts/browser-export-'+process.pid+'.json');await download.saveAs(downloadPath);const exported=JSON.parse(await readFile(downloadPath,"utf8"));
   assert.deepEqual(exported,{version:1,title:account.saved.title,messages:account.saved.snapshot.messages});
   for(const width of [1440,320]){
     await page.setViewportSize({width,height:900});await page.getByRole("button",{name:"حذف از حساب",exact:true}).click();
@@ -151,4 +152,4 @@ try{
   await page.locator('#logout').click();coding={active:false,mode:'payg',canConnectWithoutLimit:true};await page.locator('#login').click();await page.locator('#subscription-continue').waitFor({state:'visible',timeout:10000});await page.locator('#subscription-continue').click();await page.locator('#composer').waitFor({state:'visible'});
   assert(!await page.locator('#notice').textContent().then(text=>text.includes('پاسخ قدیمی')),'superseded login polling must not show an error');assert.deepEqual(errors,[]);
   console.log("PaastaCode browser tests passed: login, budget, permission, save/readback, XSS, desktop, 390/320px, dark, send.");
-}finally{await browser.close();await app.close();}
+}finally{await browserServer.kill();await browser.close();await app.close();}

@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import {mkdir,mkdtemp,realpath,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
+import {createRequire} from 'node:module';
+import {pathToFileURL} from 'node:url';
+process.env.PAASTACODE_HOME=resolve('.artifacts/rune-browser-'+process.pid);
+const {chromium}=createRequire(import.meta.url)('playwright');
+const client=process.env.PAASTACODE_BROWSER_CLIENT_DIR;
+const {startServer}=await import(client?pathToFileURL(join(resolve(client),'src/server.mjs')).href:'../src/server.mjs');
+const workspace=await realpath(await mkdtemp(join(tmpdir(),'paastacode-rune-')));
+const account={origin:'http://127.0.0.1:9',credentials:{token:'synthetic',aiKey:'synthetic'},async logout(){this.credentials=null;},async context(){return {features:{taskBudgets:true},account:{id:'synthetic-user',tenantId:'synthetic-tenant'},models:[{id:'synthetic',name:'Synthetic Paasta',supported_parameters:['tools'],input_toman_per_million:10,output_toman_per_million:30}]};}};
+const app=await startServer({workspace,account});
+const browserServer=await chromium.launchServer({channel:process.env.PAASTACODE_BROWSER_CHANNEL||(process.platform==='win32'?'msedge':undefined),headless:true,args:['--enable-unsafe-webgpu','--use-angle=swiftshader']});
+const browser=await chromium.connect(browserServer.wsEndpoint());
+try{
+  const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto(app.launchUrl);
+  await page.waitForURL('**/workbench.html',{timeout:60000});
+  const frame=page.frameLocator('#workbench');
+  try{await frame.getByRole('button',{name:/Synthetic Paasta/}).waitFor({timeout:90000});}catch(error){console.error('Rune boot',errors,await frame.locator('body').innerText());await page.screenshot({path:'.artifacts/rune-failed.png'});throw error;}
+  await page.waitForTimeout(3000);
+  assert.equal(await page.title(),'پاستاکد | PaastaCode');
+  assert.equal(await page.locator('header img').getAttribute('src'),'/brand.png');
+  const nativeUrl=new URL(await page.locator('#workbench').getAttribute('src'));nativeUrl.hash='';nativeUrl.search='';
+  if(app.runtime.uiDirectory)await frame.getByRole('img',{name:'PaastaCode',exact:true}).waitFor();
+  assert.equal((await fetch(app.url+'/rune/invalid/api/info')).status,401);
+  const denied=await fetch(new URL('api/info',nativeUrl),{headers:{Origin:'https://evil.test'}});assert.equal(denied.status,403);
+  const info=await fetch(new URL('api/info',nativeUrl));assert.equal((await info.json()).version,'2.6.6');
+  assert.deepEqual(errors,[]);
+  await mkdir('.artifacts',{recursive:true});await page.screenshot({path:'.artifacts/rune-desktop.png'});
+  await page.setViewportSize({width:390,height:844});await page.waitForTimeout(1000);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Paasta controls must fit the mobile viewport');await page.screenshot({path:'.artifacts/rune-mobile.png'});
+  console.log('Opening Paasta account controls');
+  await page.locator('#account').click();await page.waitForURL(url=>url.pathname==='/'&&url.searchParams.get('account')==='1');await page.locator('#logout').waitFor({state:'attached'});
+  assert.equal(await page.locator('#logout').getAttribute('hidden'),null);
+  const logout=await fetch(app.url+'/api/logout',{method:'POST',headers:{Authorization:'Bearer '+app.capability}});assert.equal(logout.status,200);
+  assert.equal((await fetch(new URL('api/info',nativeUrl))).status,401,'A Rune tab must lose its capability after account logout');
+  console.log('Rune 2.6.6: real engine assets, model picker, desktop/mobile, Paasta shell, account navigation and origin/capability checks passed.');
+}catch(error){console.error(error);throw error;}finally{await browserServer.kill();await browser.close();await app.close();assert(workspace.startsWith(await realpath(tmpdir()))&&workspace.includes('paastacode-rune-'));await rm(workspace,{recursive:true,force:true,maxRetries:5,retryDelay:100});}

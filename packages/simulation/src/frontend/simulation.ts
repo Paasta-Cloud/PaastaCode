@@ -9,13 +9,16 @@ import { SimulationServer } from "./server"
 export const create = Effect.fn("Drive.create")(function* (options: CliRendererConfig, version: string) {
   const headless = (yield* Config.String("OPENCODE_DRIVE_RENDERER").pipe(Config.withDefault("visible"))) === "headless"
   const manifest = yield* DriveManifest.resolve()
+  const recording = manifest.recording
+  const timeline = recording && "timeline" in recording ? recording.timeline : undefined
   const renderer = headless
-    ? yield* SimulationRenderer.create(options, manifest.recording?.timeline, manifest.viewport)
+    ? yield* SimulationRenderer.create(options, timeline, manifest.viewport)
     : yield* Effect.acquireRelease(
         Effect.tryPromise(() => createCliRenderer(options)),
         (renderer) =>
-          Effect.sync(() => {
+          Effect.promise(async () => {
             if (!renderer.isDestroyed) renderer.destroy()
+            await renderer.closed
           }),
       )
   if (!headless && manifest.viewport) renderer.resize(manifest.viewport.cols, manifest.viewport.rows)

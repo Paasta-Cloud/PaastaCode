@@ -38,6 +38,16 @@ test("workspace Git commits only selected files, retains staged work and rejects
     const both=await git.diff('selected-stage.txt');assert.match(both.staged,/\+staged/);assert.match(both.worktree,/\+working/);
     assert.match(both.text,/\+staged/);assert.match(both.text,/\+working/);
     await assert.rejects(git.diff('.env'));
+    for(const name of ['publisher.p12','PUBLISHER.PFX','id_rsa','id_ed25519']){
+      await writeFile(join(root,name),'synthetic-private-file-'+name);
+      await assert.rejects(git.diff(name));
+      await assert.rejects(git.action({action:'commit',message:'deny private file',paths:[name]}));
+    }
+    await git.call(['add','--','id_ed25519']);
+    await git.call(['commit','--only','-m','Seed protected rename fixture','--','id_ed25519']);
+    await git.call(['mv','--','id_ed25519','renamed.txt']);
+    await assert.rejects(git.diff('renamed.txt'));
+    await assert.rejects(git.action({action:'commit',message:'deny renamed private file',paths:['renamed.txt']}));
     await assert.rejects(git.diff("../outside"));
     await mkdir(join(root,"nested"));await assert.rejects(new WorkspaceGit(join(root,"nested")).status(),/ریشه/);
   }finally{if(ceiling===undefined)delete process.env.GIT_CEILING_DIRECTORIES;else process.env.GIT_CEILING_DIRECTORIES=ceiling;assert(root.startsWith(join(await realpath(tmpdir()),"paastacode-git-")));await rm(root,{recursive:true,force:true});}

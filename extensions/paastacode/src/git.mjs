@@ -2,6 +2,8 @@ import {spawn} from "node:child_process";
 import {resolve,relative,isAbsolute} from "node:path";
 import {open,realpath,lstat} from 'node:fs/promises';
 
+const privateGitPath=value=>value.split(/[\\/]+/).some(part=>/^(?:\.env(?:\..*)?|.*\.(?:pem|key|p12|pfx)|id_rsa|id_ed25519)$/i.test(part));
+
 export class WorkspaceGit {
   constructor(workspace){this.workspace=resolve(workspace);this.queue=Promise.resolve();}
   async call(args,{allowFailure=false}={}){
@@ -29,7 +31,7 @@ export class WorkspaceGit {
   }
   async diff(path){
     const state=await this.status(),file=state.files.find(f=>f.path===path);
-    if(!file||/(^|\/)(\.env(?:\..*)?|[^/]+\.(pem|key))$/i.test(path))throw new Error('فایل تغییرکردهٔ مجاز را از فهرست انتخاب کنید.');
+    if(!file||privateGitPath(path)||file.previous&&privateGitPath(file.previous))throw new Error('فایل تغییرکردهٔ مجاز را از فهرست انتخاب کنید.');
     const paths=file.previous?[file.previous,path]:[path];
     const worktree=(await this.call(['diff','--no-ext-diff','--no-textconv','--',...paths])).output;
     const staged=(await this.call(['diff','--cached','--no-ext-diff','--no-textconv','--',...paths])).output;
@@ -49,7 +51,7 @@ export class WorkspaceGit {
     const state=await this.status();if(!state.repository)throw new Error("ابتدا مخزن گیت بسازید.");
     if(action==="commit"){
       if(typeof input.message!=="string"||!input.message.trim()||input.message.length>2000)throw new Error("پیام کامیت را بنویسید.");
-      if(!Array.isArray(input.paths)||!input.paths.length||input.paths.length>500||input.paths.some(p=>typeof p!=="string"||!state.files.some(f=>f.path===p)||/(^|\/)(\.env(?:\..*)?|[^/]+\.(pem|key))$/i.test(p)))throw new Error("فایل‌های کامیت را انتخاب کنید؛ فایل‌های کلید و محیطی را جداگانه مدیریت کنید.");
+      if(!Array.isArray(input.paths)||!input.paths.length||input.paths.length>500||input.paths.some(p=>typeof p!=="string"||!state.files.some(f=>f.path===p)||privateGitPath(p)||state.files.some(f=>f.path===p&&f.previous&&privateGitPath(f.previous))))throw new Error("فایل‌های کامیت را انتخاب کنید؛ فایل‌های کلید و محیطی را جداگانه مدیریت کنید.");
       const paths=[...new Set(input.paths.flatMap(path=>{const file=state.files.find(f=>f.path===path);return file.status.includes("R")&&file.previous?[path,file.previous]:[path];}))];
       await this.call(["add","--",...input.paths]);await this.call(["commit","--only","-m",input.message,"--",...paths]);
     }else if(action==="branch"){

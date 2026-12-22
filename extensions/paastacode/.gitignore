@@ -3,3 +3,4 @@ dist/
 .artifacts/
 .electron-cache/
 .electron-builder-cache/
+engine-ui/
