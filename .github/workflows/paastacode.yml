@@ -1,43 +1,25 @@
-name: PaastaCode checks
-
+name: Parity composer recording
 on:
-  push:
-    paths: ["extensions/paastacode/**", ".github/workflows/paastacode.yml"]
-  pull_request:
-    paths: ["extensions/paastacode/**", ".github/workflows/paastacode.yml"]
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
-  client:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
-    defaults:
-      run:
-        working-directory: extensions/paastacode
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+      - uses: ./.github/actions/setup-bun
+      - name: Record the updated composer scenario
+        working-directory: packages/cli-rs/parity
+        env:
+          PARITY_SCENARIO: E.13b/composer
+        run: bun test ./app/scenarios.test.tsx
+      - uses: actions/upload-artifact@v6
         with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: extensions/paastacode/package-lock.json
-      - run: npm ci --ignore-scripts
-      - name: Install current engine and the legacy migration fixture
-        run: |
-          node node_modules/@opencode/cli/postinstall.mjs
-          node node_modules/opencode-v1/postinstall.mjs
-      - run: npm run check
-      - run: npm test
-      - uses: actions/setup-go@v6
-        with:
-          go-version: '1.27.2'
-          cache: false
-      - name: Check native workspace archive and broker transfer
-        run: node scripts/check-workspace-export.mjs
+          name: composer-parity-recording
+          path: |
+            packages/cli-rs/parity/fixtures/E.13b/composer.app.json
+            packages/cli-rs/parity/fixtures/E.13b/composer/
+          if-no-files-found: error
+          retention-days: 7

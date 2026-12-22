@@ -66,6 +66,9 @@ export default defineApp({
     { checkpoint: "inactive", until: "show active", deviation: [{ file: "X04-subagents-view", cells: 2712 }] },
     { keys: ["ctrl+a"] },
     { checkpoint: "active", until: "show inactive", deviation: [{ file: "X04-subagents-view", cells: 2712 }] },
+    // Reopen to select the first child in both the drawer and the native tree.
+    { keys: ["escape"] },
+    { keys: ["down"] },
     { keys: ["enter"] },
     { checkpoint: "child", until: "Look for the parser", deviation: [{ file: "X04-subagents-view", cells: 1790 }] },
     { keys: ["escape"] },
