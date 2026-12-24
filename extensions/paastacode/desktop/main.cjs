@@ -1,7 +1,8 @@
-const {app,BrowserWindow,shell,dialog,ipcMain,Menu}=require("electron");
+const {app,BrowserWindow,shell,dialog,ipcMain,Menu,session}=require("electron");
 const path=require("node:path"),fs=require("node:fs/promises");
-const {allowedExternal}=require('./external-links.cjs');
-let service,window,changing=false,updates;
+const {allowedExternal,billingPage}=require('./external-links.cjs');
+let service,window,billingWindow,billingTarget,changing=false,updates;
+const billingPartition="persist:paastacode-billing";
 app.setName("PaastaCode");
 // CI runners lack a usable GPU; keep native renderer acceptance on supported CPU rendering.
 if(process.env.PAASTACODE_DESKTOP_SMOKE&&process.env.CI)app.disableHardwareAcceleration();
@@ -49,6 +50,46 @@ app.whenReady().then(async()=>{
       const result=await dialog.showMessageBox(window,{type:"question",title:"Open project",message:"Open another project?",detail:"Tasks in the previous project continue in its shared service. Files and sessions are preserved.",buttons:["Cancel","Open project"],defaultId:0,cancelId:0});
       if(result.response!==1)return false;await openWorkspace(workspace);return true;
     }finally{changing=false;}
+  });
+  ipcMain.handle('paastacode:billing',async(event,action)=>{
+    const current=service;
+    if(!current||event.sender!==window.webContents||event.senderFrame!==window.webContents.mainFrame
+      ||new URL(event.senderFrame.url).origin!==current.url)throw new Error('Access denied.');
+    const partition=session.fromPartition(billingPartition);
+    if(action==='sign-out'){
+      billingWindow?.destroy();
+      await partition.clearStorageData();
+      return;
+    }
+    if(action!=='open')throw new Error('Invalid billing action.');
+    const response=await fetch(current.url+'/api/state',{
+      headers:{Authorization:'Bearer '+current.capability},signal:AbortSignal.timeout(20000),
+    });
+    if(!response.ok||current!==service)throw new Error('Unable to read the Paasta account.');
+    const {billingUrl,connected}=await response.json();
+    if(!connected||!billingUrl||current!==service)throw new Error('Sign in with Paasta to manage billing.');
+    const {consoleUrl}=await import('../src/account.mjs');
+    const target=billingPage(billingUrl,consoleUrl());
+    if(!target)throw new Error('Invalid Paasta billing address.');
+    const billingOrigin=target.origin;
+    if(billingWindow&&billingTarget===target.href){billingWindow.focus();return;}
+    billingWindow?.destroy();
+    partition.setPermissionRequestHandler((_contents,_permission,callback)=>callback(false));
+    partition.setPermissionCheckHandler(()=>false);
+    const panel=new BrowserWindow({parent:window,title:'PaastaCode Billing',width:1060,height:780,minWidth:360,minHeight:520,
+      autoHideMenuBar:true,webPreferences:{partition:billingPartition,sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true}});
+    billingWindow=panel;billingTarget=target.href;
+    const allowNavigation=event=>{if(new URL(event.url).origin!==billingOrigin)event.preventDefault();};
+    panel.webContents.on('will-navigate',allowNavigation);
+    panel.webContents.on('will-redirect',allowNavigation);
+    panel.webContents.on('page-title-updated',event=>event.preventDefault());
+    panel.webContents.setWindowOpenHandler(()=>({action:'deny'}));
+    panel.on('closed',()=>{
+      if(billingWindow===panel){billingWindow=null;billingTarget=null;}
+      if(!window.isDestroyed())window.webContents.send('paastacode:billing-closed');
+    });
+    try{await panel.loadURL(target.href);}
+    catch(error){if(!panel.isDestroyed()){panel.destroy();throw new Error('The Paasta billing page could not be opened.');}}
   });
   const {createUpdates}=require("./update-controller.cjs");
   let autoUpdater;try{({autoUpdater}=require("./updater-vendor.cjs"));}catch{({autoUpdater}=require("electron-updater"));}

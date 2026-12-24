@@ -248,6 +248,12 @@ impl PickerHost for App {
         }
     }
     fn picker_open_unpaid(&mut self, tx: &mut Tx) -> bool {
+        if cfg!(target_arch = "wasm32") && opencode_ui::brand::ENABLED {
+            // Paasta accounts obtain their models from the outer workbench. The
+            // upstream free-provider cards have their own sign-in flow.
+            return self.composer_ext.pickers.catalog.models.is_empty()
+                && crate::connect::paasta_account_requested();
+        }
         crate::connect::open_unpaid(self, tx);
         true
     }
