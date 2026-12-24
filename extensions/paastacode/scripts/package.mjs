@@ -45,6 +45,7 @@ async function bundleBrowser(name,resolver,destination){
 }
 await bundleBrowser('@playwright/mcp',require,join(client,'vendor/browser'));
 await bundleVendor('proxy-chain','vendor/network.cjs');
+await bundleVendor('qrcode-generator','vendor/mobile-qr.cjs');
 async function bundleVendor(name,output,external=[]){
   const {build}=await import('esbuild');
   const bundle=await build({stdin:{contents:'module.exports = require('+JSON.stringify(name)+')',resolveDir:root,sourcefile:'vendor-entry.cjs'},bundle:true,platform:'node',format:'cjs',external,outfile:join(client,output),metafile:true,legalComments:'linked',nodePaths:process.env.NODE_PATH?.split(process.platform==='win32'?';':':')||[]});
