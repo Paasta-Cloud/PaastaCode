@@ -56,8 +56,13 @@ try{
   assert.equal(await page.locator('#account-summary').getAttribute('hidden'),'');
   await page.screenshot({path:'.artifacts/rune-sign-in.png'});
   await page.locator('#close-account').click();
-  await frame.getByRole('button',{name:'Use your Paasta subscription or pay-as-you-go balance',exact:true}).click({timeout:60000});
-  assert(await page.locator('#account-dialog').isVisible(),'The upstream Connect action must open Paasta sign-in');
+  const connect=frame.getByRole('button',{name:'Use your Paasta subscription or pay-as-you-go balance',exact:true});
+  await connect.waitFor({state:'visible',timeout:60000});
+  // Rune draws on a canvas. Its accessibility button supplies the position, but the canvas owns pointer input.
+  const bounds=await connect.boundingBox();
+  assert(bounds&&bounds.width>0&&bounds.height>0,'The upstream Connect action must have a clickable area');
+  await page.mouse.click(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
+  await page.locator('#account-dialog').waitFor({state:'visible',timeout:10000});
   assert.equal((await fetch(new URL('api/info',nativeUrl))).status,401,'A Rune tab must lose its capability after account logout');
   console.log('Rune 2.6.6: real engine assets, model picker, desktop/mobile, Paasta shell, account navigation and origin/capability checks passed.');
 }catch(error){console.error(error);throw error;}finally{await browserServer.kill();await browser.close();await app.close();assert(workspace.startsWith(await realpath(tmpdir()))&&workspace.includes('paastacode-rune-'));await rm(workspace,{recursive:true,force:true,maxRetries:5,retryDelay:100});}
