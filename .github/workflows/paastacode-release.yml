@@ -24,12 +24,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: 70eda5145237b121200f34eec991efdab123b2be
+          ref: 9809c3d1ae4671a5bbc9870c7f10a66f99f5fc95
           fetch-depth: 0
           persist-credentials: false
       - name: Verify the tested Rune build inputs and artifact
         run: |
-          git diff --exit-code cb8c2c3e385f10ff363c37c96fefaf346ceedfd7 70eda5145237b121200f34eec991efdab123b2be -- .github/workflows/paastacode-rune.yml packages extensions/paastacode/scripts/build-ui.mjs extensions/paastacode/desktop/icon.png
+          git diff --exit-code cb8c2c3e385f10ff363c37c96fefaf346ceedfd7 9809c3d1ae4671a5bbc9870c7f10a66f99f5fc95 -- .github/workflows/paastacode-rune.yml packages extensions/paastacode/scripts/build-ui.mjs extensions/paastacode/desktop/icon.png
           test "$(git show cb8c2c3e385f10ff363c37c96fefaf346ceedfd7:extensions/paastacode/package.json | jq -r '.scripts["build:ui"], .dependencies["@opencode/cli"]')" = "$(jq -r '.scripts["build:ui"], .dependencies["@opencode/cli"]' extensions/paastacode/package.json)"
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/51573241802" | jq -e '.head_sha == "cb8c2c3e385f10ff363c37c96fefaf346ceedfd7" and .conclusion == "success" and .path == ".github/workflows/paastacode-rune.yml"'
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17764257739" | jq -e '.name == "paastacode-rune-ui" and (.expired | not)'
@@ -39,7 +39,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: 70eda5145237b121200f34eec991efdab123b2be
+          ref: 9809c3d1ae4671a5bbc9870c7f10a66f99f5fc95
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
@@ -87,7 +87,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: 70eda5145237b121200f34eec991efdab123b2be
+          ref: 9809c3d1ae4671a5bbc9870c7f10a66f99f5fc95
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
