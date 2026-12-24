@@ -7,7 +7,7 @@ on:
         required: true
         type: string
       package_sha:
-        description: Exact source commit from PR 48
+        description: Exact desktop release source
         required: true
         type: string
 permissions:
@@ -28,7 +28,7 @@ jobs:
     steps:
       - name: Verify the tested package provenance
         run: |
-          [[ "$PACKAGE_RUN" = '51555585658' && "$PACKAGE_SHA" = 'd66996b97684dd23a17aa8afd9e0f8788685b150' ]]
+          [[ "$PACKAGE_RUN" = '51579263029' && "$PACKAGE_SHA" = '39701b1e441f300acd5e8b7dbb09712868f6ca4f' ]]
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PACKAGE_RUN" > "$RUNNER_TEMP/package-run.json"
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PACKAGE_RUN/jobs?per_page=100" > "$RUNNER_TEMP/package-jobs.json"
           jq -e --arg sha "$PACKAGE_SHA" '.head_sha == $sha and .path == ".github/workflows/paastacode-release.yml"' "$RUNNER_TEMP/package-run.json" >/dev/null
@@ -36,7 +36,7 @@ jobs:
           for platform in 'win32, x64' 'linux, x64' 'linux, arm64'; do
             jq -e --arg tail ", $platform)" '.jobs | any((.name | startswith("package (") and endswith($tail)) and .conclusion == "success")' "$RUNNER_TEMP/package-jobs.json" >/dev/null
           done
-          [[ "$(gh api "repos/$GITHUB_REPOSITORY/pulls/48" --jq .head.sha)" = "$PACKAGE_SHA" ]]
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/desktop-beta3" --jq .object.sha)" = "$PACKAGE_SHA" ]]
       - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.package_sha }}
@@ -56,7 +56,7 @@ jobs:
           for platform in win32-x64 linux-x64 linux-arm64; do
             directory="../../artifacts/paastacode-$platform"
             manifest="$directory/release-manifest-$platform.json"
-            jq -e --arg platform "$platform" '.version == "0.3.0-beta.2" and (.platform + "-" + .arch) == $platform and (.files | length > 0) and all(.files[]; (.name | test("^[A-Za-z0-9._-]+$")) and (.sha256 | test("^[a-f0-9]{64}$")))' "$manifest" >/dev/null
+            jq -e --arg platform "$platform" '.version == "0.3.0-beta.3" and (.platform + "-" + .arch) == $platform and (.files | length > 0) and all(.files[]; (.name | test("^[A-Za-z0-9._-]+$")) and (.sha256 | test("^[a-f0-9]{64}$")))' "$manifest" >/dev/null
             (cd "$directory" && sha256sum --strict -c "SHA256SUMS-$platform.txt")
             # This publication is for desktop and portable packages. The VS Code extension has its own acceptance workflow.
             find "$directory" -maxdepth 1 -type f -name '*.vsix' -delete
@@ -65,9 +65,9 @@ jobs:
             jq -r '.files[] | .sha256 + "  " + .name' "$manifest" > "$directory/SHA256SUMS-$platform.txt"
           done
           node scripts/prepare-release.mjs ../../artifacts ../../publish
-          test -s ../../publish/PaastaCode-Setup-0.3.0-beta.2-x64.exe
-          test -s ../../publish/PaastaCode-0.3.0-beta.2-linux-x86_64.AppImage
-          test -s ../../publish/PaastaCode-0.3.0-beta.2-linux-arm64.AppImage
+          test -s ../../publish/PaastaCode-Setup-0.3.0-beta.3-x64.exe
+          test -s ../../publish/PaastaCode-0.3.0-beta.3-linux-x86_64.AppImage
+          test -s ../../publish/PaastaCode-0.3.0-beta.3-linux-arm64.AppImage
       - name: Upload the partial desktop release as a draft
         run: |
           cat > "$RUNNER_TEMP/desktop-release.md" <<'NOTES'
@@ -75,7 +75,7 @@ jobs:
 
           This prerelease contains tested Windows x64, Linux x64 and Linux ARM64 desktop and portable packages. macOS packages are not included in this publication.
 
-          [Source and changes](https://github.com/Paasta-Cloud/PaastaCode/pull/48) · [Package tests](https://github.com/Paasta-Cloud/PaastaCode/actions/runs/51555585658)
+          [Source and changes](https://github.com/Paasta-Cloud/PaastaCode/pull/49) · [Package tests](https://github.com/Paasta-Cloud/PaastaCode/actions/runs/51579263029)
           NOTES
-          gh release create v0.3.0-beta.2 --target "$PACKAGE_SHA" --draft --prerelease --latest=false --title 'PaastaCode 0.3.0-beta.2' --notes-file "$RUNNER_TEMP/desktop-release.md"
-          gh release upload v0.3.0-beta.2 publish/*
+          gh release create v0.3.0-beta.3 --target "$PACKAGE_SHA" --draft --prerelease --latest=false --title 'PaastaCode 0.3.0-beta.3' --notes-file "$RUNNER_TEMP/desktop-release.md"
+          gh release upload v0.3.0-beta.3 publish/*
