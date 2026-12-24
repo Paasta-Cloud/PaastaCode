@@ -8,7 +8,7 @@ const number=value=>value!==null&&value!==undefined&&Number.isFinite(Number(valu
 async function api(path,method='GET',body,timeout=20000){
   const response=await fetch('/api/'+path,{method,headers:{Authorization:'Bearer '+capability,...(method==='GET'?{}:{'Content-Type':'application/json','X-PaastaCode-Account':String(state?.accountRevision||1)})},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(timeout)});
   const result=await response.json();
-  if(!response.ok)throw Object.assign(new Error(response.status===409?'Your account changed. Please try again.':'Unable to connect to Paasta. Please retry or check your account in the console.'),{status:response.status});
+  if(!response.ok)throw Object.assign(new Error(response.status===409?'Your account changed. Please try again.':(path==='mobile/pairing'&&result.error)||'Unable to connect to Paasta. Please retry or check your account in the console.'),{status:response.status});
   return result;
 }
 function disconnectFrame(){frame.hidden=true;frame.removeAttribute('src');frameRevision=null;}
@@ -37,7 +37,14 @@ function render(){
   $('billing-mode').textContent=coding?.mode==='subscription'?'Subscription':coding?.mode==='payg'?'PAYG':'Paused';
   $('billing').href=state.billingUrl||'https://console.paasta.cloud/paastacode';
 }
-let pairingLink=null,pairingTimer=null;
+let pairingLink=null,pairingTimer=null,pairingAttempt=0,pairingBusy=false;
+function renderPairingMode(){
+  const remote=$('pairing-remote').checked;
+  $('pairing-network-label').hidden=remote;
+  $('pairing-network').hidden=remote;
+  $('pairing-remote-help').hidden=!remote;
+  $('pairing-start').disabled=pairingBusy||(!remote&&!$('pairing-network').options.length);
+}
 function hidePairingCode(){
   clearTimeout(pairingTimer);
   pairingLink=null;
@@ -49,19 +56,26 @@ async function refreshPairing(){
   const selector=$('pairing-network'),previous=selector.value;
   selector.replaceChildren(...result.networks.map(({name,address})=>new Option(name+' ('+address+')',address)));
   if(result.networks.some(network=>network.address===previous))selector.value=previous;
-  $('pairing-start').disabled=!result.networks.length;
+  renderPairingMode();
   $('pairing-stop').hidden=!result.active;
-  $('pairing-status').textContent=result.paired?'Phone paired. Keep PaastaCode open.':result.networks.length?'':'Connect this computer to a private Wi-Fi network first.';
+  $('pairing-status').textContent=result.paired?'Phone paired. Keep PaastaCode open.':result.networks.length||$('pairing-remote').checked?'' :'Join a Wi-Fi network or select internet access.';
   return result;
 }
 $('pair-phone').onclick=async()=>{
   $('pairing').hidden=!$('pairing').hidden;
   if(!$('pairing').hidden)try{await refreshPairing();}catch(error){$('pairing-status').textContent=error.message;}
 };
+$('pairing-remote').onchange=()=>{
+  renderPairingMode();
+  $('pairing-status').textContent='';
+};
 $('pairing-start').onclick=async()=>{
-  hidePairingCode();$('pairing-start').disabled=true;
+  const attempt=++pairingAttempt,remote=$('pairing-remote').checked;
+  pairingBusy=true;hidePairingCode();renderPairingMode();$('pairing-remote').disabled=true;$('pairing-stop').hidden=false;
+  $('pairing-status').textContent=remote?'Starting the secure internet connection…':'Preparing pairing…';
   try{
-    const result=await api('mobile/pairing','POST',{address:$('pairing-network').value},120000);
+    const result=await api('mobile/pairing','POST',{address:$('pairing-network').value,remote},170000);
+    if(attempt!==pairingAttempt)return;
     const canvas=$('pairing-qr'),scale=5,border=4;
     canvas.width=canvas.height=(result.modules.length+2*border)*scale;
     const context=canvas.getContext('2d');
@@ -71,8 +85,11 @@ $('pairing-start').onclick=async()=>{
     pairingLink=result.link;canvas.hidden=false;$('pairing-copy').hidden=false;$('pairing-stop').hidden=false;
     $('pairing-status').textContent='Scan the QR code in PaastaCode on Android within two minutes.';
     pairingTimer=setTimeout(()=>{hidePairingCode();void refreshPairing().catch(()=>{});},Math.max(0,result.expiresAt-Date.now()));
-  }catch(error){$('pairing-status').textContent=error.message;}
-  finally{$('pairing-start').disabled=false;}
+  }catch(error){
+    if(attempt===pairingAttempt){$('pairing-status').textContent=error.message;$('pairing-stop').hidden=true;}
+  }finally{
+    if(attempt===pairingAttempt){pairingBusy=false;$('pairing-remote').disabled=false;renderPairingMode();}
+  }
 };
 $('pairing-copy').onclick=async()=>{
   if(pairingLink)await navigator.clipboard.writeText(pairingLink).then(
@@ -81,6 +98,8 @@ $('pairing-copy').onclick=async()=>{
   );
 };
 $('pairing-stop').onclick=async()=>{
+  pairingAttempt++;pairingBusy=false;
+  $('pairing-remote').disabled=false;
   try{await api('mobile/pairing','DELETE');hidePairingCode();await refreshPairing();}
   catch(error){$('pairing-status').textContent=error.message;}
 };

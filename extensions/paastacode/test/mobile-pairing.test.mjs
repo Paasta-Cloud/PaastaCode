@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createServer } from "node:http";
+import { createServer, request as send } from "node:http";
 import { test } from "node:test";
 import { pairingNetworks, startMobilePairing } from "../src/mobile-pairing.mjs";
 
@@ -67,4 +67,72 @@ test("a one-time LAN link authorizes sessions and exposes only Paasta models wit
     pairing.close();
     await new Promise(resolve => engine.close(resolve));
   }
+});
+
+test("internet pairing keeps the broker on loopback and checks the public host and phone credential", async () => {
+  const engine = createServer((_, response) => response.end(JSON.stringify({version: "fixture"})));
+  await new Promise(resolve => engine.listen(0, "127.0.0.1", resolve));
+  const runtime = {url: "http://127.0.0.1:" + engine.address().port, password: "fixture-engine-secret"};
+  const external = "https://paasta.example.test";
+  const tunnelEnd = Promise.withResolvers();
+  let port, closes = 0;
+  let pairing;
+  try {
+    pairing = await startMobilePairing({
+      runtime, valid: () => true,
+      async openTunnel(options) {
+        port = options.port;
+        return {origin: external, closed: tunnelEnd.promise, async close() { closes++; tunnelEnd.resolve(); }};
+      },
+    });
+    function request(path, headers = {}, host = new URL(external).host) {
+      return new Promise((resolve, reject) => {
+        const request = send({host: "127.0.0.1", port, path, headers: {...headers, Host: host}}, async response => {
+          try {
+            const chunks = [];
+            for await (const chunk of response) chunks.push(chunk);
+            resolve({status: response.statusCode, data: JSON.parse(Buffer.concat(chunks).toString())});
+          } catch (error) { reject(error); }
+        });
+        request.once("error", reject);
+        request.end();
+      });
+    }
+    const link = new URL(pairing.link);
+    assert.equal(link.origin, external);
+    assert.equal((await request("/api/info", {}, "some-other.example.test")).status, 403);
+    assert.equal((await request("/api/info")).status, 401);
+    assert.equal((await request(link.pathname, {Origin: "https://unrelated.example.test"})).status, 403);
+    const redeemed = await request(link.pathname);
+    assert.equal(redeemed.status, 200);
+    assert.notEqual(redeemed.data.token, runtime.password);
+    assert.equal((await request(link.pathname)).status, 401);
+    const headers = {Authorization: "Basic " + Buffer.from("opencode:" + redeemed.data.token).toString("base64")};
+    assert.deepEqual((await request("/api/info", headers)).data.urls, [external]);
+    assert.equal((await request("/api/credential", headers)).status, 404);
+    tunnelEnd.resolve();
+    await new Promise(resolve => setImmediate(resolve));
+    await assert.rejects(request("/api/info", headers));
+    assert.equal(closes, 1);
+  } finally {
+    pairing?.close();
+    await new Promise(resolve => engine.close(resolve));
+  }
+});
+
+test("cancelled relay setup closes the private pairing listener", async () => {
+  const stop = new AbortController();
+  const ready = Promise.withResolvers();
+  const pending = startMobilePairing({
+    runtime: {url:"http://127.0.0.1:1",password:"unused"}, valid: () => true, signal: stop.signal,
+    async openTunnel({port, signal}) {
+      ready.resolve(port);
+      await new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason), {once:true}));
+    },
+  });
+  const failure = assert.rejects(pending);
+  const port = await ready.promise;
+  stop.abort();
+  await failure;
+  await assert.rejects(fetch("http://127.0.0.1:" + port + "/api/info"));
 });

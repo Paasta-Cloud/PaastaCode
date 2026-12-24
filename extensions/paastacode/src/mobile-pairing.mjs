@@ -58,14 +58,17 @@ function cleanCatalog(path, payload) {
   return { ...payload, data: Array.isArray(payload.data) ? payload.data.map(safe).filter(Boolean) : safe(payload.data) ?? null };
 }
 
-export async function startMobilePairing({ network, runtime, valid, onClose }) {
+export async function startMobilePairing({ network, openTunnel, signal, runtime, valid, onClose }) {
+  const listenAddress = openTunnel ? "127.0.0.1" : network.address;
+  const controller = new AbortController();
+  signal?.throwIfAborted();
   const engine = runtime.url;
   const configuredPassword = runtime.password;
   const code = randomBytes(24).toString("base64url");
   const password = randomBytes(32).toString("base64url");
   const authorization = Buffer.from("Basic " + Buffer.from("opencode:" + password).toString("base64"));
   const engineAuthorization = "Basic " + Buffer.from("opencode:" + configuredPassword).toString("base64");
-  const expiresAt = Date.now() + 120_000;
+  let expiresAt, expiration, tunnel, stopping;
   let redeemed = false;
   let origin, closed = false;
   const server = createServer({ headersTimeout: 10_000, requestTimeout: 30_000 }, async (request, response) => {
@@ -74,8 +77,10 @@ export async function startMobilePairing({ network, runtime, valid, onClose }) {
       if (runtime.url !== engine || runtime.password !== configuredPassword) void close();
       return;
     }
-    if (request.headers.host !== new URL(origin).host || request.headers.origin || !sameSubnet(request.socket.remoteAddress, network)) {
-      return json(response, 403, { message: "Connect from the same trusted Wi-Fi network." });
+    // The tunnel terminates TLS and only forwards to this dedicated loopback listener.
+    const trustedPeer = openTunnel ? request.socket.remoteAddress === "127.0.0.1" : sameSubnet(request.socket.remoteAddress, network);
+    if (!origin || request.headers.host !== new URL(origin).host || request.headers.origin || !trustedPeer) {
+      return json(response, 403, { message: "This address is unavailable for PaastaCode pairing." });
     }
     if (!request.url?.startsWith("/") || request.url.startsWith("//")) return json(response, 400, { message: "Invalid request." });
     let target;
@@ -125,22 +130,50 @@ export async function startMobilePairing({ network, runtime, valid, onClose }) {
   });
 
   function close() {
-    if (closed) return;
+    if (closed) return stopping;
     closed = true;
+    signal?.removeEventListener("abort", close);
+    controller.abort();
     clearTimeout(expiration);
     server.close();
     server.closeAllConnections();
+    stopping = tunnel?.close().catch(() => {});
     onClose?.();
+    return stopping;
   }
-  await new Promise((resolve, reject) => {
-    server.once("error", reject);
-    server.listen(0, network.address, resolve);
-  });
-  const expiration = setTimeout(() => { if (!redeemed) close(); }, expiresAt - Date.now());
-  expiration.unref();
-  origin = "http://" + network.address + ":" + server.address().port;
-  const link = origin + "/auth/connect/" + code;
   try {
+    await new Promise((resolve, reject) => {
+      server.once("error", reject);
+      server.listen(0, listenAddress, resolve);
+    });
+    signal?.throwIfAborted();
+    signal?.addEventListener("abort", close, {once: true});
+    if (openTunnel) {
+      // Only bound the initial setup. Established connections rely on the SDK's reconnect behavior.
+      const startupTimer = setTimeout(close, 150_000);
+      startupTimer.unref();
+      try {
+        tunnel = await openTunnel({port: server.address().port, signal: controller.signal});
+      } finally {
+        clearTimeout(startupTimer);
+      }
+      if (closed) {
+        await tunnel.close();
+        throw new Error("Remote pairing was cancelled.");
+      }
+      const url = new URL(tunnel.origin);
+      if (url.protocol !== "https:" || url.username || url.password || url.pathname !== "/" || url.search || url.hash) {
+        throw new Error("Invalid remote pairing address.");
+      }
+      origin = url.origin;
+      void tunnel.closed.then(close, close);
+    } else {
+      origin = "http://" + listenAddress + ":" + server.address().port;
+    }
+    const link = origin + "/auth/connect/" + code;
+    expiresAt = Date.now() + 120_000;
+    expiration = setTimeout(() => { if (!redeemed) close(); }, expiresAt - Date.now());
+    expiration.unref();
     const makeQR = require(existsSync(qrVendor) ? fileURLToPath(qrVendor) : "qrcode-generator");
     const qr = makeQR(0, "M");
     qr.addData(link);

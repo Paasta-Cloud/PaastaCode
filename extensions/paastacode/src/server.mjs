@@ -1,5 +1,6 @@
 import {relayCloud} from './cloud-relay.mjs';
 import {pairingNetworks,startMobilePairing} from './mobile-pairing.mjs';
+import {openMobileTunnel} from './mobile-tunnel.mjs';
 import {proxyWorkbench,proxyWorkbenchUpgrade} from './workbench-proxy.mjs';
 import {defaultTaskBudget,taskBudgetLimit} from '../web/task-budget.js';
 import {createServer} from "node:http";
@@ -74,7 +75,13 @@ export async function startServer({workspace=process.cwd(),account,runtime,deplo
   exporter=exporter||new WorkspaceExport({workspace,privateRoot:stateHome});
   const writable=()=>{if(exporter.busy)throw new Error("دریافت خروجی پروژه در حال انجام است؛ برای تغییر فایل‌ها ابتدا آن را تمام یا لغو کنید.");};
   const capability=randomBytes(32).toString("base64url");
-  let workbenchCapability=null,workbenchRevision=null,mobilePairing=null;
+  let workbenchCapability=null,workbenchRevision=null,mobilePairing=null,pendingPairing=null;
+  function stopMobilePairing(){
+    pendingPairing?.abort();
+    pendingPairing=null;
+    mobilePairing?.close();
+    mobilePairing=null;
+  }
   let origin,context=null,starting=null,loginPolling=null,closed=false,accountChanging=false,updating=false,reconfiguring=false;
   const managers=new Map(),oauthFlows=new Map();
   const integrations=()=>{const identity=accountIdentity();if(!managers.has(identity))managers.set(identity,new WorkspaceIntegrations(workspace,identity,{cloud}));return managers.get(identity);};
@@ -156,7 +163,7 @@ export async function startServer({workspace=process.cwd(),account,runtime,deplo
     if(expected!==undefined&&String(accountRevision)!==expected){const error=new Error("حساب این پنجره تغییر کرده است؛ دوباره آن را بررسی کنید.");error.status=409;error.accountChanged=true;throw error;}
     const before=account.credentials?.token+":"+account.credentials?.aiKey;accountChanging=true;
     try{await syncManager.barrier();if(starting)await starting.catch(()=>{});return await work();}
-    finally{try{if(before!==account.credentials?.token+":"+account.credentials?.aiKey){accountRevision++;mobilePairing?.close();exporter.close();let changed=false;for(const record of Object.values(workflows))if(record.automatic?.state==="planning"){record.automatic.state="cancelled";changed=true;}if(changed)await writePrivate(workflowsPath,workflows);}}finally{accountChanging=false;}}
+    finally{try{if(before!==account.credentials?.token+":"+account.credentials?.aiKey){accountRevision++;stopMobilePairing();exporter.close();let changed=false;for(const record of Object.values(workflows))if(record.automatic?.state==="planning"){record.automatic.state="cancelled";changed=true;}if(changed)await writePrivate(workflowsPath,workflows);}}finally{accountChanging=false;}}
   });accountMutations=result.catch(()=>{});return result;};
   let lastCredentialStamp=await credentialStamp(),accountReloading=null;
   const reloadAccount=async(force=false)=>{
@@ -251,24 +258,52 @@ export async function startServer({workspace=process.cwd(),account,runtime,deplo
     if(url.pathname==="/api/mobile/pairing"){
       if(hosted||cloud||legacyUI||typeof runtime.requestV2!=="function")return json(response,{error:"Pairing is available in PaastaCode Desktop."},404);
       if(!account.credentials?.aiKey)return json(response,{error:"Sign in and activate Paasta coding first."},403);
-      if(request.method==="GET")return json(response,{networks:pairingNetworks().map(({name,address})=>({name,address})),active:!!mobilePairing,paired:mobilePairing?.redeemed??false});
-      if(request.method==="DELETE"){mobilePairing?.close();return json(response,{ok:true});}
+      if(request.method==="GET")return json(response,{networks:pairingNetworks().map(({name,address})=>({name,address})),active:!!mobilePairing||!!pendingPairing,paired:mobilePairing?.redeemed??false});
+      if(request.method==="DELETE"){stopMobilePairing();return json(response,{ok:true});}
       if(request.method==="POST"){
-        const {address}=await body(request,1024),network=pairingNetworks().find(value=>value.address===address);
-        if(!network)return json(response,{error:"Choose a private network connected to this computer."},400);
-        return json(response,await mutateAccount(async()=>{
-          await ready({native:true});
-          if(!account.credentials?.aiKey||!runtime.url||!runtime.password||closed)throw new Error("Open an active PaastaCode workspace before pairing.");
-          mobilePairing?.close();
-          const revision=accountRevision;
-          const link=await startMobilePairing({network,runtime,
-            valid:()=>!closed&&!accountChanging&&!updating&&!reconfiguring&&revision===accountRevision&&!!account.credentials?.aiKey,
-            onClose:()=>{mobilePairing=null;}
-          });
-          if(closed){link.close();throw new Error("PaastaCode is closing.");}
-          mobilePairing=link;
-          return {link:link.link,expiresAt:link.expiresAt,modules:link.modules};
-        },expectedAccount));
+        const {address,remote}=await body(request,1024);
+        const useRemote=remote===true;
+        const network=useRemote?undefined:pairingNetworks().find(value=>value.address===address);
+        if(!useRemote&&!network)return json(response,{error:"Choose a private network connected to this computer."},400);
+        const requestEnded=new AbortController();
+        const abortRequest=()=>requestEnded.abort();
+        response.once("close",abortRequest);
+        try{
+          const {operation}=await mutateAccount(async()=>{
+            await ready({native:true});
+            requestEnded.signal.throwIfAborted();
+            if(!account.credentials?.aiKey||!runtime.url||!runtime.password||closed)throw new Error("Open an active PaastaCode workspace before pairing.");
+            stopMobilePairing();
+            const pending=new AbortController();
+            pendingPairing=pending;
+            const signal=AbortSignal.any([pending.signal,requestEnded.signal]);
+            const revision=accountRevision;
+            const operation=(async()=>{
+              let pairing;
+              try{
+                pairing=await startMobilePairing({network,runtime,signal,
+                  openTunnel:useRemote?options=>openMobileTunnel({...options,stateDirectory:stateHome,profile:"workspace-"+key}):undefined,
+                  valid:()=>!closed&&!accountChanging&&!updating&&!reconfiguring&&revision===accountRevision&&!!account.credentials?.aiKey,
+                  onClose:()=>{if(mobilePairing===pairing)mobilePairing=null;}
+                });
+                signal.throwIfAborted();
+                mobilePairing=pairing;
+                return {link:pairing.link,expiresAt:pairing.expiresAt,modules:pairing.modules};
+              }finally{
+                if(pendingPairing===pending)pendingPairing=null;
+              }
+            })();
+            // The account queue remains available while the relay provisions its certificate.
+            void operation.catch(()=>{});
+            return {operation};
+          },expectedAccount);
+          try{return json(response,await operation);}
+          catch(error){
+            if(!useRemote)throw error;
+            if(!response.destroyed)return json(response,{error:"Remote pairing could not start. Check your internet connection and try again."},502);
+          }
+        }finally{response.off("close",abortRequest);}
+        return;
       }
     }
     if(route==="GET /api/workbench"){
@@ -636,6 +671,6 @@ export async function startServer({workspace=process.cwd(),account,runtime,deplo
       for(const permission of await runtime.call("/permission")){try{await owned(permission.sessionID);writable();await runtime.call("/permission/"+encodeURIComponent(permission.id)+"/reply",{method:"POST",body:{reply:fullAccess(permission.sessionID)?"once":"reject"}});}catch{/* Other workspaces and already answered requests are excluded. */}}
     });accessChanges=work.catch(()=>{}).finally(()=>{permissionPolling=false;});
   },1000);permissionTimer.unref();
-  const close=async()=>{if(closed)return;closed=true;mobilePairing?.close();exporter.close();clearInterval(accountTimer);clearInterval(permissionTimer);await accessChanges;if(accountReloading)await accountReloading;await syncManager.stop();await runtime.stop();for(const socket of sockets)socket.destroy();server.closeAllConnections();await new Promise(r=>server.close(r));await rm(statePath,{force:true});if(lock){await lock.close();await rm(lockPath,{force:true});}onClosed?.();};
+  const close=async()=>{if(closed)return;closed=true;stopMobilePairing();exporter.close();clearInterval(accountTimer);clearInterval(permissionTimer);await accessChanges;if(accountReloading)await accountReloading;await syncManager.stop();await runtime.stop();for(const socket of sockets)socket.destroy();server.closeAllConnections();await new Promise(r=>server.close(r));await rm(statePath,{force:true});if(lock){await lock.close();await rm(lockPath,{force:true});}onClosed?.();};
   return {url:origin,capability,runtime,close,server,ensureReady:ready,launchUrl:origin+"/#cap="+capability};
 }

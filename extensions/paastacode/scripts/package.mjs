@@ -46,9 +46,10 @@ async function bundleBrowser(name,resolver,destination){
 await bundleBrowser('@playwright/mcp',require,join(client,'vendor/browser'));
 await bundleVendor('proxy-chain','vendor/network.cjs');
 await bundleVendor('qrcode-generator','vendor/mobile-qr.cjs');
-async function bundleVendor(name,output,external=[]){
+await bundleVendor('@opentunnel/client','vendor/mobile-tunnel.mjs',[],'esm');
+async function bundleVendor(name,output,external=[],format="cjs"){
   const {build}=await import('esbuild');
-  const bundle=await build({stdin:{contents:'module.exports = require('+JSON.stringify(name)+')',resolveDir:root,sourcefile:'vendor-entry.cjs'},bundle:true,platform:'node',format:'cjs',external,outfile:join(client,output),metafile:true,legalComments:'linked',nodePaths:process.env.NODE_PATH?.split(process.platform==='win32'?';':':')||[]});
+  const bundle=await build({stdin:{contents:format==='esm'?'export * from '+JSON.stringify(name):'module.exports = require('+JSON.stringify(name)+')',resolveDir:root,sourcefile:'vendor-entry.cjs'},bundle:true,platform:'node',format,external,outfile:join(client,output),metafile:true,legalComments:'linked',nodePaths:process.env.NODE_PATH?.split(process.platform==='win32'?';':':')||[]});
   const licenses=new Set();
   for(const input of Object.keys(bundle.metafile.inputs).filter(name=>name.includes('node_modules'))){
     let directory=dirname(resolve(root,input));
