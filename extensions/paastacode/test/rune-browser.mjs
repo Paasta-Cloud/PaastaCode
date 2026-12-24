@@ -64,6 +64,14 @@ try{
   assert(bounds&&bounds.width>0&&bounds.height>0,'The upstream Connect action must have a clickable area');
   await page.mouse.click(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
   await page.locator('#account-dialog').waitFor({state:'visible',timeout:10000});
+  await page.locator('#close-account').click();
+  const selectModel=frame.getByRole('button',{name:/^Choose model:/});
+  await selectModel.waitFor({state:'visible',timeout:30000});
+  const pickerBounds=await selectModel.boundingBox();
+  assert(pickerBounds&&pickerBounds.width>0&&pickerBounds.height>0);
+  await page.mouse.click(pickerBounds.x+pickerBounds.width/2,pickerBounds.y+pickerBounds.height/2);
+  await page.locator('#account-dialog').waitFor({state:'visible',timeout:10000});
+  assert.equal(await frame.getByRole('button',{name:'OpenAI',exact:true}).count(),0,'The signed-out selector must not open the native provider list');
   assert.equal((await fetch(new URL('api/info',nativeUrl))).status,401,'A Rune tab must lose its capability after account logout');
   console.log('Rune 2.6.6: real engine assets, model picker, desktop/mobile, Paasta shell, account navigation and origin/capability checks passed.');
 }catch(error){console.error(error);throw error;}finally{await browserServer.kill();await browser.close();await app.close();assert(workspace.startsWith(await realpath(tmpdir()))&&workspace.includes('paastacode-rune-'));await rm(workspace,{recursive:true,force:true,maxRetries:5,retryDelay:100});}

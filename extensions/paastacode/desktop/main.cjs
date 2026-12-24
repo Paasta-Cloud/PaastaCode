@@ -1,4 +1,4 @@
-const {app,BrowserWindow,shell,dialog,ipcMain,Menu}=require("electron");
+const {app,BrowserWindow,shell,dialog,ipcMain,Menu,session}=require("electron");
 const path=require("node:path"),fs=require("node:fs/promises");
 const {allowedExternal}=require('./external-links.cjs');
 let service,window,changing=false,updates;
@@ -50,6 +50,7 @@ app.whenReady().then(async()=>{
       if(result.response!==1)return false;await openWorkspace(workspace);return true;
     }finally{changing=false;}
   });
+  require('./billing.cjs').registerBilling({ipcMain,session,BrowserWindow},window,()=>service);
   const {createUpdates}=require("./update-controller.cjs");
   let autoUpdater;try{({autoUpdater}=require("./updater-vendor.cjs"));}catch{({autoUpdater}=require("electron-updater"));}
   const {prepareDesktopUpdate}=await import("../src/workspace-service.mjs");

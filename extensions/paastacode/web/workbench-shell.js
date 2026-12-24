@@ -73,11 +73,21 @@ $('login').onclick=async()=>{
     polling=setInterval(async()=>{if(pending)return;pending=true;try{const result=await api('login/poll','POST',{});if(!result.pending){clearInterval(polling);polling=null;delete dialog.dataset.manual;await refresh();}}catch(error){clearInterval(polling);polling=null;$('account-status').textContent=error.message;}finally{pending=false;}},3000);
   }catch(error){$('account-status').textContent=error.message;}finally{$('login').disabled=false;}
 };
+$('billing').onclick=async event=>{
+  const desktop=window.paastacodeDesktop;
+  if(!desktop?.billing)return;
+  event.preventDefault();
+  $('account-status').textContent='';
+  try{await desktop.billing('open');}
+  catch(error){dialog.dataset.manual='true';showAccount();$('account-status').textContent=error.message;}
+};
+$('billing-mode').onclick=()=>$('billing').click();
+window.paastacodeDesktop?.onBillingClosed?.(()=>void refresh());
 $('reconnect').onclick=async()=>{try{if(state.dailyLimitToman!=null){await $('logout').onclick();await $('login').onclick();return;}await api('connect','POST',{});delete dialog.dataset.manual;await refresh();}catch(error){$('account-status').textContent=error.message;}};
 $('logout').onclick=async()=>{
   generation++;disconnectFrame();if(polling){clearInterval(polling);polling=null;}
   $('logout').disabled=true;
-  try{await api('logout','POST',{});state=null;render();$('verification').hidden=true;$('device-code').hidden=true;$('account-status').textContent='';}
+  try{await api('logout','POST',{});state=null;render();await window.paastacodeDesktop?.billing?.('sign-out').catch(()=>{});$('verification').hidden=true;$('device-code').hidden=true;$('account-status').textContent='';}
   catch(error){$('account-status').textContent=error.message;}
   finally{$('logout').disabled=false;await refreshing;await refresh();}
 };

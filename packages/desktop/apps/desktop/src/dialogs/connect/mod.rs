@@ -348,12 +348,13 @@ impl ConnectHost for App {
     }
 }
 
-fn paasta_account_requested() -> bool {
+pub(crate) fn paasta_account_requested() -> bool {
     #[cfg(target_arch = "wasm32")]
     if opencode_ui::brand::ENABLED {
         use wasm_bindgen::JsValue;
         if let Some(window) = web_sys::window()
             && let Ok(Some(parent)) = window.parent()
+            && !js_sys::Object::is(window.as_ref(), parent.as_ref())
             && let Ok(origin) = js_sys::Reflect::get(window.as_ref(), &JsValue::from_str("origin"))
             && let Some(origin) = origin.as_string()
         {
