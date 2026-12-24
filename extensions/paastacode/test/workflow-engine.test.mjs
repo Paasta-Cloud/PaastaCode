@@ -1,20 +1,21 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {createServer} from "node:http";
-import {mkdtemp,readFile,rm,realpath} from "node:fs/promises";
+import {mkdtemp,mkdir,readFile,rm,realpath} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join,resolve} from "node:path";
 process.env.PAASTACODE_HOME=resolve(".artifacts/workflow-engine-"+process.pid);
 const {startServer}=await import("../src/server.mjs");
 test("real engine denies plan writes under Full Access and executes the same plan with a cheaper model",{timeout:90000},async()=>{
   const workspace=await realpath(await mkdtemp(join(tmpdir(),"paastacode-workflow-"))),requests=[];
+  let target=join(workspace,'hello.txt');
   const provider=createServer(async(req,res)=>{
     let raw="";for await(const chunk of req)raw+=chunk;const input=JSON.parse(raw);
     if(!input.stream){res.writeHead(200,{"Content-Type":"application/json"});res.end(JSON.stringify({choices:[{message:{role:"assistant",content:"Synthetic"},finish_reason:"stop"}]}));return;}
-    requests.push({...input,taskId:req.headers["x-paasta-task-id"],taskBudget:req.headers["x-paasta-task-budget"]});
+    requests.push({...input,authorization:req.headers.authorization,taskId:req.headers["x-paasta-task-id"],taskBudget:req.headers["x-paasta-task-budget"]});
     const finished=input.messages.slice(input.messages.findLastIndex(m=>m.role==="user")).some(m=>m.role==="tool");
     // Deliberately emit a forbidden write even if it is absent from the tool catalogue.
-    const delta=finished?{content:input.model==="professional"?"PLAN: create hello.txt and verify content.":"Executed plan."}:{tool_calls:[{index:0,id:"call_fixture",type:"function",function:{name:"write",arguments:JSON.stringify({path:join(workspace,"hello.txt"),content:"verified execution"})}}]};
+    const delta=finished?{content:input.model==="professional"?"PLAN: create hello.txt and verify content.":"Executed plan."}:{tool_calls:[{index:0,id:"call_fixture",type:"function",function:{name:"write",arguments:JSON.stringify({path:target,content:"verified execution"})}}]};
     res.writeHead(200,{"Content-Type":"text/event-stream"});
     for(const chunk of [{role:"assistant",...delta},{}])res.write("data: "+JSON.stringify({id:"fixture",object:"chat.completion.chunk",created:1,model:input.model,choices:[{index:0,delta:chunk,finish_reason:Object.keys(chunk).length?null:finished?"stop":"tool_calls"}]})+"\n\n");res.end("data: [DONE]\n\n");
   });await new Promise(r=>provider.listen(0,"127.0.0.1",r));
@@ -42,12 +43,20 @@ test("real engine denies plan writes under Full Access and executes the same pla
     await wait(async()=>{try{return(await readFile(join(workspace,"hello.txt"),"utf8"))==="verified execution";}catch{return false;}});
     assert.equal((await api("workflow?id="+automatic.id)).phase,"build","Broker automatically transitions without another client prompt");
     await wait(async()=>!(await api('status'))[automatic.id]);
-    const nativeSession=(await app.runtime.requestV2('/api/session',{method:'POST',body:{title:'Rune budget admission',location:{directory:workspace}}})).data;
     const workbench=await api('workbench'),before=requests.length;
-    const admitted=await fetch(workbench.url+'api/session/'+nativeSession.id+'/prompt',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:'Create the synthetic file through Rune'})});
-    assert.equal(admitted.status,200);
+    const other=join(workspace,'another-project');await mkdir(other);target=join(other,'native.txt');
+    const nativeSession=(await app.runtime.requestV2('/api/session',{method:'POST',body:{title:'Native project and approval',location:{directory:other},permissions:[{action:'edit',resource:'*',effect:'ask'}]}})).data;
+    const admitted=fetch(workbench.url+'api/session/'+nativeSession.id+'/prompt',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:'Create the synthetic file through Rune'}),signal:AbortSignal.timeout(60000)});
+    admitted.catch(()=>{});
     await wait(()=>requests.length>before);
-    assert(requests.slice(before).every(request=>request.taskId&&request.taskBudget==='50000'),'Rune prompts must retain the Paasta task-budget gateway');
-    assert.notEqual(requests[before].taskId,requests[0].taskId,'A fresh Rune request owns its own task budget');
+    const permission=await wait(async()=>(await (await fetch(workbench.url+'api/permission/request?location[directory]='+encodeURIComponent(other))).json()).data.find(item=>item.sessionID===nativeSession.id));
+    await assert.rejects(readFile(target),error=>error.code==='ENOENT','Legacy Full Access must not silently approve native requests');
+    const approval=await fetch(workbench.url+'api/session/'+nativeSession.id+'/permission/'+permission.id+'/reply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decision:'once'})});
+    assert.equal(approval.status,204);assert.equal((await admitted).status,200);
+    await wait(async()=>{try{return await readFile(target,'utf8')==='verified execution';}catch{return false;}});
+    assert(requests.slice(before).every(request=>request.taskId===undefined&&request.taskBudget===undefined),'Native OpenCode requests must not get an artificial task spending cap');
+    assert(requests.slice(before).every(request=>request.authorization==='Bearer synthetic'),'Removing local caps must preserve account-authorized Paasta billing');
+    assert.equal((await api('state')).features.taskBudgets,false);
+    assert.equal((await api('state')).features.automaticWorkflow,false);
   }finally{await app.close();provider.closeAllConnections();await new Promise(r=>provider.close(r));assert(workspace.startsWith(join(await realpath(tmpdir()),"paastacode-workflow-")));await rm(workspace,{recursive:true,force:true,maxRetries:5,retryDelay:200});}
 });

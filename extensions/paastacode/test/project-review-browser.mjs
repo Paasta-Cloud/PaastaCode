@@ -15,10 +15,10 @@ const messages=[{info:{id:'user1',role:'user'},parts:[{type:'text',text:'فرم 
 let configured;
 const account={origin:'https://synthetic.test',credentials:{token:'synthetic',aiKey:'synthetic'},async context(){return {account:{id:'user',tenantId:'tenant'},models:[{id:'paasta/deepseek-v4-flash',supported_parameters:['tools'],input_toman_per_million:1,output_toman_per_million:1}]};},async request(){return {};}};
 const runtime={url:null,async start(config){configured=config;this.url='http://127.0.0.1:1';},async stop(){this.url=null;},async call(path,options={}){if(path==='/session')return options.method==='POST'?session:[session];if(path==='/session/status')return {};if(path==='/permission')return [];if(path.endsWith('/message'))return messages;return session;}};
-const app=await startServer({workspace,account,runtime}),browser=await chromium.launch({headless:true,channel:process.platform==='win32'?'msedge':undefined});
+const app=await startServer({legacyUI:true,workspace,account,runtime}),browser=await chromium.launch({headless:true,channel:process.platform==='win32'?'msedge':undefined});
 try{
   const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',error=>errors.push(error.message));
-  await page.goto(app.launchUrl);await page.locator('#knowledge-open:not([disabled])').waitFor();
+  await page.goto(app.launchUrl.replace('/#','/legacy.html#'));await page.locator('#knowledge-open:not([disabled])').waitFor();
   await page.locator('#knowledge-open').click();await page.locator('#knowledge-content').fill('## قراردادهای پروژه\nاز تست‌های متمرکز شروع کن.\n<script>throw new Error("must stay text")</script>');
   await page.getByRole('button',{name:'ذخیرهٔ دانش پروژه',exact:true}).click();await page.locator('#knowledge-status').filter({hasText:'ذخیره شد'}).waitFor();
   assert(configured.instructions.length===1);await page.getByRole('button',{name:'بستن',exact:true}).click();

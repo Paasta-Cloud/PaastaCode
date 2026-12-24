@@ -29,13 +29,14 @@ try{
   const actualVersion=await application.evaluate(({app})=>app.getVersion());
   if(actualVersion!==version)throw new Error("Desktop package version does not match the release being verified.");
   const result=await page.evaluate(async()=>{
-    await document.fonts.load("16px Vazirmatn","پاستاکد");
+    const nativeShell=!!document.getElementById("account-dialog");
+    await document.fonts.load(nativeShell?"16px Geist":"16px Vazirmatn",nativeShell?"PaastaCode":"پاستاکد");
     await document.fonts.ready;
-    return {rtl:document.documentElement.dir,login:!!document.getElementById("login"),fonts:[...document.fonts].filter(font=>font.status==="loaded").map(font=>font.family.replaceAll('"',"")),desktop:!!window.paastacodeDesktop,updates:!!document.getElementById("updates-open")};
+    return {nativeShell,rtl:document.documentElement.dir,login:!!document.getElementById("login"),fonts:[...document.fonts].filter(font=>font.status==="loaded").map(font=>font.family.replaceAll('"',"")),desktop:!!window.paastacodeDesktop,updates:!!document.getElementById("updates-open")};
   });
-  const requiredFont=process.env.PAASTACODE_YEKAN_FONT?"YekanBakh":null;
+  const requiredFont=result.nativeShell?"Geist":process.env.PAASTACODE_YEKAN_FONT?"YekanBakh":null;
   const loaded=requiredFont?result.fonts.includes(requiredFont):result.fonts.some(font=>["YekanBakh","Vazirmatn"].includes(font));
-  if(result.rtl!=="rtl"||!result.login||!loaded||!result.desktop||!result.updates)throw new Error("Installed desktop RTL, font, preload or update controls failed.");
+  if(result.rtl!==(result.nativeShell?"ltr":"rtl")||!result.login||!loaded||!result.desktop||!result.updates)throw new Error("Installed desktop direction, font, preload or update controls failed.");
   await mkdir(capture,{recursive:true});
   await page.screenshot({path:join(capture,"desktop.png")});
   const receipt=join(qa,"native-quit-"+randomUUID()+".json");
@@ -56,7 +57,7 @@ try{
   if(quit?.pid!==nativePid||quit.code!==0)throw new Error("Native desktop did not report a successful quit.");
 const png=await readFile(join(capture,"desktop.png"));
 if(png.subarray(0,8).toString("hex")!=="89504e470d0a1a0a"||(await stat(join(capture,"desktop.png"))).size<10000)throw new Error("Desktop capture missing or invalid");
-console.log("Packaged desktop executed with an isolated profile; Persian RTL, local font and preload passed on "+process.platform+"/"+process.arch);
+console.log("Packaged desktop executed with an isolated profile; local font, direction and preload passed on "+process.platform+"/"+process.arch);
 // Closing the actual packaged window must leave its shared workspace broker alive.
 process.env.PAASTACODE_HOME=join(qa,"account");
 const {readPrivate}=await import("../src/account.mjs"),{workspaceKey}=await import("../src/runtime.mjs");

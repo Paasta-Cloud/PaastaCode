@@ -15,10 +15,10 @@ const runtime={url:null,async start(){this.url="http://127.0.0.1:1";},async stop
   return sessions.find(s=>s.id===id);
 }};
 const account={origin:"https://example.test",credentials:{token:"synthetic",aiKey:"synthetic"},async context(){return {account:{id:"synthetic",tenantId:"synthetic"},models:[{id:"professional",name:"Kimi K3",input_modalities:["text","image"],supported_parameters:["tools"],input_toman_per_million:100,output_toman_per_million:300},{id:"economy",name:"GLM-5.3-Flash",input_modalities:["text"],supported_parameters:["tools"],input_toman_per_million:10,output_toman_per_million:30}]};}};
-const app=await startServer({account,runtime}),browser=await chromium.launch({headless:true,channel:process.platform==="win32"?"msedge":undefined}),page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on("pageerror",error=>errors.push(error.message));
+const app=await startServer({legacyUI:true,account,runtime}),browser=await chromium.launch({headless:true,channel:process.platform==="win32"?"msedge":undefined}),page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on("pageerror",error=>errors.push(error.message));
 const wait=async count=>{for(let i=0;i<60&&prompts.length<count;i++)await page.waitForTimeout(100);assert.equal(prompts.length,count);await page.waitForFunction(()=>!document.querySelector("#send").disabled);};
 try{
-  await page.goto(app.launchUrl);await page.locator("#workflow-controls").waitFor();await page.locator("#model-settings summary").click();await page.locator("#workflow-phase").selectOption("build");
+  await page.goto(app.launchUrl.replace('/#','/legacy.html#'));await page.locator("#workflow-controls").waitFor();await page.locator("#model-settings summary").click();await page.locator("#workflow-phase").selectOption("build");
   await page.locator("#prompt").fill("سطر اول");await page.locator("#prompt").press("Shift+Enter");assert.equal(await page.locator("#prompt").inputValue(),"سطر اول\n");assert.equal(prompts.length,0);
   await page.locator("#prompt").dispatchEvent("keydown",{key:"Enter",isComposing:true});assert.equal(prompts.length,0);
   await page.locator("#attachment-files").setInputFiles({name:"sample.ts",mimeType:"text/plain",buffer:Buffer.from("export const sentinel = 'سلام';")});await page.getByRole("button",{name:"حذف پیوست sample.ts"}).waitFor();

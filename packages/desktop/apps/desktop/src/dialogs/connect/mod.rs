@@ -348,14 +348,31 @@ impl ConnectHost for App {
     }
 }
 
+fn paasta_account_requested() -> bool {
+    #[cfg(target_arch = "wasm32")]
+    if opencode_ui::brand::ENABLED {
+        use wasm_bindgen::JsValue;
+        if let Some(window) = web_sys::window()
+            && let Ok(Some(parent)) = window.parent()
+            && let Ok(origin) = js_sys::Reflect::get(window.as_ref(), &JsValue::from_str("origin"))
+            && let Some(origin) = origin.as_string()
+        {
+            return parent.post_message(&JsValue::from_str("paastacode:account"), &origin).is_ok();
+        }
+    }
+    false
+}
+
 impl App {
     /// Opens the dialog on its list, or on `provider`'s sign-in. From Settings it signs in at the
     /// server's default location; from the composer, in the composer's folder.
     pub fn open_connect(&mut self, provider: Option<&str>, from_settings: bool, tx: &mut Tx) {
+        if paasta_account_requested() { return; }
         split::open_connect(self, provider, from_settings, false, tx);
     }
     /// Opens `provider` at its accounts step when it has accounts (`DialogConnectProvider` `accounts: true`, `opencode#66848`).
     pub fn open_connect_accounts(&mut self, provider: &str, from_settings: bool, tx: &mut Tx) {
+        if paasta_account_requested() { return; }
         split::open_connect(self, Some(provider), from_settings, true, tx);
     }
     /// Switches a provider's active credential from outside the Connect dialog (`opencode#66848`).

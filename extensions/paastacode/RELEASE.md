@@ -1,47 +1,17 @@
-# PaastaCode 0.3.0-beta.1 / پاستاکد
+# PaastaCode 0.3.0-beta.2
 
-بسته‌های این نسخه به artifact رابط نشان‌دار `paastacode-rune-ui` نیاز دارند. گردش `paastacode-rune.yml` آن را از همان کامیت با `PAASTACODE_BRAND=1` می‌سازد و مرورگر واقعی را روی موتور ۲٫۶٫۶ اجرا می‌کند. بسته‌ساز نسخه و هش WASM را پیش از ساخت هر بسته بررسی می‌کند.
+The original OpenCode Rune workbench, in English, with Paasta accounts and billing.
 
-- پیشنهاد اقتصادی با تعرفهٔ ورودی، کش و خروجی و الگوی مصرف اخیر حساب؛ حفظ انتخاب صریح مدل.
-- بودجهٔ قابل افزایش برای هر تسک، مشترک بین برنامه‌ریزی و اجرا؛ توقف پیش از ارسال درخواست گران و نمایش جداگانهٔ مصرف و رزرو.
-- حفظ سهمیه، مدل‌ها و اعتبار اشتراک‌های خریداری‌شده؛ بدون فعال‌شدن خودکار مصرف کیف پول.
+- Keep the upstream composer, sessions, tabs, files, tools and settings.
+- Sign in with Paasta and use your coding subscription or PAYG account.
+- See your wallet balance and remaining weekly subscription credits in the top bar.
+- Select only models available to your Paasta account, with account-provided credit multipliers when available.
+- Remove additional local task spending caps from native requests. Paasta authentication, billing preferences, purchased quotas and wallet funds remain authoritative.
+- Remove the custom online-workspace interface and the online/local startup chooser. First launch opens the default workspace directly, with no mandatory folder prompt.
+- Keep signed-out workspaces separate from account history and model credentials.
 
-- دانش خصوصی پروژه با ویرایش، کنترل تغییر هم‌زمان و خروجی Markdown؛ استفاده در درخواست بعدی بدون توقف موتور.
-- مرور کنارهمِ فایل‌ها و تفاوت‌های ثبت‌نشده، آمادهٔ کامیت و فایل‌های تازه؛ در VS Code از مرورگر تغییرات بومی استفاده می‌شود.
-- نتیجهٔ تست، lint و build همراه کد خروج و خروجی؛ وضعیت نامشخص جداست و خروج ناموفق علامت موفقیت نمی‌گیرد.
-- حفظ متن هنگام دریافت دیرهنگام یادداشت و حفظ خروجیِ بازشده و تمرکز صفحه‌کلید در تازه‌سازی دوره‌ای.
-- فرمان‌های `paastacode knowledge` و `paastacode review` برای CLI.
+For an older device connection with a daily limit, use **Reconnect without app limit** to sign in again and create a fresh connection.
 
+Engine and Rune UI: OpenCode 2.6.6. PaastaCode is an independent MIT-licensed fork; original attribution and third-party notices are preserved.
 
-- حفظ فضای خواندن گفتگو در صفحه‌های کوچک، با دسترسی به جزئیات هزینه و دکمه‌های ورودی از طریق اسکرول.
-
-- حفظ فهرست کارها و دسترسی به گزینه‌های حساب در پنجره‌های کوتاه؛ نمای پروژه از بالا باز می‌شود.
-
-- نمای پروژه برای ادامهٔ کارهای اخیر، جست‌وجو و فیلتر کارهای در جریان و منتظر تأیید.
-- خلاصهٔ آخرین اجرا با وضعیت خطا و ابزارهای ناتمام، رفتن به خروجی و مرور تغییرات Git.
-- انتخاب‌گر کارهای پروژه در پنل بومی VS Code، حفظ جای مطالعه هنگام خروجی تازه و نمایش روشن انتظار برای تأیید.
-
-- ترکیب برنامه‌ریزی با Qwen 3.8 27B داخلی و اجرا با DeepSeek V4 Flash داخلی، در صورت دسترسی، همچنان قابل انتخاب است.
-- ترکیب‌های پیشنهادی اقتصادی، اجرای مستقیم برای تغییرهای کوچک و راهنمای هزینهٔ مدل‌های گران؛ انتخاب قبلی حفظ می‌شود.
-- CLI: نمایش با `paastacode models --presets` و انتخاب با `ask --preset=iran-balanced`.
-
-- چند پروژه در یک فضای کار ابری؛ هر بار یک پروژه فعال است و فایل‌ها و گفتگوهای پروژهٔ اصلی حفظ می‌شوند.
-- اتصال برنامهٔ دسکتاپ به پروژهٔ ابری بدون انتخاب پوشهٔ محلی؛ فایل‌ها و اجرای دستورها در فضای ابری می‌مانند.
-- مدیریت سرورهای MCP و مهارت‌های هر پروژهٔ ابری از وب و دسکتاپ.
-- جلوگیری از جابه‌جایی هنگام اجرا و ارسال دستور از تبِ پروژهٔ قبلی؛ حفظ پیش‌نویس و پیوست‌های ارسال‌نشده هنگام جابه‌جایی.
-- ارتقای اختیاری فضای کار قدیمی پس از پایان اجرا، بدون حذف فایل‌ها یا هزینهٔ تازه.
-- حفظ امکانات بتای ۱۹: ابزارها و مهارت‌های آماده، پراکسی اختیاری، پیوست فایل و خروجی زنده.
-
-افزونهٔ همراه نسخهٔ داخلی `0.3.0` دارد. VSIX مخصوص سیستم‌عامل و معماری خود را نصب کنید. Enter برای ارسال و Shift+Enter برای خط بعد است. بسته‌های مستقل، runtime و موتور لازم را همراه دارند.
-
-در نسخهٔ وب، فضای کار را باز کنید و پروژه را انتخاب یا ایجاد کنید. در دسکتاپ، «فضاهای کار ابری» را بزنید. برای فضای قدیمی، ابتدا «به‌روزرسانی فضای کار» را انتخاب کنید. فعال‌شدن امکانات آنلاین به انتشار بخش سرور پاستا نیز وابسته است.
-
-مرورگر خودکار ابری هنوز در دسترس نیست. مرورگر محلی و Figma Desktop روی دستگاه اجرا می‌شوند؛ پراکسی 127.0.0.1 در فضای ابری به خود همان فضا اشاره می‌کند.
-
-[راهنمای تصویری نصب و استفاده](https://paasta.cloud/docs/paastacode) · [اشتراک در ابزارهای دیگر](https://paasta.cloud/docs/coding-subscription) · [نسخهٔ وب](https://code.paasta.cloud)
-
-These are unsigned beta packages. Choose the correct operating system/architecture and verify SHA256SUMS. Windows publisher signing and Apple signing/notarization are not included. All five native packages and installed VS Code extensions passed acceptance before publication.
-
-Powered by OpenCode. PaastaCode is an independent open-source fork of OpenCode under MIT; it is not an official OpenCode product.
-
-Dedicated macOS hardware performance verification was waived for this beta; macOS builds and functional acceptance still run in CI.
+Beta installers are unsigned. Windows x64, Linux x64/ARM64 and macOS Intel/Apple Silicon are supported. The discontinued Android web wrapper is not part of this release.

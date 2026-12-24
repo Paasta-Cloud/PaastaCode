@@ -4,7 +4,7 @@ import {resolve} from 'node:path';
 import {chromium} from 'playwright';
 process.env.PAASTACODE_HOME=resolve('.artifacts/cloud-project-browser-'+process.pid);
 const {startServer}=await import('../src/server.mjs');
-const app=await startServer({account:{credentials:null},runtime:{stop:async()=>{}}}),browser=await chromium.launch({channel:process.platform==='win32'?'msedge':undefined});
+const app=await startServer({legacyUI:true,account:{credentials:null},runtime:{stop:async()=>{}}}),browser=await chromium.launch({channel:process.platform==='win32'?'msedge':undefined});
 const id='00000000-0000-4000-8000-000000000001',projectId='00000000-0000-4000-8000-000000000002',account={id,tenantId:id,name:'حساب آزمایشی',balanceToman:1000};
 const projects=[{id:'default',name:'وب‌سایت پاستا'},{id:projectId,name:'داشبورد مشتریان'}];let active='default',busy=false,loseAck=false,created=0;
 try{
@@ -21,7 +21,7 @@ try{
     if(path.endsWith('/integrations'))return json({cloud:true,catalog:{mcp:[],skills:[]},servers:[],skills:[],browser:{available:false,enabled:false,status:'unavailable'}});
     return json(path.endsWith('/status')?{}:[]);
   });
-  await page.goto(app.url+'/?cloud=1#cap='+app.capability);
+  await page.goto(app.url+'/legacy.html?cloud=1#cap='+app.capability);
   await page.getByRole('button',{name:'فضای کار تیم',exact:true}).click({timeout:5000}).catch(async error=>{console.log('UI errors',errors,'dialog',await page.locator('dialog[open]').allTextContents());throw error;});
   for(const width of [1440,390,320]){await page.setViewportSize({width,height:900});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await mkdir('.artifacts',{recursive:true});await page.screenshot({path:'.artifacts/cloud-projects-'+width+'.png'});}
   busy=true;await page.getByRole('button',{name:'داشبورد مشتریان',exact:true}).click();await page.getByText('پروژهٔ فعلی هنوز در حال کار است.',{exact:true}).waitFor();assert.equal(active,'default');busy=false;
@@ -31,6 +31,6 @@ try{
   await page.locator('#hosted-open').click();await page.getByRole('button',{name:'فضای کار تیم',exact:true}).click();await page.locator('#cloud-project-name').fill('پروژهٔ سوم');loseAck=true;await page.getByRole('button',{name:'ساخت و باز کردن',exact:true}).click();await page.getByRole('button',{name:'ساخت و باز کردن',exact:true}).waitFor();await page.getByRole('button',{name:'ساخت و باز کردن',exact:true}).click();await page.locator('#composer').waitFor({state:'visible'});assert.equal(created,1);assert.equal(projects.length,3);await page.waitForFunction(()=>document.querySelector('#workspace-name').textContent.includes('پروژهٔ سوم'));
   await page.locator('#prompt').fill('پیش‌نویس حفظ شود');await page.locator('#attachment-files').setInputFiles({name:'draft.txt',mimeType:'text/plain',buffer:Buffer.from('synthetic attachment')});await page.locator('.attachment').waitFor();const previous=active;active='default';await page.locator('#integrations-open').click();await page.getByRole('button',{name:'فضای کار تیم',exact:true}).waitFor();assert.equal(await page.locator('#prompt').inputValue(),'پیش‌نویس حفظ شود');assert.equal(await page.locator('.attachment').count(),1);
   await page.getByRole('button',{name:'فضای کار تیم',exact:true}).click();assert.match(await page.locator('.cloud-project-option[aria-current=true]').textContent(),/وب‌سایت پاستا/);await Promise.all([page.waitForEvent('domcontentloaded'),page.getByRole('button',{name:'پروژهٔ سوم',exact:true}).click()]);await page.locator('#composer').waitFor({state:'visible'});assert.equal(active,previous);assert.equal(await page.locator('#prompt').inputValue(),'پیش‌نویس حفظ شود');assert.equal(await page.locator('.attachment').count(),1);
-  await page.goto(app.url+'/?local=1#cap='+app.capability);await page.waitForFunction(()=>sessionStorage.getItem('paastacode-desktop-cloud')===null);assert.equal(await page.locator('dialog[open]').count(),0);
+  await page.goto(app.url+'/legacy.html?local=1#cap='+app.capability);await page.waitForFunction(()=>sessionStorage.getItem('paastacode-desktop-cloud')===null);assert.equal(await page.locator('dialog[open]').count(),0);
   assert.deepEqual(errors,[]);console.log('Desktop cloud browser: no local folder, project picker at 1440/390/320, busy denial, project headers, persisted selection, retry identity and cloud tool policy passed');
 }finally{await browser.close();await app.close();}

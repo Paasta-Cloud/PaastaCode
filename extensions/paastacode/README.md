@@ -1,3 +1,23 @@
+# PaastaCode
+
+PaastaCode uses the original OpenCode Rune workbench in English, with Paasta sign-in, models and billing. The composer, sessions, tabs, files, tools and settings keep the upstream interface.
+
+## Native desktop
+
+- Open the app directly in the upstream workbench. There is no online/local chooser and no mandatory folder prompt.
+- Sign in with your Paasta account. Choose a coding subscription or PAYG in the Paasta console.
+- Your wallet balance and remaining weekly subscription credits appear in the top bar and refresh automatically.
+- The model picker contains only the coding models allowed by your Paasta account. Model names show the credit multiplier supplied by Paasta when available.
+- The native workbench does not add a per-task or per-device spending cap. Account billing preferences, purchased quotas and available wallet funds still apply.
+- A legacy device connection can retain its previous daily limit. Use **Reconnect without app limit** to sign in again and create a fresh connection without that device limit.
+- Before sign-in, the real upstream workbench runs with a separate empty profile and no model credentials. Signing out clears account indicators, removes access to the previous model catalog and invalidates the old workbench capability.
+
+This is an independent MIT-licensed fork of [OpenCode](https://github.com/anomalyco/opencode). Original attribution and third-party notices are preserved. PaastaCode is not an official OpenCode product.
+
+## Legacy client and API documentation
+
+The following documents the compatibility client and its APIs. Its old Persian/online-workspace interface is not exposed by the desktop runtime. Regression fixtures enable its assets explicitly; this is not a desktop feature.
+
 # پاستاکد — PaastaCode
 
 نسخهٔ اولیهٔ دستیار کدنویسی پاستا، با رابط فارسی و راست‌چین و فونت یکان در بسته‌های رسمی. موتور اجرای کارها و رابط Rune بر پایهٔ OpenCode نسخهٔ `2.6.6` هستند. مدل‌ها و قیمت‌ها از کاتالوگ پاستا خوانده می‌شوند.

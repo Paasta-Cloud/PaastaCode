@@ -18,7 +18,7 @@ if(result!==0)throw new Error('Rune Web build failed: '+result);
 await mkdir(join(out,'icons'),{recursive:true});await copyFile(join(root,'web/brand.png'),join(out,'icons/paastacode.png'));
 for(const name of ['icon-192.png','icon-512.png','maskable-512.png'])await copyFile(join(root,'web/icons',name),join(out,'icons',name));
 const manifestPath=join(out,'manifest.webmanifest'),manifest=JSON.parse(await readFile(manifestPath,'utf8'));
-await writeFile(manifestPath,JSON.stringify({...manifest,name:'پاستاکد | PaastaCode',short_name:'پاستاکد',lang:'fa',dir:'rtl',icons:[
+await writeFile(manifestPath,JSON.stringify({...manifest,name:'PaastaCode',short_name:'PaastaCode',lang:'en',dir:'ltr',icons:[
   {src:'icons/icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'},
   {src:'icons/icon-512.png',sizes:'512x512',type:'image/png',purpose:'any'},
   {src:'icons/maskable-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'},

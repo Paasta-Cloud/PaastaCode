@@ -16,10 +16,10 @@ const runtime={url:null,async start(){this.url="http://127.0.0.1:1";},async stop
   return sessions.find(s=>s.id===id);
 }};
 const account={origin:"https://example.test",credentials:{token:"synthetic",aiKey:"synthetic"},async context(){return {account:{id:"synthetic",tenantId:"synthetic",name:"حساب آزمایشی",balanceToman:1000},models:[{id:"paasta/qwen3.8-27b",name:"Qwen داخلی",supported_parameters:["tools"],input_toman_per_million:20,output_toman_per_million:60},{id:"paasta/deepseek-v4-flash",name:"DeepSeek داخلی",supported_parameters:["tools"],input_toman_per_million:10,output_toman_per_million:30}]};}};
-const app=await startServer({account,runtime}),browser=await chromium.launch({headless:true,channel:process.env.PAASTACODE_BROWSER_CHANNEL||(process.platform==="win32"?"msedge":undefined)});
+const app=await startServer({legacyUI:true,account,runtime}),browser=await chromium.launch({headless:true,channel:process.env.PAASTACODE_BROWSER_CHANNEL||(process.platform==="win32"?"msedge":undefined)});
 const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on("pageerror",error=>errors.push(error.message));
 try{
-  await page.goto(app.launchUrl);await page.locator("#workflow-controls").waitFor();
+  await page.goto(app.launchUrl.replace('/#','/legacy.html#'));await page.locator("#workflow-controls").waitFor();
   assert.equal(await page.locator("#workflow-phase").inputValue(),"auto");assert.equal(await page.locator("#model").inputValue(),"paasta/qwen3.8-27b");assert.equal(await page.locator("#execution-model").inputValue(),"paasta/deepseek-v4-flash");assert.equal(await page.locator("#model-settings").getAttribute("open"),null);
   await page.locator("#model-settings summary").click();await page.locator("#workflow-phase").selectOption("plan");await page.locator("#model").selectOption("paasta/qwen3.8-27b");assert.equal(await page.locator("#execution-model").inputValue(),"paasta/deepseek-v4-flash");
   await page.locator("#prompt").fill("برنامهٔ بهبود ورود را بنویسید.");await page.locator("#send").click();await page.locator("#activity").waitFor();
