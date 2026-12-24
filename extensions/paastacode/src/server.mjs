@@ -249,16 +249,15 @@ export async function startServer({workspace=process.cwd(),account,runtime,deplo
     }
     if(route==="GET /api/workbench"){
       if(account.credentials?.aiKey)await ready({native:true});
-      else if(!runtime.url){
-        // Render the actual upstream workbench before sign-in, with no AI credentials
-        // or providers and a separate, disposable account identity.
-        if(!starting)starting=(async()=>{
+      else{
+        // Do not publish a capability until the signed-out provider policy is ready.
+        if(!starting&&!runtime.url)starting=(async()=>{
           nativeWorkbench=true;
           runtime.identity='signed-out-'+randomUUID();
           runtime.budgetBridge=null;
           await runtime.start({enabled_providers:['paasta'],share:'disabled',autoupdate:false,plugin:[],permission:{'*':'deny'}});
         })().finally(()=>{starting=null;});
-        await starting;
+        if(starting)await starting;
       }
       if(workbenchRevision!==accountRevision){workbenchCapability=randomBytes(32).toString('base64url');workbenchRevision=accountRevision;}
       return json(response,{url:origin+'/rune/'+workbenchCapability+'/',token:workbenchCapability,accountRevision,taskBudgetDefault:null});
@@ -568,7 +567,7 @@ export async function startServer({workspace=process.cwd(),account,runtime,deplo
           },revision));
           accessChanges=admission.catch(()=>{});await admission;
         }
-        await proxyWorkbench(request,response,{runtime,path,origin});return;
+        await proxyWorkbench(request,response,{runtime,path,origin,allowPaastaModels:!!account.credentials?.aiKey});return;
       }
       if(url.pathname.startsWith("/api/")){await api(request,response,url);return;}
       if(request.method!=="GET"){json(response,{error:"روش مجاز نیست."},405);return;}

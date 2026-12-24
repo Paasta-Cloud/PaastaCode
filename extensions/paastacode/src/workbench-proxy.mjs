@@ -26,13 +26,13 @@ async function localWorkbench(request,response,{runtime,path}){
 
 // Rune is served from the pinned engine, including its matching WASM and assets.
 // The engine's private server password never enters the web page.
-export function proxyWorkbench(request,response,{runtime,path,origin}) {
+export function proxyWorkbench(request,response,{runtime,path,origin,allowPaastaModels}) {
   if(runtime.uiDirectory&&!/^\/(?:api(?:\/|\?|$)|auth(?:\/|$)|openapi\.json)/.test(path))return localWorkbench(request,response,{runtime,path});
   return new Promise((resolve,reject)=>{
     const target=new URL(path,runtime.url);
     const headers={...request.headers,host:target.host,authorization:"Basic "+Buffer.from("opencode:"+runtime.password).toString("base64")};
     delete headers.cookie;delete headers.origin;delete headers.referer;delete headers['accept-encoding'];
-    const upstream=httpRequest(target,{method:request.method,headers},result=>{
+    const upstream=httpRequest(target,{method:request.method,headers},async result=>{
       const outgoing={...result.headers,"cache-control":"no-store","referrer-policy":"no-referrer"};
       delete outgoing['set-cookie'];delete outgoing['access-control-allow-origin'];
       if(outgoing['content-security-policy'])outgoing['content-security-policy']=outgoing['content-security-policy'].replace(/frame-ancestors[^;]*/g,"frame-ancestors 'self'");
@@ -40,6 +40,22 @@ export function proxyWorkbench(request,response,{runtime,path,origin}) {
         const redirect=new URL(outgoing.location,target);
         if(redirect.origin!==target.origin){result.destroy();reject(new Error("تغییر مسیر موتور معتبر نیست."));return;}
         outgoing.location=new URL(request.url,origin).pathname.slice(0,-target.pathname.length)+redirect.pathname+redirect.search;
+      }
+      if(request.method==='GET'&&target.pathname==='/api/model'&&result.statusCode===200){
+        // The engine can briefly publish its built-in models during a location refresh.
+        // Limit the catalog at the account boundary while preserving Rune's location data.
+        try{
+          const chunks=[];
+          for await(const chunk of result)chunks.push(chunk);
+          const catalog=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+          catalog.data=allowPaastaModels?catalog.data.filter(model=>model.providerID==='paasta'):[];
+          const bytes=Buffer.from(JSON.stringify(catalog));
+          delete outgoing['transfer-encoding'];
+          outgoing['content-length']=bytes.length;
+          response.writeHead(result.statusCode,outgoing).end(bytes);
+          resolve();
+        }catch(error){reject(error);}
+        return;
       }
       response.writeHead(result.statusCode,outgoing);
       pipeline(result,response,error=>error?reject(error):resolve());

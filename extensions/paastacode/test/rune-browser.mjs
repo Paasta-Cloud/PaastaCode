@@ -52,7 +52,8 @@ try{
   const signedOutUrl=new URL(await page.locator('#workbench').getAttribute('src'));
   signedOutUrl.hash='';signedOutUrl.search='';
   const signedOutModels=await fetch(new URL('api/model',signedOutUrl));
-  assert.deepEqual((await signedOutModels.json()).data,[],'Signed-out workbench must not expose any account models');
+  assert.equal(signedOutModels.status,200);
+  assert.equal((await signedOutModels.json()).data?.length,0,'Signed-out workbench must not expose any account models');
   assert.equal(await page.locator('#account-summary').getAttribute('hidden'),'');
   await page.screenshot({path:'.artifacts/rune-sign-in.png'});
   await page.locator('#close-account').click();
