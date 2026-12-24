@@ -44,7 +44,7 @@ try {
   assert.equal((await request("/api/credential",headers)).status,404);
   console.log("Public HTTPS relay paired a phone, verified the Paasta catalog, and refused credential routes.");
 } finally {
-  pairing?.close();
+  await pairing?.close();
   engine.close();
   engine.closeAllConnections();
   const client = create({store:OpenTunnelStorage.xdg({env:{XDG_DATA_HOME:stateDirectory}})});

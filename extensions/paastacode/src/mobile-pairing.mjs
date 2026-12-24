@@ -68,7 +68,7 @@ export async function startMobilePairing({ network, openTunnel, signal, runtime,
   const password = randomBytes(32).toString("base64url");
   const authorization = Buffer.from("Basic " + Buffer.from("opencode:" + password).toString("base64"));
   const engineAuthorization = "Basic " + Buffer.from("opencode:" + configuredPassword).toString("base64");
-  let expiresAt, expiration, tunnel;
+  let expiresAt, expiration, tunnel, stopping;
   let redeemed = false;
   let origin, closed = false;
   const server = createServer({ headersTimeout: 10_000, requestTimeout: 30_000 }, async (request, response) => {
@@ -130,15 +130,16 @@ export async function startMobilePairing({ network, openTunnel, signal, runtime,
   });
 
   function close() {
-    if (closed) return;
+    if (closed) return stopping;
     closed = true;
     signal?.removeEventListener("abort", close);
     controller.abort();
     clearTimeout(expiration);
     server.close();
     server.closeAllConnections();
-    if (tunnel) void tunnel.close().catch(() => {});
+    stopping = tunnel?.close().catch(() => {});
     onClose?.();
+    return stopping;
   }
   try {
     await new Promise((resolve, reject) => {
