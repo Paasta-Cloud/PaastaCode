@@ -6,7 +6,7 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { create, OpenTunnelStorage } from "@opentunnel/client";
-import { openMobileTunnel } from "../src/mobile-tunnel.mjs";
+import { mobileRelayConfig, openMobileTunnel } from "../src/mobile-tunnel.mjs";
 import { startMobilePairing } from "../src/mobile-pairing.mjs";
 
 const stateDirectory = await mkdtemp(join(tmpdir(), "paasta-remote-smoke-"));
@@ -47,7 +47,8 @@ try {
   await pairing?.close();
   engine.close();
   engine.closeAllConnections();
-  const client = create({store:OpenTunnelStorage.xdg({env:{XDG_DATA_HOME:stateDirectory}})});
+  const {api, directory} = mobileRelayConfig(stateDirectory);
+  const client = create({api, store:OpenTunnelStorage.xdg({env:{XDG_DATA_HOME:directory}})});
   try{await client.tunnel.remove({profile});}
   finally{await client.dispose();await rm(stateDirectory,{recursive:true,force:true});}
 }

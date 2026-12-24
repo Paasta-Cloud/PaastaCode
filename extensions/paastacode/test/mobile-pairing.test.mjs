@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createServer, request as send } from "node:http";
 import { test } from "node:test";
 import { pairingNetworks, startMobilePairing } from "../src/mobile-pairing.mjs";
+import { mobileRelayConfig, openMobileTunnel } from "../src/mobile-tunnel.mjs";
 
 test("pairing offers only private IPv4 addresses with a subnet mask", () => {
   const networks = pairingNetworks({
@@ -135,4 +136,28 @@ test("cancelled relay setup closes the private pairing listener", async () => {
   stop.abort();
   await failure;
   await assert.rejects(fetch("http://127.0.0.1:" + port + "/api/info"));
+});
+test("self-hosted relays keep separate tunnel identities and require an HTTPS origin", () => {
+  const state = "test-state";
+  assert.equal(mobileRelayConfig(state, "https://opentunnel.xyz").directory, state);
+  const relay = mobileRelayConfig(state, "https://relay.example.com/");
+  assert.equal(relay.api, "https://relay.example.com");
+  assert.notEqual(relay.directory, state);
+  assert.notEqual(relay.directory, mobileRelayConfig(state, "https://other.example.com").directory);
+  assert.throws(() => mobileRelayConfig(state, "http://relay.example.com"), /valid HTTPS address/);
+  assert.throws(() => mobileRelayConfig(state, "https://user:pass@relay.example.com"), /valid HTTPS address/);
+});
+
+test("unreachable or unhealthy relay gets a specific error before provisioning", async (t) => {
+  const {api} = mobileRelayConfig("test-state");
+  const options = {port: 1, stateDirectory: "test-state", profile: "test", signal: new AbortController().signal};
+  const request = t.mock.method(globalThis, "fetch", async (url, init) => {
+    assert.equal(url.href, api + "/health");
+    assert.equal(init.redirect, "error");
+    throw new TypeError("fetch failed");
+  });
+  await assert.rejects(openMobileTunnel(options), /cannot reach the remote pairing relay/);
+  request.mock.mockImplementationOnce(async () => new Response(null, {status: 503}));
+  await assert.rejects(openMobileTunnel(options), /remote pairing relay is unavailable/);
+  assert.equal(request.mock.callCount(), 2);
 });
