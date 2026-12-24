@@ -12,12 +12,27 @@ on:
         default: false
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: paastacode-packages-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   rune-ui:
-    uses: ./.github/workflows/paastacode-rune.yml
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 94606ccee1dcd104d3f57449a405c5fe0bd50f31
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the tested Rune build inputs and artifact
+        run: |
+          git diff --exit-code cb8c2c3e385f10ff363c37c96fefaf346ceedfd7 94606ccee1dcd104d3f57449a405c5fe0bd50f31 -- .github/workflows/paastacode-rune.yml packages extensions/paastacode/scripts/build-ui.mjs extensions/paastacode/desktop/icon.png
+          test "$(git show cb8c2c3e385f10ff363c37c96fefaf346ceedfd7:extensions/paastacode/package.json | jq -r '.scripts["build:ui"], .dependencies["@opencode/cli"]')" = "$(jq -r '.scripts["build:ui"], .dependencies["@opencode/cli"]' extensions/paastacode/package.json)"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/51573241802" | jq -e '.head_sha == "cb8c2c3e385f10ff363c37c96fefaf346ceedfd7" and .conclusion == "success" and .path == ".github/workflows/paastacode-rune.yml"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17764257739" | jq -e '.name == "paastacode-rune-ui" and (.expired | not)'
   package:
     needs: rune-ui
     strategy:
@@ -54,6 +69,9 @@ jobs:
       APPLE_TEAM_ID: ${{ inputs.signed && matrix.platform == 'darwin' && secrets.PAASTACODE_APPLE_TEAM_ID || '' }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: 94606ccee1dcd104d3f57449a405c5fe0bd50f31
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
@@ -68,6 +86,8 @@ jobs:
       - uses: actions/download-artifact@v6
         with:
           name: paastacode-rune-ui
+          run-id: 51573241802
+          github-token: ${{ github.token }}
           path: extensions/paastacode/engine-ui
       - name: Check source and production dependencies
         run: |
@@ -156,29 +176,3 @@ jobs:
             extensions/paastacode/dist/SHA256SUMS-*.txt
           if-no-files-found: error
           retention-days: 30
-  publish:
-    if: inputs.publish
-    needs: package
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v6
-        with:
-          pattern: paastacode-*
-          path: .artifacts/paastacode-release
-      - uses: actions/setup-node@v6
-        with:
-          node-version: '24'
-      - name: Assemble verified update metadata
-        working-directory: extensions/paastacode
-        run: |
-          npm ci --omit=dev --ignore-scripts
-          node scripts/prepare-release.mjs ../../.artifacts/paastacode-release ../../.artifacts/paastacode-publish
-      - name: Create reviewable draft prerelease
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          version=$(node -p "require('./extensions/paastacode/package.json').version")
-          gh release create "v$version" .artifacts/paastacode-publish/* --draft --prerelease --target "$GITHUB_SHA" --title "PaastaCode $version" --notes-file extensions/paastacode/RELEASE.md
