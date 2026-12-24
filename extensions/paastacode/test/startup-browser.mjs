@@ -28,6 +28,8 @@ try{
   await page.locator('#account-dialog').waitFor({state:'visible',timeout:60000});
   assert.equal(await page.locator('html').getAttribute('dir'),'ltr');
   assert.equal(await page.locator('#login').innerText(),'Sign in with Paasta');
+  await page.frameLocator('#workbench').getByRole('button',{name:'Use your Paasta subscription or pay-as-you-go balance'}).waitFor({timeout:60000});
+  assert.equal(await page.locator('#account-status').textContent(),'');
   assert.equal(new URL(page.url()).search,'');
   const directory=await realpath(join(documents,'Default Project'));
   const connection=await readPrivate(join(process.env.PAASTACODE_HOME,'workspace-'+workspaceKey(directory)+'.json'));

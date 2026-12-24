@@ -5,8 +5,8 @@ history.replaceState(null,'',location.pathname+(capability&&!location.pathname.s
 const frame=$('workbench'),dialog=$('account-dialog');
 let state=null,frameRevision=null,refreshing=null,polling=null,generation=0;
 const number=value=>value!==null&&value!==undefined&&Number.isFinite(Number(value))?Number(value).toLocaleString('en-US'):'—';
-async function api(path,method='GET',body){
-  const response=await fetch('/api/'+path,{method,headers:{Authorization:'Bearer '+capability,...(method==='GET'?{}:{'Content-Type':'application/json','X-PaastaCode-Account':String(state?.accountRevision||1)})},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(20000)});
+async function api(path,method='GET',body,timeout=20000){
+  const response=await fetch('/api/'+path,{method,headers:{Authorization:'Bearer '+capability,...(method==='GET'?{}:{'Content-Type':'application/json','X-PaastaCode-Account':String(state?.accountRevision||1)})},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(timeout)});
   const result=await response.json();
   if(!response.ok)throw Object.assign(new Error(response.status===409?'Your account changed. Please try again.':'Unable to connect to Paasta. Please retry or check your account in the console.'),{status:response.status});
   return result;
@@ -15,7 +15,8 @@ function disconnectFrame(){frame.hidden=true;frame.removeAttribute('src');frameR
 function showAccount(){if(!dialog.open)dialog.showModal();}
 async function mountWorkbench(epoch){
   if(frameRevision===state.accountRevision)return;
-  const workbench=await api('workbench');if(epoch!==generation)return;
+  // First launch may include starting the engine and migrating its local database.
+  const workbench=await api('workbench','GET',undefined,120000);if(epoch!==generation)return;
   if(workbench.accountRevision!==state.accountRevision){disconnectFrame();throw new Error('Your account changed. Please refresh the connection.');}
   frame.src=workbench.url+'?language=en#token='+encodeURIComponent(workbench.token);
   frameRevision=state.accountRevision;frame.hidden=false;$('status').hidden=true;
@@ -42,7 +43,12 @@ async function refresh(){
     const next=await api('state');if(epoch!==generation)return;
     if(state?.accountRevision!==next.accountRevision)disconnectFrame();
     state=next;render();
-    if(!state.connected){const first=frameRevision!==state.accountRevision;await mountWorkbench(epoch);if(first)showAccount();return;}
+    if(!state.connected){
+      const first=frameRevision!==state.accountRevision;
+      await mountWorkbench(epoch);
+      if(first){$('account-status').textContent='';showAccount();}
+      return;
+    }
     if(state.error){disconnectFrame();throw new Error('Your Paasta account could not be refreshed.');}
     if(!state.configured&&state.billingStatus?.canConnectWithoutLimit){await api('connect','POST',{});const connected=await api('state');if(epoch!==generation)return;state=connected;render();}
     if(!state.configured){await mountWorkbench(epoch);$('account-status').textContent='Choose a Paasta subscription or PAYG in your account to continue.';showAccount();return;}
