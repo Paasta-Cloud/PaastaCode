@@ -1,81 +1,49 @@
-name: Publish tested PaastaCode Windows and Linux packages
+name: Attach the tested Android APK to the PaastaCode desktop release
 on:
   workflow_dispatch:
     inputs:
       package_run:
-        description: Run containing the three tested desktop packages
+        description: Android build run
         required: true
         type: string
       package_sha:
-        description: Exact desktop release source
+        description: Android source commit
         required: true
         type: string
 permissions:
-  actions: read
   contents: write
-concurrency:
-  group: paastacode-partial-desktop-publication
-  cancel-in-progress: false
 jobs:
-  prepare:
-    if: github.ref == 'refs/heads/partial-desktop'
+  publish:
+    if: github.ref == 'refs/heads/android-mirror'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 18
     env:
       GH_TOKEN: ${{ github.token }}
-      PACKAGE_RUN: ${{ inputs.package_run }}
-      PACKAGE_SHA: ${{ inputs.package_sha }}
+      BUILD: ${{ inputs.package_run }}
+      SOURCE: ${{ inputs.package_sha }}
+      APK: PaastaCode-Android-0.1.0-paasta.1.apk
+      APK_SHA: 1f52aa81748ba349245298d515cd65e123a1baae9e0af8dba220eaf9fa4fd8d5
+      SUM: SHA256SUMS-Android-0.1.0-paasta.1.txt
+      TAG: v0.3.0-beta.4
     steps:
-      - name: Verify the tested package provenance
+      - name: Download the publicly released tested APK
         run: |
-          [[ "$PACKAGE_RUN" = '51579263029' && "$PACKAGE_SHA" = '39701b1e441f300acd5e8b7dbb09712868f6ca4f' ]]
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PACKAGE_RUN" > "$RUNNER_TEMP/package-run.json"
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PACKAGE_RUN/jobs?per_page=100" > "$RUNNER_TEMP/package-jobs.json"
-          jq -e --arg sha "$PACKAGE_SHA" '.head_sha == $sha and .path == ".github/workflows/paastacode-release.yml"' "$RUNNER_TEMP/package-run.json" >/dev/null
-          jq -e '.jobs | any(.[]; (.name | contains("rune-ui")) and .conclusion == "success")' "$RUNNER_TEMP/package-jobs.json" >/dev/null
-          for platform in 'win32, x64' 'linux, x64' 'linux, arm64'; do
-            jq -e --arg tail ", $platform)" '.jobs | any((.name | startswith("package (") and endswith($tail)) and .conclusion == "success")' "$RUNNER_TEMP/package-jobs.json" >/dev/null
+          [[ "$BUILD" == 51587141291 && "$SOURCE" == cf0c9cc8ec6af55022cff95b3d9dfc64efaf2563 ]]
+          for attempt in {1..36}; do
+            curl --retry 3 -fsSL "https://api.github.com/repos/Paasta-Cloud/PaastaCode-Mobile/releases?per_page=20" > "$RUNNER_TEMP/releases.json"
+            if jq -e --arg sha "$SOURCE" 'any(.tag_name == "android/v0.1.0-paasta.1" and .target_commitish == $sha and .draft == false and .published_at != null)' "$RUNNER_TEMP/releases.json" >/dev/null; then break; fi
+            sleep 15
           done
-          [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/desktop-beta3" --jq .object.sha)" = "$PACKAGE_SHA" ]]
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ inputs.package_sha }}
-          persist-credentials: false
-      - uses: actions/setup-node@v6
-        with:
-          node-version: '24'
-      - name: Download verified package outputs
-        run: |
-          for platform in win32-x64 linux-x64 linux-arm64; do
-            gh run download "$PACKAGE_RUN" --repo "$GITHUB_REPOSITORY" --name "paastacode-$platform" --dir "artifacts/paastacode-$platform"
+          jq -e --arg sha "$SOURCE" '.[] | select(.tag_name == "android/v0.1.0-paasta.1" and .target_commitish == $sha and .draft == false and .published_at != null)' "$RUNNER_TEMP/releases.json" > "$RUNNER_TEMP/android-release.json"
+          jq -e --arg name "$APK" --arg digest "sha256:$APK_SHA" '.assets | any(.name == $name and .digest == $digest and .state == "uploaded")' "$RUNNER_TEMP/android-release.json"
+          for name in "$APK" "$SUM"; do
+            url=$(jq -er --arg name "$name" '.assets[] | select(.name == $name) | .browser_download_url' "$RUNNER_TEMP/android-release.json")
+            curl --retry 3 -fsSL "$url" -o "$name"
           done
-      - name: Verify native package digests and assemble updater files
-        working-directory: extensions/paastacode
+          sha256sum --strict -c "$SUM"
+          printf '%s  %s\n' "$APK_SHA" "$APK" | sha256sum --strict -c
+      - name: Verify the destination and attach the APK
         run: |
-          npm ci --omit=dev --ignore-scripts
-          for platform in win32-x64 linux-x64 linux-arm64; do
-            directory="../../artifacts/paastacode-$platform"
-            manifest="$directory/release-manifest-$platform.json"
-            jq -e --arg platform "$platform" '.version == "0.3.0-beta.3" and (.platform + "-" + .arch) == $platform and (.files | length > 0) and all(.files[]; (.name | test("^[A-Za-z0-9._-]+$")) and (.sha256 | test("^[a-f0-9]{64}$")))' "$manifest" >/dev/null
-            (cd "$directory" && sha256sum --strict -c "SHA256SUMS-$platform.txt")
-            # This publication is for desktop and portable packages. The VS Code extension has its own acceptance workflow.
-            find "$directory" -maxdepth 1 -type f -name '*.vsix' -delete
-            jq '.files |= map(select(.name | endswith(".vsix") | not))' "$manifest" > "$manifest.partial"
-            mv "$manifest.partial" "$manifest"
-            jq -r '.files[] | .sha256 + "  " + .name' "$manifest" > "$directory/SHA256SUMS-$platform.txt"
-          done
-          node scripts/prepare-release.mjs ../../artifacts ../../publish
-          test -s ../../publish/PaastaCode-Setup-0.3.0-beta.3-x64.exe
-          test -s ../../publish/PaastaCode-0.3.0-beta.3-linux-x86_64.AppImage
-          test -s ../../publish/PaastaCode-0.3.0-beta.3-linux-arm64.AppImage
-      - name: Upload the partial desktop release as a draft
-        run: |
-          cat > "$RUNNER_TEMP/desktop-release.md" <<'NOTES'
-          The model picker opens Paasta sign-in when signed out. Manage your subscription and pay-as-you-go settings in the desktop app. The balance and weekly credits refresh when the billing panel closes.
-
-          This prerelease contains tested Windows x64, Linux x64 and Linux ARM64 desktop and portable packages. macOS packages are not included in this publication.
-
-          [Source and changes](https://github.com/Paasta-Cloud/PaastaCode/pull/49) · [Package tests](https://github.com/Paasta-Cloud/PaastaCode/actions/runs/51579263029)
-          NOTES
-          gh release create v0.3.0-beta.3 --target "$PACKAGE_SHA" --draft --prerelease --latest=false --title 'PaastaCode 0.3.0-beta.3' --notes-file "$RUNNER_TEMP/desktop-release.md"
-          gh release upload v0.3.0-beta.3 publish/*
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,targetCommitish | jq -e '.isDraft == false and .targetCommitish == "94606ccee1dcd104d3f57449a405c5fe0bd50f31"'
+          gh release upload "$TAG" "$APK" "$SUM" --repo "$GITHUB_REPOSITORY"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" | jq -e --arg name "$APK" --arg digest "sha256:$APK_SHA" '.assets | any(.name == $name and .digest == $digest and .state == "uploaded")'
