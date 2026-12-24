@@ -22,7 +22,7 @@ delete env.PAASTACODE_DESKTOP_SMOKE;
 delete env.ELECTRON_RUN_AS_NODE;
 let application,launcher,closing,nativePid;
 try{
-  application=await _electron.launch({executablePath:binary,args:["--workspace="+qa,"--user-data-dir="+join(qa,"user-data"),...(process.env.CI?["--disable-gpu","--disable-dev-shm-usage"]:[])],env,timeout:60000});
+  application=await _electron.launch({executablePath:binary,args:["--workspace="+qa,"--user-data-dir="+join(qa,"user-data"),...(process.env.CI?["--enable-unsafe-webgpu","--use-angle=swiftshader","--disable-dev-shm-usage"]:[])],env,timeout:60000});
   launcher=application.process();
   const page=await application.firstWindow({timeout:60000});
   await page.waitForLoadState("domcontentloaded",{timeout:60000});
@@ -37,6 +37,11 @@ try{
   const requiredFont=result.nativeShell?"Geist":process.env.PAASTACODE_YEKAN_FONT?"YekanBakh":null;
   const loaded=requiredFont?result.fonts.includes(requiredFont):result.fonts.some(font=>["YekanBakh","Vazirmatn"].includes(font));
   if(result.rtl!==(result.nativeShell?"ltr":"rtl")||!result.login||!loaded||!result.desktop||!result.updates)throw new Error("Installed desktop direction, font, preload or update controls failed.");
+  if(result.nativeShell){
+    // Capture the rendered workbench rather than the static shell while the engine starts.
+    await page.locator('#account-dialog').waitFor({state:'visible',timeout:150000});
+    await page.frameLocator('#workbench').getByRole('button',{name:'Use your Paasta subscription or pay-as-you-go balance'}).waitFor({timeout:60000});
+  }
   await mkdir(capture,{recursive:true});
   await page.screenshot({path:join(capture,"desktop.png")});
   const receipt=join(qa,"native-quit-"+randomUUID()+".json");

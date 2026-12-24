@@ -14,7 +14,7 @@ const node=join(bundle,"runtime",process.platform==="win32"?"node.exe":"node");
 const client=join(bundle,"client"),bin=join(client,"bin/paastacode.mjs");
 const home=await realpath(await mkdtemp(join(tmpdir(),"paastacode-package-")));
 process.env.PAASTACODE_HOME=home;
-let child;
+let child,stopWorkspace;
 try{
   if(extracted){
     const tar=process.platform==="win32"?join(process.env.SystemRoot,"System32","tar.exe"):"tar";
@@ -24,6 +24,7 @@ try{
   }
   const {readPrivate}=await import(pathToFileURL(join(client,"src/account.mjs")).href);
   const {workspaceKey}=await import(pathToFileURL(join(client,"src/runtime.mjs")).href);
+  ({stopWorkspace}=await import(pathToFileURL(join(client,"src/workspace-service.mjs")).href));
   assert((await readFile(join(client,'vendor/network.cjs'),'utf8')).length>0);
   const {startOutboundProxy}=await import(pathToFileURL(join(client,'src/outbound-proxy.mjs')).href);
   const proxy=await startOutboundProxy({enabled:true,url:'socks5://127.0.0.1:2080',username:'',password:''});await proxy.close();
@@ -53,11 +54,11 @@ try{
   const catalog=await fetch(new URL("api/model",url));assert.equal(catalog.status,200);assert.deepEqual((await catalog.json()).data,[]);
   if(process.env.PAASTACODE_YEKAN_FONT){const yekan=await fetch(connection.url+"/fonts/YekanBakh.ttf");assert.equal(yekan.status,200,"Publisher package must serve Yekan");assert.deepEqual(Buffer.from(await yekan.arrayBuffer()),await readFile(process.env.PAASTACODE_YEKAN_FONT));}
   assert((await readFile(join(client,"licenses/Vazirmatn-OFL.txt"),"utf8")).includes("SIL OPEN FONT LICENSE"));
-  const {stopWorkspace}=await import(pathToFileURL(join(client,"src/workspace-service.mjs")).href);
   await stopWorkspace(home);
   console.log("Installed portable web/CLI package smoke passed: bundled Node/engine, protected APIs, native workbench and local Geist font");
 }finally{
+  if(child&&stopWorkspace)await stopWorkspace(home).catch(()=>{});
   if(child&&child.exitCode===null){child.kill();await new Promise(r=>{child.once("exit",r);setTimeout(r,3000).unref();});}
-  assert(home.startsWith(join(await realpath(tmpdir()),"paastacode-package-")));await rm(home,{recursive:true,force:true});
-  if(extracted){assert(extracted.startsWith(join(await realpath(tmpdir()),"paastacode-archive-")));await rm(extracted,{recursive:true,force:true});}
+  assert(home.startsWith(join(await realpath(tmpdir()),"paastacode-package-")));await rm(home,{recursive:true,force:true,maxRetries:10,retryDelay:300});
+  if(extracted){assert(extracted.startsWith(join(await realpath(tmpdir()),"paastacode-archive-")));await rm(extracted,{recursive:true,force:true,maxRetries:10,retryDelay:300});}
 }
