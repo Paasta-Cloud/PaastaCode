@@ -25,7 +25,7 @@ jobs:
     steps:
       - name: Require a passing public relay check
         run: |
-          [[ "$PACKAGE_RUN" == 51599046566 && "$SOURCE_SHA" == '9809c3d1ae4671a5bbc9870c7f10a66f99f5fc95' ]]
+          [[ "$PACKAGE_RUN" == 51599730729 && "$SOURCE_SHA" == 'f14d8321edaf0212acbc76733370534132ed74ac' ]]
           for step in {1..20}; do
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PACKAGE_RUN/jobs" > "$RUNNER_TEMP/desktop-jobs.json"
             if jq -e '.jobs | any(.name == "remote-pairing-e2e" and .status == "completed")' "$RUNNER_TEMP/desktop-jobs.json" >/dev/null; then break; fi
@@ -34,7 +34,7 @@ jobs:
           jq -e '.jobs | any(.name == "remote-pairing-e2e" and .conclusion == "success")' "$RUNNER_TEMP/desktop-jobs.json"
       - uses: actions/checkout@v7
         with:
-          ref: 9809c3d1ae4671a5bbc9870c7f10a66f99f5fc95
+          ref: f14d8321edaf0212acbc76733370534132ed74ac
           sparse-checkout: extensions/paastacode
           persist-credentials: false
       - uses: actions/setup-node@v6
@@ -51,6 +51,7 @@ jobs:
         working-directory: extensions/paastacode
         run: |
           npm ci --omit=dev --ignore-scripts
+          command -v tesseract >/dev/null || { sudo apt-get update && sudo apt-get install -y tesseract-ocr; }
           curl --retry 4 -fsSL "https://github.com/Paasta-Cloud/PaastaCode/releases/download/v0.3.0-beta.4/PaastaCode-Android-0.1.0-paasta.2.apk" -o "$RUNNER_TEMP/PaastaCode.apk"
           printf '%s  %s\n' d80485159df33f3eb2d81b32bcad5ecfcebb02d261ab8745f3c5c6c5befac5f3 "$RUNNER_TEMP/PaastaCode.apk" | sha256sum --strict -c
           mkdir -p .artifacts
@@ -89,7 +90,7 @@ jobs:
           intent.searchParams.set("code",url.pathname.split("/").at(-1));
           await writeFile(linkFile,intent.href,{mode:0o600});
           for(const event of ["SIGINT","SIGTERM"])process.once(event,async()=>{
-            pairing.close();
+            await pairing.close();
             engine.close();
             engine.closeAllConnections();
             const client=create({store:OpenTunnelStorage.xdg({env:{XDG_DATA_HOME:stateDirectory}})});
@@ -128,7 +129,6 @@ jobs:
           adb shell "am start -W -a android.intent.action.VIEW -d '$(cat "$link")' -n cloud.paasta.code.mobile/ai.opencode.app.MainActivity" > /dev/null
           adb shell wm size | grep -Eq 'Physical size: 1080x2400'
           sleep 4
-          command -v tesseract >/dev/null || { sudo apt-get update && sudo apt-get install -y tesseract-ocr; }
           adb exec-out screencap -p > "$RUNNER_TEMP/confirm.png"
           python3 - "$RUNNER_TEMP/confirm.png" <<'PY'
           import csv
