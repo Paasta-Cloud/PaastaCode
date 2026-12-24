@@ -1,81 +1,159 @@
-name: Publish tested PaastaCode Windows and Linux packages
+name: Verify the Android companion over cellular and the public relay
 on:
   workflow_dispatch:
     inputs:
       package_run:
-        description: Run containing the three tested desktop packages
+        description: Desktop verification run
         required: true
         type: string
       package_sha:
-        description: Exact desktop release source
+        description: Exact PaastaCode source
         required: true
         type: string
 permissions:
+  contents: read
   actions: read
-  contents: write
-concurrency:
-  group: paastacode-partial-mobile-publication
-  cancel-in-progress: false
 jobs:
-  prepare:
-    if: github.ref == 'refs/heads/partial-mobile'
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
+  verify:
+    if: github.ref == 'refs/heads/remote-android-check'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
     env:
       GH_TOKEN: ${{ github.token }}
       PACKAGE_RUN: ${{ inputs.package_run }}
-      PACKAGE_SHA: ${{ inputs.package_sha }}
+      SOURCE_SHA: ${{ inputs.package_sha }}
     steps:
-      - name: Verify the tested package provenance
+      - name: Require a passing public relay check
         run: |
-          [[ "$PACKAGE_RUN" = '51581678239' && "$PACKAGE_SHA" = '8aba17a3895d7b84e809fb6a8326a427869051f5' ]]
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PACKAGE_RUN" > "$RUNNER_TEMP/package-run.json"
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PACKAGE_RUN/jobs?per_page=100" > "$RUNNER_TEMP/package-jobs.json"
-          jq -e --arg sha "$PACKAGE_SHA" '.head_sha == $sha and .path == ".github/workflows/paastacode-release.yml"' "$RUNNER_TEMP/package-run.json" >/dev/null
-          jq -e '.jobs | any(.[]; (.name | contains("rune-ui")) and .conclusion == "success")' "$RUNNER_TEMP/package-jobs.json" >/dev/null
-          for platform in 'win32, x64' 'linux, x64' 'linux, arm64'; do
-            jq -e --arg tail ", $platform)" '.jobs | any((.name | startswith("package (") and endswith($tail)) and .conclusion == "success")' "$RUNNER_TEMP/package-jobs.json" >/dev/null
+          [[ "$PACKAGE_RUN" == 51599046566 && "$SOURCE_SHA" == '9809c3d1ae4671a5bbc9870c7f10a66f99f5fc95' ]]
+          for step in {1..20}; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PACKAGE_RUN/jobs" > "$RUNNER_TEMP/desktop-jobs.json"
+            if jq -e '.jobs | any(.name == "remote-pairing-e2e" and .status == "completed")' "$RUNNER_TEMP/desktop-jobs.json" >/dev/null; then break; fi
+            sleep 10
           done
-          [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/paasta-mobile-pairing" --jq .object.sha)" = "$PACKAGE_SHA" ]]
+          jq -e '.jobs | any(.name == "remote-pairing-e2e" and .conclusion == "success")' "$RUNNER_TEMP/desktop-jobs.json"
       - uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.package_sha }}
+          ref: 9809c3d1ae4671a5bbc9870c7f10a66f99f5fc95
+          sparse-checkout: extensions/paastacode
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
-      - name: Download verified package outputs
-        run: |
-          for platform in win32-x64 linux-x64 linux-arm64; do
-            gh run download "$PACKAGE_RUN" --repo "$GITHUB_REPOSITORY" --name "paastacode-$platform" --dir "artifacts/paastacode-$platform"
-          done
-      - name: Verify native package digests and assemble updater files
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools emulator system-images;android-36;google_apis;x86_64'
+      - name: Prepare the official mobile release and fixture
         working-directory: extensions/paastacode
         run: |
           npm ci --omit=dev --ignore-scripts
-          for platform in win32-x64 linux-x64 linux-arm64; do
-            directory="../../artifacts/paastacode-$platform"
-            manifest="$directory/release-manifest-$platform.json"
-            jq -e --arg platform "$platform" '.version == "0.3.0-beta.4" and (.platform + "-" + .arch) == $platform and (.files | length > 0) and all(.files[]; (.name | test("^[A-Za-z0-9._-]+$")) and (.sha256 | test("^[a-f0-9]{64}$")))' "$manifest" >/dev/null
-            (cd "$directory" && sha256sum --strict -c "SHA256SUMS-$platform.txt")
-            # This publication is for desktop and portable packages. The VS Code extension has its own acceptance workflow.
-            find "$directory" -maxdepth 1 -type f -name '*.vsix' -delete
-            jq '.files |= map(select(.name | endswith(".vsix") | not))' "$manifest" > "$manifest.partial"
-            mv "$manifest.partial" "$manifest"
-            jq -r '.files[] | .sha256 + "  " + .name' "$manifest" > "$directory/SHA256SUMS-$platform.txt"
-          done
-          node scripts/prepare-release.mjs ../../artifacts ../../publish
-          test -s ../../publish/PaastaCode-Setup-0.3.0-beta.4-x64.exe
-          test -s ../../publish/PaastaCode-0.3.0-beta.4-linux-x86_64.AppImage
-          test -s ../../publish/PaastaCode-0.3.0-beta.4-linux-arm64.AppImage
-      - name: Upload the partial desktop release as a draft
+          curl --retry 4 -fsSL "https://github.com/Paasta-Cloud/PaastaCode/releases/download/v0.3.0-beta.4/PaastaCode-Android-0.1.0-paasta.2.apk" -o "$RUNNER_TEMP/PaastaCode.apk"
+          printf '%s  %s\n' d80485159df33f3eb2d81b32bcad5ecfcebb02d261ab8745f3c5c6c5befac5f3 "$RUNNER_TEMP/PaastaCode.apk" | sha256sum --strict -c
+          mkdir -p .artifacts
+          cat > .artifacts/cellular-fixture.mjs <<'FIXTURE'
+          import { once } from "node:events";
+          import { createServer } from "node:http";
+          import { mkdtemp, writeFile } from "node:fs/promises";
+          import { tmpdir } from "node:os";
+          import { join } from "node:path";
+          import { create, OpenTunnelStorage } from "@opentunnel/client";
+          import { openMobileTunnel } from "../src/mobile-tunnel.mjs";
+          import { startMobilePairing } from "../src/mobile-pairing.mjs";
+
+          const [linkFile, receiptFile] = process.argv.slice(2);
+          const stateDirectory = await mkdtemp(join(tmpdir(), "paasta-cellular-"));
+          const profile = "paasta-cellular";
+          const engine = createServer((request, response) => {
+            response.setHeader("Content-Type","application/json");
+            if(request.url === "/api/info") {
+              void writeFile(receiptFile,"paired\n");
+              response.end(JSON.stringify({version:"2.6.6",pid:process.pid}));
+            } else {
+              response.end(JSON.stringify({data:[]}));
+            }
+          });
+          engine.listen(0,"127.0.0.1");
+          await once(engine,"listening");
+          const pairing = await startMobilePairing({
+            runtime:{url:"http://127.0.0.1:"+engine.address().port,password:"cellular-fixture"},
+            valid:()=>true,
+            openTunnel:options=>openMobileTunnel({...options,stateDirectory,profile}),
+          });
+          const url = new URL(pairing.link);
+          const intent = new URL("opencode://pair");
+          intent.searchParams.set("url",url.origin);
+          intent.searchParams.set("code",url.pathname.split("/").at(-1));
+          await writeFile(linkFile,intent.href,{mode:0o600});
+          for(const event of ["SIGINT","SIGTERM"])process.once(event,async()=>{
+            pairing.close();
+            engine.close();
+            engine.closeAllConnections();
+            const client=create({store:OpenTunnelStorage.xdg({env:{XDG_DATA_HOME:stateDirectory}})});
+            try{await client.tunnel.remove({profile});}
+            finally{await client.dispose();}
+          });
+          FIXTURE
+      - name: Pair the signed APK with Wi-Fi disabled
+        working-directory: extensions/paastacode
         run: |
-          cat > "$RUNNER_TEMP/desktop-release.md" <<'NOTES'
-          This version adds **Pair phone** to the desktop account menu. Choose your Wi-Fi address and scan the two-minute QR code in PaastaCode for Android. The phone uses the Paasta subscription or pay-as-you-go access from the desktop workspace.
-
-          This prerelease contains tested Windows x64, Linux x64 and Linux ARM64 desktop and portable packages. macOS packages are not included in this publication.
-
-          [Source and changes](https://github.com/Paasta-Cloud/PaastaCode/commit/8aba17a3895d7b84e809fb6a8326a427869051f5) · [Package tests](https://github.com/Paasta-Cloud/PaastaCode/actions/runs/51581678239)
-          NOTES
-          gh release create v0.3.0-beta.4 --target "$PACKAGE_SHA" --draft --prerelease --latest=false --title 'PaastaCode 0.3.0-beta.4' --notes-file "$RUNNER_TEMP/desktop-release.md"
-          gh release upload v0.3.0-beta.4 publish/*
+          set -euo pipefail
+          printf 'KERNEL=="kvm", GROUP="kvm", MODE="0666"\n' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/paasta-avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          avdmanager create avd --force --name paastacode --package 'system-images;android-36;google_apis;x86_64' --device pixel_6 --path "$ANDROID_AVD_HOME/paastacode.avd" <<< no
+          test -s "$ANDROID_AVD_HOME/paastacode.ini"
+          "$ANDROID_HOME/emulator/emulator" -avd paastacode -no-window -no-snapshot -no-boot-anim -no-audio -gpu swiftshader_indirect > "$RUNNER_TEMP/paasta-emulator.log" 2>&1 &
+          fixture_pid=''
+          trap 'if [ -n "$fixture_pid" ]; then kill "$fixture_pid" 2>/dev/null || true; fi; adb exec-out screencap -p > "$RUNNER_TEMP/paasta-cellular.png" || true; adb emu kill || true; tail -35 "$RUNNER_TEMP/paasta-emulator.log"' EXIT
+          umask 077
+          link="$RUNNER_TEMP/paasta-pairing-url"
+          receipt="$RUNNER_TEMP/paasta-pairing-receipt"
+          node .artifacts/cellular-fixture.mjs "$link" "$receipt" &
+          fixture_pid=$!
+          timeout 160 adb wait-for-device
+          timeout 180 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
+          adb shell input keyevent 82
+          adb shell svc wifi disable
+          adb shell svc data enable
+          adb shell dumpsys connectivity > "$RUNNER_TEMP/paasta-connectivity.txt"
+          grep -E 'Transports: CELLULAR' "$RUNNER_TEMP/paasta-connectivity.txt"
+          adb install "$RUNNER_TEMP/PaastaCode.apk"
+          timeout 120 bash -c 'until [ -s "$1" ]; do sleep 1; done' -- "$link"
+          adb shell "am start -W -a android.intent.action.VIEW -d '$(cat "$link")' -n cloud.paasta.code.mobile/ai.opencode.app.MainActivity" > /dev/null
+          adb shell wm size | grep -Eq 'Physical size: 1080x2400'
+          sleep 4
+          command -v tesseract >/dev/null || { sudo apt-get update && sudo apt-get install -y tesseract-ocr; }
+          adb exec-out screencap -p > "$RUNNER_TEMP/confirm.png"
+          python3 - "$RUNNER_TEMP/confirm.png" <<'PY'
+          import csv
+          import io
+          import subprocess
+          import sys
+          words = list(csv.DictReader(io.StringIO(subprocess.check_output(
+              ["tesseract", sys.argv[1], "stdout", "--psm", "11", "tsv"], text=True
+          )), delimiter="\t"))
+          buttons = [w for w in words if w["text"] == "Pair" and int(w["left"]) > 620 and 1000 < int(w["top"]) < 1850]
+          if len(buttons) != 1:
+              raise SystemExit("Native pairing confirmation button was not found on the cellular emulator")
+          button = buttons[0]
+          x = int(button["left"]) + int(button["width"]) // 2
+          y = int(button["top"]) + int(button["height"]) // 2
+          subprocess.run(["adb", "shell", "input", "tap", str(x), str(y)], check=True)
+          PY
+          timeout 45 bash -c 'until [ -s "$1" ]; do sleep 1; done' -- "$receipt"
+          grep -qx paired "$receipt"
+          adb shell pidof cloud.paasta.code.mobile
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: paastacode-cellular-acceptance
+          path: |
+            ${{ runner.temp }}/paasta-cellular.png
+            ${{ runner.temp }}/paasta-connectivity.txt
+          if-no-files-found: ignore
