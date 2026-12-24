@@ -71,7 +71,7 @@ jobs:
       - name: Upload the partial desktop release as a draft
         run: |
           cat > "$RUNNER_TEMP/desktop-release.md" <<'NOTES'
-          PaastaCode opens in the original English OpenCode workbench and creates a default local project on first launch. Sign in with Paasta to see the authorized models, wallet balance, and weekly coding credits.
+          The model picker opens Paasta sign-in when signed out. Manage your subscription and pay-as-you-go settings in the desktop app. The balance and weekly credits refresh when the billing panel closes.
 
           This prerelease contains tested Windows x64, Linux x64 and Linux ARM64 desktop and portable packages. macOS packages are not included in this publication.
 
