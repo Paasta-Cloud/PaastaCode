@@ -21,21 +21,22 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       BUILD: ${{ inputs.package_run }}
       SOURCE: ${{ inputs.package_sha }}
-      APK: PaastaCode-Android-0.1.0-paasta.1.apk
-      APK_SHA: 1f52aa81748ba349245298d515cd65e123a1baae9e0af8dba220eaf9fa4fd8d5
-      SUM: SHA256SUMS-Android-0.1.0-paasta.1.txt
+      APK: PaastaCode-Android-0.1.0-paasta.2.apk
+      SUM: SHA256SUMS-Android-0.1.0-paasta.2.txt
       TAG: v0.3.0-beta.4
     steps:
       - name: Download the publicly released tested APK
         run: |
-          [[ "$BUILD" == 51587141291 && "$SOURCE" == cf0c9cc8ec6af55022cff95b3d9dfc64efaf2563 ]]
+          [[ "$BUILD" == 51592293185 && "$SOURCE" == 4041fff2d6ff3be1cba8bb6df4c537fdd50148a5 ]]
           for attempt in {1..36}; do
             curl --retry 3 -fsSL "https://api.github.com/repos/Paasta-Cloud/PaastaCode-Mobile/releases?per_page=20" > "$RUNNER_TEMP/releases.json"
-            if jq -e --arg sha "$SOURCE" 'any(.tag_name == "android/v0.1.0-paasta.1" and .target_commitish == $sha and .draft == false and .published_at != null)' "$RUNNER_TEMP/releases.json" >/dev/null; then break; fi
+            if jq -e --arg sha "$SOURCE" 'any(.tag_name == "android/v0.1.0-paasta.2" and .target_commitish == $sha and .draft == false and .published_at != null)' "$RUNNER_TEMP/releases.json" >/dev/null; then break; fi
             sleep 15
           done
-          jq -e --arg sha "$SOURCE" '.[] | select(.tag_name == "android/v0.1.0-paasta.1" and .target_commitish == $sha and .draft == false and .published_at != null)' "$RUNNER_TEMP/releases.json" > "$RUNNER_TEMP/android-release.json"
-          jq -e --arg name "$APK" --arg digest "sha256:$APK_SHA" '.assets | any(.name == $name and .digest == $digest and .state == "uploaded")' "$RUNNER_TEMP/android-release.json"
+          jq -e --arg sha "$SOURCE" '.[] | select(.tag_name == "android/v0.1.0-paasta.2" and .target_commitish == $sha and .draft == false and .published_at != null)' "$RUNNER_TEMP/releases.json" > "$RUNNER_TEMP/android-release.json"
+          digest=$(jq -er --arg name "$APK" '.assets[] | select(.name == $name and .state == "uploaded") | .digest | select(test("^sha256:[a-f0-9]{64}$"))' "$RUNNER_TEMP/android-release.json")
+          APK_SHA="${digest#sha256:}"
+          printf 'APK_SHA=%s\n' "$APK_SHA" >> "$GITHUB_ENV"
           for name in "$APK" "$SUM"; do
             url=$(jq -er --arg name "$name" '.assets[] | select(.name == $name) | .browser_download_url' "$RUNNER_TEMP/android-release.json")
             curl --retry 3 -fsSL "$url" -o "$name"
@@ -45,5 +46,7 @@ jobs:
       - name: Verify the destination and attach the APK
         run: |
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,targetCommitish | jq -e '.isDraft == false and .targetCommitish == "94606ccee1dcd104d3f57449a405c5fe0bd50f31"'
-          gh release upload "$TAG" "$APK" "$SUM" --repo "$GITHUB_REPOSITORY"
+          if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets | jq -e --arg name "$APK" '.assets | any(.name == $name)' >/dev/null; then
+            gh release upload "$TAG" "$APK" "$SUM" --repo "$GITHUB_REPOSITORY"
+          fi
           gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" | jq -e --arg name "$APK" --arg digest "sha256:$APK_SHA" '.assets | any(.name == $name and .digest == $digest and .state == "uploaded")'
