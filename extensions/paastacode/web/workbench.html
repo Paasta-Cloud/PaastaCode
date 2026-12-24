@@ -10,7 +10,18 @@
   <h1 id="account-title">Connect PaastaCode</h1><p>Use your Paasta coding subscription or pay-as-you-go balance.</p>
   <p id="identity" hidden></p><button id="login" class="primary">Sign in with Paasta</button>
   <a id="verification" class="primary" target="_blank" rel="noopener noreferrer" hidden>Continue in browser</a><p id="device-code" hidden></p>
-  <div id="connected-actions" hidden><a id="billing" target="_blank" rel="noopener noreferrer">Manage subscription or PAYG</a><button id="reconnect">Refresh connection</button><button id="logout">Sign out</button></div>
+  <div id="connected-actions" hidden><a id="billing" target="_blank" rel="noopener noreferrer">Manage subscription or PAYG</a><button id="reconnect">Refresh connection</button><button id="pair-phone" type="button" hidden>Pair phone</button><button id="logout">Sign out</button></div>
+  <section id="pairing" hidden aria-labelledby="pairing-title">
+    <h2 id="pairing-title">Pair your Android phone</h2>
+    <p>Use the same trusted Wi-Fi on both devices. A paired phone can open your sessions and send prompts using this Paasta account.</p>
+    <label for="pairing-network">Network</label>
+    <select id="pairing-network"></select>
+    <button id="pairing-start" type="button">Show QR code</button>
+    <button id="pairing-stop" type="button" hidden>Disconnect phone</button>
+    <p id="pairing-status" role="status"></p>
+    <canvas id="pairing-qr" role="img" aria-label="PaastaCode pairing QR code" hidden></canvas>
+    <button id="pairing-copy" type="button" hidden>Copy pairing link</button>
+  </section>
   <p id="account-status" role="status"></p>
   <button id="updates-open" hidden>Updates</button>
   <section id="update-controls" hidden><p id="update-status" role="status"></p><label><input id="update-automatic" type="checkbox"> Automatic updates</label><button id="update-check">Check for updates</button><button id="update-download" hidden>Download update</button><button id="update-install" hidden>Restart and install</button></section>

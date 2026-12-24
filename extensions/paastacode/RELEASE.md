@@ -1,17 +1,12 @@
-# PaastaCode 0.3.0-beta.2
+# PaastaCode 0.3.0-beta.4
 
-The original OpenCode Rune workbench, in English, with Paasta accounts and billing.
+- Select model opens Paasta sign-in when signed out.
+- Manage subscription and PAYG from the official Paasta billing panel inside the desktop app.
+- The account summary refreshes when the billing panel closes.
 
-- Keep the upstream composer, sessions, tabs, files, tools and settings.
-- Sign in with Paasta and use your coding subscription or PAYG account.
-- See your wallet balance and remaining weekly subscription credits in the top bar.
-- Select only models available to your Paasta account, with account-provided credit multipliers when available.
-- Remove additional local task spending caps from native requests. Paasta authentication, billing preferences, purchased quotas and wallet funds remain authoritative.
-- Remove the custom online-workspace interface and the online/local startup chooser. First launch opens the default workspace directly, with no mandatory folder prompt.
-- Keep signed-out workspaces separate from account history and model credentials.
+This is an unsigned desktop prerelease.
+## PaastaCode Mobile
 
-For an older device connection with a daily limit, use **Reconnect without app limit** to sign in again and create a fresh connection.
+Sign in to PaastaCode Desktop and activate your Paasta subscription or pay-as-you-go access. On the same trusted Wi-Fi, open the desktop account menu, choose **Pair phone**, select your Wi-Fi address and show the QR code. In PaastaCode on Android, choose **Scan Pairing Code**. You can also paste the link in the app.
 
-Engine and Rune UI: OpenCode 2.6.6. PaastaCode is an independent MIT-licensed fork; original attribution and third-party notices are preserved.
-
-Beta installers are unsigned. Windows x64, Linux x64/ARM64 and macOS Intel/Apple Silicon are supported. The discontinued Android web wrapper is not part of this release.
+The phone uses the workspace, available models and Paasta billing mode from the desktop connection. Keep PaastaCode Desktop running. **Disconnect phone** in the account menu revokes its access. Pairing is enabled per workspace, and codes expire in two minutes.

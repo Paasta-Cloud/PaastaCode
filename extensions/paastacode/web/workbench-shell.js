@@ -26,7 +26,8 @@ function render(){
   $('account').textContent=connected?(state.account.name||'Account'):'Sign in';
   $('account-summary').hidden=!connected;$('login').hidden=!!connected;
   $('connected-actions').hidden=!connected;$('identity').hidden=!connected;
-  if(!connected){$('balance').textContent='';$('weekly').textContent='';$('billing-mode').textContent='';return;}
+  $('pair-phone').hidden=!state?.configured||!window.paastacodeDesktop;
+  if(!connected){$('pairing').hidden=true;hidePairingCode();$('balance').textContent='';$('weekly').textContent='';$('billing-mode').textContent='';return;}
   $('identity').textContent=state.account.name||'Paasta account';
   $('reconnect').textContent=state.dailyLimitToman!=null?'Reconnect without app limit':'Refresh connection';
   $('balance').textContent='Balance '+number(state.account.balanceToman)+' toman';
@@ -36,6 +37,53 @@ function render(){
   $('billing-mode').textContent=coding?.mode==='subscription'?'Subscription':coding?.mode==='payg'?'PAYG':'Paused';
   $('billing').href=state.billingUrl||'https://console.paasta.cloud/paastacode';
 }
+let pairingLink=null,pairingTimer=null;
+function hidePairingCode(){
+  clearTimeout(pairingTimer);
+  pairingLink=null;
+  $('pairing-qr').hidden=true;
+  $('pairing-copy').hidden=true;
+}
+async function refreshPairing(){
+  const result=await api('mobile/pairing');
+  const selector=$('pairing-network'),previous=selector.value;
+  selector.replaceChildren(...result.networks.map(({name,address})=>new Option(name+' ('+address+')',address)));
+  if(result.networks.some(network=>network.address===previous))selector.value=previous;
+  $('pairing-start').disabled=!result.networks.length;
+  $('pairing-stop').hidden=!result.active;
+  $('pairing-status').textContent=result.paired?'Phone paired. Keep PaastaCode open.':result.networks.length?'':'Connect this computer to a private Wi-Fi network first.';
+  return result;
+}
+$('pair-phone').onclick=async()=>{
+  $('pairing').hidden=!$('pairing').hidden;
+  if(!$('pairing').hidden)try{await refreshPairing();}catch(error){$('pairing-status').textContent=error.message;}
+};
+$('pairing-start').onclick=async()=>{
+  hidePairingCode();$('pairing-start').disabled=true;
+  try{
+    const result=await api('mobile/pairing','POST',{address:$('pairing-network').value},120000);
+    const canvas=$('pairing-qr'),scale=5,border=4;
+    canvas.width=canvas.height=(result.modules.length+2*border)*scale;
+    const context=canvas.getContext('2d');
+    context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);
+    context.fillStyle='#000';
+    result.modules.forEach((row,y)=>row.forEach((dark,x)=>{if(dark)context.fillRect((x+border)*scale,(y+border)*scale,scale,scale);}));
+    pairingLink=result.link;canvas.hidden=false;$('pairing-copy').hidden=false;$('pairing-stop').hidden=false;
+    $('pairing-status').textContent='Scan the QR code in PaastaCode on Android within two minutes.';
+    pairingTimer=setTimeout(()=>{hidePairingCode();void refreshPairing().catch(()=>{});},Math.max(0,result.expiresAt-Date.now()));
+  }catch(error){$('pairing-status').textContent=error.message;}
+  finally{$('pairing-start').disabled=false;}
+};
+$('pairing-copy').onclick=async()=>{
+  if(pairingLink)await navigator.clipboard.writeText(pairingLink).then(
+    ()=>$('pairing-status').textContent='Pairing link copied.',
+    ()=>$('pairing-status').textContent='Could not copy the link. Scan the QR code instead.',
+  );
+};
+$('pairing-stop').onclick=async()=>{
+  try{await api('mobile/pairing','DELETE');hidePairingCode();await refreshPairing();}
+  catch(error){$('pairing-status').textContent=error.message;}
+};
 async function refresh(){
   if(refreshing)return refreshing;
   const epoch=generation;
