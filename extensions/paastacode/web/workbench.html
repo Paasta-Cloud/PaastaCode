@@ -13,8 +13,10 @@
   <div id="connected-actions" hidden><a id="billing" target="_blank" rel="noopener noreferrer">Manage subscription or PAYG</a><button id="reconnect">Refresh connection</button><button id="pair-phone" type="button" hidden>Pair phone</button><button id="logout">Sign out</button></div>
   <section id="pairing" hidden aria-labelledby="pairing-title">
     <h2 id="pairing-title">Pair your Android phone</h2>
-    <p>Use the same trusted Wi-Fi on both devices. A paired phone can open your sessions and send prompts using this Paasta account.</p>
-    <label for="pairing-network">Network</label>
+    <p>A paired phone can open your sessions and send prompts using this Paasta account.</p>
+    <label><input id="pairing-remote" type="checkbox"> Allow access over the internet</label>
+    <p id="pairing-remote-help" hidden>OpenTunnel makes this pairing link reachable outside your Wi-Fi. Share the QR code only with the phone you want to pair.</p>
+    <label id="pairing-network-label" for="pairing-network">Network</label>
     <select id="pairing-network"></select>
     <button id="pairing-start" type="button">Show QR code</button>
     <button id="pairing-stop" type="button" hidden>Disconnect phone</button>
