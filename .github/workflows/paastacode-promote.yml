@@ -32,7 +32,7 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PACKAGE_RUN" > "$RUNNER_TEMP/package-run.json"
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PACKAGE_RUN/jobs?per_page=100" > "$RUNNER_TEMP/package-jobs.json"
           jq -e --arg sha "$PACKAGE_SHA" '.head_sha == $sha and .path == ".github/workflows/paastacode-release.yml"' "$RUNNER_TEMP/package-run.json" >/dev/null
-          jq -e '.jobs | any(.name | contains("rune-ui")) and any(.name | contains("rune-ui"); .conclusion == "success")' "$RUNNER_TEMP/package-jobs.json" >/dev/null
+          jq -e '.jobs | any(.[]; (.name | contains("rune-ui")) and .conclusion == "success")' "$RUNNER_TEMP/package-jobs.json" >/dev/null
           for platform in 'win32, x64' 'linux, x64' 'linux, arm64'; do
             jq -e --arg tail ", $platform)" '.jobs | any((.name | startswith("package (") and endswith($tail)) and .conclusion == "success")' "$RUNNER_TEMP/package-jobs.json" >/dev/null
           done
