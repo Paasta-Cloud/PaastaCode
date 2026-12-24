@@ -24,15 +24,32 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: 94606ccee1dcd104d3f57449a405c5fe0bd50f31
+          ref: 70eda5145237b121200f34eec991efdab123b2be
           fetch-depth: 0
           persist-credentials: false
       - name: Verify the tested Rune build inputs and artifact
         run: |
-          git diff --exit-code cb8c2c3e385f10ff363c37c96fefaf346ceedfd7 94606ccee1dcd104d3f57449a405c5fe0bd50f31 -- .github/workflows/paastacode-rune.yml packages extensions/paastacode/scripts/build-ui.mjs extensions/paastacode/desktop/icon.png
+          git diff --exit-code cb8c2c3e385f10ff363c37c96fefaf346ceedfd7 70eda5145237b121200f34eec991efdab123b2be -- .github/workflows/paastacode-rune.yml packages extensions/paastacode/scripts/build-ui.mjs extensions/paastacode/desktop/icon.png
           test "$(git show cb8c2c3e385f10ff363c37c96fefaf346ceedfd7:extensions/paastacode/package.json | jq -r '.scripts["build:ui"], .dependencies["@opencode/cli"]')" = "$(jq -r '.scripts["build:ui"], .dependencies["@opencode/cli"]' extensions/paastacode/package.json)"
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/51573241802" | jq -e '.head_sha == "cb8c2c3e385f10ff363c37c96fefaf346ceedfd7" and .conclusion == "success" and .path == ".github/workflows/paastacode-rune.yml"'
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17764257739" | jq -e '.name == "paastacode-rune-ui" and (.expired | not)'
+  remote-pairing-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 70eda5145237b121200f34eec991efdab123b2be
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Install PaastaCode production dependencies
+        working-directory: extensions/paastacode
+        run: npm ci --omit=dev --ignore-scripts
+      - name: Pair through the public HTTPS relay with fixture data
+        working-directory: extensions/paastacode
+        run: timeout 360 node test/mobile-remote-live.mjs
   package:
     needs: rune-ui
     strategy:
@@ -70,7 +87,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: 94606ccee1dcd104d3f57449a405c5fe0bd50f31
+          ref: 70eda5145237b121200f34eec991efdab123b2be
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
