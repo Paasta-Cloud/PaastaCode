@@ -14,11 +14,11 @@ permissions:
   actions: read
   contents: write
 concurrency:
-  group: paastacode-partial-mobile-publication
+  group: paastacode-partial-remote-publication
   cancel-in-progress: false
 jobs:
   prepare:
-    if: github.ref == 'refs/heads/partial-mobile'
+    if: github.ref == 'refs/heads/partial-remote'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -28,15 +28,17 @@ jobs:
     steps:
       - name: Verify the tested package provenance
         run: |
-          [[ "$PACKAGE_RUN" = '51582749294' && "$PACKAGE_SHA" = '94606ccee1dcd104d3f57449a405c5fe0bd50f31' ]]
+          [[ "$PACKAGE_RUN" = '51599730729' && "$PACKAGE_SHA" = 'f14d8321edaf0212acbc76733370534132ed74ac' ]]
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PACKAGE_RUN" > "$RUNNER_TEMP/package-run.json"
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PACKAGE_RUN/jobs?per_page=100" > "$RUNNER_TEMP/package-jobs.json"
-          jq -e '.head_sha == "5e32dbfd3970ad18d4052b68a765d6b1b06bd167" and .head_branch == "paired-package" and .path == ".github/workflows/paastacode-release.yml"' "$RUNNER_TEMP/package-run.json" >/dev/null
+          jq -e '.head_sha == "5a5b4b28246454d6e56503edc2b125a8e330ae39" and .head_branch == "remote-package" and .path == ".github/workflows/paastacode-release.yml"' "$RUNNER_TEMP/package-run.json" >/dev/null
           jq -e '.jobs | any(.[]; (.name | contains("rune-ui")) and .conclusion == "success")' "$RUNNER_TEMP/package-jobs.json" >/dev/null
+          jq -e '.jobs | any(.name == "remote-pairing-e2e" and .conclusion == "success")' "$RUNNER_TEMP/package-jobs.json" >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/51599869774/jobs" | jq -e '.jobs | any(.name == "verify" and .conclusion == "success" and (.steps | any(.name == "Pair the signed APK with Wi-Fi disabled" and .conclusion == "success")))' >/dev/null
           for platform in 'win32, x64' 'linux, x64' 'linux, arm64'; do
             jq -e --arg tail ", $platform)" '.jobs | any((.name | startswith("package (") and endswith($tail)) and .conclusion == "success")' "$RUNNER_TEMP/package-jobs.json" >/dev/null
           done
-          [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/paasta-mobile-pairing" --jq .object.sha)" = "$PACKAGE_SHA" ]]
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/remote-phone-pairing" --jq .object.sha)" = "$PACKAGE_SHA" ]]
       - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.package_sha }}
@@ -56,7 +58,7 @@ jobs:
           for platform in win32-x64 linux-x64 linux-arm64; do
             directory="../../artifacts/paastacode-$platform"
             manifest="$directory/release-manifest-$platform.json"
-            jq -e --arg platform "$platform" '.version == "0.3.0-beta.4" and (.platform + "-" + .arch) == $platform and (.files | length > 0) and all(.files[]; (.name | test("^[A-Za-z0-9._-]+$")) and (.sha256 | test("^[a-f0-9]{64}$")))' "$manifest" >/dev/null
+            jq -e --arg platform "$platform" '.version == "0.3.0-beta.5" and (.platform + "-" + .arch) == $platform and (.files | length > 0) and all(.files[]; (.name | test("^[A-Za-z0-9._-]+$")) and (.sha256 | test("^[a-f0-9]{64}$")))' "$manifest" >/dev/null
             (cd "$directory" && sha256sum --strict -c "SHA256SUMS-$platform.txt")
             # This publication is for desktop and portable packages. The VS Code extension has its own acceptance workflow.
             find "$directory" -maxdepth 1 -type f -name '*.vsix' -delete
@@ -65,17 +67,17 @@ jobs:
             jq -r '.files[] | .sha256 + "  " + .name' "$manifest" > "$directory/SHA256SUMS-$platform.txt"
           done
           node scripts/prepare-release.mjs ../../artifacts ../../publish
-          test -s ../../publish/PaastaCode-Setup-0.3.0-beta.4-x64.exe
-          test -s ../../publish/PaastaCode-0.3.0-beta.4-linux-x86_64.AppImage
-          test -s ../../publish/PaastaCode-0.3.0-beta.4-linux-arm64.AppImage
+          test -s ../../publish/PaastaCode-Setup-0.3.0-beta.5-x64.exe
+          test -s ../../publish/PaastaCode-0.3.0-beta.5-linux-x86_64.AppImage
+          test -s ../../publish/PaastaCode-0.3.0-beta.5-linux-arm64.AppImage
       - name: Upload the partial desktop release as a draft
         run: |
           cat > "$RUNNER_TEMP/desktop-release.md" <<'NOTES'
-          This version adds **Pair phone** to the desktop account menu. Choose your Wi-Fi address and scan the two-minute QR code in PaastaCode for Android. The phone uses the Paasta subscription or pay-as-you-go access from the desktop workspace.
+          In **Pair phone**, enable **Allow access over the internet** and show the QR code. Scan it with PaastaCode for Android to use your desktop account and workspace over the public HTTPS relay. Keep PaastaCode Desktop open. The existing [signed Android APK](https://github.com/Paasta-Cloud/PaastaCode/releases/download/v0.3.0-beta.4/PaastaCode-Android-0.1.0-paasta.2.apk) supports both Wi-Fi and internet pairing.
 
           This prerelease contains tested Windows x64, Linux x64 and Linux ARM64 desktop and portable packages. macOS packages are not included in this publication.
 
-          [Source and changes](https://github.com/Paasta-Cloud/PaastaCode/commit/94606ccee1dcd104d3f57449a405c5fe0bd50f31) · [Package tests](https://github.com/Paasta-Cloud/PaastaCode/actions/runs/51582749294)
+          [Source and changes](https://github.com/Paasta-Cloud/PaastaCode/commit/f14d8321edaf0212acbc76733370534132ed74ac) · [Package tests](https://github.com/Paasta-Cloud/PaastaCode/actions/runs/51599730729)
           NOTES
-          gh release create v0.3.0-beta.4 --target "$PACKAGE_SHA" --draft --prerelease --latest=false --title 'PaastaCode 0.3.0-beta.4' --notes-file "$RUNNER_TEMP/desktop-release.md"
-          gh release upload v0.3.0-beta.4 publish/*
+          gh release create v0.3.0-beta.5 --target "$PACKAGE_SHA" --draft --prerelease --latest=false --title 'PaastaCode 0.3.0-beta.5' --notes-file "$RUNNER_TEMP/desktop-release.md"
+          gh release upload v0.3.0-beta.5 publish/*
