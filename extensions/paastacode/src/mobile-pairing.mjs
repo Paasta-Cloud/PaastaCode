@@ -38,9 +38,13 @@ function json(response, status, value) {
   response.end(JSON.stringify(value));
 }
 
-const readRoutes = /^\/api\/(?:info|location|event|project|provider|model(?:\/default)?|agent|command|skill|form|permission\/request|session(?:\/(?:active|ses_[\w-]+)(?:\/(?:message(?:\/[\w-]+)?|inbox|view))?)?|experimental\/session\/ses_[\w-]+\/wait)$/;
-const writeRoutes = /^\/api\/session(?:\/ses_[\w-]+(?:\/(?:prompt|interrupt|agent|model|command|compact|fork|revert(?:\/stage)?|background|generate|inbox(?:\/[\w-]+)?|permission\/[\w-]+\/reply|form\/[\w-]+(?:\/reply)?))?)?$/;
-const allowed = (method, path) => method === "GET" ? readRoutes.test(path) : ["POST", "PUT", "PATCH", "DELETE"].includes(method) && writeRoutes.test(path);
+const readRoutes = /^\/api\/(?:info|location|event|project|provider|model(?:\/default)?|agent|command|skill|form|permission\/request|session(?:\/(?:active|ses_[\w-]+)(?:\/(?:message(?:\/[\w-]+)?|inbox|view))?)?)$/;
+const writeRoutes = /^\/api\/session(?:\/ses_[\w-]+(?:\/(?:prompt|interrupt|view|agent|model|command|compact|fork|revert(?:\/stage)?|background|generate|inbox(?:\/[\w-]+)?|permission\/[\w-]+\/reply|form\/[\w-]+(?:\/reply)?))?)?$/;
+function allowed(method, path) {
+  if (method === "GET") return readRoutes.test(path);
+  if (method === "POST" && /^\/api\/experimental\/session\/ses_[\w-]+\/wait$/.test(path)) return true;
+  return ["POST", "PUT", "PATCH", "DELETE"].includes(method) && writeRoutes.test(path);
+}
 
 function cleanCatalog(path, payload) {
   const provider = path === "/api/provider";

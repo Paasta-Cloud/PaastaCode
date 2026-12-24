@@ -50,10 +50,13 @@ test("a one-time LAN link authorizes sessions and exposes only Paasta models wit
     assert.deepEqual(catalog.data, [{ id: "paasta/model", providerID: "paasta", variants: [{ id: "low" }] }]);
     assert.deepEqual((await (await fetch(origin + "/api/info", { headers })).json()).urls, [origin]);
     assert((await fetch(origin + "/api/session/ses_fixture/prompt", { method: "POST", headers, body: "{}" })).ok);
+    for (const path of ["/api/experimental/session/ses_fixture/wait", "/api/session/ses_fixture/view"]) {
+      assert((await fetch(origin + path, { method: "POST", headers, body: "{}" })).ok);
+    }
     for (const [path, method] of [["/api/credential", "GET"], ["/api/pair", "POST"], ["/api/session", "OPTIONS"], ["/api/fs/read/example", "GET"]]) {
       assert.equal((await fetch(origin + path, { method, headers })).status, 404);
     }
-    assert.equal(calls.length, 3);
+    assert.equal(calls.length, 5);
     assert(calls.every(call => call.authorization === "Basic " + Buffer.from("opencode:fixture").toString("base64")));
 
     valid = false;
