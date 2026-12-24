@@ -37,8 +37,8 @@ try{
   console.log('Actual first run opened the original workbench directly, without online/local or folder prompts.');
 }finally{
   await stopWorkspace(join(documents,'Default Project')).catch(()=>{});
-  if(application)await Promise.race([application.close().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,5000))]);
+  if(application)await Promise.race([application.evaluate(({app})=>app.exit(0)).catch(()=>{}),new Promise(resolve=>setTimeout(resolve,5000))]);
   if(pid)try{process.kill(pid,0);if(process.platform==='win32')spawnSync('taskkill',['/PID',String(pid),'/T','/F'],{windowsHide:true,stdio:'ignore'});else process.kill(pid,'SIGKILL');}catch{}
   assert(qa.startsWith(base+sep)&&qa.includes('paastacode-startup-'));
-  await rm(qa,{recursive:true,force:true,maxRetries:5,retryDelay:200});
+  await rm(qa,{recursive:true,force:true,maxRetries:10,retryDelay:500});
 }
