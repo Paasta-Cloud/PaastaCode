@@ -12,11 +12,11 @@ const account={credentials:{token:"synthetic"},context:async()=>({account:{name:
     if(method==="DELETE"){revokes++;const device=devices.find(d=>path.endsWith(d.id));device.revoked_at="2026-10-12";return {ok:true,revoked:true,current:!!device.current};}
     return {devices};
   }};
-const app=await startServer({account,runtime:{async stop(){stops++;}},deployment:{state:async()=>({connected:false}),async disconnect(){disconnects++;}}});
+const app=await startServer({legacyUI:true,account,runtime:{async stop(){stops++;}},deployment:{state:async()=>({connected:false}),async disconnect(){disconnects++;}}});
 const browser=await chromium.launch({headless:true,channel:process.env.PAASTACODE_BROWSER_CHANNEL||(process.platform==="win32"?"msedge":undefined)});
 const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on("pageerror",e=>errors.push(e.message));
 try{
-  await page.goto(app.launchUrl);await page.locator("#devices-open").click();
+  await page.goto(app.launchUrl.replace('/#','/legacy.html#'));await page.locator("#devices-open").click();
   await page.locator(".device-connection").first().waitFor();assert.equal(await page.locator("#device-connections script").count(),0);
   const peerButton=page.locator(".device-connection").first().getByRole("button");
   await peerButton.click();await page.keyboard.press("Escape");await page.waitForFunction(()=>!document.querySelector("#device-revoke-dialog").open);assert.equal(revokes,0);

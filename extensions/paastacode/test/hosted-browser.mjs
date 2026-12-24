@@ -4,7 +4,7 @@ import {resolve} from "node:path";
 process.env.PAASTACODE_HOME=resolve(".artifacts/hosted-browser-state-"+process.pid);
 const {chromium}=await import("playwright");
 const {startServer}=await import("../src/server.mjs");
-const app=await startServer({hosted:true,account:{credentials:null},runtime:{stop:async()=>{}}});
+const app=await startServer({legacyUI:true,hosted:true,account:{credentials:null},runtime:{stop:async()=>{}}});
 const browser=await chromium.launch({channel:process.env.PAASTACODE_BROWSER_CHANNEL||(process.platform==="win32"?"msedge":undefined)});
 try{
   const context=await browser.newContext();

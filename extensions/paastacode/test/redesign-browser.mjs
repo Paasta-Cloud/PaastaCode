@@ -25,12 +25,12 @@ const runtime={url:null,async start(){this.url="http://127.0.0.1:1";},async stop
   throw new Error("Unexpected fixture route "+path);
 }};
 const account={origin:"https://synthetic.test",credentials:{token:"synthetic",aiKey:"synthetic"},async context(){return {account:{id:"synthetic-user",tenantId:"synthetic-tenant",name:"حساب آزمایشی",balanceToman:10000},models:[{id:"synthetic",name:"مدل آزمایشی",supported_parameters:["tools"],input_toman_per_million:100,output_toman_per_million:300}]};}};
-const app=await startServer({account,runtime});
+const app=await startServer({legacyUI:true,account,runtime});
 const browser=await chromium.launch({headless:true,channel:process.env.PAASTACODE_BROWSER_CHANNEL||(process.platform==="win32"?"msedge":undefined)});
 const page=await browser.newPage({viewport:{width:1440,height:960}}),errors=[];page.on("pageerror",error=>errors.push(error.message));
 const active=()=>page.locator('#sessions button[aria-current="true"]');
 try{
-  await page.goto(app.launchUrl);await page.evaluate(()=>document.fonts.load('600 18px Geist'));assert(await page.evaluate(()=>document.fonts.check('600 18px Geist')),'the Paasta English font is bundled');assert((await page.locator('.brand [lang=en]').evaluate(el=>getComputedStyle(el).fontFamily)).startsWith('Geist')); await page.locator('#sessions button[data-session="ses_redesign0"]').waitFor();
+  await page.goto(app.launchUrl.replace('/#','/legacy.html#'));await page.evaluate(()=>document.fonts.load('600 18px Geist'));assert(await page.evaluate(()=>document.fonts.check('600 18px Geist')),'the Paasta English font is bundled');assert((await page.locator('.brand [lang=en]').evaluate(el=>getComputedStyle(el).fontFamily)).startsWith('Geist')); await page.locator('#sessions button[data-session="ses_redesign0"]').waitFor();
   assert.equal(await active().count(),0);assert(!(await page.locator("#sessions").innerText()).includes("گفتگوی جدید"));
   await page.locator('[data-session="ses_redesign0"]').click();await page.getByText("حالا تست‌های فرم را اجرا می‌کنم.",{exact:false}).waitFor();
   assert.equal(await active().count(),1);assert.equal(await active().getAttribute("data-session"),"ses_redesign0");

@@ -21,7 +21,7 @@ import {attachmentParts} from "./prompt-attachments.mjs";
 import {WorkspaceIntegrations,integrationName,mcpConfig} from "./integrations.mjs";
 
 const here=fileURLToPath(new URL("../",import.meta.url));
-const assets=new Map([["/","index.html"],["/app.js","app.js"],["/workbench.js","workbench.js"],["/updates.js","updates.js"],["/git-ui.js","git-ui.js"],["/components.js","components.js"],["/deployment.js","deployment.js"],["/hosted.js","hosted.js"],["/cloud-actions.js","cloud-actions.js"],["/devices.js","devices.js"],["/sync.js","sync.js"],["/style.css","style.css"],["/fonts/Vazirmatn.woff2","fonts/Vazirmatn.woff2"],["/fonts/Geist.woff2","fonts/Geist.woff2"]]);
+const assets=new Map([["/","workbench.html"],["/legacy.html","index.html"],["/app.js","app.js"],["/workbench.js","workbench.js"],["/updates.js","updates.js"],["/git-ui.js","git-ui.js"],["/components.js","components.js"],["/deployment.js","deployment.js"],["/hosted.js","hosted.js"],["/cloud-actions.js","cloud-actions.js"],["/devices.js","devices.js"],["/sync.js","sync.js"],["/style.css","style.css"],["/fonts/Vazirmatn.woff2","fonts/Vazirmatn.woff2"],["/fonts/Geist.woff2","fonts/Geist.woff2"]]);
 const mime={".webmanifest":"application/manifest+json; charset=utf-8",".png":"image/png",".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".woff2":"font/woff2"};
 assets.set('/task-budget.js','task-budget.js');assets.set('/model-policy.js','model-policy.js');assets.set('/drafts.js','drafts.js');assets.set('/cloud-projects.js','cloud-projects.js');assets.set('/desktop-cloud.js','desktop-cloud.js');
 assets.set('/integrations-ui.js','integrations-ui.js');assets.set('/integrations.css','integrations.css');
@@ -36,7 +36,11 @@ async function body(request,maxBytes=1_100_000){
   let raw="";for await(const chunk of request){raw+=chunk;if(Buffer.byteLength(raw)>maxBytes)throw new Error("حجم درخواست بیش از حد مجاز است.");}
   return raw?JSON.parse(raw):{};
 }
-export async function startServer({workspace=process.cwd(),account,runtime,deployment,exporter,port=0,hosted=false,daemon=false,cloud=false,onClosed}={}){
+export async function startServer({workspace=process.cwd(),account,runtime,deployment,exporter,port=0,hosted=false,daemon=false,cloud=false,legacyUI=false,onClosed}={}){
+  // Legacy assets are retained only for explicit compatibility fixtures/hosts.
+  // The desktop runtime exposes only the upstream workbench and account shell.
+  const uiAssets=legacyUI?assets:new Map(['workbench.html','workbench-shell.css','workbench-shell.js','fonts/Geist.woff2'].map(file=>['/'+file,file]));
+  uiAssets.set('/',legacyUI?'index.html':'workbench.html');
   const version=JSON.parse(await readFile(join(here,"package.json"),"utf8")).version;
   workspace=await realpath(resolve(workspace));
   const key=workspaceKey(workspace),statePath=join(stateHome,"workspace-"+key+".json");
@@ -98,13 +102,21 @@ export async function startServer({workspace=process.cwd(),account,runtime,deplo
   const git=new WorkspaceGit(workspace);
   let accessChanges=Promise.resolve(),permissionPolling=false;
   const appliedAccess=new Map();
-  let syncWrites=Promise.resolve(),engineModels=null,engineBudgetEnabled=false;
+  let syncWrites=Promise.resolve(),engineModels=null,engineBudgetEnabled=false,nativeWorkbench=false;
   const persistSync=()=>{const result=syncWrites.then(()=>writePrivate(syncPath,sync));syncWrites=result.catch(()=>{});return result;};
-  const ready=async()=>{
+  const ready=async({native=false}={})=>{
+    if(native&&!nativeWorkbench){
+      if(starting)await starting;
+      if(runtime.url){
+        if(Object.values(await runtime.call('/session/status')).some(value=>value.type!=='idle'))throw new Error('Finish the running task before opening the native workspace.');
+        await runtime.stop();
+      }
+      nativeWorkbench=true;
+    }
     if(starting)return starting;
     if(runtime.url)return;
     if(!account.credentials?.aiKey)throw new Error("ابتدا با پاستا وارد شوید و سقف مصرف را تأیید کنید.");
-    starting=(async()=>{context=await account.context();runtime.identity=createHash("sha256").update(accountIdentity()).digest("hex");const config={...providerConfig(context.models,account.credentials.aiKey,account.origin,context.economicProfile),...await integrations().config()};runtime.budgetBridge=context.features?.taskBudgets?{url:origin+'/api/engine-budget',capability}:null;if((await deployment.state()).connected)config.mcp.paasta=paastaMcpConfig(workspace);config.instructions=[await knowledge().instruction()];await runtime.start(config,{proxy:(await integrations().read()).proxy});await integrations().cleanPrevious();engineModels=config.provider.paasta.models;engineBudgetEnabled=context.features?.taskBudgets===true;appliedAccess.clear();
+    starting=(async()=>{context=await account.context();runtime.identity=createHash("sha256").update(accountIdentity()).digest("hex");const config=providerConfig(context.models,account.credentials.aiKey,account.origin,context.economicProfile,context.creditWeights);if(nativeWorkbench){delete config.permission;delete config.agent;}else{Object.assign(config,await integrations().config());config.instructions=[await knowledge().instruction()];}runtime.budgetBridge=!nativeWorkbench&&context.features?.taskBudgets?{url:origin+'/api/engine-budget',capability}:null;if(!nativeWorkbench&&(await deployment.state()).connected)config.mcp.paasta=paastaMcpConfig(workspace);await runtime.start(config,{proxy:(await integrations().read()).proxy});await integrations().cleanPrevious();engineModels=config.provider.paasta.models;engineBudgetEnabled=context.features?.taskBudgets===true;appliedAccess.clear();
       await writePrivate(statePath,{url:origin,capability,pid:process.pid,workspace,hosted,daemon,runtimeRoot:here,version,engineUrl:runtime.url,enginePassword:runtime.password});
     })();
     try{await starting;}finally{starting=null;}
@@ -236,9 +248,19 @@ export async function startServer({workspace=process.cwd(),account,runtime,deplo
       if(request.method==="DELETE")return json(response,exporter.cancel(url.searchParams.get("id"),owner));
     }
     if(route==="GET /api/workbench"){
-      await ready();
+      if(account.credentials?.aiKey)await ready({native:true});
+      else{
+        // Do not publish a capability until the signed-out provider policy is ready.
+        if(!starting&&!runtime.url)starting=(async()=>{
+          nativeWorkbench=true;
+          runtime.identity='signed-out-'+randomUUID();
+          runtime.budgetBridge=null;
+          await runtime.start({enabled_providers:['paasta'],share:'disabled',autoupdate:false,plugin:[],permission:{'*':'deny'}});
+        })().finally(()=>{starting=null;});
+        if(starting)await starting;
+      }
       if(workbenchRevision!==accountRevision){workbenchCapability=randomBytes(32).toString('base64url');workbenchRevision=accountRevision;}
-      return json(response,{url:origin+'/rune/'+workbenchCapability+'/',token:workbenchCapability,taskBudgetDefault:context.features?.taskBudgets?defaultTaskBudget(context.coding,context.economicProfile):null});
+      return json(response,{url:origin+'/rune/'+workbenchCapability+'/',token:workbenchCapability,accountRevision,taskBudgetDefault:null});
     }
     if(route==="POST /api/ready"){await ready();return json(response,{ok:true});}
     if(route==="POST /api/shutdown"){
@@ -248,9 +270,10 @@ export async function startServer({workspace=process.cwd(),account,runtime,deplo
       let error=null;
       if(account.credentials)try{context=await account.context();}catch(caught){context=null;error=caught.message;}
       return json(response,{version,workspace:basename(workspace),connected:!!account.credentials,configured:!!account.credentials?.aiKey,
-        account:context?.account,billingStatus:context?.coding,economicProfile:context?.economicProfile,billingUrl:context?billingUrl(account.origin,context.account):null,models:codingModels(context?.models||[]),...modelOptions(context?.models||[],context?.economicProfile),taskBudgetDefault:defaultTaskBudget(context?.coding,context?.economicProfile),dailyLimitToman:account.credentials?.dailyLimitToman,error,accountRevision,accessMode:accessMode(),features:{runeWorkbench:typeof runtime.requestV2==="function",taskBudgets:context?.features?.taskBudgets===true,projectKnowledge:true,integrations:true,subscriptionUsage:context?.features?.codingUsage===true,promptAttachments:true,conditionalDelete:true,deviceManagement:true,backgroundSync:true,independentRuntime:daemon,workspaceAccess:true,git:true,modelWorkflow:true,automaticWorkflow:true,projectImport:true}});
+        account:context?.account,billingStatus:context?.coding,economicProfile:context?.economicProfile,billingUrl:context?billingUrl(account.origin,context.account):null,models:codingModels(context?.models||[]),...modelOptions(context?.models||[],context?.economicProfile),taskBudgetDefault:nativeWorkbench?null:defaultTaskBudget(context?.coding,context?.economicProfile),dailyLimitToman:account.credentials?.dailyLimitToman,error,accountRevision,accessMode:accessMode(),features:{runeWorkbench:typeof runtime.requestV2==="function",taskBudgets:!nativeWorkbench&&context?.features?.taskBudgets===true,projectKnowledge:true,integrations:true,subscriptionUsage:context?.features?.codingUsage===true,promptAttachments:true,conditionalDelete:true,deviceManagement:true,backgroundSync:true,independentRuntime:daemon,workspaceAccess:true,git:true,modelWorkflow:true,automaticWorkflow:!nativeWorkbench,projectImport:true}});
     }
     if(!cloud&&url.pathname.startsWith('/api/remote/')){
+      if(!legacyUI)return json(response,{error:'Custom online workspaces are not available in the native client.'},404);
       const result=await relayCloud({account,url,method:request.method,headers:request.headers,body:request.method==='GET'?undefined:await body(request,url.pathname.endsWith('/prompt')?10*1024*1024:1_100_000)});
       return json(response,result.data,result.status);
     }
@@ -433,6 +456,7 @@ export async function startServer({workspace=process.cwd(),account,runtime,deplo
     }
     if(route==="POST /api/prompt"){
       const input=await body(request,10*1024*1024);
+      if(nativeWorkbench&&(input.budgetToman!==undefined||input.autoExecute))throw new Error('The native workspace uses OpenCode workflows without application task budgets or automatic model handoff.');
       const change=accessChanges.then(()=>mutateAccount(async()=>{
       writable();
       const activeSession=await owned(input.id);
@@ -458,7 +482,7 @@ export async function startServer({workspace=process.cwd(),account,runtime,deplo
         if(phase!=="build"||workflow(input.id).phase!=="plan"||last?.info?.role!=="assistant"||last.info.agent!=="paasta-plan"||!last.info.time?.completed||last.info.error||!last.parts.some(p=>p.type==="text"&&p.text?.trim()))throw new Error("ابتدا برنامه‌ریزی باید با یک پاسخ کامل به پایان برسد.");
       }
       const record=workflow(input.id),next={...record,phase,[phase==="plan"?"planModel":"buildModel"]:input.model,...(phase==="plan"&&input.executionModel?{buildModel:input.executionModel}:{})};
-      if(context.features?.taskBudgets){
+      if(!nativeWorkbench&&context.features?.taskBudgets){
         const previous=(input.restart||input.executePlan)&&record.taskBudget;
         const limit=taskBudgetLimit(input.budgetToman??previous?.limitToman??defaultTaskBudget(context.coding,context.economicProfile));
         if(previous&&limit<previous.limitToman)throw new Error('برای ادامهٔ همین تسک، بودجهٔ قبلی را نگه دارید یا افزایش دهید.');
@@ -535,19 +559,15 @@ export async function startServer({workspace=process.cwd(),account,runtime,deplo
         if(request.method==='POST'&&prompt){
           const revision=String(accountRevision);
           const admission=accessChanges.then(()=>mutateAccount(async()=>{
-            writable();context=await account.context();
-            const session=await owned(prompt[1]),record=workflow(session.id);
-            const phase=['plan','paasta-plan'].includes(session.agent)?'plan':'build';
-            const next={...record,phase};
-            if(next.automatic)next.automatic={...next.automatic,state:'cancelled'};
-            if(context.features?.taskBudgets)next.taskBudget={id:randomUUID(),limitToman:taskBudgetLimit(defaultTaskBudget(context.coding,context.economicProfile))};
-            workflows[accountIdentity()+':'+session.id]=next;await writePrivate(workflowsPath,workflows);
-            await runtime.call('/session/'+session.id,{method:'PATCH',body:{permission:rules(session.id)}});
-            await runtime.prepareSession(session.id);
+            writable();
+            if(!account.credentials?.aiKey){const error=new Error('Sign in with Paasta before starting a request.');error.status=401;throw error;}
+            context=await account.context();
+            // The account-scoped engine owns native projects, sessions and approvals.
+            // Do not impose the legacy broker's folder, agent or permission overrides.
           },revision));
           accessChanges=admission.catch(()=>{});await admission;
         }
-        await proxyWorkbench(request,response,{runtime,path,origin});return;
+        await proxyWorkbench(request,response,{runtime,path,origin,allowPaastaModels:!!account.credentials?.aiKey});return;
       }
       if(url.pathname.startsWith("/api/")){await api(request,response,url);return;}
       if(request.method!=="GET"){json(response,{error:"روش مجاز نیست."},405);return;}
@@ -555,8 +575,8 @@ export async function startServer({workspace=process.cwd(),account,runtime,deplo
       // VS Code adds an opaque ancestor. Only a capability-bearing embed URL
       // can omit the ordinary page's ancestor restriction.
       const embed=url.pathname==="/embed/"+capability;
-      if(embed||assets.has(url.pathname)){
-        const file=embed?"index.html":assets.get(url.pathname);data=await readFile(join(here,"web",file));type=mime["."+file.split(".").at(-1)];
+      if(embed||uiAssets.has(url.pathname)){
+        const file=embed?"workbench.html":uiAssets.get(url.pathname);data=await readFile(join(here,"web",file));type=mime["."+file.split(".").at(-1)];
       }else if(url.pathname==="/fonts/YekanBakh.ttf"){
         try{data=await readFile(process.env.PAASTACODE_YEKAN_FONT||join(here,"web/fonts/YekanBakh.ttf"));}
         catch(error){if(error.code!=="ENOENT")throw error;try{data=await readFile(join(here,"../../public/fonts/yekan-bakh/yekan-bakh-variable.ttf"));}catch(fallback){if(fallback.code!=="ENOENT")throw fallback;json(response,{error:"پیدا نشد."},404);return;}}
@@ -582,9 +602,9 @@ export async function startServer({workspace=process.cwd(),account,runtime,deplo
   syncManager.start();
   const accountTimer=daemon?setInterval(()=>reloadAccount().catch(()=>{}),5000):null;accountTimer?.unref();
   const permissionTimer=setInterval(()=>{
-    if(closed||updating||accountChanging||exporter.busy||!runtime.url||!context||permissionPolling)return;permissionPolling=true;
+    if(nativeWorkbench||closed||updating||accountChanging||exporter.busy||!runtime.url||!context||permissionPolling)return;permissionPolling=true;
     const work=accessChanges.then(async()=>{
-      if(closed||updating||accountChanging||exporter.busy||!runtime.url||!context)return;
+      if(nativeWorkbench||closed||updating||accountChanging||exporter.busy||!runtime.url||!context)return;
       await advancePlans();
       const mode=accessMode();
       for(const session of await runtime.call("/session"))if(normalizedPath(session.directory)===normalizedPath(workspace)&&appliedAccess.get(session.id)!==mode+":"+workflow(session.id).phase){await runtime.call("/session/"+session.id,{method:"PATCH",body:{permission:rules(session.id)}});appliedAccess.set(session.id,mode+":"+workflow(session.id).phase);}

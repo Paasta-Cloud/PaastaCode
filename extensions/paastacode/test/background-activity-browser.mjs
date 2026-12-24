@@ -15,10 +15,10 @@ const runtime={url:null,async start(){this.url='http://127.0.0.1:1';},async stop
   if(path.endsWith('/message'))return path.includes('ses_waiting')?messages:[];
   return sessions.find(s=>path==='/session/'+s.id)||{};
 }};
-const app=await startServer({account,runtime}),browser=await chromium.launch({headless:true,channel:process.platform==='win32'?'msedge':undefined});
+const app=await startServer({legacyUI:true,account,runtime}),browser=await chromium.launch({headless:true,channel:process.platform==='win32'?'msedge':undefined});
 const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
 try{
-  await page.goto(app.launchUrl);await page.locator('[data-task=ses_new]').waitFor();
+  await page.goto(app.launchUrl.replace('/#','/legacy.html#'));await page.locator('[data-task=ses_new]').waitFor();
   for(const width of [1440,390,320]){await page.setViewportSize({width,height:950});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:'.artifacts/project-home-'+width+'.png'});}
   await page.setViewportSize({width:1440,height:950});await page.locator('[data-task=ses_new]').click();
   await page.locator('#background-activity button').waitFor();assert.equal(replies,0);

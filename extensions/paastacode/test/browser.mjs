@@ -40,15 +40,17 @@ const runtime={url:null,password:"synthetic",
     throw new Error("Unexpected mock route "+path);
   }};
 await mkdir(".artifacts",{recursive:true});
-const app=await startServer({account,runtime});console.log("Browser fixture started");
-const browserServer=await chromium.launchServer({headless:true,channel:process.env.PAASTACODE_BROWSER_CHANNEL||(process.platform==="win32"?"msedge":undefined)});
+const app=await startServer({legacyUI:true,account,runtime});console.log("Browser fixture started");
+// Keep regression coverage for legacy account/API clients; the product entry is tested by rune-browser.mjs.
+app.launchUrl=app.launchUrl.replace('/#','/legacy.html#');
+const browserServer=await chromium.launchServer({headless:true,args:["--no-proxy-server"],channel:process.env.PAASTACODE_BROWSER_CHANNEL||(process.platform==="win32"?"msedge":undefined)});
 const browser=await chromium.connect(browserServer.wsEndpoint());
-console.log("Browser launched");const page=await browser.newPage({viewport:{width:1440,height:1000}});
+console.log("Browser launched");const page=await browser.newPage({viewport:{width:1440,height:1000}});page.setDefaultTimeout(30000);page.setDefaultNavigationTimeout(30000);
 const errors=[];page.on("pageerror",error=>errors.push(error.message));
 try{
   assert.equal((await fetch(app.url+"/api/state")).status,401);
   assert.equal((await fetch(app.url+"/api/login",{method:"POST",headers:{Authorization:"Bearer "+app.capability,Origin:"https://evil.test"}})).status,403);
-  console.log("Opening workbench");await page.goto(app.launchUrl);await page.locator("#login").waitFor();
+  console.log("Opening workbench");const navigation=await page.goto(app.launchUrl,{waitUntil:"domcontentloaded"});assert.equal(navigation?.status(),200);await page.locator("#login").waitFor();
   await page.evaluate(()=>document.fonts.ready);
   assert(await page.evaluate(()=>document.fonts.check("16px YekanBakh")||document.fonts.check("16px Vazirmatn")),"Licensed Yekan or bundled open-source fallback must load");
   assert.equal(await page.evaluate(()=>document.documentElement.dir),"rtl");
@@ -152,4 +154,4 @@ try{
   await page.locator('#logout').click();coding={active:false,mode:'payg',canConnectWithoutLimit:true};await page.locator('#login').click();await page.locator('#subscription-continue').waitFor({state:'visible',timeout:10000});await page.locator('#subscription-continue').click();await page.locator('#composer').waitFor({state:'visible'});
   assert(!await page.locator('#notice').textContent().then(text=>text.includes('پاسخ قدیمی')),'superseded login polling must not show an error');assert.deepEqual(errors,[]);
   console.log("PaastaCode browser tests passed: login, budget, permission, save/readback, XSS, desktop, 390/320px, dark, send.");
-}finally{await browserServer.kill();await browser.close();await app.close();}
+}catch(error){console.error(error);console.error("Browser errors",errors);throw error;}finally{await browserServer.kill();await browser.close();await app.close();}

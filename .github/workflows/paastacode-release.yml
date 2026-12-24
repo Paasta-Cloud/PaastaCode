@@ -85,6 +85,7 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Browser acceptance
+        shell: bash
         run: |
           node test/rune-browser.mjs
           node test/native-browser.mjs
@@ -115,6 +116,7 @@ jobs:
       - name: Build bundled web and CLI
         run: npm run package:portable
       - name: Test installed web and CLI
+        shell: bash
         run: |
           node scripts/smoke-package.mjs
           node test/workspace-export-integration.mjs

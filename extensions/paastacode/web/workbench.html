@@ -1,9 +1,19 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>پاستاکد | PaastaCode</title><link rel="icon" href="/brand.png"><link rel="stylesheet" href="/workbench-shell.css">
-<header><img src="/brand.png" alt="پاستاکد"><strong>پاستاکد</strong><span>Powered by OpenCode</span><small id="task-budget" hidden></small><a id="account" href="/">حساب و اشتراک پاستا</a></header>
-<p id="status" role="status">در حال آماده‌سازی فضای کار…</p>
-<iframe id="workbench" title="فضای کار پاستاکد" allow="clipboard-read; clipboard-write" hidden></iframe>
+<title>PaastaCode</title><link rel="icon" href="/brand.png"><link rel="stylesheet" href="/workbench-shell.css">
+<header><strong class="product">PaastaCode</strong><div id="account-summary" hidden><span id="balance"></span><span id="weekly"></span><span id="billing-mode"></span></div><button id="account">Sign in</button></header>
+<p id="status" role="status">Connecting…</p>
+<iframe id="workbench" title="PaastaCode workspace" allow="clipboard-read; clipboard-write" hidden></iframe>
+<dialog id="account-dialog" aria-labelledby="account-title">
+  <div class="breadcrumb">Connect <span>›</span> PaastaCode<button id="close-account" aria-label="Close">×</button></div>
+  <h1 id="account-title">Connect PaastaCode</h1><p>Use your Paasta coding subscription or pay-as-you-go balance.</p>
+  <p id="identity" hidden></p><button id="login" class="primary">Sign in with Paasta</button>
+  <a id="verification" class="primary" target="_blank" rel="noopener noreferrer" hidden>Continue in browser</a><p id="device-code" hidden></p>
+  <div id="connected-actions" hidden><a id="billing" target="_blank" rel="noopener noreferrer">Manage subscription or PAYG</a><button id="reconnect">Refresh connection</button><button id="logout">Sign out</button></div>
+  <p id="account-status" role="status"></p>
+  <button id="updates-open" hidden>Updates</button>
+  <section id="update-controls" hidden><p id="update-status" role="status"></p><label><input id="update-automatic" type="checkbox"> Automatic updates</label><button id="update-check">Check for updates</button><button id="update-download" hidden>Download update</button><button id="update-install" hidden>Restart and install</button></section>
+</dialog>
 <script type="module" src="/workbench-shell.js"></script>
 </html>

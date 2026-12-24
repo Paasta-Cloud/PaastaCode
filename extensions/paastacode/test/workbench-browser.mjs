@@ -18,11 +18,11 @@ const runtime={url:null,async start(){this.url="http://127.0.0.1:1";},async stop
   if(path==="/permission")return [];
   throw new Error("Unexpected synthetic path "+path);
 }};
-const app=await startServer({account,runtime}),browser=await chromium.launch({headless:true,channel:process.env.PAASTACODE_BROWSER_CHANNEL||(process.platform==="win32"?"msedge":undefined)});
+const app=await startServer({legacyUI:true,account,runtime}),browser=await chromium.launch({headless:true,channel:process.env.PAASTACODE_BROWSER_CHANNEL||(process.platform==="win32"?"msedge":undefined)});
 const page=await browser.newPage({viewport:{width:1440,height:1000},colorScheme:"dark"});
 const errors=[];page.on("pageerror",error=>errors.push(error.message));
 try{
-  await page.goto(app.launchUrl);await page.locator("#sessions button").click();
+  await page.goto(app.launchUrl.replace('/#','/legacy.html#'));await page.locator("#sessions button").click();
   await page.locator("#activity").waitFor({state:"visible"});
   assert.equal(await page.locator(".message").count(),25,"Empty assistant records must not create blank transcript blocks");
   await page.waitForFunction(()=>{const e=document.querySelector("#conversation");return e.scrollHeight-e.scrollTop-e.clientHeight<4;});

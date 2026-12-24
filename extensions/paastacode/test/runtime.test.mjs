@@ -17,6 +17,11 @@ test("local capability and provider configuration reject unsafe defaults",()=>{
   assert.throws(()=>providerConfig([],"secret","https://example.test"));
   const config=providerConfig([{id:"model",input_toman_per_million:100,output_toman_per_million:300,supported_parameters:["tools"]}],"secret","https://example.test");
   assert.deepEqual(config.enabled_providers,["paasta"]);assert.equal(config.permission["*"],"ask");assert.equal(config.share,"disabled");
+  const weighted=providerConfig([{id:"model",name:"Example",input_toman_per_million:100,output_toman_per_million:300,supported_parameters:["tools"]}],"secret","https://example.test",undefined,{weights:{model:2.4}});
+  assert.equal(weighted.provider.paasta.models.model.name,"Example · ×2.4");
+  assert.equal(weighted.provider.paasta.name,"Paasta");
+  assert.equal(weighted.agent.build,undefined,"Use the upstream Build agent without a forced language");
+  assert.equal(weighted.agent['paasta-plan'].hidden,true,"Legacy workflow must not add another primary mode to the native picker");
 });
 test("real pinned OpenCode runs a tool only after approval and retains its session",{timeout:90000},async()=>{
   const workspace=await realpath(await mkdtemp(join(tmpdir(),"paastacode-engine-")));

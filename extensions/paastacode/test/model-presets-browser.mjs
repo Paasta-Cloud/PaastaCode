@@ -14,14 +14,14 @@ const runtime={url:null,async start(){this.url='http://127.0.0.1:1';},async stop
   if(path.endsWith('/prompt_async')){prompts.push(options.body);return {};}
   return session;
 }};
-const app=await startServer({account,runtime}),browser=await chromium.launch({headless:true,channel:process.platform==='win32'?'msedge':undefined});
+const app=await startServer({legacyUI:true,account,runtime}),browser=await chromium.launch({headless:true,channel:process.platform==='win32'?'msedge':undefined});
 try{
   const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   // Existing cloud runtimes return newly added Qwen without hosting metadata.
   let stateReads=0;
   await page.route('**/api/state',async route=>{stateReads++;const response=await route.fetch(),body=await response.json();const qwen=body.models.find(m=>m.id==='paasta/qwen3.8-27b');if(qwen){body.models=body.models.filter(m=>m!==qwen);body.models.push({...qwen,name:'Paasta Qwen 3.8 27B',hostingCountry:undefined,paastacodePreferred:false});}await route.fulfill({response,json:body});});
-  await page.goto(app.launchUrl);
+  await page.goto(app.launchUrl.replace('/#','/legacy.html#'));
   await page.waitForFunction(()=>document.querySelector('#model').value==='paasta/qwen3.8-27b');
   assert.equal(await page.locator('#execution-model').inputValue(),'paasta/deepseek-v4-flash');
   for(const selector of ['#model','#execution-model']){

@@ -1,3 +1,13 @@
+## 0.3.0-beta.2
+
+- Make the original English OpenCode workbench the default desktop interface.
+- Remove the custom online-workspace interface and startup online/local or mandatory-folder prompts.
+- Replace OpenCode account entry points with Paasta sign-in and subscription/PAYG account management.
+- Show the authenticated wallet balance and remaining weekly credits in a compact top bar.
+- Show account-provided model credit multipliers in the native model picker.
+- Remove additional local task spending caps from native requests while preserving Paasta authentication, billing and tool approvals.
+- Keep signed-out workspaces separate from account history and model credentials.
+
 ## OpenCode 2.6.6 و Rune — 0.3.0-beta.1، ۲۰ دسامبر ۲۰۲۶
 
 - ارتقای سورس به انتشار ثابت ۲٫۶٫۶ و موتور اجرایی به `@opencode/cli@2.6.6`.

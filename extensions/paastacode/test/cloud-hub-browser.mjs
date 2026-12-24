@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import { chromium } from "playwright";
 process.env.PAASTACODE_HOME=resolve(".artifacts/cloud-hub-browser-"+process.pid);
 const {startServer}=await import("../src/server.mjs");
-const app=await startServer({account:{credentials:null},runtime:{stop:async()=>{}}});
+const app=await startServer({legacyUI:true,account:{credentials:null},runtime:{stop:async()=>{}}});
 const browser=await chromium.launch({channel:process.env.PAASTACODE_BROWSER_CHANNEL||(process.platform==="win32"?"msedge":undefined)});
 const userA="00000000-0000-4000-8000-000000000001",userB="00000000-0000-4000-8000-000000000002",tenant="00000000-0000-4000-8000-000000000003",existingId="00000000-0000-4000-8000-000000000004",createdId="00000000-0000-4000-8000-000000000005";
 let loggedIn=false,enabled=true,account={id:userA,tenantId:tenant,name:"حساب آزمایشی",balanceToman:1000000},quotes=0,creates=0,confirmations=0,loseAck=true,exportFailure=false,emptyAccountReply=false;

@@ -4,7 +4,7 @@ import {resolve} from "node:path";
 import {chromium} from "playwright";
 process.env.PAASTACODE_HOME=resolve(".artifacts/android-browser-"+process.pid);
 const {startServer}=await import("../src/server.mjs");
-const app=await startServer({account:{credentials:null},runtime:{stop:async()=>{}}});
+const app=await startServer({legacyUI:true,account:{credentials:null},runtime:{stop:async()=>{}}});
 const browser=await chromium.launch({channel:process.env.PAASTACODE_BROWSER_CHANNEL||(process.platform==="win32"?"msedge":undefined)});
 const errors=[];
 try {

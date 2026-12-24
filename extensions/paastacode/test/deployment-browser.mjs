@@ -11,12 +11,12 @@ const account={origin:"https://console.paasta.cloud",credentials:{token:"synthet
 const deployment={async state(){return {connected,jobs};},async begin(){return {url:"https://console.paasta.cloud/cli/authorize?code=TEST-TEST",code:"TEST-TEST"};},async poll(){connected=true;return {pending:false};},async context(){return {plans:[plan],clusters:[region],projects:[]};},
   async request(name,args){assert.equal(name,"paasta.deploy_source");const job={id:"synthetic-job",name,project:args.name,plan,region,billing:args.billing,status:"review",source:{files:[{path:"index.html",bytes:7}],bytes:7,environmentFiles:[".env"]}};jobs.push(job);return job;},
   async approve(id){assert.equal(id,"synthetic-job");assert.equal(jobs[0].status,"review");approvals++;jobs[0].status="deploying";return jobs[0];},async status(){return jobs[0];},async reject(){jobs[0].status="rejected";return jobs[0];},async disconnect(){connected=false;jobs.length=0;}};
-const service=await startServer({account,runtime:{async stop(){}},deployment});
+const service=await startServer({legacyUI:true,account,runtime:{async stop(){}},deployment});
 const browser=await chromium.launch({headless:true,channel:process.platform==="win32"?"msedge":undefined});const page=await browser.newPage({viewport:{width:1440,height:1000}});
 const errors=[];page.on("pageerror",error=>errors.push(error.message));
 await mkdir(".artifacts",{recursive:true});
 try{
-  await page.goto(service.launchUrl);await page.locator('#deploy-open').click();await page.locator('#deploy-connect').click();await page.locator('#deploy-form').waitFor({state:'visible',timeout:10000});
+  await page.goto(service.launchUrl.replace('/#','/legacy.html#'));await page.locator('#deploy-open').click();await page.locator('#deploy-connect').click();await page.locator('#deploy-form').waitFor({state:'visible',timeout:10000});
   await page.locator('#deploy-name').fill('fixture');await page.locator('#deploy-preview').click();await page.locator('#deploy-review').waitFor({state:'visible'});assert.equal(approvals,0);
   assert((await page.locator('#deploy-cost').textContent()).includes('۱۲'));assert((await page.locator('#deploy-files').textContent()).includes('index.html'));
   await page.screenshot({path:'.artifacts/deployment-review-desktop.png'});

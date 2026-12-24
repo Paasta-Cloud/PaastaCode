@@ -20,17 +20,16 @@ export function engineCommand(args,options={}){
   const bin=resolve(dirname(require.resolve("@opencode/cli/package.json")),metadata.bin.opencode);
   return bin.endsWith('.cjs')?spawn(process.execPath,[bin,...args],{windowsHide:true,...options}):spawn(bin,args,{windowsHide:true,...options});
 }
-export function providerConfig(models,key,origin,profile){
+export function providerConfig(models,key,origin,profile,creditWeights){
   const eligible=codingModels(models);
   if(!eligible.length)throw new Error("مدل مناسب کدنویسی در کاتالوگ فعال پاستا پیدا نشد.");
   const defaultModel=modelOptions(eligible,profile).defaultModel;
   return {enabled_providers:["paasta"],model:"paasta/"+defaultModel,small_model:"paasta/"+defaultModel,
-    provider:{paasta:{npm:"@opencode/ai/providers/openai-compatible",name:"پاستا",options:{baseURL:origin+"/api/ai/v1",apiKey:key},
-      models:Object.fromEntries(eligible.map(m=>[m.id,{name:m.name||m.id,toolcall:true,attachment:m.input_modalities?.some(v=>v==="image"||v==="file")||false,modalities:{input:["text",...(m.input_modalities||[]).filter(v=>["image","pdf"].includes(v)||v==="file").map(v=>v==="file"?"pdf":v)],output:["text"]},
+    provider:{paasta:{npm:"@opencode/ai/providers/openai-compatible",name:"Paasta",options:{baseURL:origin+"/api/ai/v1",apiKey:key},
+      models:Object.fromEntries(eligible.map(m=>[m.id,{name:(m.name||m.id).replace(' · مصرف بالا','').replace(' · 🇮🇷 میزبانی ایران','')+(Number.isFinite(creditWeights?.weights?.[m.id])&&creditWeights.weights[m.id]>0?' · ×'+creditWeights.weights[m.id]:''),toolcall:true,attachment:m.input_modalities?.some(v=>v==="image"||v==="file")||false,modalities:{input:["text",...(m.input_modalities||[]).filter(v=>["image","pdf"].includes(v)||v==="file").map(v=>v==="file"?"pdf":v)],output:["text"]},
         limit:{context:Number(m.context_length)||32000,output:Number(m.max_output_tokens)||4096}}]))}},
     share:"disabled",autoupdate:false,plugin:[],permission:{"*":"ask",read:{"*":"allow","*.env":"deny","*.env.*":"deny","*.pem":"deny","*.key":"deny"},glob:"allow",grep:"allow",skill:"allow",external_directory:"deny",question:"deny"},
-    agent:{build:{prompt:"با کاربر فارسی صحبت کن. کد، مسیرها، شناسه‌ها و دستورها را با زبان و قالب اصلی نگه دار. پیش از تغییر، پروژه را بررسی کن. نتیجهٔ واقعی و محدودیت‌ها را شفاف بگو."},
-      "paasta-plan":{mode:"primary",description:"برنامه‌ریزی فقط‌خواندنی",permission:{"*":"deny",read:"allow",glob:"allow",grep:"allow",skill:"allow"},prompt:"با کاربر فارسی صحبت کن. پروژه را فقط با خواندن و جستجو بررسی کن و مهارت مرتبط را بخوان. هیچ فایل، دستور، عامل دیگر یا ابزار MCP اجرا نکن. یک برنامهٔ کوتاه شامل مراحل، فایل‌های مرتبط، معیار پذیرش و تست‌ها بنویس. اگر درخواست صرفاً پرسش است، پاسخ آن را مشخص کن و تغییر فایل پیشنهاد نده. مرحلهٔ بعد به مدل کدنویسی سپرده می‌شود."}}};
+    agent:{"paasta-plan":{hidden:true,mode:"primary",description:"Read-only planning",permission:{"*":"deny",read:"allow",glob:"allow",grep:"allow",skill:"allow"},prompt:"Inspect the project using read and search tools. Do not edit files or execute commands. Describe the implementation plan and verification steps."}}};
 }
 // Catalogue ranking and display names can change independently of engine capabilities.
 export function modelCapabilities(model){
