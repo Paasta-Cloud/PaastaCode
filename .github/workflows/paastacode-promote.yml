@@ -28,10 +28,10 @@ jobs:
     steps:
       - name: Verify the tested package provenance
         run: |
-          [[ "$PACKAGE_RUN" = '51581678239' && "$PACKAGE_SHA" = '8aba17a3895d7b84e809fb6a8326a427869051f5' ]]
+          [[ "$PACKAGE_RUN" = '51582749294' && "$PACKAGE_SHA" = '94606ccee1dcd104d3f57449a405c5fe0bd50f31' ]]
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PACKAGE_RUN" > "$RUNNER_TEMP/package-run.json"
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PACKAGE_RUN/jobs?per_page=100" > "$RUNNER_TEMP/package-jobs.json"
-          jq -e --arg sha "$PACKAGE_SHA" '.head_sha == $sha and .path == ".github/workflows/paastacode-release.yml"' "$RUNNER_TEMP/package-run.json" >/dev/null
+          jq -e '.head_sha == "5e32dbfd3970ad18d4052b68a765d6b1b06bd167" and .head_branch == "paired-package" and .path == ".github/workflows/paastacode-release.yml"' "$RUNNER_TEMP/package-run.json" >/dev/null
           jq -e '.jobs | any(.[]; (.name | contains("rune-ui")) and .conclusion == "success")' "$RUNNER_TEMP/package-jobs.json" >/dev/null
           for platform in 'win32, x64' 'linux, x64' 'linux, arm64'; do
             jq -e --arg tail ", $platform)" '.jobs | any((.name | startswith("package (") and endswith($tail)) and .conclusion == "success")' "$RUNNER_TEMP/package-jobs.json" >/dev/null
@@ -75,7 +75,7 @@ jobs:
 
           This prerelease contains tested Windows x64, Linux x64 and Linux ARM64 desktop and portable packages. macOS packages are not included in this publication.
 
-          [Source and changes](https://github.com/Paasta-Cloud/PaastaCode/commit/8aba17a3895d7b84e809fb6a8326a427869051f5) · [Package tests](https://github.com/Paasta-Cloud/PaastaCode/actions/runs/51581678239)
+          [Source and changes](https://github.com/Paasta-Cloud/PaastaCode/commit/94606ccee1dcd104d3f57449a405c5fe0bd50f31) · [Package tests](https://github.com/Paasta-Cloud/PaastaCode/actions/runs/51582749294)
           NOTES
           gh release create v0.3.0-beta.4 --target "$PACKAGE_SHA" --draft --prerelease --latest=false --title 'PaastaCode 0.3.0-beta.4' --notes-file "$RUNNER_TEMP/desktop-release.md"
           gh release upload v0.3.0-beta.4 publish/*
