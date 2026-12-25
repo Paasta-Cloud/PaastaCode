@@ -1,6 +1,6 @@
 // Compatibility boundary for Paasta's account/CLI adapters. The Rune workbench
 // talks to the native v2 API; no v1 server or second engine is started.
-export const ENGINE_VERSION='2.6.6';
+export const ENGINE_VERSION='2.6.7';
 export function permissionsV2(rules) {
   return rules.map(rule=>({action:rule.permission,resource:rule.pattern,effect:rule.action}));
 }

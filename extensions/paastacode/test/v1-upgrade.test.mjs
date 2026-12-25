@@ -8,7 +8,7 @@ import {spawn} from 'node:child_process';
 process.env.PAASTACODE_HOME=resolve('.artifacts/v1-upgrade-'+process.pid);
 const {CodeRuntime,providerConfig}=await import('../src/runtime.mjs');
 
-test('real 1.19 history survives the 2.6.6 upgrade and a second engine restart without replaying tools',{timeout:120000},async()=>{
+test('real 1.19 history survives the 2.6.7 upgrade and a second engine restart without replaying tools',{timeout:120000},async()=>{
   const workspace=await realpath(await mkdtemp(join(tmpdir(),'paastacode-upgrade-')));
   const require=createRequire(import.meta.url),metadata=require('opencode-v1/package.json');
   const binary=join(dirname(require.resolve('opencode-v1/package.json')),metadata.bin.opencode);

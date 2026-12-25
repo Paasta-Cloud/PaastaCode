@@ -357,10 +357,18 @@ pub(super) fn close(s: &mut App, session: &str) {
 /// Settings › Developer.
 pub fn settings_section(s: &App, p: &Pal) -> El {
     let on = s.settings.record_glitches;
-    crate::settings::section(p, "Developer", crate::settings::settings_card(p, "developer-list", [(
+    let fa = opencode_i18n::locale().id() == "fa";
+    let heading = if fa { "توسعه‌دهنده" } else { "Developer" };
+    let title = if fa { "بازگشت لحظه‌ای (Rewind)" } else { "Rewind" };
+    let desc = if fa {
+        format!("یک دقیقهٔ اخیر پنجره را نگه می‌دارد. {} آن را متوقف می‌کند تا به بخشی که نمی‌پسندید برگردید و آن را به جلسه بفرستید.", crate::keymap::Bind::Rewind.label())
+    } else {
+        format!("Keep the last minute of the window. {} freezes it so you can step back to what you didn't like and send it to the session.", crate::keymap::Bind::Rewind.label())
+    };
+    crate::settings::section(p, heading, crate::settings::settings_card(p, "developer-list", [(
         "record-glitches",
-        "Rewind",
-        &format!("Keep the last minute of the window. {} freezes it so you can step back to what you didn't like and send it to the session.", crate::keymap::Bind::Rewind.label()),
+        title,
+        &desc,
         crate::settings::switch(p, "record-glitches-switch", on).on_press(|s: &mut App| s.change_settings(|st| st.record_glitches = !st.record_glitches)),
     )]))
 }
