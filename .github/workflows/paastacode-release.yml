@@ -10,6 +10,10 @@ on:
         description: Publish a draft prerelease after every native package passes
         type: boolean
         default: false
+      publish_run_id:
+        description: Optional existing workflow run ID to assemble and publish artifacts from (skips rebuild)
+        type: string
+        default: ''
 permissions:
   contents: read
 concurrency:
@@ -17,8 +21,10 @@ concurrency:
   cancel-in-progress: false
 jobs:
   rune-ui:
+    if: inputs.publish_run_id == ''
     uses: ./.github/workflows/paastacode-rune.yml
   package:
+    if: inputs.publish_run_id == ''
     needs: rune-ui
     strategy:
       fail-fast: false
@@ -157,17 +163,26 @@ jobs:
           if-no-files-found: error
           retention-days: 30
   publish:
-    if: inputs.publish
+    if: ${{ !cancelled() && inputs.publish && (inputs.publish_run_id != '' || needs.package.result == 'success') }}
     needs: package
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v6
+        if: inputs.publish_run_id == ''
         with:
           pattern: paastacode-*
           path: .artifacts/paastacode-release
+      - uses: actions/download-artifact@v6
+        if: inputs.publish_run_id != ''
+        with:
+          pattern: paastacode-*
+          path: .artifacts/paastacode-release
+          run-id: ${{ inputs.publish_run_id }}
+          github-token: ${{ github.token }}
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
@@ -179,6 +194,11 @@ jobs:
       - name: Create reviewable draft prerelease
         env:
           GH_TOKEN: ${{ github.token }}
+          PUBLISH_RUN_ID: ${{ inputs.publish_run_id }}
         run: |
           version=$(node -p "require('./extensions/paastacode/package.json').version")
-          gh release create "v$version" .artifacts/paastacode-publish/* --draft --prerelease --target "$GITHUB_SHA" --title "PaastaCode $version" --notes-file extensions/paastacode/RELEASE.md
+          target="$GITHUB_SHA"
+          if [ -n "$PUBLISH_RUN_ID" ]; then
+            target=$(gh run view "$PUBLISH_RUN_ID" --json headSha -q .headSha)
+          fi
+          gh release create "v$version" .artifacts/paastacode-publish/* --draft --prerelease --target "$target" --title "PaastaCode $version" --notes-file extensions/paastacode/RELEASE.md
