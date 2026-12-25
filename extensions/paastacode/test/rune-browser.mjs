@@ -65,8 +65,8 @@ try{
   await page.mouse.click(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
   await page.locator('#account-dialog').waitFor({state:'visible',timeout:10000});
   await page.locator('#close-account').click();
-  const selectModel=frame.getByRole('button',{name:/^(Choose model|مدل را انتخاب کنید):/});
-  await selectModel.waitFor({state:'visible',timeout:30000});
+  const selectModel=frame.getByRole('button',{name:/^(Choose model|مدل را انتخاب کنید)(:|$)/});
+  try{await selectModel.waitFor({state:'visible',timeout:30000});}catch(error){console.error('Available buttons:',await frame.getByRole('button').allInnerTexts().catch(()=>[]),await frame.locator('[role="button"]').evaluateAll(els=>els.map(e=>e.getAttribute('aria-label')||e.textContent)).catch(()=>[]));throw error;}
   const pickerBounds=await selectModel.boundingBox();
   assert(pickerBounds&&pickerBounds.width>0&&pickerBounds.height>0);
   await page.mouse.click(pickerBounds.x+pickerBounds.width/2,pickerBounds.y+pickerBounds.height/2);
