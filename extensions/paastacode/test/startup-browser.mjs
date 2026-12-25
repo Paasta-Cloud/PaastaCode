@@ -28,7 +28,7 @@ try{
   await page.locator('#account-dialog').waitFor({state:'visible',timeout:60000});
   assert.equal(await page.locator('html').getAttribute('dir'),'rtl');
   assert.equal(await page.locator('#login').innerText(),'ورود با پاستا');
-  await page.frameLocator('#workbench').getByRole('button',{name:'Use your Paasta subscription or pay-as-you-go balance'}).waitFor({timeout:60000});
+  await page.frameLocator('#workbench').getByRole('button',{name:'از اشتراک کدنویسی یا موجودی پرداخت به‌ازای مصرف پاستا استفاده کنید'}).waitFor({timeout:60000});
   assert.equal(await page.locator('#account-status').textContent(),'');
   assert.equal(new URL(page.url()).search,'');
   const directory=await realpath(join(documents,'Default Project'));

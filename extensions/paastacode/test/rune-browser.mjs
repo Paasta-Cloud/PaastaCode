@@ -57,7 +57,7 @@ try{
   assert.equal(await page.locator('#account-summary').getAttribute('hidden'),'');
   await page.screenshot({path:'.artifacts/rune-sign-in.png'});
   await page.locator('#close-account').click();
-  const connect=frame.getByRole('button',{name:'Use your Paasta subscription or pay-as-you-go balance',exact:true});
+  const connect=frame.getByRole('button',{name:'از اشتراک کدنویسی یا موجودی پرداخت به‌ازای مصرف پاستا استفاده کنید',exact:true});
   await connect.waitFor({state:'visible',timeout:60000});
   // Rune draws on a canvas. Its accessibility button supplies the position, but the canvas owns pointer input.
   const bounds=await connect.boundingBox();

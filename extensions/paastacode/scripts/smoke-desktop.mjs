@@ -41,7 +41,7 @@ try{
   if(result.nativeShell){
     // Capture the rendered workbench rather than the static shell while the engine starts.
     await page.locator('#account-dialog').waitFor({state:'visible',timeout:150000});
-    await page.frameLocator('#workbench').getByRole('button',{name:'Use your Paasta subscription or pay-as-you-go balance'}).waitFor({timeout:60000});
+    await page.frameLocator('#workbench').getByRole('button',{name:'از اشتراک کدنویسی یا موجودی پرداخت به‌ازای مصرف پاستا استفاده کنید'}).waitFor({timeout:60000});
   }
   await mkdir(capture,{recursive:true});
   await page.screenshot({path:join(capture,"desktop.png")});
