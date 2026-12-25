@@ -41,7 +41,7 @@ async function body(request,maxBytes=1_100_000){
 export async function startServer({workspace=process.cwd(),account,runtime,deployment,exporter,port=0,hosted=false,daemon=false,cloud=false,legacyUI=false,onClosed}={}){
   // Legacy assets are retained only for explicit compatibility fixtures/hosts.
   // The desktop runtime exposes only the upstream workbench and account shell.
-  const uiAssets=legacyUI?assets:new Map(['workbench.html','workbench-shell.css','workbench-shell.js','fonts/Geist.woff2'].map(file=>['/'+file,file]));
+  const uiAssets=legacyUI?assets:new Map(['workbench.html','workbench-shell.css','workbench-shell.js','fonts/Geist.woff2','fonts/Vazirmatn.woff2','brand.png'].map(file=>['/'+file,file]));
   uiAssets.set('/',legacyUI?'index.html':'workbench.html');
   const version=JSON.parse(await readFile(join(here,"package.json"),"utf8")).version;
   workspace=await realpath(resolve(workspace));

@@ -22,9 +22,9 @@ try{
   try{await frame.getByRole('button',{name:/Synthetic Paasta/}).waitFor({timeout:90000});}catch(error){console.error('Rune boot',errors,await frame.locator('body').innerText());await page.screenshot({path:'.artifacts/rune-failed.png'});throw error;}
   await page.waitForTimeout(3000);
   assert.equal(await page.title(),'PaastaCode');
-  assert.equal(await page.locator('html').getAttribute('dir'),'ltr');
-  assert.equal(await page.locator('#balance').innerText(),'Balance 350,000 toman');
-  assert.equal(await page.locator('#weekly').innerText(),'Weekly 600 / 2,000 credits left');
+  assert.equal(await page.locator('html').getAttribute('dir'),'rtl');
+  assert.equal(await page.locator('#balance').innerText(),'موجودی 350,000 تومان');
+  assert.equal(await page.locator('#weekly').innerText(),'هفتگی 600 / 2,000 اعتبار باقی‌مانده');
   assert.equal(await page.locator('#task-budget-controls').count(),0);
   assert.equal(app.runtime.budgetBridge,null,'The native workspace must not attach a per-task spending cap');
   assert(!app.runtime.budgetRelay,'Native requests must go directly to the account-authorized Paasta endpoint');
@@ -39,7 +39,7 @@ try{
   const catalog=(await (await fetch(new URL('api/model',nativeUrl))).json()).data;
   assert(catalog.length&&catalog.every(model=>model.providerID==='paasta'),'Only account-authorized Paasta models may be listed');
   await page.reload();await frame.getByRole('button',{name:/Synthetic Paasta · ×1.5/}).waitFor({timeout:90000});
-  assert.equal(await page.locator('#balance').innerText(),'Balance 350,000 toman','Reload must retain the local connection');
+  assert.equal(await page.locator('#balance').innerText(),'موجودی 350,000 تومان','Reload must retain the local connection');
   assert.deepEqual(errors,[]);
   await mkdir('.artifacts',{recursive:true});await page.screenshot({path:'.artifacts/rune-desktop.png'});
   await page.setViewportSize({width:390,height:844});await page.waitForTimeout(1000);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Paasta controls must fit the mobile viewport');await page.screenshot({path:'.artifacts/rune-mobile.png'});
@@ -65,7 +65,7 @@ try{
   await page.mouse.click(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
   await page.locator('#account-dialog').waitFor({state:'visible',timeout:10000});
   await page.locator('#close-account').click();
-  const selectModel=frame.getByRole('button',{name:/^Choose model:/});
+  const selectModel=frame.getByRole('button',{name:/^(Choose model|مدل را انتخاب کنید):/});
   await selectModel.waitFor({state:'visible',timeout:30000});
   const pickerBounds=await selectModel.boundingBox();
   assert(pickerBounds&&pickerBounds.width>0&&pickerBounds.height>0);

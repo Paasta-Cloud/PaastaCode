@@ -30,13 +30,14 @@ try{
   if(actualVersion!==version)throw new Error("Desktop package version does not match the release being verified.");
   const result=await page.evaluate(async()=>{
     const nativeShell=!!document.getElementById("account-dialog");
-    await document.fonts.load(nativeShell?"16px Geist":"16px Vazirmatn",nativeShell?"PaastaCode":"پاستاکد");
+    await document.fonts.load("16px Vazirmatn","پاستاکد");
+    await document.fonts.load("16px Geist","PaastaCode");
     await document.fonts.ready;
     return {nativeShell,rtl:document.documentElement.dir,login:!!document.getElementById("login"),fonts:[...document.fonts].filter(font=>font.status==="loaded").map(font=>font.family.replaceAll('"',"")),desktop:!!window.paastacodeDesktop,updates:!!document.getElementById("updates-open")};
   });
-  const requiredFont=result.nativeShell?"Geist":process.env.PAASTACODE_YEKAN_FONT?"YekanBakh":null;
-  const loaded=requiredFont?result.fonts.includes(requiredFont):result.fonts.some(font=>["YekanBakh","Vazirmatn"].includes(font));
-  if(result.rtl!==(result.nativeShell?"ltr":"rtl")||!result.login||!loaded||!result.desktop||!result.updates)throw new Error("Installed desktop direction, font, preload or update controls failed.");
+  const requiredFont=process.env.PAASTACODE_YEKAN_FONT?"YekanBakh":null;
+  const loaded=requiredFont?result.fonts.includes(requiredFont):result.fonts.some(font=>["YekanBakh","Vazirmatn","Geist"].includes(font));
+  if(result.rtl!=="rtl"||!result.login||!loaded||!result.desktop||!result.updates)throw new Error("Installed desktop direction, font, preload or update controls failed.");
   if(result.nativeShell){
     // Capture the rendered workbench rather than the static shell while the engine starts.
     await page.locator('#account-dialog').waitFor({state:'visible',timeout:150000});
