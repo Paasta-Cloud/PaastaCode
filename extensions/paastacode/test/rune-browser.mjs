@@ -35,7 +35,7 @@ try{
   assert.equal((await fetch(app.url+'/legacy.html')).status,404,'The removed custom interface must not be exposed by the desktop broker');
   assert.equal((await fetch(app.url+'/api/remote/workspaces',{headers:{Authorization:'Bearer '+app.capability}})).status,404,'Custom online workspaces must not be available in the native client');
   const denied=await fetch(new URL('api/info',nativeUrl),{headers:{Origin:'https://evil.test'}});assert.equal(denied.status,403);
-  const info=await fetch(new URL('api/info',nativeUrl));assert.equal((await info.json()).version,'2.6.6');
+  const info=await fetch(new URL('api/info',nativeUrl));assert.equal((await info.json()).version,'2.6.7');
   const catalog=(await (await fetch(new URL('api/model',nativeUrl))).json()).data;
   assert(catalog.length&&catalog.every(model=>model.providerID==='paasta'),'Only account-authorized Paasta models may be listed');
   await page.reload();await frame.getByRole('button',{name:/Synthetic Paasta · ×1.5/}).waitFor({timeout:90000});
@@ -73,5 +73,5 @@ try{
   await page.locator('#account-dialog').waitFor({state:'visible',timeout:10000});
   assert.equal(await frame.getByRole('button',{name:'OpenAI',exact:true}).count(),0,'The signed-out selector must not open the native provider list');
   assert.equal((await fetch(new URL('api/info',nativeUrl))).status,401,'A Rune tab must lose its capability after account logout');
-  console.log('Rune 2.6.6: real engine assets, model picker, desktop/mobile, Paasta shell, account navigation and origin/capability checks passed.');
+  console.log('Rune 2.6.7: real engine assets, model picker, desktop/mobile, Paasta shell, account navigation and origin/capability checks passed.');
 }catch(error){console.error(error);throw error;}finally{await browserServer.kill();await browser.close();await app.close();assert(workspace.startsWith(await realpath(tmpdir()))&&workspace.includes('paastacode-rune-'));await rm(workspace,{recursive:true,force:true,maxRetries:5,retryDelay:100});}

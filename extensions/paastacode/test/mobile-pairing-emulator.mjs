@@ -23,7 +23,7 @@ const engine = createServer((request, response) => {
   }
   response.setHeader("content-type", "application/json");
   const values = {
-    "/api/info": { version: "2.6.6", pid: process.pid },
+    "/api/info": { version: "2.6.7", pid: process.pid },
     "/api/location": location,
     "/api/model": { location, data: [model] },
     "/api/model/default": { location, data: model },

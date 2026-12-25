@@ -1,9 +1,8 @@
-# PaastaCode 0.3.0-beta.5
+# PaastaCode 0.3.1-beta.1
 
-- Pair a phone over the internet through OpenTunnel using the existing PaastaCode Android app.
-- The paired phone uses the signed-in desktop account, its subscription or pay-as-you-go access, and its Paasta models.
-- Local pairing continues to work on the same Wi-Fi.
-
-Open the account menu, choose **Pair phone**, enable **Allow access over the internet**, then choose **Show QR code**. On Android, scan the code or paste its link. Keep PaastaCode Desktop open while using the companion. Choose **Disconnect phone** to revoke access.
+- Upgraded the OpenCode core engine and Rune desktop workbench to **v2.6.7** (`@opencode/cli@2.6.7`) while keeping all PaastaCloud account, billing, Android pairing, and OpenTunnel remote pairing services from `0.3.0-beta.5`.
+- Added OpenCode v2.6.7 improvements including `Persistent` mode on supported Responses API models, Markdown/JSON session export, inline HTML previews inside `Files`, screen-reader mode (`Auto`/`On`/`Off`), and desktop performance updates.
+- Fixed remaining Persian (`fa`) translations and branding strings (`Code Mode` → `حالت کدنویسی`, `Rewind` / `Developer` settings, browser settings, and plugin/skill/MCP setup prompts branded as `پاستاکد`).
+- Kept maximum parity with upstream OpenCode core & UI while retaining PaastaCode branding and MIT attribution.
 
 This is an unsigned desktop prerelease.

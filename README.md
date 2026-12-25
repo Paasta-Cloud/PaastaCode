@@ -6,9 +6,9 @@
 
 [راهنمای فارسی](README.fa.md) · [Downloads](https://github.com/Paasta-Cloud/PaastaCode/releases) · [Client guide](extensions/paastacode/README.md)
 
-## OpenCode 2.6.6 upgrade
+## OpenCode 2.6.7 upgrade
 
-The 0.3.0-beta.1 candidate uses the pinned OpenCode 2.6.6 engine and the Rune interface built from the same upstream version, with PaastaCode branding. The Paasta account broker retains subscription sign-in, model access, task budgets, permissions and existing workspace history.
+The 0.3.1-beta.1 candidate uses the pinned OpenCode 2.6.7 engine and the Rune interface built from the same upstream version, with PaastaCode branding. The Paasta account broker retains subscription sign-in, model access, task budgets, permissions and existing workspace history.
 
 The release keeps the existing desktop installer and automatic update path. Windows x64, Linux x64/arm64 and macOS x64/arm64 packages, portable CLI bundles and platform-specific VSIX files are built by [the package workflow](.github/workflows/paastacode-release.yml). Public publication is gated on package and installed-client acceptance.
 
@@ -37,7 +37,7 @@ The extension version is 0.3.0. Packaging requires the verified branded Rune bun
 
 پاستاکد، فورک متن‌باز OpenCode با رابط فارسی و راست‌چین و اتصال به حساب و مدل‌های پاستا است.
 
-The runnable Paasta client is in [`extensions/paastacode`](extensions/paastacode). It provides the OpenCode 2.6.6 Rune workbench, an Electron desktop shell, a shared CLI and a VS Code adapter. The engine is pinned to `@opencode/cli@2.6.6`; the Rune bundle is built from this fork with PaastaCode branding. Paasta account, subscription and billing remain owned by the client. Models listed on [OpenCode Go](https://opencode.ai/go) receive display priority only when available with tool support in Paasta's live catalogue. Prices and billing remain Paasta's.
+The runnable Paasta client is in [`extensions/paastacode`](extensions/paastacode). It provides the OpenCode 2.6.7 Rune workbench, an Electron desktop shell, a shared CLI and a VS Code adapter. The engine is pinned to `@opencode/cli@2.6.7`; the Rune bundle is built from this fork with PaastaCode branding. Paasta account, subscription and billing remain owned by the client. Models listed on [OpenCode Go](https://opencode.ai/go) receive display priority only when available with tool support in Paasta's live catalogue. Prices and billing remain Paasta's.
 
 ```sh
 git clone https://github.com/Paasta-Cloud/PaastaCode.git
