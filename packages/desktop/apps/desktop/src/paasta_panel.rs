@@ -24,11 +24,16 @@ pub(crate) struct State {
     enable_ack_awaited: bool,
 }
 
-// No IPC in ordinary Rune, secondary windows, or older launchers.
+// Use the private stdio broker when launched with `--paasta-native-panel-ipc`,
+// otherwise run the standalone pure-Rust PaastaCloud auth adapter directly.
 pub(crate) fn setup(s: &mut App, wake: Waker) {
-    if !crate::paasta_brand::enabled() || !crate::flag("--paasta-native-panel-ipc")
-        || CLAIMED.swap(true, Ordering::AcqRel) { return; }
-    if let Some(pipe) = crate::paasta_panel_stdio::start(wake) {
+    if !crate::paasta_brand::enabled() || CLAIMED.swap(true, Ordering::AcqRel) { return; }
+    let pipe = if crate::flag("--paasta-native-panel-ipc") {
+        crate::paasta_panel_stdio::start(wake)
+    } else {
+        crate::paasta_direct_auth::start(wake)
+    };
+    if let Some(pipe) = pipe {
         *s.kernel.slots.get_mut(&PANEL) = Some(State {
             pipe, activated: false, controller: false, phase: 0,
             poll_at: None, reply_by: None, login_by: None, offer_until: None,

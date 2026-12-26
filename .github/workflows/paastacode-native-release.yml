@@ -62,10 +62,11 @@ jobs:
             arch: arm64
             target: aarch64-apple-darwin
           - name: macos-x64
-            os: macos-15-intel
+            os: macos-latest
             platform: macos
             arch: x64
             target: x86_64-apple-darwin
+            cross: true
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     steps:
@@ -111,6 +112,9 @@ jobs:
       - name: Build native PaastaCode (${{ matrix.name }})
         working-directory: packages/desktop
         shell: bash
+        env:
+          CMAKE_OSX_ARCHITECTURES: ${{ matrix.name == 'macos-x64' && 'x86_64' || '' }}
+          MACOSX_DEPLOYMENT_TARGET: ${{ matrix.platform == 'macos' && '13.0' || '' }}
         run: |
           cargo build --locked \
             --target "${{ matrix.target }}" \

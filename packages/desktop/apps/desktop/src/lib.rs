@@ -319,6 +319,8 @@ mod paasta_brand;
 #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
 mod paasta_cloud_cli;
 #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+mod paasta_direct_auth;
+#[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
 mod paasta_gui_settings;
 mod paasta_panel;
 #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]

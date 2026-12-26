@@ -704,7 +704,7 @@ fn paasta_cloud_page(s: &App, p: &Pal, size: [f32;2]) -> El {
     #[cfg(not(all(feature = "paasta-native-brand", not(target_arch = "wasm32"))))]
     let cloud_ver = 0u64;
     let inputs = (shell_region_stamp(p), snapshot, size.map(f32::to_bits), auth_ready, panel_phase, panel_controls, account_ver, credit_ver, cloud_ver);
-    rune::region_with("paasta-cloud-panel", inputs, || {
+    rune::region_with("paasta-cloud-page", inputs, || {
         let fa = opencode_i18n::locale().id() == "fa";
         let d = ui_direction();
         let label = paasta_cloud_label();

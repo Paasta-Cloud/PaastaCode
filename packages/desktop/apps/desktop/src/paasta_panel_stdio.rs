@@ -83,6 +83,13 @@ pub(crate) struct NativePanel {
     ready: Arc<AtomicBool>,
 }
 impl NativePanel {
+    pub(crate) fn from_parts(
+        actions: SyncSender<Action>,
+        replies: Receiver<Reply>,
+        ready: Arc<AtomicBool>,
+    ) -> Self {
+        Self { actions, replies, ready }
+    }
     pub(crate) fn ready(&self) -> bool {
         self.ready.load(Ordering::Acquire)
     }
