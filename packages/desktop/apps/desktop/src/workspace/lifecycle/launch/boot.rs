@@ -193,20 +193,34 @@ pub fn apply_app_icon() {
 pub fn apply_app_icon() {
     #[cfg(target_os = "linux")]
     if !crate::headless() {
+        #[cfg(feature = "paasta-native-brand")]
+        rune::set_app_id("cloud.paasta.paastacode");
+        #[cfg(not(feature = "paasta-native-brand"))]
         rune::set_app_id(product().linux_id());
     }
     #[cfg(all(target_os = "macos", not(bundle_assets)))]
     if !crate::headless() {
         let bundled = std::env::current_exe().ok().and_then(|exe| Some(exe.parent()?.parent()?.join("Resources/icon.icns"))).is_some_and(|icon| icon.is_file());
         if !bundled {
-            // Keep `.icns` as `const` so only the 512×512 `ic09` PNG (with Dock inset/shadow) ships.
-            const ICNS: &[u8] = match option_env!("OPENCODE_RUNE_BUILD_CHANNEL") {
-                Some(ch) if matches!(ch.as_bytes(), b"stable") => include_bytes!("../../../../assets/icon-prod/icon.icns"),
-                _ => include_bytes!("../../../../assets/icon-dev/icon.icns"),
-            };
-            const SPAN: (usize, usize) = ic09_span(ICNS);
-            static ICON_PNG: [u8; SPAN.1] = slice_ic09(ICNS, SPAN.0);
-            rune::set_app_icon(ICON_PNG.as_slice()).ok();
+            #[cfg(feature = "paasta-native-brand")]
+            {
+                const ICON_PNG: &[u8] = include_bytes!("../../../../assets/paasta-brand/icon.png");
+                if let Err(e) = rune::set_app_icon(ICON_PNG) {
+                    opencode_kernel::diag_eprintln!("app icon: {e}");
+                }
+                return;
+            }
+            #[cfg(not(feature = "paasta-native-brand"))]
+            {
+                // Keep `.icns` as `const` so only the 512×512 `ic09` PNG (with Dock inset/shadow) ships.
+                const ICNS: &[u8] = match option_env!("OPENCODE_RUNE_BUILD_CHANNEL") {
+                    Some(ch) if matches!(ch.as_bytes(), b"stable") => include_bytes!("../../../../assets/icon-prod/icon.icns"),
+                    _ => include_bytes!("../../../../assets/icon-dev/icon.icns"),
+                };
+                const SPAN: (usize, usize) = ic09_span(ICNS);
+                static ICON_PNG: [u8; SPAN.1] = slice_ic09(ICNS, SPAN.0);
+                rune::set_app_icon(ICON_PNG.as_slice()).ok();
+            }
         }
     }
 }
