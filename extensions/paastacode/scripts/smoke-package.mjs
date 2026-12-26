@@ -43,7 +43,7 @@ try{
   assert(connection,"Installed web server must start without npm or a system Node.js");
   assert.equal((await fetch(connection.url+"/api/state")).status,401);
   const root=await fetch(connection.url);assert.equal(root.status,200);
-  const html=await root.text();assert.match(html,/<html lang="en" dir="ltr"/);assert.match(html,/id="workbench"/);
+  const html=await root.text();assert.match(html,/<html lang="fa" dir="rtl"/);assert.match(html,/id="workbench"/);
   assert.equal((await fetch(connection.url+"/task-state.js")).status,404,"The removed legacy UI helper must not be served");
   const headers={Authorization:"Bearer "+connection.capability};
   const state=await fetch(connection.url+"/api/state",{headers});assert.equal(state.status,200);assert.equal((await state.json()).connected,false);
