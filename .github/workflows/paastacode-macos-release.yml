@@ -46,20 +46,31 @@ env:
   CLI_VERSION: '2.4.5'
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set.outputs.matrix }}
+    steps:
+      - id: set
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          ONLY_ARCH: ${{ inputs.only_arch }}
+        run: |
+          if [ "$EVENT_NAME" = "push" ] || [ "$ONLY_ARCH" = "arm64" ]; then
+            echo 'matrix=[{"name":"macos-arm64","os":"macos-15-intel","arch":"arm64","target":"aarch64-apple-darwin"}]' >> "$GITHUB_OUTPUT"
+          elif [ "$ONLY_ARCH" = "x64" ]; then
+            echo 'matrix=[{"name":"macos-x64","os":"macos-15-intel","arch":"x64","target":"x86_64-apple-darwin"}]' >> "$GITHUB_OUTPUT"
+          else
+            echo 'matrix=[{"name":"macos-arm64","os":"macos-15-intel","arch":"arm64","target":"aarch64-apple-darwin"},{"name":"macos-x64","os":"macos-15-intel","arch":"x64","target":"x86_64-apple-darwin"}]' >> "$GITHUB_OUTPUT"
+          fi
+
   build:
+    needs: plan
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - name: macos-arm64
-            os: macos-15-intel
-            arch: arm64
-            target: aarch64-apple-darwin
-          - name: macos-x64
-            os: macos-15-intel
-            arch: x64
-            target: x86_64-apple-darwin
-    if: github.event_name == 'push' && matrix.arch == 'arm64' || github.event_name == 'workflow_dispatch' && (inputs.only_arch == '' || inputs.only_arch == 'all' || inputs.only_arch == matrix.arch)
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     steps:
