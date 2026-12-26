@@ -8,15 +8,15 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Release version without leading v (e.g. 0.3.3-beta.2)
+        description: Release version without leading v (e.g. 0.3.3-beta.3)
         required: true
         type: string
-        default: '0.3.3-beta.2'
+        default: '0.3.3-beta.3'
       release_tag:
         description: Existing prerelease tag to attach artifacts to (leave empty to skip upload)
         required: false
         type: string
-        default: 'v0.3.3-beta.2'
+        default: 'v0.3.3-beta.3'
       profile:
         description: Cargo profile (release-quick or release-thin)
         required: false
@@ -34,11 +34,11 @@ env:
   CARGO_INCREMENTAL: '0'
   OPENCODE_RUNE_WINDOW_TITLE: 'PaastaCode'
   OPENCODE_RUNE_BUILD_CHANNEL: 'beta'
-  APP_VERSION: ${{ inputs.version || '0.3.3-beta.2' }}
-  RELEASE_TAG: ${{ github.event_name == 'push' && 'v0.3.3-beta.2' || inputs.release_tag }}
+  APP_VERSION: ${{ inputs.version || '0.3.3-beta.3' }}
+  RELEASE_TAG: ${{ github.event_name == 'push' && 'v0.3.3-beta.3' || inputs.release_tag }}
   CARGO_PROFILE: ${{ inputs.profile || 'release-quick' }}
-  OPENCODE_RUNE_VERSION: ${{ inputs.version || '0.3.3-beta.2' }}
-  OPENCODE_VERSION: ${{ inputs.version || '0.3.3-beta.2' }}
+  OPENCODE_RUNE_VERSION: ${{ inputs.version || '0.3.3-beta.3' }}
+  OPENCODE_VERSION: ${{ inputs.version || '0.3.3-beta.3' }}
 
 jobs:
   build:
@@ -56,17 +56,6 @@ jobs:
             platform: linux
             arch: arm64
             target: aarch64-unknown-linux-gnu
-          - name: macos-arm64
-            os: macos-latest
-            platform: macos
-            arch: arm64
-            target: aarch64-apple-darwin
-          - name: macos-x64
-            os: macos-latest
-            platform: macos
-            arch: x64
-            target: x86_64-apple-darwin
-            cross: true
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     steps:
@@ -99,10 +88,22 @@ jobs:
             libfontconfig1-dev libxkbcommon-dev libwayland-dev libx11-dev \
             libxcb1-dev libdbus-1-dev libudev-dev libssl-dev
 
-      - name: Ensure nasm on Intel macOS
-        if: matrix.name == 'macos-x64'
+      - name: Download matching Linux engine CLI
+        if: matrix.platform == 'linux'
         shell: bash
-        run: command -v nasm > /dev/null || brew install nasm
+        env:
+          CLI_VERSION: '2.4.5'
+        run: |
+          stage="$RUNNER_TEMP/PaastaCode-${{ env.APP_VERSION }}-linux-${{ matrix.arch }}"
+          mkdir -p "$stage" "$RUNNER_TEMP/cli-dl"
+          asset="opencode-linux-${{ matrix.arch }}.tar.gz"
+          curl -fsSL "https://github.com/anomalyco/opencode/releases/download/v${CLI_VERSION}/${asset}" -o "$RUNNER_TEMP/cli-dl/${asset}"
+          tar -xzf "$RUNNER_TEMP/cli-dl/${asset}" -C "$RUNNER_TEMP/cli-dl"
+          cli_bin="$(find "$RUNNER_TEMP/cli-dl" -type f -name 'opencode' | head -n 1)"
+          test -n "$cli_bin"
+          cp "$cli_bin" "$stage/opencode-cli"
+          chmod +x "$stage/opencode-cli"
+          printf '%s' "$CLI_VERSION" > "$stage/opencode-cli.version"
 
       - name: Stamp crate version
         working-directory: packages/desktop
@@ -147,8 +148,10 @@ jobs:
           #!/usr/bin/env bash
           set -euo pipefail
           dir="$(cd "$(dirname "$0")" && pwd)"
-          mkdir -p "$HOME/.local/bin" "$HOME/.local/share/applications" "$HOME/.local/share/icons/hicolor/512x512/apps"
+          mkdir -p "$HOME/.local/bin" "$HOME/.local/share/PaastaCode" "$HOME/.local/share/applications" "$HOME/.local/share/icons/hicolor/512x512/apps"
           install -m 755 "$dir/PaastaCode" "$HOME/.local/bin/PaastaCode"
+          install -m 755 "$dir/opencode-cli" "$HOME/.local/share/PaastaCode/opencode-cli"
+          install -m 644 "$dir/opencode-cli.version" "$HOME/.local/share/PaastaCode/opencode-cli.version"
           install -m 644 "$dir/paastacode.png" "$HOME/.local/share/icons/hicolor/512x512/apps/paastacode.png"
           sed "s|^Exec=.*|Exec=$HOME/.local/bin/PaastaCode %U|" "$dir/cloud.paasta.paastacode.desktop" > "$HOME/.local/share/applications/cloud.paasta.paastacode.desktop"
           echo "Installed PaastaCode to $HOME/.local/bin/PaastaCode"
@@ -156,48 +159,6 @@ jobs:
           chmod +x "$stage/install.sh"
           tar -C "$RUNNER_TEMP" -czf "$out/PaastaCode-${{ env.APP_VERSION }}-linux-${{ matrix.arch }}.tar.gz" "PaastaCode-${{ env.APP_VERSION }}-linux-${{ matrix.arch }}"
           (cd "$out" && sha256sum "PaastaCode-${{ env.APP_VERSION }}-linux-${{ matrix.arch }}.tar.gz" > "SHA256SUMS-${{ matrix.name }}.txt")
-
-      - name: Package macOS .app zip
-        if: matrix.platform == 'macos'
-        shell: bash
-        run: |
-          out="$RUNNER_TEMP/out"
-          app="$RUNNER_TEMP/PaastaCode.app"
-          iconset="$RUNNER_TEMP/PaastaCode.iconset"
-          mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$iconset" "$out"
-          cp "packages/desktop/target/${{ matrix.target }}/${{ env.CARGO_PROFILE }}/opencode-desktop" "$app/Contents/MacOS/PaastaCode"
-          chmod +x "$app/Contents/MacOS/PaastaCode"
-          src_icon="packages/desktop/apps/desktop/assets/paasta-brand/icon.png"
-          for sz in 16 32 128 256 512; do
-            sips -z "$sz" "$sz" "$src_icon" --out "$iconset/icon_${sz}x${sz}.png" > /dev/null
-            s2=$((sz * 2))
-            if [ "$s2" -le 512 ]; then
-              sips -z "$s2" "$s2" "$src_icon" --out "$iconset/icon_${sz}x${sz}@2x.png" > /dev/null
-            fi
-          done
-          sips -z 1024 1024 "$src_icon" --out "$iconset/icon_512x512@2x.png" > /dev/null
-          iconutil -c icns "$iconset" -o "$app/Contents/Resources/icon.icns"
-          cat > "$app/Contents/Info.plist" <<EOF
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-            <key>CFBundleName</key><string>PaastaCode</string>
-            <key>CFBundleDisplayName</key><string>PaastaCode</string>
-            <key>CFBundleIdentifier</key><string>cloud.paasta.paastacode</string>
-            <key>CFBundleVersion</key><string>${{ env.APP_VERSION }}</string>
-            <key>CFBundleShortVersionString</key><string>${{ env.APP_VERSION }}</string>
-            <key>CFBundleExecutable</key><string>PaastaCode</string>
-            <key>CFBundleIconFile</key><string>icon</string>
-            <key>CFBundlePackageType</key><string>APPL</string>
-            <key>NSHighResolutionCapable</key><true/>
-            <key>LSMinimumSystemVersion</key><string>13.0</string>
-          </dict>
-          </plist>
-          EOF
-          codesign --force --deep --sign - "$app"
-          /usr/bin/ditto -c -k --norsrc --keepParent "$app" "$out/PaastaCode-${{ env.APP_VERSION }}-macos-${{ matrix.arch }}.zip"
-          (cd "$out" && shasum -a 256 "PaastaCode-${{ env.APP_VERSION }}-macos-${{ matrix.arch }}.zip" > "SHA256SUMS-${{ matrix.name }}.txt")
 
       - uses: actions/upload-artifact@v6
         with:

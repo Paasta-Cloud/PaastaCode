@@ -670,15 +670,427 @@ pub fn knobs_layer(s: &App, dark: bool) -> El {
     if !s.diag.knobs.open {
         return rune::el().key("knobs-layer");
     }
+    let groups = super::knobs::visible_groups(s);
+    if opencode_i18n::locale().id() == "fa" {
+        return fa_knobs_layer(&s.diag.knobs, groups, dark);
+    }
     let style = if dark {
         rune_knobs::Style::dark()
     } else {
         rune_knobs::Style::light()
     };
-    let groups = super::knobs::visible_groups(s);
     rune_knobs::layer(&s.diag.knobs, groups, style, |s: &mut App| {
         &mut s.diag.knobs
     })
+}
+
+#[cfg(feature = "knobs")]
+fn fa_knob_group_name(name: &str) -> &str {
+    match name {
+        "Global" => "سراسری",
+        "Experimental" => "آزمایشی",
+        "Tab preview" => "پیش‌نمایش زبانه",
+        "Sources" => "منابع",
+        _ => name,
+    }
+}
+
+#[cfg(feature = "knobs")]
+fn fa_knob_label(knob: &Knob) -> &str {
+    match knob.name {
+        "Speed" => "سرعت",
+        "Slow motion (0.25x)" => "حرکت آهسته (0.25x)",
+        "Rewind" => "بازگشت زمانی",
+        "New Code Mode timeline" => "خط زمانی جدید حالت کد",
+        "Media in the timeline" => "رسانه در خط زمانی",
+        "Timeline icon tiles" => "کاشی‌های آیکون خط زمانی",
+        "High-readability timeline" => "خط زمانی خوانایی بالا",
+        "Snooze tabs" => "تعویق زبانه‌ها",
+        "Styled menus" => "منوهای استایل‌دار",
+        "Sources enabled" => "فعال‌سازی منابع",
+        "Sources icons" => "آیکون‌های منابع",
+        _ => {
+            let t = knob.title();
+            match t {
+                "Speed" => "سرعت",
+                "Slow motion (0.25x)" => "حرکت آهسته (0.25x)",
+                _ => t,
+            }
+        }
+    }
+}
+
+#[cfg(feature = "knobs")]
+fn fa_knob_choice(label: &str) -> &str {
+    match label {
+        "Off" => "خاموش",
+        "On" => "روشن",
+        "Default" => "پیش‌فرض",
+        "Tree" => "درختی",
+        "On screen" => "روی صفحه",
+        "Tabs" => "زبانه‌ها",
+        _ => label,
+    }
+}
+
+#[cfg(feature = "knobs")]
+fn fa_rgba(hex: &str, alpha: f32) -> rune::Color {
+    rune::color::hex(hex).unwrap_or(rune::Color::BLACK).alpha(alpha)
+}
+
+#[cfg(feature = "knobs")]
+fn fa_knobs_layer(k: &Knobs, groups: &'static [Group], dark: bool) -> El {
+    let bg = if dark { fa_rgba("#1c1c1e", 0.98) } else { fa_rgba("#fafafc", 0.99) };
+    let card_bg = if dark { fa_rgba("#262629", 1.0) } else { fa_rgba("#eeeef2", 1.0) };
+    let chip_bg = if dark { fa_rgba("#343438", 1.0) } else { fa_rgba("#dedee4", 1.0) };
+    let active_bg = if dark { fa_rgba("#ffffff", 0.96) } else { fa_rgba("#18181b", 1.0) };
+    let active_fg = if dark { fa_rgba("#141416", 1.0) } else { fa_rgba("#ffffff", 1.0) };
+    let border = if dark { rune::Color::WHITE.alpha(0.10) } else { rune::Color::BLACK.alpha(0.10) };
+    let fg = if dark { fa_rgba("#f4f4f5", 1.0) } else { fa_rgba("#18181b", 1.0) };
+    let fg2 = if dark { fa_rgba("#a1a1aa", 1.0) } else { fa_rgba("#52525b", 1.0) };
+    let hover = if dark { rune::Color::WHITE.alpha(0.07) } else { rune::Color::BLACK.alpha(0.06) };
+    let fill_bar = if dark { fa_rgba("#6e6e76", 0.86) } else { fa_rgba("#a0a0aa", 0.86) };
+
+    let current = k.current(groups);
+    let cur_idx = current
+        .and_then(|g| groups.iter().position(|x| x.name == g.name))
+        .unwrap_or(0);
+    let can_reset = current.is_some_and(|g| k.can_reset(&g));
+    let can_undo = k.can_undo();
+
+    let header = rune::row()
+        .key("knobs-fa-head")
+        .w_full()
+        .h(30.0)
+        .center_y()
+        .gap(6.0)
+        .child(
+            rune::text("تنظیمات توسعه‌دهنده")
+                .font(rune::TextStyle::new(13.0, 600.0).lh(18.0))
+                .color(fg),
+        )
+        .child(rune::spacer())
+        .child(
+            rune::row()
+                .key("knobs-fa-undo")
+                .role("button")
+                .h(22.0)
+                .px(7.0)
+                .radius(6.0)
+                .center()
+                .hover(hover)
+                .on_press(move |s: &mut App, tx: &mut Tx| {
+                    if s.diag.knobs.undo() {
+                        tx.instant();
+                    }
+                })
+                .child(
+                    rune::text("واگرد")
+                        .font(rune::TextStyle::new(11.0, 500.0).lh(14.0))
+                        .color(if can_undo { fg2 } else { fa_rgba("#787880", 0.47) }),
+                ),
+        )
+        .child(
+            rune::row()
+                .key("knobs-fa-reset")
+                .role("button")
+                .h(22.0)
+                .px(7.0)
+                .radius(6.0)
+                .center()
+                .hover(hover)
+                .on_press(move |s: &mut App, tx: &mut Tx| {
+                    if let Some(g) = s.diag.knobs.current(groups) {
+                        s.diag.knobs.checkpoint();
+                        for knob in g.knobs {
+                            s.diag.knobs.reset_knob(knob);
+                        }
+                        tx.instant();
+                    }
+                })
+                .child(
+                    rune::text("بازنشانی")
+                        .font(rune::TextStyle::new(11.0, 500.0).lh(14.0))
+                        .color(if can_reset { fg2 } else { fa_rgba("#787880", 0.47) }),
+                ),
+        )
+        .child(
+            rune::row()
+                .key("knobs-fa-close")
+                .role("button")
+                .w(22.0)
+                .h(22.0)
+                .radius(6.0)
+                .center()
+                .hover(hover)
+                .on_press(|s: &mut App, tx: &mut Tx| {
+                    s.diag.knobs.close();
+                    tx.instant();
+                })
+                .child(
+                    rune::text("×")
+                        .font(rune::TextStyle::new(15.0, 500.0).lh(15.0))
+                        .color(fg2),
+                ),
+        );
+
+    let mut panel = rune::col()
+        .key("knobs-panel")
+        .dir(Direction::Rtl)
+        .w(310.0)
+        .padding(10.0)
+        .gap(8.0)
+        .radius(14.0)
+        .fill(bg)
+        .border(1.0, border)
+        .pin(None, Some(12.0), Some(12.0), None)
+        .child(header);
+
+    if let Some(g) = current {
+        let g_title = fa_knob_group_name(g.name);
+        if groups.len() > 1 {
+            let prev_name = groups[(cur_idx + groups.len() - 1) % groups.len()].name;
+            let next_name = groups[(cur_idx + 1) % groups.len()].name;
+            panel = panel.child(
+                rune::row()
+                    .key("knobs-fa-groups")
+                    .w_full()
+                    .h(32.0)
+                    .gap(6.0)
+                    .center_y()
+                    .child(
+                        rune::row()
+                            .key("knobs-fa-group-label")
+                            .grow(1.0)
+                            .h(32.0)
+                            .px(10.0)
+                            .radius(8.0)
+                            .fill(card_bg)
+                            .border(1.0, border)
+                            .center_y()
+                            .child(
+                                rune::text(g_title)
+                                    .font(rune::TextStyle::new(12.5, 600.0).lh(16.0))
+                                    .color(fg),
+                            ),
+                    )
+                    .child(
+                        rune::row()
+                            .key("knobs-fa-prev")
+                            .role("button")
+                            .w(28.0)
+                            .h(30.0)
+                            .radius(8.0)
+                            .center()
+                            .hover(hover)
+                            .on_press(move |s: &mut App, tx: &mut Tx| {
+                                s.diag.knobs.pick(prev_name);
+                                tx.instant();
+                            })
+                            .child(rune::text("›").font(rune::TextStyle::new(16.0, 500.0)).color(fg2)),
+                    )
+                    .child(
+                        rune::row()
+                            .key("knobs-fa-next")
+                            .role("button")
+                            .w(28.0)
+                            .h(30.0)
+                            .radius(8.0)
+                            .center()
+                            .hover(hover)
+                            .on_press(move |s: &mut App, tx: &mut Tx| {
+                                s.diag.knobs.pick(next_name);
+                                tx.instant();
+                            })
+                            .child(rune::text("‹").font(rune::TextStyle::new(16.0, 500.0)).color(fg2)),
+                    ),
+            );
+        }
+
+        panel = panel.child(
+            rune::row()
+                .key("knobs-fa-default")
+                .role("button")
+                .w_full()
+                .h(28.0)
+                .radius(8.0)
+                .fill(chip_bg)
+                .center()
+                .hover(hover)
+                .on_press(move |s: &mut App, tx: &mut Tx| {
+                    if let Some(grp) = s.diag.knobs.current(groups) {
+                        s.diag.knobs.checkpoint();
+                        for knob in grp.knobs {
+                            s.diag.knobs.reset_knob(knob);
+                        }
+                        tx.instant();
+                    }
+                })
+                .child(
+                    rune::text("پیش‌فرض")
+                        .font(rune::TextStyle::new(12.0, 600.0).lh(16.0))
+                        .color(fg),
+                ),
+        );
+
+        let mut rows_card = rune::col()
+            .key("knobs-fa-card")
+            .w_full()
+            .radius(10.0)
+            .fill(card_bg)
+            .border(1.0, border)
+            .padding(4.0)
+            .gap(4.0);
+
+        for (i, knob) in g.knobs.iter().copied().enumerate() {
+            let cur_val = k.get(&knob);
+            let label = fa_knob_label(&knob);
+            if !knob.labels.is_empty() {
+                let selected_idx = (cur_val - knob.min).round().max(0.0) as usize;
+                let mut segs = rune::row()
+                    .key(format!("knobs-fa-seg-{i}"))
+                    .dir(Direction::Rtl)
+                    .padding(2.0)
+                    .gap(2.0)
+                    .radius(7.0)
+                    .fill(rune::Color::BLACK.alpha(if dark { 0.27 } else { 0.08 }));
+                for (opt_i, opt_label) in knob.labels.iter().copied().enumerate() {
+                    let is_sel = opt_i == selected_idx;
+                    let target_v = knob.min + opt_i as f32;
+                    segs = segs.child(
+                        rune::row()
+                            .key(format!("knobs-fa-opt-{i}-{opt_i}"))
+                            .role("button")
+                            .h(22.0)
+                            .px(9.0)
+                            .radius(5.0)
+                            .center()
+                            .fill(if is_sel { active_bg } else { rune::Color::BLACK.alpha(0.0) })
+                            .on_press(move |s: &mut App, tx: &mut Tx| {
+                                s.diag.knobs.checkpoint();
+                                s.diag.knobs.set(&knob, target_v);
+                                tx.instant();
+                            })
+                            .child(
+                                rune::text(fa_knob_choice(opt_label))
+                                    .font(rune::TextStyle::new(11.5, if is_sel { 600.0 } else { 500.0 }).lh(14.0))
+                                    .color(if is_sel { active_fg } else { fg2 }),
+                            ),
+                    );
+                }
+                rows_card = rows_card.child(
+                    rune::row()
+                        .key(format!("knobs-fa-row-{i}"))
+                        .w_full()
+                        .min_h(34.0)
+                        .px(8.0)
+                        .gap(8.0)
+                        .center_y()
+                        .child(
+                            rune::text(label)
+                                .font(rune::TextStyle::new(12.0, 500.0).lh(16.0))
+                                .color(fg),
+                        )
+                        .child(rune::spacer())
+                        .child(segs),
+                );
+            } else {
+                let range = (knob.max - knob.min).max(0.001);
+                let frac = ((cur_val - knob.min) / range).clamp(0.0, 1.0);
+                let step = if knob.step > 0.0 { knob.step } else { range / 20.0 };
+                let readout = if step >= 1.0 {
+                    format!("{cur_val:.0}")
+                } else if step >= 0.05 {
+                    format!("{cur_val:.2}")
+                } else {
+                    format!("{cur_val:.3}")
+                };
+                let bar_w = 274.0 * frac;
+                rows_card = rows_card.child(
+                    rune::col()
+                        .key(format!("knobs-fa-row-{i}"))
+                        .w_full()
+                        .padding(4.0)
+                        .gap(4.0)
+                        .radius(7.0)
+                        .child(
+                            rune::row()
+                                .w_full()
+                                .h(24.0)
+                                .center_y()
+                                .gap(6.0)
+                                .child(
+                                    rune::text(label)
+                                        .font(rune::TextStyle::new(12.0, 500.0).lh(16.0))
+                                        .color(fg),
+                                )
+                                .child(rune::spacer())
+                                .child(
+                                    rune::row()
+                                        .role("button")
+                                        .w(20.0)
+                                        .h(20.0)
+                                        .radius(5.0)
+                                        .fill(chip_bg)
+                                        .center()
+                                        .on_press(move |s: &mut App, tx: &mut Tx| {
+                                            s.diag.knobs.checkpoint();
+                                            let v = s.diag.knobs.get(&knob) - step;
+                                            s.diag.knobs.set(&knob, v);
+                                            tx.instant();
+                                        })
+                                        .child(rune::text("-").font(rune::TextStyle::new(12.0, 600.0)).color(fg)),
+                                )
+                                .child(
+                                    rune::text(readout)
+                                        .dir(Direction::Ltr)
+                                        .font(rune::TextStyle::new(11.5, 500.0).lh(14.0))
+                                        .color(fg),
+                                )
+                                .child(
+                                    rune::row()
+                                        .role("button")
+                                        .w(20.0)
+                                        .h(20.0)
+                                        .radius(5.0)
+                                        .fill(chip_bg)
+                                        .center()
+                                        .on_press(move |s: &mut App, tx: &mut Tx| {
+                                            s.diag.knobs.checkpoint();
+                                            let v = s.diag.knobs.get(&knob) + step;
+                                            s.diag.knobs.set(&knob, v);
+                                            tx.instant();
+                                        })
+                                        .child(rune::text("+").font(rune::TextStyle::new(12.0, 600.0)).color(fg)),
+                                ),
+                        )
+                        .child(
+                            rune::row()
+                                .dir(Direction::Ltr)
+                                .w_full()
+                                .h(5.0)
+                                .radius(3.0)
+                                .fill(chip_bg)
+                                .child(
+                                    rune::el()
+                                        .w(bar_w.max(2.0))
+                                        .h(5.0)
+                                        .radius(3.0)
+                                        .fill(fill_bar),
+                                ),
+                        ),
+                );
+            }
+        }
+        panel = panel.child(rows_card);
+    }
+
+    rune::el()
+        .key("knobs-layer")
+        .absolute(0.0, 0.0)
+        .w_full()
+        .h_full()
+        .child(panel)
 }
 
 #[cfg(not(feature = "knobs"))]

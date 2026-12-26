@@ -163,27 +163,43 @@ pub(super) fn titlebar(s: &App, p: &Pal, cx: &mut Cx<App>) -> Option<El> {
     let settings_open = s.settings_open();
     let route = rune::Tracked::untracked(&s.route);
     let home_open = *route == Route::Home && *s.gestures.home_open && !settings_open;
-    let auto_open = *route == Route::Automations && !settings_open && crate::view::regions::paasta_page(s) == crate::view::regions::PaastaPage::None;
+    let page = crate::view::regions::paasta_page(s);
+    let auto_open = *route == Route::Automations && !settings_open && page == crate::view::regions::PaastaPage::None;
     let nav_ver = (
         (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
         opencode_i18n::locale().id(),
         crate::keymap::overrides::version(),
         home_open,
         auto_open,
+        settings_open,
+        page,
         s.search_label(),
     );
     let nav = rune::memo("titlebar-nav", nav_ver, || {
-        row()
+        let fa = opencode_i18n::locale().id() == "fa";
+        let teams_lbl = if fa { "تیم‌ها" } else { "Teams" };
+        let settings_lbl = if fa { "تنظیمات" } else { "Settings" };
+        let mut r = row()
             .gap(2.0)
             .mr(-2.0)
             .center_y()
             .no_window_drag()
             .child(home_button(p, home_open))
-            .child(search_button(p, s.search_label()))
-            .child(if crate::paasta_brand::enabled() {
-                crate::view::regions::paasta_cloud_nav(p, "titlebar-paasta-cloud", crate::view::regions::paasta_page(s) == crate::view::regions::PaastaPage::Cloud, true)
-                    .matched(NAV_AUTOMATIONS).matched_crop().motion(GLIDE)
-            } else { automations_button(p, auto_open) })
+            .child(search_button(p, s.search_label()));
+        if crate::paasta_brand::enabled() {
+            r = r
+                .child(crate::view::regions::paasta_cloud_nav(p, "titlebar-paasta-cloud", page == crate::view::regions::PaastaPage::Cloud, true)
+                    .matched(NAV_AUTOMATIONS).matched_crop().motion(GLIDE))
+                .child(nav_button(p, "titlebar-paasta-teams", teams_lbl, &ic::BRANCH, page == crate::view::regions::PaastaPage::Teams)
+                    .help(teams_lbl)
+                    .on_press(|s: &mut App, tx: &mut Tx| crate::view::regions::open_paasta_page(s, tx, crate::view::regions::PaastaPage::Teams)))
+                .child(nav_button(p, "titlebar-paasta-settings", settings_lbl, &ic::SETTINGS_GEAR, settings_open)
+                    .help(settings_lbl)
+                    .on_press(|s: &mut App, tx: &mut Tx| s.toggle_settings(tx)));
+        } else {
+            r = r.child(automations_button(p, auto_open));
+        }
+        r
     });
     let pinned_bar = super::sidebar::pinned_area::horizontal(s, p);
     let (visible_indices, sections) = crate::shell::navigation::tabs::horizontal_strip_indices(s);

@@ -599,9 +599,9 @@ fn paasta_sidebar_credit_view(s: &App, p: &Pal) -> El {
 
 fn paasta_account_footer(s: &App, p: &Pal) -> El {
     let fa = opencode_i18n::locale().id() == "fa";
-    let align = if fa { Align::End } else { Align::Start };
-    let frame = col().key("paasta-account-footer").w_full().min_w(0.0).mt(7.0)
-        .padding(6.0).radius(9.0);
+    let d = crate::view::ui_direction();
+    let frame = col().key("paasta-account-footer").dir(d).w_full().min_w(0.0).mt(7.0)
+        .padding(8.0).gap(8.0).radius(9.0);
     if let Some(account) = paasta_account_snapshot(s) {
         let initials = account.initials();
         let initials = if initials.is_empty() { "·".to_owned() } else { initials };
@@ -612,25 +612,25 @@ fn paasta_account_footer(s: &App, p: &Pal) -> El {
             (false, None) => "Wallet balance unavailable".to_owned(),
         };
         return frame
-            .child(row().w_full().min_w(0.0).gap(8.0).center_y()
+            .child(row().dir(d).w_full().min_w(0.0).gap(8.0).center_y()
                 .child(row().key("paasta-avatar").size(30.0,30.0).radius(15.0).fill(p.bg_base).center()
                     .child(text(initials).font(TextStyle::new(13.0,560.0)).color(p.text)))
                 .child(col().grow(1.0).min_w(0.0).gap(2.0)
-                    .child(text(account.name.clone()).key("paasta-account-name").font(TextStyle::new(13.0,550.0)).color(p.text).w_full().wrap().wrap_anywhere().align(align))
-                    .child(text(balance).key("paasta-wallet-balance").font(TextStyle::new(12.0,430.0)).color(p.muted).w_full().wrap().wrap_anywhere().align(align)))
-                .child(row().key("paasta-sidebar-sign-out").role("button")
-                    .label(if fa { "خروج از حساب" } else { "Sign out" })
-                    .help(if fa { "خروج از حساب پاستاکلود" } else { "Sign out of PaastaCloud" })
-                    .h(24.0).px(7.0).gap(4.0).radius(6.0).center_y()
-                    .fill(p.bg_base).border(1.0, p.border).hover(p.hover).press(p.pressed)
-                    .on_press(|s: &mut App, tx: &mut Tx| {
-                        #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
-                        crate::paasta_panel::sign_out(s, tx);
-                        #[cfg(not(all(feature = "paasta-native-brand", not(target_arch = "wasm32"))))]
-                        let _ = (s, tx);
-                    })
-                    .child(icon(&ic::ARROW_LEFT, 11.0).color(p.muted).mirror_in_rtl())
-                    .child(text(if fa { "خروج" } else { "Sign out" }).font(TextStyle::new(11.0, 500.0)).color(p.muted))));
+                    .child(text(account.name.clone()).key("paasta-account-name").dir(d).font(TextStyle::new(13.0,550.0)).color(p.text).w_full().truncate().align(Align::Start))
+                    .child(text(balance).key("paasta-wallet-balance").dir(d).font(TextStyle::new(11.5,430.0)).color(p.muted).w_full().truncate().align(Align::Start))))
+            .child(row().key("paasta-sidebar-sign-out").role("button").dir(d)
+                .label(if fa { "خروج از حساب" } else { "Sign out" })
+                .help(if fa { "خروج از حساب پاستاکلود" } else { "Sign out of PaastaCloud" })
+                .w_full().h(26.0).px(8.0).gap(6.0).center().radius(6.0)
+                .fill(p.bg_base).border(1.0, p.border).hover(p.hover).press(p.pressed)
+                .on_press(|s: &mut App, tx: &mut Tx| {
+                    #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+                    crate::paasta_panel::sign_out(s, tx);
+                    #[cfg(not(all(feature = "paasta-native-brand", not(target_arch = "wasm32"))))]
+                    let _ = (s, tx);
+                })
+                .child(icon(&ic::ARROW_LEFT, 11.0).color(p.muted).mirror_in_rtl())
+                .child(text(if fa { "خروج از حساب" } else { "Sign out" }).font(TextStyle::new(11.5, 500.0)).color(p.muted)));
     }
     let label = if fa { "ورود با پاستا" } else { "Sign in with Paasta" };
     let ready = crate::view::regions::paasta_usage_auth_ready(s);

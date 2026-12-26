@@ -85,7 +85,11 @@ pub(super) fn utility(p: &Pal, stacked: bool) -> El {
         }
     });
     let help = nav_row(p, "home-help", &ic::HELP, t!("sidebar.help")).on_press(|_: &mut App, tx: &mut Tx| {
-        crate::open_in::open_external(tx, "https://opencode.ai/desktop-feedback");
+        crate::open_in::open_external(tx, if crate::paasta_brand::enabled() {
+            "https://github.com/Paasta-Cloud/PaastaCode/issues"
+        } else {
+            "https://opencode.ai/desktop-feedback"
+        });
     });
     if stacked {
         return col()

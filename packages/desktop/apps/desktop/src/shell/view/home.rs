@@ -574,9 +574,16 @@ pub(crate) fn home_modifiers(s: &mut App, mods: rune::Mods, tx: &mut Tx) {
 
 /// `--service` writes the server's address and password to `service.json`, where the app finds them;
 /// a plain `opencode serve` (2.x) makes up a password the app can't know, and shows Signed out.
-const SERVE_CMD: &str = "opencode serve --service";
+fn serve_cmd() -> &'static str {
+    if crate::paasta_brand::enabled() {
+        "paastacode serve --service"
+    } else {
+        "opencode serve --service"
+    }
+}
 
 fn no_server_home(s: &App, p: &Pal) -> El {
+    let serve_cmd = serve_cmd();
     let addr = match (&s.launch.story_addr, &*s.source) {
         (Some(a), _) => a.as_str(),
         (None, crate::Source::Live { server, .. }) => server.base.as_str(),
@@ -597,7 +604,7 @@ fn no_server_home(s: &App, p: &Pal) -> El {
         .radius(6.0)
         .fill(p.bg_base)
         .box_shadow(Pal::ring_out(p.ring))
-        .child(text(SERVE_CMD).font(CODE).color(p.text).grow(1.0).shrink().truncate_fade())
+        .child(text(serve_cmd).font(CODE).color(p.text).grow(1.0).shrink().truncate_fade())
         .child(
             row()
                 .key(copy_key)
@@ -610,7 +617,7 @@ fn no_server_home(s: &App, p: &Pal) -> El {
                 .hover(p.hover)
                 .press(p.pressed)
                 .on_press(move |s: &mut App, tx: &mut Tx| {
-                    tx.copy(SERVE_CMD);
+                    tx.copy(serve_cmd);
                     s.mark_copied(copy_key, tx);
                 })
                 .child({

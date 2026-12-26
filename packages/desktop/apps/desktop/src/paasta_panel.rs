@@ -153,6 +153,7 @@ pub(crate) fn poll(s: &mut App, tx: &mut Tx) -> bool {
         changed = true;
         match reply.action {
             Action::RefreshAccount if reply.status == "account-ready" => {
+                crate::paasta_direct_auth::mark_startup_sync_done();
                 let snapshot = reply.account.as_ref().and_then(|a|
                     sidebar::PaastaSidebarAccount::from_verified_display(&a.name, a.balance_toman));
                 if snapshot.is_some() && !matches!(p.phase, 4 | 6 | 7 | 8 | SUBSCRIPTION_CONNECTED) { p.phase = 2; }
@@ -160,6 +161,7 @@ pub(crate) fn poll(s: &mut App, tx: &mut Tx) -> bool {
                 footer = Some(snapshot);
             }
             Action::RefreshAccount => {
+                crate::paasta_direct_auth::mark_startup_sync_done();
                 p.offer_until = None;
                 if matches!(reply.status.as_str(), "account-changed" | "account-not-ready" | "account-unavailable" | "closed") {
                     footer = Some(None);
@@ -249,6 +251,7 @@ pub(crate) fn poll(s: &mut App, tx: &mut Tx) -> bool {
         changed = true;
     }
     if p.activated && !p.pipe.ready() || p.reply_by.is_some_and(|deadline| deadline <= now) {
+        crate::paasta_direct_auth::mark_startup_sync_done();
         // Discard the controller and stale display. No retries, fallback, or replay.
         p.poll_at = None;
         p.login_by = None;
@@ -298,10 +301,52 @@ pub(crate) fn poll(s: &mut App, tx: &mut Tx) -> bool {
         changed = true;
     }
     if dead { *s.kernel.slots.get_mut(&PANEL) = None; }
+    if ensure_cached_paasta_models(s) {
+        changed = true;
+    }
     static LAST_CLOUD_VER: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     let cloud_ver = crate::paasta_cloud_cli::version();
     if cloud_ver != LAST_CLOUD_VER.swap(cloud_ver, std::sync::atomic::Ordering::AcqRel) {
         changed = true;
     }
     changed
+}
+
+fn ensure_cached_paasta_models(s: &mut App) -> bool {
+    let has_paasta = s
+        .composer_ext
+        .pickers
+        .catalog_untracked()
+        .models
+        .iter()
+        .any(|m| m.provider() == "paasta");
+    if has_paasta {
+        return false;
+    }
+    let ready = s
+        .kernel
+        .slots
+        .try_get(&regions::PAASTA_CLOUD_SNAPSHOT)
+        .is_some_and(|snap| snap.access == regions::PaastaCloudAccess::Ready);
+    if !ready {
+        return false;
+    }
+    static LAST_TRY_MS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let now_ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_millis() as u64);
+    let prev = LAST_TRY_MS.load(std::sync::atomic::Ordering::Relaxed);
+    if prev != 0 && now_ms.saturating_sub(prev) < 1_000 {
+        return false;
+    }
+    LAST_TRY_MS.store(now_ms, std::sync::atomic::Ordering::Relaxed);
+    let Some((providers_json, models_json)) = crate::paasta_direct_auth::cached_models_payload() else {
+        return false;
+    };
+    s.composer_ext.pickers.load_providers_str(&providers_json);
+    s.composer_ext.pickers.load_models_str(&models_json);
+    s.composer_ext.pickers.clear_items_cache();
+    let count = s.composer_ext.pickers.catalog_untracked().models.len();
+    eprintln!("paastacode: seeded {count} cached PaastaCloud models into picker catalog");
+    count > 0
 }

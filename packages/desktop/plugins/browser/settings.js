@@ -134,8 +134,8 @@ settings.create = function (env, refresh) {
         const isAdvanced = settings.advancedOpen(prefs.advanced, target, closedOver);
         const sections = [];
 
-        // 1. Import from another browser (user-explicit read-only history import + optional WS-1 cookie import)
-        if (caps.import) {
+        // 1. Import from another browser is disabled in standalone PaastaCode builds (built-in browser only).
+        if (false && caps.import) {
             const customImport = env.renderImport ? env.renderImport(view) : null;
             if (customImport != null) {
                 sections.push(customImport);

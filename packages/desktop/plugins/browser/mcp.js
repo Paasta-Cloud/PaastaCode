@@ -6,7 +6,7 @@
 const mcp = {};
 
 const MAX_TEXT_BYTES = 32 * 1024;
-const UNSUPPORTED = "The browser isn't available on this platform yet in OpenCode";
+const UNSUPPORTED = "The browser isn't available on this platform yet in PaastaCode";
 const encoder = new TextEncoder();
 const encoderBuffer = new Uint8Array(MAX_TEXT_BYTES);
 
@@ -158,7 +158,7 @@ mcp.create = function (ctx, Browser, Layout) {
         if (eng.state === "starting") {
             throw new Error("Browser engine is still starting; try again in a moment");
         }
-        throw new Error("Browser engine isn't installed yet in OpenCode");
+        throw new Error("Browser engine isn't installed yet in PaastaCode");
     }
 
     // Answer once the page says where it went (it changed address and stopped loading, was refused
@@ -188,7 +188,7 @@ mcp.create = function (ctx, Browser, Layout) {
             return "URLs with a user name or password are not supported. Remove them from the URL.";
         }
         if (code === "browser.address.home") {
-            return "Local file previews are disabled when the session folder is your home directory. Open a project folder instead.";
+            return "Local file previews are disabled directly in your home directory root. Place the file inside a project subfolder or open a project folder instead.";
         }
         if (code === "browser.address.broad_workspace") {
             return "Local file previews are disabled because this session's folder is too broad. Open a project folder instead.";

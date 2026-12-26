@@ -80,6 +80,8 @@ const FADE_TIMEOUT_MS: u64 = 350;
 #[cfg(not(target_arch = "wasm32"))]
 const HYDRATION_TIMEOUT: Duration = Duration::from_millis(HYDRATION_TIMEOUT_MS);
 #[cfg(not(target_arch = "wasm32"))]
+const PAASTA_SYNC_TIMEOUT: Duration = Duration::from_secs(12);
+#[cfg(not(target_arch = "wasm32"))]
 const FADE_TIMEOUT: Duration = Duration::from_millis(FADE_TIMEOUT_MS);
 #[cfg(not(target_arch = "wasm32"))]
 const DRAW_DURATION_MS: f32 = 1_000.0;
@@ -309,8 +311,16 @@ impl Splash {
 pub(crate) static SPLASH: Slot<Splash> = Slot::new();
 
 #[cfg(not(target_arch = "wasm32"))]
+fn waiting_for_paasta_sync() -> bool {
+    crate::paasta_brand::enabled() && !crate::paasta_direct_auth::startup_sync_done()
+}
+
+#[cfg(not(target_arch = "wasm32"))]
 fn should_show(s: &App) -> bool {
     if crate::paasta_brand::splash_fixture() { return true; }
+    if waiting_for_paasta_sync() && !crate::launch::offline(s) && !s.settings_open() {
+        return true;
+    }
     crate::launch::onboarding::eligible_for_splash(s)
         && !crate::launch::offline(s)
         && !s.settings_open()
@@ -413,7 +423,17 @@ fn apply_event(s: &mut App, event: Event, tx: &mut Tx) {
     for effect in effects {
         match effect {
             Effect::WakeAfter(dur) => {
-                arm_wake(slot, dur, tx);
+                let capped = if matches!(state, State::Hydrating { .. }) && waiting_for_paasta_sync() {
+                    if let State::Hydrating { started, .. } = state {
+                        let rem = PAASTA_SYNC_TIMEOUT.saturating_sub(Instant::now().saturating_duration_since(started));
+                        dur.min(rem.max(Duration::from_millis(50)))
+                    } else {
+                        dur
+                    }
+                } else {
+                    dur
+                };
+                arm_wake(slot, capped, tx);
                 armed = true;
             }
             Effect::Repaint => repaint = true,
@@ -469,8 +489,11 @@ pub(crate) fn poll(s: &mut App, tx: &mut Tx) -> bool {
     let reduced_motion = s.effective_reduced_motion_now();
     let event = match current {
         State::Booting => Event::Activate { show: should_show(s), now, reduced_motion },
-        State::Hydrating { .. }
-            if should_reveal_immediately(s) || !crate::launch::onboarding::is_pending() =>
+        State::Hydrating { started, .. }
+            if should_reveal_immediately(s)
+                || (!crate::launch::onboarding::is_pending()
+                    && (!waiting_for_paasta_sync()
+                        || now.saturating_duration_since(started) >= PAASTA_SYNC_TIMEOUT)) =>
         {
             Event::RevealNow
         }
@@ -491,7 +514,17 @@ pub(crate) fn poll(s: &mut App, tx: &mut Tx) -> bool {
     for effect in effects {
         match effect {
             Effect::WakeAfter(dur) => {
-                arm_wake(slot, dur, tx);
+                let capped = if matches!(state, State::Hydrating { .. }) && waiting_for_paasta_sync() {
+                    if let State::Hydrating { started, .. } = state {
+                        let rem = PAASTA_SYNC_TIMEOUT.saturating_sub(Instant::now().saturating_duration_since(started));
+                        dur.min(rem.max(Duration::from_millis(50)))
+                    } else {
+                        dur
+                    }
+                } else {
+                    dur
+                };
+                arm_wake(slot, capped, tx);
                 armed = true;
             }
             Effect::Repaint => changed = true,
@@ -636,6 +669,18 @@ pub(super) fn view(s: &App, p: &Pal, cx: &Cx<App>, safe: [f32; 4], reduced_motio
     let stroke = p.icon_faint.alpha(p.icon_faint.a * 0.5);
     let mark = (mark_w > 0.0 && mark_h > 0.0).then(|| {
         if crate::paasta_brand::enabled() {
+            let syncing = waiting_for_paasta_sync();
+            let fa = opencode_i18n::locale().id() == "fa";
+            let status_label = syncing.then(|| {
+                rune::text(if fa {
+                    "در حال همگام‌سازی حساب و مدل‌های پاستاکلود..."
+                } else {
+                    "Syncing PaastaCloud account & models..."
+                })
+                .key("first-launch-splash-sync")
+                .font(rune::TextStyle::new(12.5, 450.0))
+                .color(p.muted)
+            });
             return rune::col()
                 .key("first-launch-splash-stage")
                 .pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0))
@@ -644,7 +689,8 @@ pub(super) fn view(s: &App, p: &Pal, cx: &Cx<App>, safe: [f32; 4], reduced_motio
                 .center()
                 .gap(16.0)
                 .child(crate::paasta_brand::splash_mark(p.text, progress, 340.0, 64.0).key("first-launch-splash-mark"))
-                .children(crate::paasta_brand::paastacloud_logo_view(p.dark, 24.0));
+                .children(crate::paasta_brand::paastacloud_logo_view(p.dark, 24.0))
+                .children(status_label);
         }
         el().key("first-launch-splash-stage")
             .pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0))

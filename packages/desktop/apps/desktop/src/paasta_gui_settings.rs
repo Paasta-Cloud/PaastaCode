@@ -130,7 +130,7 @@ fn state_dir() -> Option<PathBuf> {
 
 fn skills_dir() -> Option<PathBuf> {
     let home = std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME"))?;
-    Some(PathBuf::from(home).join(".config").join("opencode").join("skills"))
+    Some(PathBuf::from(home).join(".paastacode").join("engine-config").join("skills"))
 }
 
 fn api_key_path() -> Option<PathBuf> {

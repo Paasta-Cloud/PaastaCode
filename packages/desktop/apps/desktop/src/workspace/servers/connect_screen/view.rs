@@ -58,7 +58,7 @@ fn brand_wordmark(p: &Pal) -> El {
     let h = 42.0 * k;
     let stem: Color = p.text.alpha(if p.dark { 0.28 } else { 0.22 });
     let weak: Color = p.text.alpha(if p.dark { 0.12 } else { 0.08 });
-    let mut logo = el().key("server-connect-brand").role("img").label("OpenCode").size(w, h).dir(Direction::Ltr);
+    let mut logo = el().key("server-connect-brand").role("img").label(if crate::paasta_brand::enabled() { "PaastaCode" } else { "OpenCode" }).size(w, h).dir(Direction::Ltr);
     for (x, y, rw, rh, counter) in RECTS {
         logo = logo.child(el().absolute(x * k, y * k).size(rw * k, rh * k).fill(if counter { weak } else { stem }));
     }
@@ -354,7 +354,7 @@ pub fn view(s: &App, p: &Pal, _cx: &Cx<App>) -> El {
                 .border(1.0, p.border)
                 .border_layout()
                 .fill(p.layer1)
-                .child(text("opencode pair").font(TextStyle::new(13.0, 440.0).mono().lh(20.0)).color(p.text).selectable(true));
+                .child(text(if crate::paasta_brand::enabled() { "paastacode pair" } else { "opencode pair" }).font(TextStyle::new(13.0, 440.0).mono().lh(20.0)).color(p.text).selectable(true));
             let footer = col()
                 .key("server-connect-footer")
                 .w_full()

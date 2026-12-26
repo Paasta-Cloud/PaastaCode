@@ -620,7 +620,14 @@ fn spawn_connect(attempt: Attempt, mode: ConnectMode, policy: VersionPolicy, can
         if cancel.load(Ordering::Acquire) || m.disposed.load(Ordering::Acquire) {
             return;
         }
-        if mode == ConnectMode::Initial
+        let skip_blind_probe = {
+            #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+            { crate::paasta_brand::enabled() }
+            #[cfg(not(all(feature = "paasta-native-brand", not(target_arch = "wasm32"))))]
+            { false }
+        };
+        if !skip_blind_probe
+            && mode == ConnectMode::Initial
             && policy == VersionPolicy::Standard
             && let Some(connected) = probe_initial()
         {
@@ -713,6 +720,13 @@ fn registration_file(reuse: bool, isolated: bool, env: Option<&BTreeMap<String, 
             return Some(PathBuf::from(custom));
         }
         return service::state_dir_with(var).map(|d| d.join("opencode").join("service.json"));
+    }
+    #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+    if crate::paasta_brand::enabled() && !reuse {
+        if let Some(state) = crate::paasta_direct_auth::engine_xdg_subdir("state") {
+            let name = opencode_kit::local_service::registration_filename(var);
+            return Some(state.join("opencode").join(name));
+        }
     }
     let state = if isolated { host::data_dir()? } else { service::state_dir_with(var)? };
     let name = opencode_kit::local_service::registration_filename(var);

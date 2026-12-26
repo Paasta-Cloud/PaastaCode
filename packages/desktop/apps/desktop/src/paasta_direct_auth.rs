@@ -53,6 +53,16 @@ struct WorkerState {
     cached_usage: Option<Usage>,
 }
 
+static STARTUP_SYNC_DONE: AtomicBool = AtomicBool::new(false);
+
+pub(crate) fn startup_sync_done() -> bool {
+    STARTUP_SYNC_DONE.load(Ordering::Acquire)
+}
+
+pub(crate) fn mark_startup_sync_done() {
+    STARTUP_SYNC_DONE.store(true, Ordering::Release);
+}
+
 pub(crate) fn start(wake: rune::Waker) -> Option<NativePanel> {
     let (tx, rx) = mpsc::sync_channel(4);
     let (reply_tx, reply_rx) = mpsc::sync_channel(4);
@@ -62,6 +72,7 @@ pub(crate) fn start(wake: rune::Waker) -> Option<NativePanel> {
         .name("paasta-direct-auth".into())
         .spawn(move || {
             run(rx, reply_tx, &worker_ready, wake.as_ref());
+            mark_startup_sync_done();
             worker_ready.store(false, Ordering::Release);
             wake();
         })
@@ -95,6 +106,16 @@ pub(crate) fn paasta_home() -> Option<PathBuf> {
 
 fn account_path() -> Option<PathBuf> {
     Some(paasta_home()?.join("account.json"))
+}
+
+pub(crate) fn engine_xdg_dir() -> Option<PathBuf> {
+    Some(paasta_home()?.join("engine-xdg"))
+}
+
+pub(crate) fn engine_xdg_subdir(name: &str) -> Option<PathBuf> {
+    let dir = engine_xdg_dir()?.join(name);
+    let _ = std::fs::create_dir_all(&dir);
+    Some(dir)
 }
 
 fn engine_config_dir() -> Option<PathBuf> {
@@ -146,8 +167,55 @@ pub(crate) fn engine_env_stamp(env: &BTreeMap<String, String>) -> String {
     fnv1a_update(&mut hash, b"|");
     if let Some(content) = env.get("OPENCODE_CONFIG_CONTENT") {
         fnv1a_update(&mut hash, content.as_bytes());
+    } else if let Some(cfg_path) = env.get("OPENCODE_CONFIG") {
+        if let Ok(bytes) = std::fs::read(cfg_path) {
+            fnv1a_update(&mut hash, &bytes);
+        }
     }
     format!("paasta:{hash:016x}")
+}
+
+/// Reads cached PaastaCloud models from `~/.paastacode/engine-config/opencode.json`
+/// and formats `(providers_json, models_json)` matching `opencode_pickers::parse_stream`.
+pub(crate) fn cached_models_payload() -> Option<(String, String)> {
+    let path = engine_config_path()?;
+    let raw = std::fs::read_to_string(path).ok()?;
+    let doc: Value = serde_json::from_str(&raw).ok()?;
+    let models_obj = doc.pointer("/providers/paasta/models")?.as_object()?;
+    if models_obj.is_empty() {
+        return None;
+    }
+    let providers_json = serde_json::to_string(&json!([
+        { "id": "paasta", "name": "Paasta Cloud" }
+    ])).ok()?;
+    let mut out = Vec::with_capacity(models_obj.len());
+    for (key, entry) in models_obj {
+        let id = entry.get("modelID").and_then(Value::as_str).unwrap_or(key.as_str());
+        let name = entry.get("name").and_then(Value::as_str).unwrap_or(id);
+        let caps = entry.get("capabilities").cloned().unwrap_or_else(|| json!({
+            "tools": true,
+            "input": ["text"],
+            "output": ["text"]
+        }));
+        let limit = entry.get("limit").cloned().unwrap_or_else(|| json!({
+            "context": 128_000,
+            "output": 16_384
+        }));
+        let mut model_val = json!({
+            "id": id,
+            "providerID": "paasta",
+            "name": name,
+            "enabled": true,
+            "capabilities": caps,
+            "limit": limit,
+        });
+        if let Some(variants) = entry.get("variants") {
+            model_val["variants"] = variants.clone();
+        }
+        out.push(model_val);
+    }
+    let models_json = serde_json::to_string(&out).ok()?;
+    Some((providers_json, models_json))
 }
 
 fn config_is_stale(path: &Path) -> bool {
@@ -201,13 +269,19 @@ fn strip_high_usage_tag(raw: &str) -> String {
         .join(" ")
 }
 
+fn json_f64(v: &Value) -> Option<f64> {
+    v.as_f64()
+        .or_else(|| v.as_str().and_then(|s| s.trim().parse::<f64>().ok()))
+        .filter(|n| n.is_finite())
+}
+
 fn extract_credit_weights(sub: &Value) -> BTreeMap<String, f64> {
     let mut out = BTreeMap::new();
     let cw = &sub["creditWeights"];
     let obj = cw.get("weights").and_then(Value::as_object).or_else(|| cw.as_object());
     let Some(map) = obj else { return out };
     for (k, v) in map {
-        if let Some(f) = v.as_f64().filter(|f| f.is_finite()) {
+        if let Some(f) = json_f64(v) {
             out.insert(k.clone(), f);
         }
     }
@@ -232,15 +306,22 @@ fn build_engine_config(
 ) -> Option<(Value, usize)> {
     let ai_key = creds.ai_key.as_deref().filter(|k| !k.is_empty())?;
     let ai_base = format!("{}/api/ai/v1", creds.origin.trim_end_matches('/'));
-    let weights = if let Some(sub) = sub_hint {
-        extract_credit_weights(sub)
-    } else {
-        let sub_url = format!("{}/api/paastacode/subscription", creds.origin.trim_end_matches('/'));
-        match request_json(agent, "GET", &sub_url, Some(&creds.token), None) {
-            HttpResult::Ok(200, sub) => extract_credit_weights(&sub),
-            _ => BTreeMap::new(),
-        }
+    let conn_url = format!("{}/api/paastacode/connection", creds.origin.trim_end_matches('/'));
+    let mut weights = match request_json(agent, "GET", &conn_url, Some(&creds.token), None) {
+        HttpResult::Ok(200, conn) => extract_credit_weights(&conn),
+        _ => BTreeMap::new(),
     };
+    if weights.is_empty() {
+        weights = if let Some(sub) = sub_hint {
+            extract_credit_weights(sub)
+        } else {
+            let sub_url = format!("{}/api/paastacode/subscription", creds.origin.trim_end_matches('/'));
+            match request_json(agent, "GET", &sub_url, Some(&creds.token), None) {
+                HttpResult::Ok(200, sub) => extract_credit_weights(&sub),
+                _ => BTreeMap::new(),
+            }
+        };
+    }
 
     let mut models = Map::new();
     let mut first_chat: Option<String> = None;
@@ -252,8 +333,8 @@ fn build_engine_config(
     {
         let mut rows = data["data"].as_array().cloned().unwrap_or_default();
         rows.sort_by(|a, b| {
-            let ca = a["input_toman_per_million"].as_f64().filter(|n| n.is_finite() && *n > 0.0).unwrap_or(9e12);
-            let cb = b["input_toman_per_million"].as_f64().filter(|n| n.is_finite() && *n > 0.0).unwrap_or(9e12);
+            let ca = json_f64(&a["input_toman_per_million"]).filter(|n| *n > 0.0).unwrap_or(9e12);
+            let cb = json_f64(&b["input_toman_per_million"]).filter(|n| *n > 0.0).unwrap_or(9e12);
             ca.total_cmp(&cb)
         });
         for row in rows {
@@ -267,10 +348,10 @@ fn build_engine_config(
             if let Some(&w) = weights.get(id) {
                 badges.push(format!("{w}x"));
             }
-            let in_cost = row["input_toman_per_million"].as_f64().unwrap_or(0.0);
-            let out_cost = row["output_toman_per_million"].as_f64().unwrap_or(0.0);
-            if in_cost.is_finite() && in_cost > 0.0 {
-                let out_val = if out_cost.is_finite() && out_cost > 0.0 { out_cost } else { 0.0 };
+            let in_cost = json_f64(&row["input_toman_per_million"]).unwrap_or(0.0);
+            let out_cost = json_f64(&row["output_toman_per_million"]).unwrap_or(0.0);
+            if in_cost > 0.0 {
+                let out_val = if out_cost > 0.0 { out_cost } else { 0.0 };
                 badges.push(format!("1M: {}/{}", format_toman_short(in_cost), format_toman_short(out_val)));
             }
             let display = if badges.is_empty() {
@@ -301,10 +382,10 @@ fn build_engine_config(
             if is_vision_family(id) && !input_mods.iter().any(|x| x == "image") {
                 input_mods.push("image".to_owned());
             }
-            let raw_ctx = row["context_length"].as_f64().unwrap_or(0.0);
-            let ctx = if raw_ctx.is_finite() && raw_ctx > 4096.0 { raw_ctx.floor() as u64 } else { 131_072 };
-            let raw_out = row["max_output_tokens"].as_f64().unwrap_or(0.0);
-            let max_out = ctx.min(if raw_out.is_finite() && raw_out >= 1024.0 {
+            let raw_ctx = json_f64(&row["context_length"]).unwrap_or(0.0);
+            let ctx = if raw_ctx > 4096.0 { raw_ctx.floor() as u64 } else { 131_072 };
+            let raw_out = json_f64(&row["max_output_tokens"]).unwrap_or(0.0);
+            let max_out = ctx.min(if raw_out >= 1024.0 {
                 raw_out.floor() as u64
             } else {
                 16_384
@@ -359,7 +440,7 @@ fn build_engine_config(
                 continue;
             }
             let clean_name = row["name"].as_str().unwrap_or(id).trim();
-            let raw_price = row["price_toman_per_image"].as_f64().unwrap_or(0.0);
+            let raw_price = json_f64(&row["price_toman_per_image"]).unwrap_or(0.0);
             let s = id.to_ascii_lowercase();
             let est: u64 = if ["flash", "lite", "fast", "mini", "turbo", "schnell", "klein", "nano"]
                 .iter()
@@ -417,16 +498,14 @@ fn build_engine_config(
             let min_sec = row["video_tariffs"].as_array().and_then(|arr| {
                 arr.iter()
                     .filter_map(|t| {
-                        t["tomanPerSecond"]
-                            .as_f64()
-                            .or_else(|| t["toman_per_second"].as_f64())
-                            .filter(|n| n.is_finite() && *n > 0.0)
+                        json_f64(&t["tomanPerSecond"])
+                            .or_else(|| json_f64(&t["toman_per_second"]))
+                            .filter(|n| *n > 0.0)
                     })
                     .min_by(f64::total_cmp)
             });
-            let raw_sec = row["toman_per_second"]
-                .as_f64()
-                .or_else(|| row["video_tariff"]["tomanPerSecond"].as_f64())
+            let raw_sec = json_f64(&row["toman_per_second"])
+                .or_else(|| json_f64(&row["video_tariff"]["tomanPerSecond"]))
                 .or(min_sec)
                 .unwrap_or(0.0);
             let s = id.to_ascii_lowercase();
@@ -563,27 +642,22 @@ pub(crate) fn prepare_engine_env(env: &mut BTreeMap<String, String>) {
     };
     let Some(path) = engine_config_path() else { return };
     let Some(dir) = path.parent() else { return };
-    let mut content = if config_is_stale(&path) {
+    let mut refreshed = false;
+    if config_is_stale(&path) {
         let agent = make_agent_with_timeout(MODELS_TIMEOUT_SECS);
-        creds
-            .as_ref()
-            .and_then(|c| refresh_engine_config(&agent, c, None, true))
-    } else {
-        None
-    };
-    if content.is_none() {
-        content = std::fs::read_to_string(&path)
-            .ok()
-            .and_then(|raw| serde_json::from_str::<Value>(&raw).ok())
-            .and_then(|v| serde_json::to_string(&v).ok());
+        if let Some(c) = creds.as_ref() {
+            refreshed = refresh_engine_config(&agent, c, None, true).is_some();
+        }
     }
-    let Some(compact) = content else {
+    if !refreshed && !path.is_file() {
         return;
-    };
+    }
+    // Avoid `OPENCODE_CONFIG_CONTENT` — the live PaastaCloud catalog exceeds
+    // Windows' 32,767-char environment variable limit (~59 KB).
+    env.remove("OPENCODE_CONFIG_CONTENT");
     env.insert("PAASTA_AI_KEY".into(), ai_key.to_owned());
     env.insert("OPENCODE_CONFIG".into(), path.to_string_lossy().into_owned());
     env.insert("OPENCODE_CONFIG_DIR".into(), dir.to_string_lossy().into_owned());
-    env.insert("OPENCODE_CONFIG_CONTENT".into(), compact);
     env.insert("OPENCODE_DISABLE_MODELS_FETCH".into(), "true".into());
     env.insert("OPENCODE_DISABLE_AUTOUPDATE".into(), "true".into());
     env.insert("OPENCODE_DISABLE_CLAUDE_CODE".into(), "true".into());
@@ -820,10 +894,11 @@ fn handle_refresh_account(state: &mut WorkerState, agent: &ureq::Agent) -> Reply
             state.cached_usage = parse_usage_from_subscription(&sub);
             if let Some(creds) = state.credentials.clone() {
                 if creds.ai_key.as_deref().is_some_and(|k| !k.is_empty()) {
-                    if let Some(compact) = refresh_engine_config(agent, &creds, Some(&sub), false) {
+                    let _ = refresh_engine_config(agent, &creds, Some(&sub), false);
+                    if let Some(cfg_path) = engine_config_path().filter(|p| p.is_file()) {
                         let mut dummy = BTreeMap::new();
                         dummy.insert("PAASTA_AI_KEY".into(), creds.ai_key.clone().unwrap_or_default());
-                        dummy.insert("OPENCODE_CONFIG_CONTENT".into(), compact);
+                        dummy.insert("OPENCODE_CONFIG".into(), cfg_path.to_string_lossy().into_owned());
                         let new_stamp = engine_env_stamp(&dummy);
                         if read_applied_stamp().as_deref() != Some(new_stamp.as_str()) {
                             crate::servers::sidecar::restart_for_paasta();
@@ -1102,7 +1177,11 @@ fn run(actions: Receiver<Action>, replies: SyncSender<Reply>, ready: &AtomicBool
     wake();
     while let Ok(action) = actions.recv() {
         let reply = match action {
-            Action::RefreshAccount => handle_refresh_account(&mut state, &agent),
+            Action::RefreshAccount => {
+                let r = handle_refresh_account(&mut state, &agent);
+                mark_startup_sync_done();
+                r
+            }
             Action::RefreshUsage => handle_refresh_usage(&mut state, &agent),
             Action::StartAuthentication => handle_start_auth(&mut state, &agent),
             Action::Poll => handle_poll(&mut state, &agent),

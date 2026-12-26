@@ -230,9 +230,9 @@ fn view_impl<H: SettingsHost + 'static>(s: &H, p: &Pal) -> El {
             .child(row().gap(16.0).center_y().child(web_link).child(gh_link))
             .child(
                 text(if fa {
-                    "قدرت گرفته از هستهٔ متن‌باز OpenCode (مجوز MIT)"
+                    "ساخته‌شده برای اکوسیستم ابری پاستاکلود (مجوز MIT)"
                 } else {
-                    "Powered by open-source OpenCode core (MIT License)"
+                    "Built for the PaastaCloud ecosystem (MIT License)"
                 })
                 .font(BODY)
                 .color(p.faint)
