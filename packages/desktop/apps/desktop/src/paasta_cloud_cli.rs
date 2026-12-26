@@ -80,6 +80,14 @@ pub(crate) fn version() -> u64 {
     store().lock().map(|g| g.version).unwrap_or(0)
 }
 
+pub(crate) fn clear() {
+    if let Ok(mut g) = store().lock() {
+        let next = g.version.wrapping_add(1);
+        *g = CloudData::default();
+        g.version = next;
+    }
+}
+
 fn find_cli() -> Option<(PathBuf, Option<PathBuf>)> {
     let real_home = std::env::var_os("PAASTA_CLI_HOME")
         .map(PathBuf::from)

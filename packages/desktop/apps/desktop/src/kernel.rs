@@ -359,6 +359,8 @@ pub fn build() -> Kernel<App> {
     b.register_slot(&crate::paasta_teams::TEAMS_STATE);
     #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
     b.register_slot(&crate::paasta_gui_settings::GUI_SETTINGS);
+    #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+    b.register_slot(&crate::paasta_onboarding::SHOW_OVERRIDE);
     reg_slots!(
         crate::layout_state::PEEK, crate::layout_state::PEEK_INPUT,
         crate::app::VIEW_RUNS, crate::app::DISPLAY_HZ, crate::app::ACTIVE_RENDERER, crate::app::OUTPUT_ERRORS,

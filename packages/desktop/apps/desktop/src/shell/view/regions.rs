@@ -242,17 +242,29 @@ pub(in crate::shell::view) fn paasta_utility_or_automations(s: &App, p: &Pal, si
                 .key("paasta-usage-start-authentication")
         });
         #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
-        let panel_actions = (page == PaastaPage::Usage && panel_controls != 0).then(|| {
+        let panel_actions = (page == PaastaPage::Usage).then(|| {
+            let signed_in = super::sidebar::paasta_account_snapshot(s).is_some();
             let refresh = if fa { "بررسی وضعیت اشتراک" } else { "Check subscription status" };
             let enable = if fa { "اتصال اشتراک فعلی" } else { "Connect existing subscription" };
-            col().w_full().gap(8.0).children((panel_controls & 2 != 0).then(||
-                opencode_ui::widgets::button(enable, rune_kit::ButtonVariant::Neutral)
-                    .on_press(crate::paasta_panel::enable_existing_subscription).build(&crate::palette::kit(p))
-                    .key("paasta-enable-existing-subscription")))
+            let sign_out_lbl = if fa { "خروج از حساب" } else { "Sign out" };
+            let onboarding_lbl = if fa { "راه‌اندازی اولیه" } else { "First-run setup" };
+            col().w_full().gap(8.0)
+                .children((panel_controls & 2 != 0).then(||
+                    opencode_ui::widgets::button(enable, rune_kit::ButtonVariant::Neutral)
+                        .on_press(crate::paasta_panel::enable_existing_subscription).build(&crate::palette::kit(p))
+                        .key("paasta-enable-existing-subscription")))
                 .children((panel_controls & 1 != 0).then(||
-                opencode_ui::widgets::button(refresh, rune_kit::ButtonVariant::Neutral)
-                    .on_press(crate::paasta_panel::refresh_snapshot).build(&crate::palette::kit(p))
-                    .key("paasta-refresh-account-details")))
+                    opencode_ui::widgets::button(refresh, rune_kit::ButtonVariant::Neutral)
+                        .on_press(crate::paasta_panel::refresh_snapshot).build(&crate::palette::kit(p))
+                        .key("paasta-refresh-account-details")))
+                .child(row().w_full().gap(8.0).center_y()
+                    .children(signed_in.then(||
+                        opencode_ui::widgets::button(sign_out_lbl, rune_kit::ButtonVariant::Neutral)
+                            .on_press(crate::paasta_panel::sign_out).build(&crate::palette::kit(p))
+                            .key("paasta-usage-sign-out")))
+                    .child(opencode_ui::widgets::button(onboarding_lbl, rune_kit::ButtonVariant::Neutral)
+                        .on_press(crate::paasta_onboarding::open).build(&crate::palette::kit(p))
+                        .key("paasta-usage-open-onboarding")))
         });
         #[cfg(not(all(feature = "paasta-native-brand", not(target_arch = "wasm32"))))]
         let panel_actions: Option<El> = None;
@@ -792,6 +804,20 @@ fn paasta_cloud_page(s: &App, p: &Pal, size: [f32;2]) -> El {
             .child(text(status.clone()).dir(d).align(Align::Start).font(TextStyle::new(12.0, 420.0)).color(p.muted).wrap().pb(8.0))
             .children(connected.then(|| refresh_btn.clone()))
             .children((!connected).then(|| auth_btn.clone()).flatten())
+            .children(connected.then(|| {
+                #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+                {
+                    opencode_ui::widgets::button(local("خروج از حساب", "Sign out"), rune_kit::ButtonVariant::Neutral)
+                        .on_press(crate::paasta_panel::sign_out)
+                        .build(&crate::palette::kit(p))
+                        .key("paasta-cloud-sign-out")
+                        .w_full()
+                }
+                #[cfg(not(all(feature = "paasta-native-brand", not(target_arch = "wasm32"))))]
+                {
+                    col()
+                }
+            }))
             .child(col().h(8.0))
             .child(nav_item("pc-nav-deploy", &ic::OUTLINE_CONSOLE, deploy_label, 0))
             .child(nav_item("pc-nav-storage", &ic::SERVER, storage_label, 1))

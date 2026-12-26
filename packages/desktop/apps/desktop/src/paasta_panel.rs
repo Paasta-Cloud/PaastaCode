@@ -93,7 +93,8 @@ pub(crate) fn refresh_snapshot(s: &mut App, tx: &mut Tx) {
     }
 }
 pub(crate) fn enable_existing_subscription(s: &mut App, tx: &mut Tx) {
-    if !matches!(regions::paasta_page(s), regions::PaastaPage::Usage | regions::PaastaPage::Cloud) || controls(s) & 2 == 0 { return; }
+    if !matches!(regions::paasta_page(s), regions::PaastaPage::Usage | regions::PaastaPage::Cloud) && !crate::paasta_onboarding::is_visible(s) { return; }
+    if controls(s) & 2 == 0 { return; }
     if let Some(p) = s.kernel.slots.try_get_mut(&PANEL).and_then(Option::as_mut) {
         let now = Instant::now();
         if !activation_button_allowed(p.phase,p.enable_attempted,p.offer_until,now) { return; }
@@ -104,6 +105,20 @@ pub(crate) fn enable_existing_subscription(s: &mut App, tx: &mut Tx) {
             p.phase = 6;
             tx.instant(); tx.wake_after(Duration::from_secs(30));
         }
+    }
+}
+pub(crate) fn sign_out(s: &mut App, tx: &mut Tx) {
+    let Some(p) = s.kernel.slots.try_get_mut(&PANEL).and_then(Option::as_mut) else { return };
+    let now = Instant::now();
+    if p.reply_by.is_some() || !p.pipe.ready() { return; }
+    p.poll_at = None;
+    p.login_by = None;
+    p.offer_until = None;
+    p.enable_attempted = false;
+    p.enable_ack_awaited = false;
+    if send(p, Action::SignOut, now) {
+        tx.instant();
+        tx.wake_after(Duration::from_secs(30));
     }
 }
 fn control(s: &mut App, _: regions::PaastaUsageAction, tx: &mut Tx) {
@@ -208,6 +223,16 @@ pub(crate) fn poll(s: &mut App, tx: &mut Tx) -> bool {
                     // Unknown acceptance is never a reason to submit again or read quota.
                     _ => { p.phase = 7; }
                 }
+            }
+            Action::SignOut => {
+                p.poll_at = None;
+                p.login_by = None;
+                p.offer_until = None;
+                p.enable_attempted = false;
+                p.enable_ack_awaited = false;
+                p.phase = 3;
+                footer = Some(None);
+                credit = Some(None);
             }
             Action::Cancel => {}
         }

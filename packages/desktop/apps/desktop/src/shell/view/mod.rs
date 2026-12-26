@@ -258,6 +258,10 @@ pub fn app(s: &App, cx: &mut Cx<App>) -> El {
         .children(s.kernel.overlay_dispatcher.render_all(s, cx))
         .children(crate::overlays::target::host_layers())
         .children(splash::view(s, p, cx, safe, reduced));
+    #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+    {
+        inner = inner.children(crate::paasta_onboarding::view(s, p));
+    }
     // Every `view::app()` window is opaque (transparent aux windows use their own view in
     // `plugin_host/aux_windows/host.rs`), so filling `zoom` (`app_root()`) with opaque `p.bg_deep`
     // aligns `RuntimeCore::clear_color()` with `instances[0]` and lets `cleared_ground_range` skip

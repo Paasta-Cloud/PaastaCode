@@ -19,6 +19,7 @@ pub(crate) enum Action {
     ActivationStatus,
     RefreshAccount,
     RefreshUsage,
+    SignOut,
     Cancel,
 }
 
@@ -31,6 +32,7 @@ impl Action {
             Self::ActivationStatus => "activation-status",
             Self::RefreshAccount => "snapshot",
             Self::RefreshUsage => "usage",
+            Self::SignOut => "sign-out",
             Self::Cancel => "cancel",
         }
     }

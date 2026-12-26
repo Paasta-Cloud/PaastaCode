@@ -343,6 +343,32 @@ fn report_retry_notice(notice: service::RetryNotice) {
 /// Stops any adopted different-version background service and starts the bundled CLI off the UI
 /// thread, publishing the new endpoint to every window when ready.
 fn restart_bundled() {
+    restart_with_policy(VersionPolicy::RequireBundled, false);
+}
+
+#[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+pub(crate) fn restart_for_paasta() {
+    if !managed() {
+        return;
+    }
+    let (reuse, isolated) = server_flags();
+    if reuse {
+        return;
+    }
+    std::thread::Builder::new()
+        .name("paasta-sidecar-restart".into())
+        .spawn(move || {
+            let env = shell_env::cached_service_env(isolated);
+            if let Some(file) = registration_file(false, isolated, Some(&env)) {
+                let _ = service::stop(&file, service::PtyMode::Clear, service::DEFAULT_TIMING);
+            }
+            restart_with_policy(VersionPolicy::Standard, true);
+            wake_all();
+        })
+        .ok();
+}
+
+fn restart_with_policy(policy: VersionPolicy, _force_stop: bool) {
     if !managed() {
         return;
     }
@@ -378,7 +404,7 @@ fn restart_bundled() {
         tx.send(Err(err)).ok();
     }
     for (attempt, mode) in connects {
-        spawn_connect(attempt, mode, VersionPolicy::RequireBundled, cancel.clone());
+        spawn_connect(attempt, mode, policy, cancel.clone());
     }
 }
 
@@ -711,6 +737,23 @@ fn ensure_service(mode: ConnectMode, policy: VersionPolicy, disposed: &AtomicBoo
         shell_env::apply_saved_service_env(&mut env, saved);
     }
 
+    #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+    let paasta_desired_stamp = if crate::paasta_brand::enabled() {
+        crate::paasta_direct_auth::prepare_engine_env(&mut env);
+        let desired = crate::paasta_direct_auth::engine_env_stamp(&env);
+        let applied = crate::paasta_direct_auth::read_applied_stamp();
+        let needs_restart = !reuse
+            && applied.as_deref() != Some(desired.as_str())
+            && (desired != "default" || applied.is_some());
+        if needs_restart {
+            eprintln!("paastacode: restarting local background service to apply PaastaCloud model config");
+            let _ = service::stop(&file, service::PtyMode::Clear, service::DEFAULT_TIMING);
+        }
+        Some(desired)
+    } else {
+        None
+    };
+
     let bundled_version = if reuse || !resolved.bundled { None } else { resolved.version.clone() };
     let version = match policy {
         VersionPolicy::Standard => {
@@ -775,6 +818,10 @@ fn ensure_service(mode: ConnectMode, policy: VersionPolicy, disposed: &AtomicBoo
         .ok_or_else(|| format!("Invalid background service URL: {}", discovered.endpoint.url))?;
 
     let running_version = discovered.version.or_else(|| service::read_info(&file).and_then(|i| i.version));
+    #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+    if let Some(stamp) = paasta_desired_stamp {
+        crate::paasta_direct_auth::write_applied_stamp(&stamp);
+    }
     cli::spawn_clean_stages(mode, &resolved, running_version.as_deref(), discovered.pid, discovered.adopted_existing);
 
     let adopted = running_version.map(|version| version_notice::AdoptedService {

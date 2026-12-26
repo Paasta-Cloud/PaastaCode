@@ -8,15 +8,15 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Release version without leading v (e.g. 0.3.3-beta.1)
+        description: Release version without leading v (e.g. 0.3.3-beta.2)
         required: true
         type: string
-        default: '0.3.3-beta.1'
+        default: '0.3.3-beta.2'
       release_tag:
         description: Existing prerelease tag to attach artifacts to (leave empty to skip upload)
         required: false
         type: string
-        default: 'v0.3.3-beta.1'
+        default: 'v0.3.3-beta.2'
       profile:
         description: Cargo profile (release-quick or release-thin)
         required: false
@@ -34,11 +34,11 @@ env:
   CARGO_INCREMENTAL: '0'
   OPENCODE_RUNE_WINDOW_TITLE: 'PaastaCode'
   OPENCODE_RUNE_BUILD_CHANNEL: 'beta'
-  APP_VERSION: ${{ inputs.version || '0.3.3-beta.1' }}
-  RELEASE_TAG: ${{ github.event_name == 'push' && 'v0.3.3-beta.1' || inputs.release_tag }}
+  APP_VERSION: ${{ inputs.version || '0.3.3-beta.2' }}
+  RELEASE_TAG: ${{ github.event_name == 'push' && 'v0.3.3-beta.2' || inputs.release_tag }}
   CARGO_PROFILE: ${{ inputs.profile || 'release-quick' }}
-  OPENCODE_RUNE_VERSION: ${{ inputs.version || '0.3.3-beta.1' }}
-  OPENCODE_VERSION: ${{ inputs.version || '0.3.3-beta.1' }}
+  OPENCODE_RUNE_VERSION: ${{ inputs.version || '0.3.3-beta.2' }}
+  OPENCODE_VERSION: ${{ inputs.version || '0.3.3-beta.2' }}
 
 jobs:
   build:

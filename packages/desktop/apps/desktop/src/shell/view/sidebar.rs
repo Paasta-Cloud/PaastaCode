@@ -464,7 +464,7 @@ pub(crate) fn set_paasta_sidebar_account_snapshot(s: &mut App, account: Option<P
         *slot = account;
     }
 }
-fn paasta_account_snapshot(s: &App) -> Option<&PaastaSidebarAccount> {
+pub(crate) fn paasta_account_snapshot(s: &App) -> Option<&PaastaSidebarAccount> {
     s.kernel.slots.try_get(&PAASTA_SIDEBAR_ACCOUNT).and_then(Option::as_ref)
 }
 pub(crate) fn paasta_wallet_amount(toman: u64) -> String {
@@ -611,12 +611,26 @@ fn paasta_account_footer(s: &App, p: &Pal) -> El {
             (true, None) => "موجودی در دسترس نیست".to_owned(),
             (false, None) => "Wallet balance unavailable".to_owned(),
         };
-        return frame.child(row().w_full().min_w(0.0).gap(8.0).center_y()
-            .child(row().key("paasta-avatar").size(30.0,30.0).radius(15.0).fill(p.bg_base).center()
-                .child(text(initials).font(TextStyle::new(13.0,560.0)).color(p.text)))
-            .child(col().grow(1.0).min_w(0.0).gap(2.0)
-                .child(text(account.name.clone()).key("paasta-account-name").font(TextStyle::new(13.0,550.0)).color(p.text).w_full().wrap().wrap_anywhere().align(align))
-                .child(text(balance).key("paasta-wallet-balance").font(TextStyle::new(12.0,430.0)).color(p.muted).w_full().wrap().wrap_anywhere().align(align))));
+        return frame
+            .child(row().w_full().min_w(0.0).gap(8.0).center_y()
+                .child(row().key("paasta-avatar").size(30.0,30.0).radius(15.0).fill(p.bg_base).center()
+                    .child(text(initials).font(TextStyle::new(13.0,560.0)).color(p.text)))
+                .child(col().grow(1.0).min_w(0.0).gap(2.0)
+                    .child(text(account.name.clone()).key("paasta-account-name").font(TextStyle::new(13.0,550.0)).color(p.text).w_full().wrap().wrap_anywhere().align(align))
+                    .child(text(balance).key("paasta-wallet-balance").font(TextStyle::new(12.0,430.0)).color(p.muted).w_full().wrap().wrap_anywhere().align(align)))
+                .child(row().key("paasta-sidebar-sign-out").role("button")
+                    .label(if fa { "خروج از حساب" } else { "Sign out" })
+                    .help(if fa { "خروج از حساب پاستاکلود" } else { "Sign out of PaastaCloud" })
+                    .h(24.0).px(7.0).gap(4.0).radius(6.0).center_y()
+                    .fill(p.bg_base).border(1.0, p.border).hover(p.hover).press(p.pressed)
+                    .on_press(|s: &mut App, tx: &mut Tx| {
+                        #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+                        crate::paasta_panel::sign_out(s, tx);
+                        #[cfg(not(all(feature = "paasta-native-brand", not(target_arch = "wasm32"))))]
+                        let _ = (s, tx);
+                    })
+                    .child(icon(&ic::ARROW_LEFT, 11.0).color(p.muted).mirror_in_rtl())
+                    .child(text(if fa { "خروج" } else { "Sign out" }).font(TextStyle::new(11.0, 500.0)).color(p.muted))));
     }
     let label = if fa { "ورود با پاستا" } else { "Sign in with Paasta" };
     let ready = crate::view::regions::paasta_usage_auth_ready(s);
