@@ -1,6 +1,6 @@
 import {relayCloud} from './cloud-relay.mjs';
 import {pairingNetworks,startMobilePairing} from './mobile-pairing.mjs';
-import {openMobileTunnel} from './mobile-tunnel.mjs';
+import {MobileRelayError,openMobileTunnel} from './mobile-tunnel.mjs';
 import {proxyWorkbench,proxyWorkbenchUpgrade} from './workbench-proxy.mjs';
 import {defaultTaskBudget,taskBudgetLimit} from '../web/task-budget.js';
 import {createServer} from "node:http";
@@ -300,7 +300,7 @@ export async function startServer({workspace=process.cwd(),account,runtime,deplo
           try{return json(response,await operation);}
           catch(error){
             if(!useRemote)throw error;
-            if(!response.destroyed)return json(response,{error:"Remote pairing could not start. Check your internet connection and try again."},502);
+            if(!response.destroyed)return json(response,{error:error instanceof MobileRelayError?error.message:"The relay did not finish setting up the secure connection. Try again or pair over Wi-Fi."},502);
           }
         }finally{response.off("close",abortRequest);}
         return;

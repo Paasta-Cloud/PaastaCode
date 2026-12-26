@@ -14,6 +14,14 @@ PaastaCode uses the original OpenCode Rune workbench in English, with Paasta sig
 
 This is an independent MIT-licensed fork of [OpenCode](https://github.com/anomalyco/opencode). Original attribution and third-party notices are preserved. PaastaCode is not an official OpenCode product.
 
+### Operate a remote pairing relay
+
+The desktop process reads `OPENTUNNEL_API` for the HTTPS origin of a self-hosted OpenTunnel server. Set it before launching PaastaCode and generate a new QR code when changing relays. The Android app reads the address from the QR code. PaastaCode keeps a separate local tunnel identity for each relay.
+
+The relay must receive TCP/443 with TLS passthrough for its API domain and the wildcard below it. Point both DNS records at the relay. The desktop and phone must be able to resolve and reach the addresses. Use the [OpenTunnel server guide](https://github.com/anomalyco/opentunnel/blob/v0.7.0/docs/server.md#self-hosting) to configure MySQL, DNS-01 and publicly trusted TLS certificates. The relay needs egress to its ACME service and DNS provider to issue and renew the handset-facing certificates.
+
+Before making a relay the desktop default, check `GET /health` over HTTPS and run `node test/mobile-remote-live.mjs` with `OPENTUNNEL_API` set to the relay origin. Then pair the signed Android app on mobile data with Wi-Fi off, open a session and check that disconnecting in the desktop revokes access.
+
 ## Legacy client and API documentation
 
 The following documents the compatibility client and its APIs. Its old Persian/online-workspace interface is not exposed by the desktop runtime. Regression fixtures enable its assets explicitly; this is not a desktop feature.
