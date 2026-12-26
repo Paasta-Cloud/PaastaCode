@@ -44,13 +44,13 @@ pub fn plain_error(raw: &str) -> String {
     let e = Folded::new(raw);
     let has = |ks: &[&str]| ks.iter().any(|k| e.contains(k));
     let words = if has(&["timeout", "timed out"]) {
-        "OpenCode didn't answer in time"
+        "پاستاکد در زمان مقرر پاسخ نداد"
     } else if has(&["refused", "connection failed"]) {
-        "OpenCode isn't running"
+        "سرویس هوش مصنوعی پاستاکد در حال اجرا نیست"
     } else if has(&["connection reset", "connection aborted", "broken pipe", "unexpected eof", "stream ended"]) {
-        "OpenCode dropped the connection"
+        "اتصال به سرویس پاستاکد قطع شد"
     } else if has(&["failed to lookup", "dns", "no route to host", "network is unreachable"]) {
-        "Can't reach the OpenCode server"
+        "دسترسی به سرور پاستاکد ممکن نیست"
     } else {
         return raw.to_owned();
     };

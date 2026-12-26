@@ -31,7 +31,8 @@ pub(in crate::shell::view) fn titlebar_band(
     let insets = cx.chrome_insets();
     let top = chrome_now.layout == TabLayout::Horizontal;
     let sidebar_open = *s.sidebar_open;
-    let show_tabs_stamp = top || chrome_now.narrow || !sidebar_open;
+    let hybrid = !top && s.paasta_recent_title_tabs();
+    let show_tabs_stamp = top || chrome_now.narrow || !sidebar_open || hybrid;
     let show_titlebar_items = top || chrome_now.narrow;
     let include_pins = top && !chrome_now.narrow;
     let bar_inputs = (
@@ -46,7 +47,7 @@ pub(in crate::shell::view) fn titlebar_band(
         (
             opencode_i18n::locale().id(),
             s.effective_zoom_for(cx.system_text_scale()).to_bits(),
-            sidebar_open,
+            (sidebar_open, hybrid),
             top.then(|| s.can_tear()),
             top.then(|| crate::tab_hints::shown(s)),
         ),

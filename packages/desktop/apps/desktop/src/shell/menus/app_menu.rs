@@ -20,11 +20,8 @@ const KEY: &str = "app-menu";
 const W: f32 = 160.0;
 
 /// Help › Share feedback and Report a bug (`packages/app/src/shell/commands/desktop-menu.ts`,
-/// pointing at `anomalyco/opencode`'s `feature-request.yml` and `bug-report.yml` templates).
-pub(crate) const FEEDBACK_URL: &str =
-    "https://github.com/anomalyco/opencode/issues/new?template=feature-request.yml";
-pub(crate) const BUG_URL: &str =
-    "https://github.com/anomalyco/opencode/issues/new?template=bug-report.yml";
+/// Official PaastaCode documentation, shared by both desktop Help menus.
+pub(crate) const PAASTA_DOCS_URL: &str = "https://paasta.cloud/docs/paastacode";
 
 /// What an item does.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -139,13 +136,9 @@ const MENUS: [(&str, opencode_i18n::Key, &[Row]); 6] = [
         it(opencode_i18n::key!("desktop.menu.closeWindow"), Act::CloseWindow, Keys::None),
     ]),
     ("Help", opencode_i18n::key!("desktop.menu.help"), &[
-        it(opencode_i18n::key!("desktop.menu.documentation"), Act::Open("https://opencode.ai/docs"), Keys::None),
-        it(opencode_i18n::key!("desktop.menu.supportForum"), Act::Open("https://discord.com/invite/opencode"), Keys::None),
+        it(opencode_i18n::key!("desktop.menu.documentation"), Act::Open(PAASTA_DOCS_URL), Keys::None),
         it(opencode_i18n::key!("desktop.menu.exportLogs"), Act::ExportLogs, Keys::None),
         it(opencode_i18n::key!("plugin.updater.menu.check"), Act::CheckForUpdates, Keys::None),
-        None,
-        it(opencode_i18n::key!("desktop.menu.shareFeedback"), Act::Open(FEEDBACK_URL), Keys::None),
-        it(opencode_i18n::key!("desktop.menu.reportBug"), Act::Open(BUG_URL), Keys::None),
     ]),
 ];
 
@@ -160,7 +153,7 @@ fn glyph_button(s: &App, p: &Pal) -> El {
     rune::el()
         .key(KEY)
         .role("button")
-        .label_static(opencode_i18n::t!("desktop.menu.ariaLabel"))
+        .label_static(if crate::paasta_brand::enabled() { crate::paasta_brand::menu_label() } else { opencode_i18n::t!("desktop.menu.ariaLabel") })
         .expanded(open)
         .size(28.0, 28.0)
         .radius(6.0)
@@ -268,7 +261,8 @@ fn menu(s: &App) -> Menu {
         }
         (m, title, sub)
     });
-    menus.fold(Menu::new(opencode_i18n::t!("desktop.menu.app")).standard(W).remembers_focus().group(opencode_i18n::t!("desktop.menu.app")), |menu, (m, title, sub)| {
+    let product = if crate::paasta_brand::enabled() { "PaastaCode" } else { opencode_i18n::t!("desktop.menu.app") };
+    menus.fold(Menu::new(product).standard(W).remembers_focus().group(product), |menu, (m, title, sub)| {
         menu.submenu(format!("app-menu-{m}"), title, sub)
     })
 }
@@ -366,7 +360,7 @@ fn enabled(s: &App, act: Act) -> bool {
         Act::ToggleSidebar => s.shows_sidebar(),
         Act::CloseTab => !close_tab_blocked_by_modal(s),
         // Off where no updater runs, as the app menu's item is (`main.ts:123`).
-        Act::CheckForUpdates => crate::updater::shared_enabled(),
+        Act::CheckForUpdates => crate::updater::product_updates_disabled() || crate::updater::shared_enabled(),
         _ => true,
     }
 }

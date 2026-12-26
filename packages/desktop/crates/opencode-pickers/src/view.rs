@@ -17,13 +17,15 @@ pub fn layer<S: PickerHost>(s: &S, p: &Pal) -> Vec<El> {
     // Narrow viewports use drawers for composer pickers and touch composers open the agent
     // picker in a drawer (`composer.tsx:192`, `editor.tsx:1126`, `opencode#62332`); a project
     // keeps its menu.
+    if s.pickers().open() == Some(Kind::Model) {
+        return super::dialog::layer(s, p);
+    }
     if s.pickers().open().is_some_and(|k| s.picker_uses_drawer(k)) {
         let win_h = rune::memo::layout_with("zoom", |r| r[3]).unwrap_or(800.0);
         return super::drawer::layer(s, p, win_h);
     }
     match s.pickers().open() {
         None => super::manage::layer(s, p),
-        Some(Kind::Model) if s.picker_uses_presets() => super::presets::view::layer(s, p),
         Some(Kind::Model) => super::dialog::layer(s, p),
         // Kobalte's non-modal menu (`modal={false}`, `editor.tsx:1152`) dismisses on an outside
         // `pointerdown` and leaves focus where that press landed (`outside.interacted`).
@@ -557,16 +559,22 @@ fn effort_trigger_wrap(button: El, shown: bool) -> El {
 /// (`editor.css:87`); it keeps its room meanwhile without leaking on prompt keyboard focus.
 pub fn effort_trigger<S: PickerHost>(s: &S, p: &Pal, variant: &str, chevron: bool) -> El {
     let default = is_default_effort(variant);
+    let fa = opencode_i18n::locale().id() == "fa";
     let label = if default {
-        opencode_i18n::t!("common.default").to_owned()
+        if fa { "تفکر: پیش‌فرض".to_owned() } else { opencode_i18n::t!("common.default").to_owned() }
+    } else if fa {
+        match variant.to_ascii_lowercase().as_str() {
+            "low" => "تفکر: کم".to_owned(),
+            "medium" => "تفکر: متوسط".to_owned(),
+            "high" => "تفکر: زیاد".to_owned(),
+            "xhigh" => "تفکر: بسیار زیاد".to_owned(),
+            _ => format!("تفکر: {}", effort_label(variant)),
+        }
     } else {
         effort_label(variant)
     };
     let button = trigger(s, p, Kind::Effort, &label, p.muted, chevron);
-    let shown = opencode_ui::style::hover_none()
-        || !default
-        || s.pickers().open() == Some(Kind::Effort);
-    effort_trigger_wrap(button, shown)
+    effort_trigger_wrap(button, true)
 }
 
 /// Invalidation key for `picker_menu_width`. Pinned `rune` does not publicly expose

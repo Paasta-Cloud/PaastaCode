@@ -69,6 +69,16 @@ fn ensure_rest_hook() {
 /// `crate::tabs::draft_title`), stopping at the first line break after it so line 2+ edits are
 /// never scanned. Every `is_line_break` char is Unicode whitespace, so `None` matches
 /// `text.trim().is_empty()`.
+/// Recent-list titles use a distinct name for an empty branded draft.
+/// Test the raw input, never a previously formatted title or localized label.
+pub(crate) fn recent_draft_title(raw: Option<&str>) -> String {
+    let empty = raw.is_none_or(|text| text.split(opencode_ui::style::is_line_break).all(|line| line.trim().is_empty()));
+    if crate::paasta_brand::enabled() && empty {
+        return opencode_i18n::t!("rune.search.draft").to_owned();
+    }
+    crate::tabs::draft_title(raw)
+}
+
 fn first_line_title_hash(text: &str) -> Option<u64> {
     let line = text
         .split(opencode_ui::style::is_line_break)
@@ -301,7 +311,7 @@ pub(super) fn collect_drafts_with(
             continue;
         }
         // Single-line draft preview (`packages/app/src/shell/navigation/source.ts:146`).
-        let preview = crate::tabs::draft_title(draft_text_untracked(s, &t.id));
+        let preview = recent_draft_title(draft_text_untracked(s, &t.id));
         let mut key = String::with_capacity("draft:".len() + t.id.len());
         key.push_str("draft:");
         key.push_str(&t.id);

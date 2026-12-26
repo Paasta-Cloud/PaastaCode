@@ -315,6 +315,21 @@ pub(crate) fn init_features() {
 /// browsers embed zero font bytes (`FONTS = &[]`), fetch WOFF2 `EAGER_FONT_URLS` before Frame 0
 /// (preloaded in `apps/web/index.html` in parallel with `app_bg.wasm`), and fetch WOFF2
 /// `LATE_FONTS` / `TERMINAL_FONTS` after Frame 1 or on demand (`scripts/web.ps1`).
+mod paasta_brand;
+#[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+mod paasta_cloud_cli;
+#[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+mod paasta_direct_auth;
+#[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+mod paasta_gui_settings;
+#[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+mod paasta_onboarding;
+mod paasta_panel;
+#[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+mod paasta_panel_stdio;
+#[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+mod paasta_teams;
+
 macro_rules! define_fonts {
     (
         eager: [$($e:literal),+], eager_web: [$($w:literal),+],
@@ -364,10 +379,10 @@ fn map_font_files(files: &[&str]) -> Box<[&'static [u8]]> {
 #[cfg(all(not(target_arch = "wasm32"), bundle_assets))]
 pub(crate) fn fonts() -> &'static [&'static [u8]] {
     static MAPPED: std::sync::OnceLock<Box<[&'static [u8]]>> = std::sync::OnceLock::new();
-    MAPPED.get_or_init(|| map_font_files(FONT_FILES))
+    paasta_brand::fonts(MAPPED.get_or_init(|| map_font_files(FONT_FILES)))
 }
 #[cfg(any(target_arch = "wasm32", not(bundle_assets)))]
-pub(crate) fn fonts() -> &'static [&'static [u8]] { FONTS }
+pub(crate) fn fonts() -> &'static [&'static [u8]] { paasta_brand::fonts(FONTS) }
 #[cfg(all(not(target_arch = "wasm32"), bundle_assets))]
 pub(crate) fn lazy_pua_fonts() -> &'static [&'static [u8]] {
     static MAPPED: std::sync::OnceLock<Box<[&'static [u8]]>> = std::sync::OnceLock::new();
@@ -397,7 +412,7 @@ pub(crate) fn spec(init: fn() -> App) -> AppSpec<App> {
     AppSpec {
         scenes: stories::scenes(),
         fonts: fonts(),
-        families: (appearance::UI_FONTS[0].family, appearance::CODE_FONTS[0].family),
+        families: (paasta_brand::initial_family(appearance::UI_FONTS[0].family), appearance::CODE_FONTS[0].family),
         setup: Some(setup),
         poll: Some(poll),
         on_key: Some(keys::on_key),

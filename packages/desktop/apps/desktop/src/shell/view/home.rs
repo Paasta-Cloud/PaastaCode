@@ -280,7 +280,8 @@ fn sessions_column(s: &App, p: &Pal, selected: Option<&model::Project>, tier: Ti
     // `sticky top-0 bg-base pb-1 pt-6 md:pb-3 md:pt-12`.
     let mut header = col().key("home-sessions-header").w_full().pt(tier.pick(24.0, 48.0)).pb(tier.pick(4.0, 12.0)).fill(p.bg_base).sticky_top(0.0);
     let home_main = crate::plugin_host::home_main_slots(s, p);
-    let show_new_btn = !groups.is_empty() && can_create;
+    let shell_has_new = s.paasta_recent_title_tabs();
+    let show_new_btn = !groups.is_empty() && can_create && !shell_has_new;
     header = header.child(search::field(s, p, selected, width, window_h, tier == Tier::Narrow, scoped));
     if show_new_btn && home_main.is_empty() {
         // `absolute right-0 top-[108px] z-20`: on the first group's line, staying while the list
@@ -384,7 +385,7 @@ fn sessions_column(s: &App, p: &Pal, selected: Option<&model::Project>, tier: Ti
     } else if count == 0 && !waiting {
         // A scoped history read shouldn't unmount New session or flash a blank column
         // between two empty projects. Don't claim a populated server has no results yet.
-        list = list.child(empty(p, can_create, project_loading && !s.sessions.is_empty()));
+        list = list.child(empty(p, can_create && !shell_has_new, project_loading && !s.sessions.is_empty()));
     }
     // The focused server's list phase (`load-machine.ts`): placeholder rows while it connects, a
     // notice while it can't be reached, signs us out or is too old, or its list failed.
@@ -573,9 +574,16 @@ pub(crate) fn home_modifiers(s: &mut App, mods: rune::Mods, tx: &mut Tx) {
 
 /// `--service` writes the server's address and password to `service.json`, where the app finds them;
 /// a plain `opencode serve` (2.x) makes up a password the app can't know, and shows Signed out.
-const SERVE_CMD: &str = "opencode serve --service";
+fn serve_cmd() -> &'static str {
+    if crate::paasta_brand::enabled() {
+        "paastacode serve --service"
+    } else {
+        "opencode serve --service"
+    }
+}
 
 fn no_server_home(s: &App, p: &Pal) -> El {
+    let serve_cmd = serve_cmd();
     let addr = match (&s.launch.story_addr, &*s.source) {
         (Some(a), _) => a.as_str(),
         (None, crate::Source::Live { server, .. }) => server.base.as_str(),
@@ -596,7 +604,7 @@ fn no_server_home(s: &App, p: &Pal) -> El {
         .radius(6.0)
         .fill(p.bg_base)
         .box_shadow(Pal::ring_out(p.ring))
-        .child(text(SERVE_CMD).font(CODE).color(p.text).grow(1.0).shrink().truncate_fade())
+        .child(text(serve_cmd).font(CODE).color(p.text).grow(1.0).shrink().truncate_fade())
         .child(
             row()
                 .key(copy_key)
@@ -609,7 +617,7 @@ fn no_server_home(s: &App, p: &Pal) -> El {
                 .hover(p.hover)
                 .press(p.pressed)
                 .on_press(move |s: &mut App, tx: &mut Tx| {
-                    tx.copy(SERVE_CMD);
+                    tx.copy(serve_cmd);
                     s.mark_copied(copy_key, tx);
                 })
                 .child({
@@ -662,9 +670,9 @@ fn no_server_home(s: &App, p: &Pal) -> El {
             col()
                 .w_full()
                 .gap(6.0)
-                .child(text(if local { t!("rune.home.noServer.title") } else { t!("rune.home.noServer.remoteTitle") }).font(H2).color(p.text))
+                .child(text(if crate::paasta_brand::enabled() { crate::paasta_brand::disconnected_title() } else if local { t!("rune.home.noServer.title") } else { t!("rune.home.noServer.remoteTitle") }).font(H2).color(p.text))
                 .child(
-                    text(if local { t!("rune.home.noServer.description").to_owned() } else { t!("rune.home.noServer.remoteDescription", address = addr) })
+                    text(if crate::paasta_brand::enabled() { crate::paasta_brand::disconnected_description(addr, local) } else if local { t!("rune.home.noServer.description").to_owned() } else { t!("rune.home.noServer.remoteDescription", address = addr) })
                         .font(PROMPT)
                         .color(p.muted)
                         .wrap(),
@@ -693,7 +701,7 @@ fn no_servers_connected_home(p: &Pal) -> El {
     if forced {
         enable = enable.help(t!("rune.settings.servers.localForcedDisabled"));
     }
-    let desc = if forced { t!("rune.home.noServers.forcedDescription") } else { t!("rune.home.noServers.description") };
+    let desc = if crate::paasta_brand::enabled() { crate::paasta_brand::welcome_description(forced) } else if forced { t!("rune.home.noServers.forcedDescription") } else { t!("rune.home.noServers.description") };
     let card = col()
         .key("no-servers-connected")
         .w_full()
@@ -707,7 +715,7 @@ fn no_servers_connected_home(p: &Pal) -> El {
             col()
                 .w_full()
                 .gap(6.0)
-                .child(text(t!("rune.home.noServers.title")).font(H2).color(p.text))
+                .child(text(if crate::paasta_brand::enabled() { crate::paasta_brand::welcome_title() } else { t!("rune.home.noServers.title") }).font(H2).color(p.text))
                 .child(text(desc).font(PROMPT).color(p.muted).wrap()),
         )
         .child(row().w_full().gap(8.0).center_y().child(add).child(enable));

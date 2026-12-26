@@ -1,0 +1,179 @@
+name: PaastaCode Native Unix Release
+on:
+  push:
+    branches: [native-rune-v267]
+    paths:
+      - '.github/workflows/paastacode-native-release.yml'
+      - 'packages/desktop/**'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version without leading v (e.g. 0.3.3-beta.3)
+        required: true
+        type: string
+        default: '0.3.3-beta.3'
+      release_tag:
+        description: Existing prerelease tag to attach artifacts to (leave empty to skip upload)
+        required: false
+        type: string
+        default: 'v0.3.3-beta.3'
+      profile:
+        description: Cargo profile (release-quick or release-thin)
+        required: false
+        type: string
+        default: 'release-quick'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: paastacode-native-unix-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_INCREMENTAL: '0'
+  OPENCODE_RUNE_WINDOW_TITLE: 'PaastaCode'
+  OPENCODE_RUNE_BUILD_CHANNEL: 'beta'
+  APP_VERSION: ${{ inputs.version || '0.3.3-beta.3' }}
+  RELEASE_TAG: ${{ github.event_name == 'push' && 'v0.3.3-beta.3' || inputs.release_tag }}
+  CARGO_PROFILE: ${{ inputs.profile || 'release-quick' }}
+  OPENCODE_RUNE_VERSION: ${{ inputs.version || '0.3.3-beta.3' }}
+  OPENCODE_VERSION: ${{ inputs.version || '0.3.3-beta.3' }}
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x64
+            os: ubuntu-latest
+            platform: linux
+            arch: x64
+            target: x86_64-unknown-linux-gnu
+          - name: linux-arm64
+            os: ubuntu-24.04-arm
+            platform: linux
+            arch: arm64
+            target: aarch64-unknown-linux-gnu
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          sparse-checkout: |
+            /.gitignore
+            /packages/desktop/
+          sparse-checkout-cone-mode: false
+
+      - name: Install Rust toolchain
+        working-directory: packages/desktop
+        shell: bash
+        run: |
+          rustup toolchain install
+          rustup target add "${{ matrix.target }}"
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        with:
+          workspaces: packages/desktop -> target
+          key: paastacode-native-${{ matrix.name }}-${{ env.CARGO_PROFILE }}
+
+      - name: Install Linux build dependencies
+        if: matrix.platform == 'linux'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            clang cmake pkg-config nasm binutils zstd jq curl \
+            libfontconfig1-dev libxkbcommon-dev libwayland-dev libx11-dev \
+            libxcb1-dev libdbus-1-dev libudev-dev libssl-dev
+
+      - name: Download matching Linux engine CLI
+        if: matrix.platform == 'linux'
+        shell: bash
+        env:
+          CLI_VERSION: '2.4.5'
+        run: |
+          stage="$RUNNER_TEMP/PaastaCode-${{ env.APP_VERSION }}-linux-${{ matrix.arch }}"
+          mkdir -p "$stage" "$RUNNER_TEMP/cli-dl"
+          asset="opencode-linux-${{ matrix.arch }}.tar.gz"
+          curl -fsSL "https://github.com/anomalyco/opencode/releases/download/v${CLI_VERSION}/${asset}" -o "$RUNNER_TEMP/cli-dl/${asset}"
+          tar -xzf "$RUNNER_TEMP/cli-dl/${asset}" -C "$RUNNER_TEMP/cli-dl"
+          cli_bin="$(find "$RUNNER_TEMP/cli-dl" -type f -name 'opencode' | head -n 1)"
+          test -n "$cli_bin"
+          cp "$cli_bin" "$stage/opencode-cli"
+          chmod +x "$stage/opencode-cli"
+          printf '%s' "$CLI_VERSION" > "$stage/opencode-cli.version"
+
+      - name: Stamp crate version
+        working-directory: packages/desktop
+        shell: bash
+        run: bash apps/desktop/scripts/set-crate-version.sh "$PWD" "${{ env.APP_VERSION }}"
+
+      - name: Build native PaastaCode (${{ matrix.name }})
+        working-directory: packages/desktop
+        shell: bash
+        env:
+          CMAKE_OSX_ARCHITECTURES: ${{ matrix.name == 'macos-x64' && 'x86_64' || '' }}
+          MACOSX_DEPLOYMENT_TARGET: ${{ matrix.platform == 'macos' && '13.0' || '' }}
+        run: |
+          cargo build --locked \
+            --target "${{ matrix.target }}" \
+            --profile "${{ env.CARGO_PROFILE }}" \
+            -p opencode-desktop \
+            --features paasta-native-brand
+
+      - name: Package Linux tar.gz
+        if: matrix.platform == 'linux'
+        shell: bash
+        run: |
+          stage="$RUNNER_TEMP/PaastaCode-${{ env.APP_VERSION }}-linux-${{ matrix.arch }}"
+          out="$RUNNER_TEMP/out"
+          mkdir -p "$stage" "$out"
+          cp "packages/desktop/target/${{ matrix.target }}/${{ env.CARGO_PROFILE }}/opencode-desktop" "$stage/PaastaCode"
+          chmod +x "$stage/PaastaCode"
+          cp "packages/desktop/apps/desktop/assets/paasta-brand/icon.png" "$stage/paastacode.png"
+          cat > "$stage/cloud.paasta.paastacode.desktop" <<'EOF'
+          [Desktop Entry]
+          Name=PaastaCode
+          Comment=PaastaCode Native Desktop
+          Exec=PaastaCode %U
+          Icon=paastacode
+          Terminal=false
+          Type=Application
+          Categories=Development;IDE;
+          StartupWMClass=cloud.paasta.paastacode
+          EOF
+          cat > "$stage/install.sh" <<'EOF'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          dir="$(cd "$(dirname "$0")" && pwd)"
+          mkdir -p "$HOME/.local/bin" "$HOME/.local/share/PaastaCode" "$HOME/.local/share/applications" "$HOME/.local/share/icons/hicolor/512x512/apps"
+          install -m 755 "$dir/PaastaCode" "$HOME/.local/bin/PaastaCode"
+          install -m 755 "$dir/opencode-cli" "$HOME/.local/share/PaastaCode/opencode-cli"
+          install -m 644 "$dir/opencode-cli.version" "$HOME/.local/share/PaastaCode/opencode-cli.version"
+          install -m 644 "$dir/paastacode.png" "$HOME/.local/share/icons/hicolor/512x512/apps/paastacode.png"
+          sed "s|^Exec=.*|Exec=$HOME/.local/bin/PaastaCode %U|" "$dir/cloud.paasta.paastacode.desktop" > "$HOME/.local/share/applications/cloud.paasta.paastacode.desktop"
+          echo "Installed PaastaCode to $HOME/.local/bin/PaastaCode"
+          EOF
+          chmod +x "$stage/install.sh"
+          tar -C "$RUNNER_TEMP" -czf "$out/PaastaCode-${{ env.APP_VERSION }}-linux-${{ matrix.arch }}.tar.gz" "PaastaCode-${{ env.APP_VERSION }}-linux-${{ matrix.arch }}"
+          (cd "$out" && sha256sum "PaastaCode-${{ env.APP_VERSION }}-linux-${{ matrix.arch }}.tar.gz" > "SHA256SUMS-${{ matrix.name }}.txt")
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: paastacode-native-${{ matrix.name }}
+          path: ${{ runner.temp }}/out/*
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload asset to GitHub release
+        if: env.RELEASE_TAG != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh release upload "${{ env.RELEASE_TAG }}" \
+            "$RUNNER_TEMP"/out/* \
+            --repo "${{ github.repository }}" \
+            --clobber

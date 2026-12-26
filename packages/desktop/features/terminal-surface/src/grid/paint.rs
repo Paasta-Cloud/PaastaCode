@@ -1,7 +1,7 @@
 //! The grid's painted overlays: finished-command marks in the margin, the phase-locked cursor,
 //! hovered link underlines, and the input method's composition.
 
-use rune::{El, LineCap, Shape, Span, TextStyle, el, rich};
+use rune::{Direction, El, LineCap, Shape, Span, TextStyle, el, rich};
 use opencode_ui::palette::Pal;
 use opencode_ui::virtual_key::with_u64_key;
 use terminal::{CursorShape, TerminalSnapshot};
@@ -159,11 +159,12 @@ pub(super) fn render_preedit(
     let mut span = Span::new(0, pre.text.len()).color(fg);
     span.underline = Some(fg);
     el().key("terminal-preedit")
+        .dir(Direction::Ltr)
         .absolute(pre_x, y)
         .h(cell_h)
         .fill(snap.bg.to_rune())
         .inert()
-        .child(rich(pre.text.clone(), vec![span]).font(style))
+        .child(rich(pre.text.clone(), vec![span]).dir(Direction::Ltr).font(style))
         .children(caret.map(|cx| el().key("terminal-preedit-caret").absolute(cx, 0.0).size(1.0, cell_h).fill(snap.cursor_color.to_rune())))
 }
 

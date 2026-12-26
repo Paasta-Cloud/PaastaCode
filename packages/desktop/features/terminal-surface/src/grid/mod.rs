@@ -15,7 +15,7 @@ use std::sync::Arc;
 
 use opencode_ui::palette::Pal;
 use opencode_ui::virtual_key::{with_prefixed_key, with_u64_key};
-use rune::{Cursor, Cx, El, PointerButton, RetainedRegion, el, row};
+use rune::{Cursor, Cx, Direction, El, PointerButton, RetainedRegion, el, row};
 use terminal::{ScrollbarSnapshot, TerminalSnapshot};
 
 pub use self::metrics::{
@@ -198,6 +198,7 @@ fn populate_screen_layer(
     );
 
     let grid_el = rune::grid(cols, cfg.cell_w, cfg.cell_h, rows)
+        .dir(Direction::Ltr)
         .w(cfg.clip_w)
         .h(grid_h);
     let cursor_vis_row = (snap.cursor.visible && snap.cursor.in_viewport)
@@ -377,11 +378,13 @@ fn prepare_viewport(
             Some((x, y))
         });
     let canvas_base = with_prefixed_key("terminal-canvas-", &tab.id, |k| el().key(k))
+        .dir(Direction::Ltr)
         .w(clip_w)
         .h(avail_h)
         .clip_soft(0.0);
     let outer_base = row()
         .key(VIEWPORT_KEY)
+        .dir(Direction::Ltr)
         .w_full()
         .grow(1.0)
         .min_h(0.0)
@@ -511,7 +514,7 @@ fn render_viewport_inner(
     } else {
         let island_cfg = prep.screen_cfg.clone();
         let screen_island = ops.attach_screen_island(
-            el().key("terminal-screen-region").w(clip_w).h(avail_h),
+            el().key("terminal-screen-region").dir(Direction::Ltr).w(clip_w).h(avail_h),
             &tab.retained.screen,
             island_cfg,
         );
@@ -582,6 +585,7 @@ fn build_screen_island_dyn(host: &dyn TerminalSurfaceHost, p: &Pal, cfg: &Screen
     let pane = host.terminal_untracked();
     let base = el()
         .key("terminal-screen-live")
+        .dir(Direction::Ltr)
         .w(cfg.clip_w)
         .h(cfg.avail_h);
     let Some(tab) = pane

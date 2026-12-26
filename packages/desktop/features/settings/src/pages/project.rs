@@ -13,7 +13,7 @@ use opencode_kit::model::{Project, project_meta};
 use opencode_kit::servers::ServerKey;
 use opencode_ui::focus::FocusExt;
 use opencode_ui::popup::PopupHost;
-use rune::{Color, Cursor, Drag, El, Icon, Phase, Span, TextEdit, TextStyle, Tx, col, el, icon, rich, row, text};
+use rune::{Color, Cursor, Direction, Drag, El, Icon, Phase, Span, TextEdit, TextStyle, Tx, col, el, icon, rich, row, text};
 use rune_theme_opencode::icons as ic;
 use serde_json::{Value, json};
 use opencode_ui::palette::{Elevate as _, Pal, kit};
@@ -375,7 +375,7 @@ fn startup_hint(p: &Pal, pad_sz: f32, sentence: &'static str) -> El {
             Span::new(code_start, code_end).mono().size(12.0).color(p.text).bg(p.layer2, 4.0),
         ],
     )
-    .w_full().font(COPY).color(p.muted).wrap().uncopied(pad_l_start..code_start).uncopied(code_end..pad_r_end)
+    .w_full().font(COPY).color(p.muted).wrap().isolate(code_start..code_end, Direction::Ltr).uncopied(pad_l_start..code_start).uncopied(code_end..pad_r_end)
 }
 
 #[inline(never)]

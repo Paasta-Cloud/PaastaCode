@@ -161,7 +161,31 @@ impl Drop for DialogGuard {
 /// (`updater_progress.rs`); asking again while it runs brings that toast to the front. With no
 /// window showing (macOS keeps running after the last one closes), the outcome is a native OS
 /// dialog, as official reports it (`packages/gui-plugins/src/updater/main.ts:69-128`).
+/// Branded PaastaCode builds do not adopt the upstream updater/feed.
+pub(crate) fn product_updates_disabled() -> bool {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        option_env!("OPENCODE_RUNE_WINDOW_TITLE").is_some_and(|title| title.starts_with("PaastaCode"))
+            || (cfg!(feature = "paasta-native-brand") && crate::flag("--paasta-brand"))
+    }
+    #[cfg(target_arch = "wasm32")]
+    { false }
+}
+
+pub(crate) fn unavailable_copy() -> (&'static str, &'static str) {
+    if opencode_i18n::locale().id() == "fa" {
+        ("به‌روزرسانی پاستاکد", "به‌روزرسانی داخل برنامه هنوز در دسترس نیست.")
+    } else {
+        ("PaastaCode updates", "In-app updates are not available yet.")
+    }
+}
+
 pub fn check_with_dialog(s: &mut App) {
+    if product_updates_disabled() {
+        let (title, detail) = unavailable_copy();
+        crate::status_toast::say(s, title, detail);
+        return;
+    }
     #[cfg(not(target_arch = "wasm32"))]
     {
         use std::sync::atomic::Ordering;
@@ -183,12 +207,12 @@ pub fn check_with_dialog(s: &mut App) {
         let ok_title = msg("dialog.upToDate.title", "No Updates");
         let ok_msg = msg("dialog.upToDate.message", "You're up to date.");
         let installed_title = msg("section.title", "Updates");
-        let installed_tpl = msg("toast.installed.description", "Version {{version}} is installed. It will run the next time you open OpenCode.");
+        let installed_tpl = msg("toast.installed.description", "Version {{version}} is installed. It will run the next time you open PaastaCode.");
         let ready_title = msg("dialog.ready.title", "Update Ready");
         let ready_tpl = msg("dialog.ready.message", "Update {{version}} downloaded. Restart now?");
         let avail_title = msg("dialog.available.title", "Update Available");
-        let avail_tpl = msg("dialog.available.message", "OpenCode {{version}} is available to download.");
-        let download_label = msg("action.download", "Download OpenCode");
+        let avail_tpl = msg("dialog.available.message", "PaastaCode {{version}} is available to download.");
+        let download_label = msg("action.download", "Download PaastaCode");
         let restart_label = msg("dialog.restart", "Restart");
         let later_label = msg("dialog.later", "Later");
         let waker = (*s.waker).clone();
@@ -554,7 +578,7 @@ fn whats_new_needed(settle: bool) -> bool {
 
 /// Read-only check for whether the updater's window half still needs to fetch What's New
 /// (`seen` vs `App.Version`), mirroring `plugins/updater/init.js`.
-pub(crate) fn needs_whats_new() -> bool { whats_new_needed(false) }
+pub(crate) fn needs_whats_new() -> bool { if product_updates_disabled() { return false; } whats_new_needed(false) }
 
 /// Like [`needs_whats_new`], and when `plugin.updater` is hydrated on a no-fetch path (first run,
 /// release notes off, `dev` channel, or dev/prerelease version), writes `seen` natively
@@ -584,6 +608,7 @@ pub mod apply {
     pub fn run_if_asked() {
         // Populate build provenance and updates_dir before early `--apply-update` / Linux CLI
         // handlers build host `LinuxUpdateConfig` or `SupervisorOptions`.
+        if super::product_updates_disabled() { return; }
         super::init();
         #[cfg(windows)]
         {
@@ -639,6 +664,7 @@ pub fn init() {
             commit: build_commit(),
             product_name: crate::launch::window_title(),
         },
+        distribution_disabled: product_updates_disabled,
         updates_dir: crate::dirs::updates,
         plain_error: crate::status_toast::plain,
         rooted: crate::dirs::rooted,

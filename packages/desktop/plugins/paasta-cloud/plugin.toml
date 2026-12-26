@@ -1,0 +1,6 @@
+id = "paasta-cloud"
+name = "Paasta Cloud"
+version = "0.2.0-beta.27"
+contract = "1.5"
+description = "PaastaCloud deployment, billing, logs and MCP quick commands"
+entry = "init.js"

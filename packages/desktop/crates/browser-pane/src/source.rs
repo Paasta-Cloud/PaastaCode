@@ -57,7 +57,9 @@ const RELEASE_SOURCE: &str = match option_env!("OPENCODE_RUNE_BUILD_CHANNEL") {
     Some(ch) if matches!(ch.as_bytes(), b"dev") => {
         "https://opencode.ai/update/api/dev/browser-engine/opencode"
     }
-    Some(ch) if matches!(ch.as_bytes(), b"beta") => "",
+    Some(ch) if matches!(ch.as_bytes(), b"beta") => {
+        "https://opencode.ai/update/api/latest/browser-engine/opencode"
+    }
     None => {
         if cfg!(debug_assertions) {
             "https://opencode.ai/update/api/dev/browser-engine/opencode"
@@ -78,11 +80,11 @@ const RELEASE_SOURCE: &str = match option_env!("OPENCODE_RUNE_BUILD_CHANNEL") {
 };
 const _: &str = RELEASE_SOURCE;
 
-/// Windows, a debug build: `bun apps/browser-engine/scripts/serve.ts` serves a local package here.
+/// Windows debug/dev-fast builds default to `RELEASE_SOURCE` (override via `OPENCODE_BROWSER_ENGINE_SOURCE`).
 #[cfg(all(windows, debug_assertions))]
-const DEV_SOURCE: &str = "http://127.0.0.1:47981/index.json";
+const DEV_SOURCE: &str = RELEASE_SOURCE;
 #[cfg(all(windows, debug_assertions))]
-const DEV_TRUST: &str = "local";
+const DEV_TRUST: &str = "publisher:Anomaly Innovations, Inc https://anoma.ly/";
 /// Windows release builds verify every `.exe` and `.dll` against the app's Authenticode signer.
 #[cfg(all(windows, not(debug_assertions)))]
 const DEV_SOURCE: &str = RELEASE_SOURCE;

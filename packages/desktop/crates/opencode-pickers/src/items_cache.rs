@@ -126,6 +126,9 @@ struct ModelItemsStamp {
     prefs_hash: u64,
     prefs_lens: (usize, usize, usize),
     locale_id: &'static str,
+    model_tab: u8,
+    model_sort: u8,
+    model_brand: u8,
 }
 
 impl ModelItemsStamp {
@@ -143,6 +146,9 @@ impl ModelItemsStamp {
             prefs_hash: h.finish(),
             prefs_lens: (prefs.favorites.len(), prefs.recent.len(), prefs.user.len()),
             locale_id: opencode_i18n::locale().id(),
+            model_tab: super::host::models::MODEL_TAB.load(std::sync::atomic::Ordering::Relaxed),
+            model_sort: super::host::models::MODEL_SORT.load(std::sync::atomic::Ordering::Relaxed),
+            model_brand: super::host::models::MODEL_BRAND.load(std::sync::atomic::Ordering::Relaxed),
         }
     }
 }

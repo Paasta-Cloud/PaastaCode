@@ -156,15 +156,15 @@ mod macos {
         }
         let Some(source) = find_bundled_cli() else {
             return InstallResult::Failed(
-                "Bundled opencode-cli was not found in this build. Install from a packaged macOS app bundle."
+                "Bundled paastacode-cli was not found in this build. Install from a packaged macOS app bundle."
                     .into(),
             );
         };
         let Some(source_str) = source.to_str() else {
-            return InstallResult::Failed("Bundled opencode-cli path is not valid UTF-8.".into());
+            return InstallResult::Failed("Bundled paastacode-cli path is not valid UTF-8.".into());
         };
         if source_str.contains(['\0', '\r', '\n']) {
-            return InstallResult::Failed("Bundled opencode-cli path contains invalid characters.".into());
+            return InstallResult::Failed("Bundled paastacode-cli path contains invalid characters.".into());
         }
         let target = Path::new(SYSTEM_TARGET);
         if std::fs::symlink_metadata(target).is_ok_and(|m| m.file_type().is_dir()) {

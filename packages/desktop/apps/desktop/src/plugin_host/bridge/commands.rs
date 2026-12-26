@@ -209,6 +209,11 @@ pub(in crate::plugin_host) fn run_with_on_ran(
 ) -> SlashRun {
     // The palette's and Settings' Check for Updates run the host's own check with its progress
     // toast, as the app menu's does, without waking `updater`'s VM.
+    if id == "updater.check" && crate::updater::product_updates_disabled() {
+        crate::updater::check_with_dialog(app);
+        tx.animated();
+        return SlashRun::Ran;
+    }
     if id == "updater.check" && services::app::channel() != opencode_plugin_spec::Channel::Beta && crate::updater::shared_enabled() {
         crate::updater::check_with_dialog(app);
         // Its toast shows in this frame, not at the worker's next wake.
@@ -634,6 +639,11 @@ pub fn menubar_items_in(app: Option<&App>) -> Vec<MenubarRow> {
 }
 
 pub fn run_menubar(app: &mut App, key: &str, tx: &mut Tx) -> bool {
+    if key == "updater.check" && crate::updater::product_updates_disabled() {
+        crate::updater::check_with_dialog(app);
+        tx.animated();
+        return true;
+    }
     if key == "updater.check" && services::app::channel() != opencode_plugin_spec::Channel::Beta {
         crate::updater::run_menu(app);
         // Its toast shows in this frame, not at the worker's next wake.
