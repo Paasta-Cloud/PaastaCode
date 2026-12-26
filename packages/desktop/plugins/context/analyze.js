@@ -514,6 +514,223 @@ function armTrailingFetch(sid, ctrl, delayMs) {
     }, Math.max(1, delayMs));
 }
 
+function extractToolContent(val) {
+    if (typeof val === "string") return val;
+    if (Array.isArray(val)) {
+        const parts = [];
+        for (let i = 0; i < val.length; i++) {
+            const c = val[i];
+            if (typeof c === "string") parts.push(c);
+            else if (c && typeof c.text === "string") parts.push(c.text);
+            else if (c && typeof c.value === "string") parts.push(c.value);
+            else if (c != null) parts.push(JSON.stringify(c));
+        }
+        return parts.join("\n");
+    }
+    return val ? JSON.stringify(val) : "";
+}
+
+function partTextAndMedia(p) {
+    if (!p || typeof p !== "object") return { text: "", isMedia: false, bytes: 0, mime: "", label: "" };
+    if (p.type === "text" || p.type === "reasoning") {
+        const t = typeof p.text === "string" ? p.text : (typeof p.content === "string" ? p.content : "");
+        return { text: t, isMedia: false, bytes: 0, mime: "", label: p.type === "reasoning" ? "Thinking" : t.slice(0, 60).replace(/\s+/g, " ").trim() };
+    }
+    if (p.type === "tool" || p.type === "tool-call" || p.type === "tool-result") {
+        const st = p.state || {};
+        const name = String(p.tool || p.name || "tool");
+        const inp = extractToolContent(st.input !== undefined ? st.input : p.input);
+        const out = extractToolContent(st.output !== undefined ? st.output : (st.content !== undefined ? st.content : p.output));
+        const err = typeof st.error === "string" ? st.error : (typeof p.error === "string" ? p.error : "");
+        return { text: `${name}\n${inp}\n${out}\n${err}`, isMedia: false, bytes: 0, mime: "", label: name };
+    }
+    if (p.type === "file") {
+        const mime = String(p.mime || p.mimeType || "");
+        const uri = typeof p.url === "string" ? p.url : (typeof p.uri === "string" ? p.uri : "");
+        const isImg = mime.startsWith("image/") || NON_IMG_MIME_RE.test(mime);
+        const bytes = uri.startsWith("data:") ? Math.round(Math.max(0, uri.length - uri.indexOf(",") - 1) * 0.75) : 0;
+        return { text: isImg ? "" : (typeof p.text === "string" ? p.text : String(p.filename || p.name || "")), isMedia: isImg, bytes, mime, label: String(p.filename || p.name || mime || "file") };
+    }
+    if (p.type === "compaction") {
+        const t = typeof p.summary === "string" ? p.summary : (typeof p.text === "string" ? p.text : "");
+        return { text: t, isMedia: false, bytes: 0, mime: "", label: "Compaction summary" };
+    }
+    if (p.type === "skill") {
+        const t = extractToolContent(p.content !== undefined ? p.content : (p.text !== undefined ? p.text : p.instructions));
+        return { text: t, isMedia: false, bytes: 0, mime: "", label: String(p.name || p.id || "skill") };
+    }
+    const fallback = typeof p.text === "string" ? p.text : extractToolContent(p.content !== undefined ? p.content : p);
+    return { text: fallback, isMedia: false, bytes: 0, mime: "", label: String(p.type || "part") };
+}
+
+function classifyFallbackCat(p, role) {
+    const t = String((p && p.type) || "");
+    if (t === "reasoning") return "reasoning";
+    if (t === "compaction") return "compaction";
+    if (t === "skill") return "skills";
+    if (t === "file") {
+        const mime = String(p.mime || p.mimeType || "");
+        return (mime.startsWith("image/") || NON_IMG_MIME_RE.test(mime)) ? "media" : "files";
+    }
+    if (t === "tool" || t === "tool-call" || t === "tool-result") {
+        const n = String(p.tool || p.name || "").toLowerCase();
+        if (/mcp/.test(n) || n.includes("__")) return "mcp";
+        if (/task|agent|subagent/.test(n)) return "agents";
+        if (/skill/.test(n)) return "skills";
+        if (/bash|shell|exec|terminal|pwsh|cmd/.test(n)) return "shell";
+        if (/read|write|edit|patch|glob|grep|file|list|ls/.test(n)) return "files";
+        if (/code|execute/.test(n)) return "codemode";
+        return "shell";
+    }
+    if (role === "system") return "baseline";
+    if (role === "skill") return "skills";
+    if (role === "shell") return "shell";
+    if (role === "compaction") return "compaction";
+    return "chat";
+}
+
+function partsFromMessage(entry, info, role) {
+    if (Array.isArray(entry.parts)) return entry.parts;
+    if (Array.isArray(info.parts)) return info.parts;
+    if (Array.isArray(info.content)) return info.content;
+    if (Array.isArray(entry.content)) return entry.content;
+    if (role === "shell") {
+        const cmd = typeof info.command === "string" ? info.command : "";
+        const out = extractToolContent(info.output !== undefined ? info.output : info.content);
+        if (cmd || out) return [{ type: "tool", name: "shell", state: { input: cmd, output: out } }];
+    }
+    if (role === "skill") {
+        const text = extractToolContent(info.content !== undefined ? info.content : info.text);
+        if (text) return [{ type: "skill", name: info.name || "skill", content: text }];
+    }
+    if (role === "compaction") {
+        const sum = typeof info.summary === "string" ? info.summary : extractToolContent(info.content);
+        if (sum) return [{ type: "compaction", summary: sum }];
+    }
+    if (typeof info.content === "string" && info.content) return [{ type: "text", text: info.content }];
+    if (typeof info.text === "string" && info.text) return [{ type: "text", text: info.text }];
+    if (typeof entry.content === "string" && entry.content) return [{ type: "text", text: entry.content }];
+    return [];
+}
+
+function normalizeMsgList(raw) {
+    if (Array.isArray(raw)) return raw;
+    if (raw && Array.isArray(raw.messages)) return raw.messages;
+    if (raw && Array.isArray(raw.data)) return raw.data;
+    return null;
+}
+
+async function fetchLegacyMessages(env, sid) {
+    const ctx = normalizeMsgList(await tryServerGet(env, `/api/session/${sid}/context`, 6));
+    if (ctx && ctx.length > 0) return ctx;
+    const msgs = normalizeMsgList(await tryServerGet(env, `/api/session/${sid}/message`, 6));
+    return msgs && msgs.length > 0 ? msgs : null;
+}
+
+function snapshotFromMessages(sid, msgs, session, limit, prevSnap) {
+    const byId = Object.create(null);
+    const rawBuckets = [];
+    const getOrCreate = (id) => {
+        let e = byId[id];
+        if (!e) {
+            e = { id, estTok: 0, count: 0, inTok: null, outTok: null, items: [] };
+            byId[id] = e;
+            rawBuckets.push(e);
+        }
+        return e;
+    };
+    const steps = [];
+    const mimes = [];
+    let mediaCount = 0;
+    let mediaBytes = 0;
+    let compacted = false;
+    let lastIn = 0;
+    let lastRead = 0;
+    let lastWrite = 0;
+    let sessIn = 0;
+    let sessRead = 0;
+    let sessWrite = 0;
+    let cacheMissCount = 0;
+
+    for (let mi = 0; mi < msgs.length; mi++) {
+        const entry = msgs[mi];
+        if (!entry || typeof entry !== "object") continue;
+        const info = entry.info && typeof entry.info === "object" ? entry.info : entry;
+        const mid = String(info.id || entry.id || `m-${mi}`);
+        const role = String(info.type || entry.type || info.role || entry.role || "user");
+        const parts = partsFromMessage(entry, info, role);
+        let msgTopCat = role === "assistant" ? "chat" : (role === "shell" ? "shell" : (role === "skill" ? "skills" : "chat"));
+        let msgTopTok = 0;
+        let msgTokSum = 0;
+        for (let pi = 0; pi < parts.length; pi++) {
+            const p = parts[pi];
+            if (!p || typeof p !== "object") continue;
+            const cat = classifyFallbackCat(p, role);
+            if (cat === "compaction") compacted = true;
+            const ext = partTextAndMedia(p);
+            const tok = ext.isMedia ? Math.max(256, Math.round((ext.bytes || 20000) / 750)) : estSecTok(ext.text);
+            if (tok <= 0) continue;
+            msgTokSum += tok;
+            if (tok > msgTopTok) { msgTopTok = tok; msgTopCat = cat; }
+            if (ext.isMedia) {
+                mediaCount += 1;
+                mediaBytes += ext.bytes;
+                if (ext.mime && mimes.length < 4) {
+                    const shortM = ext.mime.replace(IMG_PREFIX_RE, "");
+                    if (shortM && !mimes.includes(shortM)) mimes.push(shortM);
+                }
+            }
+            const b = getOrCreate(cat);
+            b.estTok += tok;
+            b.count += 1;
+            if (b.items.length < 60) {
+                b.items.push({
+                    id: String(p.id || `${mid}:${pi}`),
+                    cat,
+                    label: ext.label || cat,
+                    tokens: tok,
+                    chars: ext.text.length,
+                    ref: { kind: "message", messageID: mid, partID: p.id || "", toolName: p.tool || p.name || "" },
+                });
+            }
+        }
+        const tokInfo = info.tokens || info.usage || (entry.usage && typeof entry.usage === "object" ? entry.usage : null);
+        if (role === "assistant" && tokInfo && typeof tokInfo === "object") {
+            const inp = num(tokInfo.input, 0);
+            const cr = tokInfo.cache ? num(tokInfo.cache.read, 0) : num(tokInfo.cacheRead, 0);
+            const cw = tokInfo.cache ? num(tokInfo.cache.write, 0) : num(tokInfo.cacheWrite, 0);
+            const prompt = inp + cr + cw;
+            if (prompt > 0) {
+                const prevPrompt = steps.length > 0 ? steps[steps.length - 1].prompt : 0;
+                if (steps.length > 0 && cr <= 0) cacheMissCount += 1;
+                steps.push({ index: steps.length + 1, prompt, delta: prompt - prevPrompt, cacheRead: cr, cachePct: Math.round((cr / prompt) * 100), primaryCat: msgTopCat, label: "" });
+                lastIn = inp; lastRead = cr; lastWrite = cw;
+                sessIn += inp; sessRead += cr; sessWrite += cw;
+            } else if (msgTokSum > 0) {
+                const prevPrompt = steps.length > 0 ? steps[steps.length - 1].prompt : 0;
+                const estPrompt = prevPrompt + msgTokSum;
+                steps.push({ index: steps.length + 1, prompt: estPrompt, delta: msgTokSum, cacheRead: 0, cachePct: 0, primaryCat: msgTopCat, label: "" });
+            }
+        }
+    }
+
+    const su = session && session.usage;
+    if (su && (num(su.input, 0) + num(su.cacheRead, 0) + num(su.cacheWrite, 0)) > 0) {
+        lastIn = num(su.input, lastIn);
+        lastRead = num(su.cacheRead, lastRead);
+        lastWrite = num(su.cacheWrite, lastWrite);
+    }
+    let estTotal = 0;
+    for (let i = 0; i < rawBuckets.length; i++) estTotal += rawBuckets[i].estTok;
+    const measured = lastIn + lastRead + lastWrite;
+    return finalizeSnapshot({
+        sid, source: "fallback", note: "session /context", measured, estTotal, rawBuckets, steps,
+        media: { count: mediaCount, bytes: mediaBytes, sampleDims: [], mimes },
+        lastIn, lastRead, lastWrite, sessIn: sessIn || lastIn, sessRead: sessRead || lastRead, sessWrite: sessWrite || lastWrite,
+        cacheMissCount, cacheStepCount: steps.length, compacted, baseEstTok: estTotal,
+    }, null, limit, prevSnap);
+}
+
 function flushUsageFetch(sid) {
     const ctrl = fetchCtrl[sid];
     if (!ctrl || ctrl.inFlight || !ctrl.pending) return;
@@ -524,7 +741,7 @@ function flushUsageFetch(sid) {
     ctrl.lastStartMs = Date.now();
     ctrl.lastUsageSig = job.usageSig;
 
-    const { env, dbStates, key, fallbackLimit } = job;
+    const { env, dbStates, key, fallbackLimit, session } = job;
     const existing = dbStates[sid];
     const hadError = !!(existing && existing.kind === "error");
     const prev = existing
@@ -554,7 +771,18 @@ function flushUsageFetch(sid) {
                     commit({ kind: "ready", key, srv, _snap: snap, _snapKey: sKey }, unchanged && !hadError);
                 }
             } else {
-                commit({ kind: "error", key, reason: UPGRADE_SERVER_ERR, prev }, false);
+                const msgs = await fetchLegacyMessages(env, sid);
+                if (msgs) {
+                    const cur = dbStates[sid];
+                    if (cur && cur.key === key) {
+                        const prevSnap = prev && prev._snap ? prev._snap : null;
+                        const snap = snapshotFromMessages(sid, msgs, session, fallbackLimit, prevSnap);
+                        const sKey = `${sid}:${fallbackLimit || 0}`;
+                        commit({ kind: "ready", key, srv: null, _snap: snap, _snapKey: sKey }, false);
+                    }
+                } else {
+                    commit({ kind: "error", key, reason: UPGRADE_SERVER_ERR, prev }, false);
+                }
             }
         } catch (e) {
             commit({ kind: "error", key, reason: String(e), prev }, false);
@@ -580,9 +808,9 @@ function flushUsageFetch(sid) {
 // Coalesce `/context/usage` to at most 1 in-flight request per session, throttling trailing
 // refreshes to 500 ms while `session.busy` holds and flushing immediately when `busy` clears
 // or `session.usage` token totals change.
-function startUsageFetch(env, dbStates, sid, key, prev, fallbackLimit, busy, usageSig) {
+function startUsageFetch(env, dbStates, sid, key, prev, fallbackLimit, busy, usageSig, session) {
     const ctrl = getFetchCtrl(sid);
-    ctrl.pending = { env, dbStates, key, prev, fallbackLimit, busy, usageSig };
+    ctrl.pending = { env, dbStates, key, prev, fallbackLimit, busy, usageSig, session };
     if (ctrl.inFlight) return;
     const immediate = !prev || !busy || usageSig !== ctrl.lastUsageSig;
     const elapsed = Date.now() - ctrl.lastStartMs;
@@ -620,7 +848,7 @@ function load(env, dbStates, sid, session) {
             ? (cur.kind === "ready" ? { srv: cur.srv, _snap: cur._snap, _snapKey: cur._snapKey } : cur.prev)
             : null;
         const fallbackLimit = prev && prev._snap && prev._snap.limit ? prev._snap.limit : resolveLimit(null, session, env.Models);
-        startUsageFetch(env, dbStates, sid, key, prev, fallbackLimit, busy, usageSig);
+        startUsageFetch(env, dbStates, sid, key, prev, fallbackLimit, busy, usageSig, session);
     } else if (sid) {
         const ctrl = fetchCtrl[sid];
         if (ctrl && ctrl.pending && !ctrl.inFlight && (!busy || usageSig !== ctrl.lastUsageSig)) {
@@ -640,6 +868,7 @@ function load(env, dbStates, sid, session) {
         entry._snapKey = sKey;
         return snap;
     }
+    if (entry && entry._snap) return entry._snap;
     if (sid && st && st.kind === "loading") return cachedEmptySnapshot(sid, "loading", null, session, env.Models);
     if (sid && st && st.kind === "error") return cachedEmptySnapshot(sid, "error", st.reason || UPGRADE_SERVER_ERR, session, env.Models);
     return cachedEmptySnapshot(sid, "empty", null, session, env.Models);
@@ -696,6 +925,37 @@ async function fetchRawIndex(env, sid) {
             measuredPrompt: num(srvRaw.measuredPrompt, 0),
             messageCount: msgIds.size || msgParts, totalChars, totalEstTok, items,
         };
+    }
+    const msgs = await fetchLegacyMessages(env, sid);
+    if (msgs) {
+        let totalChars = 0, totalEstTok = 0, offsetTok = 0;
+        const items = [];
+        for (let mi = 0; mi < msgs.length; mi++) {
+            const entry = msgs[mi];
+            if (!entry || typeof entry !== "object") continue;
+            const info = entry.info && typeof entry.info === "object" ? entry.info : entry;
+            const mid = String(info.id || entry.id || `m-${mi}`);
+            const role = String(info.role || entry.role || "user");
+            const parts = Array.isArray(entry.parts) ? entry.parts : (Array.isArray(info.parts) ? info.parts : (typeof info.content === "string" ? [{ type: "text", text: info.content }] : []));
+            for (let pi = 0; pi < parts.length; pi++) {
+                const p = parts[pi];
+                if (!p || typeof p !== "object") continue;
+                const ext = partTextAndMedia(p);
+                const chars = ext.text.length;
+                const estTok = ext.isMedia ? Math.max(256, Math.round((ext.bytes || 20000) / 750)) : estSecTok(ext.text);
+                totalChars += chars;
+                totalEstTok += estTok;
+                items.push({
+                    idx: items.length, slot: "messages", wire: String(p.type || "part"), role,
+                    cat: classifyFallbackCat(p, role), title: String(ext.label || p.type || "part").slice(0, 56),
+                    chars, estTok, offsetTok,
+                    ref: { kind: "message", messageID: mid, partID: p.id || "", toolName: p.tool || p.name || "" },
+                    meta: role, inlineText: ext.text,
+                });
+                offsetTok += estTok;
+            }
+        }
+        return { ok: true, source: "fallback-raw", throughSeq: null, model: "", measuredPrompt: totalEstTok, messageCount: msgs.length, totalChars, totalEstTok, items };
     }
     return { ok: false, error: UPGRADE_SERVER_ERR };
 }

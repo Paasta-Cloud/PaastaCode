@@ -32,6 +32,7 @@ pub fn load(host: &mut dyn SettingsHost) {
 }
 
 fn load_for(host: &mut dyn SettingsHost, key: ServerKey) {
+    if host.paasta_settings_account().is_some() { return; }
     let generation = {
         let g = host.settings_pages_mut().go_usage.generation.entry(key.clone()).or_insert(0);
         *g = g.wrapping_add(1);

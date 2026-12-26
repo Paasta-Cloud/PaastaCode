@@ -17,9 +17,9 @@ mod fetch;
 mod reload;
 
 use browser_pane::policy::preview::{
-    artifact_address, artifact_link, encode_rel_path, is_artifact_scheme, is_preview_scheme,
-    is_workspace_scheme, local_display_url, parse_prefixed_path, preview_allowed,
-    preview_path_valid, relative_to_root, root_is_windows, workspace_prefix,
+    artifact_address, artifact_link, encode_rel_path, is_artifact_scheme, is_hidden_or_secret_path,
+    is_preview_scheme, is_workspace_scheme, local_display_url, parse_prefixed_path,
+    preview_allowed, preview_path_valid, relative_to_root, root_is_windows, workspace_prefix,
 };
 use browser_pane::protocol::RemoteScope;
 use browser_pane::{EngineStatus, PreviewAlive, PreviewSpec};
@@ -220,6 +220,16 @@ pub fn resolve_preview_target_for(
             if let Some(target) = browser_pane::policy::local_file_path(trimmed)
                 && let Some(broad) = app.broad_workspace_refusal_for_path(owner, sid, fallback_dir, &target)
             {
+                if broad == browser_pane::policy::Refusal::HomeWorkspace
+                    && let Some(home_dir) = sid.map(|id| browser_session_directory_for(app, owner, id, fallback_dir))
+                    && !home_dir.is_empty()
+                    && let Some(rel) = relative_to_root(&target, &home_dir)
+                {
+                    let suffix = trimmed.find(['?', '#']).map(|i| &trimmed[i..]).unwrap_or("");
+                    if let Some(preview) = scoped_home_subfolder_preview(&home_dir, &rel, suffix, allow_hidden_entry, home_dir_opt(app)) {
+                        return preview;
+                    }
+                }
                 return PreviewTarget::Refused(broad.code());
             }
             return PreviewTarget::Refused(workspace_refusal);
@@ -286,7 +296,14 @@ pub fn resolve_workspace_file_target_with_suffix(
     if session_server_is_local_for(app, owner, Some(sid)) {
         let roots = app.browser_file_roots_for(owner, Some(sid), fallback_dir);
         let Some(root) = roots.first().cloned() else {
-            let code = app.broad_workspace_refusal_for(owner, Some(sid), fallback_dir).map_or("browser.address.web", browser_pane::policy::Refusal::code);
+            let broad = app.broad_workspace_refusal_for(owner, Some(sid), fallback_dir);
+            if broad == Some(browser_pane::policy::Refusal::HomeWorkspace) {
+                let dir = browser_session_directory_for(app, owner, sid, fallback_dir);
+                if let Some(preview) = scoped_home_subfolder_preview(&dir, rel, suffix, allow_hidden_entry, home_dir_opt(app)) {
+                    return preview;
+                }
+            }
+            let code = broad.map_or("browser.address.web", browser_pane::policy::Refusal::code);
             return PreviewTarget::Refused(code);
         };
         if !preview_path_valid(rel, cfg!(windows))
@@ -584,6 +601,39 @@ pub fn normalize_browser_url_for_session_for(
         }
         PreviewTarget::NotPreview => browser_pane::normalize_url(&candidate, &[]),
     }
+}
+
+fn scoped_home_subfolder_preview(
+    home_dir: &str,
+    rel: &str,
+    suffix: &str,
+    allow_hidden_entry: bool,
+    home: Option<&str>,
+) -> Option<PreviewTarget> {
+    let win_rules = root_is_windows(home_dir);
+    let clean_rel = rel.replace('\\', "/");
+    let clean_rel = clean_rel.trim_start_matches('/');
+    if !preview_path_valid(clean_rel, win_rules) || is_hidden_or_secret_path(clean_rel, win_rules) {
+        return None;
+    }
+    let (subdir, doc) = clean_rel.rsplit_once('/')?;
+    if subdir.is_empty() || doc.is_empty() {
+        return None;
+    }
+    let sep = if win_rules { "\\" } else { "/" };
+    let base = home_dir.trim_end_matches(['/', '\\']);
+    let sub_root = format!("{base}{sep}{}", subdir.replace('/', sep));
+    if !browser_pane::policy::is_safe_local_workspace_root(&sub_root, home) {
+        return None;
+    }
+    if !preview_allowed(&sub_root, doc, doc, allow_hidden_entry, home) {
+        return None;
+    }
+    let display_url = local_display_url(&sub_root, doc, suffix);
+    Some(PreviewTarget::Preview {
+        display_url,
+        spec: PreviewSpec::Local { root: sub_root, document: doc.to_owned() },
+    })
 }
 
 fn preview_title(display_url: &str) -> String {

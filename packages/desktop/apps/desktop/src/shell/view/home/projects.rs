@@ -74,15 +74,22 @@ pub(super) fn column(s: &App, p: &Pal, selected: Option<&model::Project>, wide: 
 /// `HomeUtilityNav`: Automations, Settings and Help. Under the projects (`lg:flex-col lg:pr-3`, full-width
 /// rows `gap-1`), or along Home's foot, one at each end.
 pub(super) fn utility(p: &Pal, stacked: bool) -> El {
-    let automations = nav_row(p, "home-automations", &crate::automations::CLOCK, t!("automations.title"))
-        .on_press(|s: &mut App, tx: &mut Tx| crate::automations::open(s, tx));
+    let automations = if crate::paasta_brand::enabled() {
+        let button = crate::view::regions::paasta_cloud_nav(p, "home-paasta-cloud", false, false);
+        if stacked { button } else { button.w(128.0) }
+    } else { nav_row(p, "home-automations", &crate::automations::CLOCK, t!("automations.title"))
+        .on_press(|s: &mut App, tx: &mut Tx| crate::automations::open(s, tx)) };
     let settings = nav_row(p, "home-settings", &ic::SETTINGS_GEAR, t!("sidebar.settings")).on_press(|s: &mut App, tx: &mut Tx| {
         if !s.settings_open() {
             s.toggle_settings(tx);
         }
     });
     let help = nav_row(p, "home-help", &ic::HELP, t!("sidebar.help")).on_press(|_: &mut App, tx: &mut Tx| {
-        crate::open_in::open_external(tx, "https://opencode.ai/desktop-feedback");
+        crate::open_in::open_external(tx, if crate::paasta_brand::enabled() {
+            "https://github.com/Paasta-Cloud/PaastaCode/issues"
+        } else {
+            "https://opencode.ai/desktop-feedback"
+        });
     });
     if stacked {
         return col()
@@ -344,6 +351,9 @@ impl App {
     /// A project's New session: a draft in its folder (`openProjectNewSession`).
     pub(crate) fn new_session_in(&mut self, dir: &str, tx: &mut Tx) {
         self.close_settings();
+        if crate::paasta_brand::enabled() {
+            crate::view::regions::clear_paasta_page(self);
+        }
         self.project_state.home_menu_open = false;
         *self.default_dir = dir.to_owned();
         self.new_draft_tab(tx);

@@ -47,11 +47,11 @@ impl AutomationsHost for App {
     }
 
     fn is_automations_route(&self) -> bool {
-        *self.route == Route::Automations
+        *self.route == Route::Automations && crate::view::regions::paasta_page(self) == crate::view::regions::PaastaPage::None
     }
 
     fn is_automations_open(&self) -> bool {
-        *self.route == Route::Automations && !self.settings_open()
+        *self.route == Route::Automations && !self.settings_open() && crate::view::regions::paasta_page(self) == crate::view::regions::PaastaPage::None
     }
 
     fn enter_automations_route(&mut self) {

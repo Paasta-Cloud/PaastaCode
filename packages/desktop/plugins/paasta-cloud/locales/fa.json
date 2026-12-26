@@ -1,0 +1,11 @@
+{
+  "paasta.cloud.mcp.title": "سرورهای MCP پاستاکلود",
+  "paasta.cloud.mcp.description": "نمایش فهرست سرورهای MCP پیش‌فرض فعال",
+  "paasta.cloud.mcp.body": "پیش‌فرض‌های فعال: paasta-cloud (۱۱ ابزار زنده)، filesystem، git، microsoft-learn و firecrawl-search. مدیریت در تنظیمات ← افزونه‌ها ← MCP یا /mcp.",
+  "paasta.cloud.deploy.title": "راهنمای دیپلوی پاستاکلود",
+  "paasta.cloud.deploy.description": "دستورات سریع دیپلوی، لاگ و متغیرهای محیطی",
+  "paasta.cloud.deploy.body": "از تب Paasta Cloud یا فرمان‌های paasta deploy / logs / env / scale / restart استفاده کنید. هوش مصنوعی نیز با ابزارهای MCP پاستاکلود به این عملیات دسترسی دارد.",
+  "paasta.cloud.billing.title": "کیف پول و اشتراک پاستاکلود",
+  "paasta.cloud.billing.description": "راهنمای بررسی اعتبار، سهمیه و شارژ حساب",
+  "paasta.cloud.billing.body": "برای مشاهدهٔ سهمیهٔ ۵ساعته و هفتگی، موجودی کیف پول و شارژ، به بخش Paasta Cloud ← کیف پول یا اشتراک و مصرف بروید."
+}

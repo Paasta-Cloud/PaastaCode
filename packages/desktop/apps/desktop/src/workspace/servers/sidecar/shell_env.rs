@@ -96,6 +96,22 @@ fn apply_service_overrides(env: &mut BTreeMap<String, String>, isolated: bool) {
     env.insert("OPENCODE_EXPERIMENTAL_FILEWATCHER".into(), "true".into());
     env.insert("OPENCODE_CLIENT".into(), "desktop".into());
 
+    #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+    if crate::paasta_brand::enabled() {
+        for (var, sub) in [
+            ("XDG_STATE_HOME", "state"),
+            ("XDG_DATA_HOME", "data"),
+            ("XDG_CONFIG_HOME", "config"),
+            ("XDG_CACHE_HOME", "cache"),
+        ] {
+            if let Some(dir) = crate::paasta_direct_auth::engine_xdg_subdir(sub) {
+                env.insert(var.into(), dir.to_string_lossy().into_owned());
+            }
+        }
+    } else if isolated && let Some(data) = super::host::data_dir() {
+        env.insert("XDG_STATE_HOME".into(), data.to_string_lossy().into_owned());
+    }
+    #[cfg(not(all(feature = "paasta-native-brand", not(target_arch = "wasm32"))))]
     if isolated && let Some(data) = super::host::data_dir() {
         env.insert("XDG_STATE_HOME".into(), data.to_string_lossy().into_owned());
     }

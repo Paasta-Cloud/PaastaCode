@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use opencode_ui::palette::Pal;
 use opencode_ui::style::{UI, UI_SMALL};
-use rune::{El, ImePurpose, TextStyle, col, el, spacer, text};
+use rune::{Direction, El, ImePurpose, TextStyle, col, el, spacer, text};
 use terminal::{ScrollbarSnapshot, TerminalSnapshot};
 
 use super::metrics::{cell_metrics_at, cell_tracking, terminal_font_style};
@@ -231,6 +231,7 @@ pub(super) fn pane_shell(
     // A bell flashes the pane's top edge in the accent.
     col()
         .key("terminal-pane")
+        .dir(Direction::Ltr)
         .role("region")
         .label_static(opencode_i18n::t!("plugin.terminal.tab.title"))
         .w_full()

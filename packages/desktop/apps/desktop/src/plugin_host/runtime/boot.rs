@@ -164,11 +164,20 @@ pub(super) fn poll_root_watcher(app: &mut App) -> bool {
     watch_core::poll_root_watcher(app)
 }
 
+/// Paasta account sign-in is separate from OpenCode's upstream remote-device tunnel.
+pub(super) fn paasta_account_product() -> bool {
+    option_env!("OPENCODE_RUNE_WINDOW_TITLE").is_some_and(|title| title.starts_with("PaastaCode"))
+        || (cfg!(feature = "paasta-native-brand") && crate::flag("--paasta-brand"))
+}
+
 pub(super) fn adopt_one(
     app: &mut App,
     found: Found,
     record: Option<Record>,
     precompiled: Option<ErasedCompiled>,
 ) {
+    if found.manifest.id == "pairing" && paasta_account_product() {
+        return;
+    }
     core::adopt_one(app, found, record, precompiled);
 }

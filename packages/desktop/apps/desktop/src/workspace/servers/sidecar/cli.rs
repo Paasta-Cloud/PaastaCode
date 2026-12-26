@@ -23,9 +23,9 @@ use opencode_servers::sidecar::ConnectMode;
 use rune_sha::Sha256;
 use serde::{Deserialize, Serialize};
 
-/// Canonical internal error returned when no OpenCode CLI executable can be resolved.
+/// Canonical internal error returned when no CLI executable can be resolved.
 pub(super) const ERR_CLI_NOT_FOUND: &str =
-    "OpenCode CLI executable not found. Install OpenCode or run opencode serve --service.";
+    "PaastaCode engine executable not found. Install PaastaCode CLI or run paastacode serve --service.";
 
 /// The first --version after an update can take several seconds while antivirus scans it
 /// (desktop-cli.ts:17).
@@ -729,8 +729,18 @@ fn command_for_path(path: &Path) -> Vec<String> {
 
 fn find_official_staged_cli() -> Option<PathBuf> {
     let exe_name = executable_name();
+    let mut roots: Vec<PathBuf> = super::host::official_dirs();
+    #[cfg(windows)]
+    if let Some(roaming) = std::env::var_os("APPDATA").map(PathBuf::from) {
+        for app in ["ai.opencode.desktop", "ai.opencode.desktop.beta", "ai.opencode.desktop.dev"] {
+            let dir = roaming.join(app);
+            if !roots.iter().any(|r| r == &dir) {
+                roots.push(dir);
+            }
+        }
+    }
     let mut best: Option<(std::time::SystemTime, PathBuf)> = None;
-    for dir in super::host::official_dirs() {
+    for dir in roots {
         let cli_root = dir.join("cli");
         let Ok(entries) = std::fs::read_dir(&cli_root) else { continue };
         for entry in entries.flatten() {
@@ -759,7 +769,14 @@ fn find_official_app_cli() -> Option<PathBuf> {
     }
     #[cfg(windows)]
     if let Some(local) = std::env::var_os("LOCALAPPDATA").map(PathBuf::from) {
-        for app in ["OpenCode", "OpenCode Beta", "OpenCode Dev"] {
+        for app in [
+            "ai.opencode.desktop",
+            "ai.opencode.desktop.beta",
+            "ai.opencode.desktop.dev",
+            "OpenCode",
+            "OpenCode Beta",
+            "OpenCode Dev",
+        ] {
             candidates.push(local.join("Programs").join(app).join("resources").join("opencode-cli.exe"));
         }
     }

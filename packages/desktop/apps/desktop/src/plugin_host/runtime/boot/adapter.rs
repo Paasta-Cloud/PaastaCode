@@ -524,7 +524,10 @@ impl PluginBootHost for App {
 
     fn load_found(&self, query: FoundQuery<'_>) -> Vec<Found> {
         match query {
-            FoundQuery::Builtins => sources::builtins(),
+            FoundQuery::Builtins => sources::builtins()
+                .into_iter()
+                .filter(|plugin| plugin.manifest.id != "pairing" || !super::paasta_account_product())
+                .collect(),
             FoundQuery::BuiltinById(id) => sources::builtin_by_id(id).into_iter().collect(),
             FoundQuery::FoldersSync => sources::folders(),
         }

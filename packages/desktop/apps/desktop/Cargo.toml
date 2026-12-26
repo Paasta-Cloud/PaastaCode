@@ -17,6 +17,7 @@ path = "src/main.rs"
 test = false
 
 [features]
+paasta-native-brand = ["rune/woff2", "rune/png"]
 default = ["embed-plugins", "knobs", "office", "perf-monitor", "stories"]
 # Precompiles built-in plugin JS/TS modules and wasm32 host chunks to `.psbc` in `build.rs`.
 # Local native debug builds (and local non-packaged release/perf builds with

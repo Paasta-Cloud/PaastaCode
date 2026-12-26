@@ -166,6 +166,10 @@ pub(super) fn poll_host(host: &mut dyn AppearanceHost, tx: &mut Tx) -> bool {
     if host.is_settings_window() {
         tx.set_title(host.settings_window_title());
     }
+    if crate::paasta_brand::enabled() {
+        let (sans, mono) = crate::paasta_brand::families(host.settings());
+        tx.set_font_families(sans, mono);
+    }
     tx.invalidate_memos_by_prefix("");
     host.notify_locale_changed();
     true

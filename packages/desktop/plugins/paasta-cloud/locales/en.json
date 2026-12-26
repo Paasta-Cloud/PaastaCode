@@ -1,0 +1,11 @@
+{
+  "paasta.cloud.mcp.title": "PaastaCloud MCP Servers",
+  "paasta.cloud.mcp.description": "List active default MCP servers",
+  "paasta.cloud.mcp.body": "Active defaults: paasta-cloud (11 live tools), filesystem, git, microsoft-learn, and firecrawl-search. Manage them in Settings > Extensions > MCP or /mcp.",
+  "paasta.cloud.deploy.title": "PaastaCloud Deploy Guide",
+  "paasta.cloud.deploy.description": "Quick deploy, logs, and env commands",
+  "paasta.cloud.deploy.body": "Use the Paasta Cloud tab or paasta deploy / logs / env / scale / restart. The AI assistant also accesses these via the paasta-cloud MCP server.",
+  "paasta.cloud.billing.title": "PaastaCloud Wallet & Billing",
+  "paasta.cloud.billing.description": "Check quota, credits, and wallet balance",
+  "paasta.cloud.billing.body": "Open Paasta Cloud > Wallet or Subscription & Usage to inspect burst/weekly quotas, wallet balance, and top-up options."
+}

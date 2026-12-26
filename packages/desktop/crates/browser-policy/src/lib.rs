@@ -84,7 +84,7 @@ impl Refusal {
     pub fn agent_message(self, has_roots: bool) -> &'static str {
         match self {
             Self::Credentials => "URLs with a user name or password are not supported. Remove them from the URL.",
-            Self::HomeWorkspace => "Local file previews are disabled when the session folder is your home directory. Open a project folder instead.",
+            Self::HomeWorkspace => "Local file previews are disabled directly in your home directory root. Place the file inside a project subfolder or open a project folder instead.",
             Self::BroadWorkspace => "Local file previews are disabled because this session's folder is too broad. Open a project folder instead.",
             Self::Workspace | Self::Web | Self::Blocked => {
                 if has_roots {

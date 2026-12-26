@@ -38,7 +38,7 @@ pub(crate) const PASSKEY_KIND_GET: i32 = 0;
 pub(crate) const PASSKEY_KIND_CREATE: i32 = 1;
 
 /// Exact user- and agent-facing refusal message (`webauthn-gate.ts:17-18`).
-pub const PASSKEY_REFUSAL: &str = "Passkeys and security keys are not supported in this browser yet. Use another sign-in method, or sign in with your own browser and import the sign-in.";
+pub const PASSKEY_REFUSAL: &str = "Passkeys and security keys are not supported in this browser yet. Please use another sign-in method.";
 
 /// Why an agent command did not run: the tab could not refuse passkeys in the browser process.
 pub const PASSKEYS_UNRESTRICTED: &str = "This tab could not turn off passkeys and security keys, so agent browser tools cannot act in it. Open the page in a new tab.";

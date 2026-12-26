@@ -56,9 +56,7 @@ impl ToolbarModelMeta {
         let selected = s.selection();
         let presets = s.picker_model_presets();
         let show_agent = s.picker_show_agent();
-        let (has_effort, badge_stamp) = if presets {
-            (false, None)
-        } else {
+        let (has_effort, badge_stamp) = {
             let catalog = &*s.composer_ext.pickers.catalog;
             let provider = selected.model.provider.as_str();
             let model_id = selected.model.id.as_str();
@@ -108,7 +106,19 @@ impl ToolbarModelMeta {
                 };
                 narrow::text_w(effort.as_ref(), UI)
             });
-            let agent = self.show_agent.then(|| model::capitalize(&self.selected.agent));
+            let agent = self.show_agent.then(|| {
+                if opencode_i18n::locale().id() == "fa" {
+                    match self.selected.agent.as_str() {
+                        "build" => "ساخت".to_owned(),
+                        "plan" => "برنامه‌ریزی".to_owned(),
+                        "general" => "عمومی".to_owned(),
+                        "explore" => "کاوش".to_owned(),
+                        _ => model::capitalize(&self.selected.agent),
+                    }
+                } else {
+                    model::capitalize(&self.selected.agent)
+                }
+            });
             let model_name = s.composer_ext.pickers.model_name(model);
             let provider = if self.presets {
                 None
@@ -295,6 +305,9 @@ fn items_inner(
     out.extend(agent.map(hidden));
     if meta.presets {
         out.push(hidden(opencode_pickers::presets::view::trigger(s, p, fold.chevrons).shrink().min_w(0.0)));
+        if effort_shows {
+            out.push(hidden(opencode_pickers::view::effort_trigger(s, p, &model.variant, fold.chevrons)));
+        }
     } else {
         out.push(hidden(
             opencode_pickers::view::model_trigger(

@@ -449,6 +449,12 @@ impl App {
         for id in stale { self.dispose_empty_draft_state(id); }
     }
 
+    pub(crate) fn paasta_recent_title_tabs(&self) -> bool {
+        cfg!(target_os = "windows") && crate::paasta_brand::enabled() && !self.narrow()
+            && self.tab_layout() == crate::layout_state::TabLayout::Vertical
+            && self.uses_drafts_section()
+    }
+
     pub(crate) fn new_draft_tab(&mut self, tx: &mut Tx) {
         *self.opening = None;
         self.open_draft_tab();

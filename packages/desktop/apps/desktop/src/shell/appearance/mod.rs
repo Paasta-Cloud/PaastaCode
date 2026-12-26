@@ -34,7 +34,8 @@ use opencode_ui::themes;
 
 pub use adapter::{apply_args, poll};
 use host::AppearanceHost;
-pub use opencode_feature_settings::{CODE_FONTS, ReduceMotion, UI_FONTS, families, font_index};
+pub use opencode_feature_settings::{CODE_FONTS, ReduceMotion, UI_FONTS, font_index};
+pub(crate) use crate::paasta_brand::families;
 
 pub(super) fn cli_arg(name: &str) -> Option<String> {
     let args = rune::extra_args();

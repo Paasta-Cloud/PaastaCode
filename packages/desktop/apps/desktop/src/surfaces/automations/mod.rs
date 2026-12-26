@@ -69,11 +69,18 @@ pub mod source {
 
 /// Navigates to `/automations` (loading the split chunk on demand) or back to the prior tab / Home.
 pub fn toggle(s: &mut App, tx: &mut Tx) {
+    let from_paasta = crate::view::regions::paasta_page(s) != crate::view::regions::PaastaPage::None;
+    crate::view::regions::clear_paasta_page(s);
+    if from_paasta {
+        split::open(s, tx);
+        return;
+    }
     split::toggle(s, tx);
 }
 
 /// Opens `/automations` directly, loading the split chunk on demand on split web builds.
 pub fn open(s: &mut App, tx: &mut Tx) {
+    crate::view::regions::clear_paasta_page(s);
     split::open(s, tx);
 }
 

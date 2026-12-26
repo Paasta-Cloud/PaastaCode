@@ -32,7 +32,7 @@ mod narrow_story;
 mod palette_sync;
 #[cfg(all(not(target_arch = "wasm32"), feature = "stories"))]
 mod peek_story;
-mod regions;
+pub(crate) mod regions;
 #[cfg(all(not(target_arch = "wasm32"), feature = "stories"))]
 mod rhythm_stories;
 mod safe_area;
@@ -49,7 +49,7 @@ mod window_slots;
 pub(crate) use chrome::*;
 pub(crate) use palette_sync::{WindowPalette, sync_window_palette};
 use regions::{
-    automations_region, draft_region, home_region, pin_to_main, project_servers_stamp,
+    paasta_utility_or_automations, draft_region, home_region, pin_to_main, project_servers_stamp,
     settings_region, shell_region_stamp, sidebar_region,
 };
 pub(crate) use settings_window::window_title as settings_window_title;
@@ -258,6 +258,10 @@ pub fn app(s: &App, cx: &mut Cx<App>) -> El {
         .children(s.kernel.overlay_dispatcher.render_all(s, cx))
         .children(crate::overlays::target::host_layers())
         .children(splash::view(s, p, cx, safe, reduced));
+    #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+    {
+        inner = inner.children(crate::paasta_onboarding::view(s, p));
+    }
     // Every `view::app()` window is opaque (transparent aux windows use their own view in
     // `plugin_host/aux_windows/host.rs`), so filling `zoom` (`app_root()`) with opaque `p.bg_deep`
     // aligns `RuntimeCore::clear_color()` with `instances[0]` and lets `cleared_ground_range` skip
@@ -565,7 +569,7 @@ fn shell(s: &App, p: &Pal, cx: &mut Cx<App>, zoom: f32) -> El {
                     .unwrap_or([0.0, 0.0]),
             ),
             Route::Home => home::connection(s, p),
-            Route::Automations => automations_region(s, p, [panel_sz.0, panel_sz.1]),
+            Route::Automations => paasta_utility_or_automations(s, p, [panel_sz.0, panel_sz.1]),
             Route::Session { id, .. } => session_page(s, p, id),
             Route::Draft(_) => draft_region(s, p, panel_sz),
         } });

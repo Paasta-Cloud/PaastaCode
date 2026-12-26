@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PaastaCode Browse</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #141416;
+        --card: #1e1e22;
+        --border: rgba(255, 255, 255, 0.1);
+        --fg: #f4f4f5;
+        --muted: #a1a1aa;
+        --accent: #3b82f6;
+        --ok: #22c55e;
+        --off: #ef4444;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 14px;
+        width: 310px;
+        font-family: "Segoe UI", Tahoma, sans-serif;
+        background: var(--bg);
+        color: var(--fg);
+        font-size: 13px;
+      }
+      .head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+      .title { font-weight: 600; font-size: 14px; }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--border);
+      }
+      .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--off); }
+      .dot.ok { background: var(--ok); }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px;
+        margin-bottom: 10px;
+      }
+      label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+      input {
+        width: 100%;
+        padding: 7px 9px;
+        border-radius: 7px;
+        border: 1px solid var(--border);
+        background: #0f0f11;
+        color: var(--fg);
+        direction: ltr;
+        text-align: left;
+        margin-bottom: 8px;
+        font-size: 12px;
+      }
+      .row { display: flex; gap: 6px; }
+      button {
+        flex: 1;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 8px 10px;
+        background: #27272c;
+        color: var(--fg);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.primary { background: var(--accent); border-color: transparent; color: #fff; }
+      button:disabled { opacity: 0.45; cursor: not-allowed; }
+      .msg { font-size: 11px; color: var(--muted); min-height: 16px; margin-top: 6px; line-height: 1.5; }
+    </style>
+  </head>
+  <body>
+    <div class="head">
+      <div class="title">PaastaCode Browse</div>
+      <div class="badge"><span id="dot" class="dot"></span><span id="status">قطع</span></div>
+    </div>
+    <div class="card">
+      <label for="port">پورت رله محلی (127.0.0.1)</label>
+      <input id="port" type="number" min="1" max="65535" value="18792" />
+      <label for="token">توکن اختیاری</label>
+      <input id="token" type="password" placeholder="اختیاری" />
+      <div class="row">
+        <button id="connect" class="primary">اتصال</button>
+        <button id="disconnect">قطع اتصال</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row">
+        <button id="lend">قرض دادن تب فعلی</button>
+        <button id="cont">ادامه</button>
+      </div>
+      <div id="msg" class="msg">آماده اتصال به پاستاکد.</div>
+    </div>
+    <script src="popup.js"></script>
+  </body>
+</html>

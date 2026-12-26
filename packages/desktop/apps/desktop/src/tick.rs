@@ -703,12 +703,17 @@ pub(crate) fn poll(s: &mut App, now: f64, tx: &mut Tx) -> bool {
     } else {
         finish_poll_cadence(s, tf, now, decision, pre, app_changed, tx);
     }
-    if app_changed || second_ticked {
+    #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+    let native_panel_changed = crate::paasta_panel::poll(s, tx);
+    #[cfg(not(all(feature = "paasta-native-brand", not(target_arch = "wasm32"))))]
+    let native_panel_changed = false;
+    if app_changed || second_ticked || native_panel_changed {
         if let Some(b) = batch.as_mut() { b.finish(); }
         return true;
     }
     if !perf_changed {
         if fast_exit_ok {
+            let tf = s.kernel.slots.untracked(&TICK_FRAME);
             let (pseq, bseq) = (tf.parked_wake_seq.load(Ordering::Acquire), tf.host_inbox_mail_seq.load(Ordering::Acquire));
             tf.fast_exit.set(try_certify_fast_exit(s, now, tx, tf.preamble.get(), &tf.cadence, pseq, bseq));
         }
@@ -732,6 +737,8 @@ pub(crate) fn setup(s: &mut App, waker: Waker) {
         waker();
     });
     *s.waker = Some(waker.clone());
+    #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+    crate::paasta_panel::setup(s, waker.clone());
     storage::on_ready(waker.clone());
     s.listen_outbox();
     windows::peer::set_waker(s, waker.clone());

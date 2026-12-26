@@ -109,6 +109,12 @@ pub fn unwind_check_if_asked() {
 
 /// Window title (`"OpenCode"` on stable, `"OpenCode Dev"` on dev/local, or `OPENCODE_RUNE_WINDOW_TITLE`).
 pub fn window_title() -> &'static str {
+    if let Some(explicit) = option_env!("OPENCODE_RUNE_WINDOW_TITLE") {
+        return explicit;
+    }
+    if crate::paasta_brand::enabled() {
+        return "PaastaCode";
+    }
     #[cfg(not(target_arch = "wasm32"))]
     let fallback = win_install::default_name(option_env!("OPENCODE_RUNE_BUILD_CHANNEL"));
     #[cfg(target_arch = "wasm32")]
@@ -160,6 +166,13 @@ pub fn instance_id() -> String {
 pub fn apply_app_icon() {
     if !crate::headless() {
         rune::set_app_icon_resource(1);
+        #[cfg(feature = "paasta-native-brand")]
+        {
+            const ICON_PNG: &[u8] = include_bytes!("../../../../assets/paasta-brand/icon.png");
+            if let Err(e) = rune::set_app_icon(ICON_PNG) {
+                opencode_kernel::diag_eprintln!("app icon: {e}");
+            }
+        }
     }
 }
 
@@ -180,20 +193,34 @@ pub fn apply_app_icon() {
 pub fn apply_app_icon() {
     #[cfg(target_os = "linux")]
     if !crate::headless() {
+        #[cfg(feature = "paasta-native-brand")]
+        rune::set_app_id("cloud.paasta.paastacode");
+        #[cfg(not(feature = "paasta-native-brand"))]
         rune::set_app_id(product().linux_id());
     }
     #[cfg(all(target_os = "macos", not(bundle_assets)))]
     if !crate::headless() {
         let bundled = std::env::current_exe().ok().and_then(|exe| Some(exe.parent()?.parent()?.join("Resources/icon.icns"))).is_some_and(|icon| icon.is_file());
         if !bundled {
-            // Keep `.icns` as `const` so only the 512×512 `ic09` PNG (with Dock inset/shadow) ships.
-            const ICNS: &[u8] = match option_env!("OPENCODE_RUNE_BUILD_CHANNEL") {
-                Some(ch) if matches!(ch.as_bytes(), b"stable") => include_bytes!("../../../../assets/icon-prod/icon.icns"),
-                _ => include_bytes!("../../../../assets/icon-dev/icon.icns"),
-            };
-            const SPAN: (usize, usize) = ic09_span(ICNS);
-            static ICON_PNG: [u8; SPAN.1] = slice_ic09(ICNS, SPAN.0);
-            rune::set_app_icon(ICON_PNG.as_slice()).ok();
+            #[cfg(feature = "paasta-native-brand")]
+            {
+                const ICON_PNG: &[u8] = include_bytes!("../../../../assets/paasta-brand/icon.png");
+                if let Err(e) = rune::set_app_icon(ICON_PNG) {
+                    opencode_kernel::diag_eprintln!("app icon: {e}");
+                }
+                return;
+            }
+            #[cfg(not(feature = "paasta-native-brand"))]
+            {
+                // Keep `.icns` as `const` so only the 512×512 `ic09` PNG (with Dock inset/shadow) ships.
+                const ICNS: &[u8] = match option_env!("OPENCODE_RUNE_BUILD_CHANNEL") {
+                    Some(ch) if matches!(ch.as_bytes(), b"stable") => include_bytes!("../../../../assets/icon-prod/icon.icns"),
+                    _ => include_bytes!("../../../../assets/icon-dev/icon.icns"),
+                };
+                const SPAN: (usize, usize) = ic09_span(ICNS);
+                static ICON_PNG: [u8; SPAN.1] = slice_ic09(ICNS, SPAN.0);
+                rune::set_app_icon(ICON_PNG.as_slice()).ok();
+            }
         }
     }
 }
@@ -620,7 +647,7 @@ pub(super) fn spawn_probe_waking(s: &App, beta_tabs: bool, fallback_fixture: boo
                 if fallback {
                     Ready::default()
                 } else {
-                    let msg = start_err.unwrap_or_else(|| format!("No OpenCode server responded at {}", actual.base));
+                    let msg = start_err.unwrap_or_else(|| format!("No PaastaCode server responded at {}", actual.base));
                     Ready { server: Some(actual), first: Some(Err(msg)), ..Default::default() }
                 }
             } else {

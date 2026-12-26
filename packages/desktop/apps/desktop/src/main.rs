@@ -3,6 +3,7 @@
 //! All shared application logic lives in [`opencode_desktop`] (`src/lib.rs`) so both the native
 //! desktop binary and `apps/web` (`wasm32`) compile the same library target without manifest
 //! duplication.
+#![cfg_attr(all(target_os = "windows", not(debug_assertions)), windows_subsystem = "windows")]
 
 /// Counts each thread's allocations for the frame diagnostics and the benchmarks, over the OS
 /// system heap:

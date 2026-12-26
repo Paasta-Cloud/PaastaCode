@@ -269,7 +269,10 @@ pub fn view(s: &App, p: &Pal) -> El {
     // Read `auto_active` untracked (covered by `sidebar::region_inputs` and `NavCacheStamp.route`);
     // `s.home_shown()` retains the single tracked `s.route` read outside `rune::memo` so
     // `sidebar-list` stays subscribed to `Route::Session` selection changes.
-    let auto_active = *rune::Tracked::untracked(&s.route) == Route::Automations && !s.settings_open();
+    use crate::view::regions::{PaastaPage, open_paasta_page, paasta_page};
+    let page = paasta_page(s);
+    let settings_open = s.settings_open();
+    let auto_active = *rune::Tracked::untracked(&s.route) == Route::Automations && !settings_open && page == PaastaPage::None;
     let home_active = s.home_shown();
     let search_label = s.search_label();
     let actions_ver = (
@@ -277,9 +280,15 @@ pub fn view(s: &App, p: &Pal) -> El {
         opencode_i18n::locale().id(),
         home_active,
         auto_active,
+        page,
+        settings_open,
         search_label,
     );
     let actions = rune::memo("nav-sessions-actions", actions_ver, || {
+        let fa = opencode_i18n::locale().id() == "fa";
+        let teams_label = if fa { "تیم" } else { "Teams" };
+        let usage_label = if fa { "اشتراک و مصرف" } else { "Subscription and usage" };
+        let settings_label = t!("sidebar.settings");
         let new_btn = action_btn(p, "nav-new", &ic::EDIT, t!("command.session.new"), false);
         let home = action_btn(p, "nav-home", &crate::view::sidebar::pinned_area::SESSIONS_STACK, t!("home.title"), home_active);
         let search = action_btn(p, "nav-search", &ic::MAGNIFYING_GLASS, search_label, false);
@@ -292,7 +301,21 @@ pub fn view(s: &App, p: &Pal) -> El {
                 s.toggle_home(tx);
             }))
             .child(search.on_press(App::open_session_search))
-            .child(automations.on_press(|s: &mut App, tx: &mut Tx| crate::automations::toggle(s, tx)))
+            .child(if crate::paasta_brand::enabled() {
+                crate::view::regions::paasta_cloud_nav(p, "nav-paasta-cloud", page == PaastaPage::Cloud, false)
+            } else { automations.on_press(|s: &mut App, tx: &mut Tx| crate::automations::toggle(s, tx)) })
+            .children(crate::paasta_brand::enabled().then(|| [
+                action_btn(p, "nav-paasta-teams", &ic::BRANCH, teams_label, page == PaastaPage::Teams)
+                    .on_press(|s: &mut App, tx: &mut Tx| open_paasta_page(s, tx, PaastaPage::Teams)),
+                action_btn(p, "nav-paasta-usage", &ic::WINDOW_ANALYTICS, usage_label, page == PaastaPage::Usage)
+                    .on_press(|s: &mut App, tx: &mut Tx| open_paasta_page(s, tx, PaastaPage::Usage)),
+                action_btn(p, "nav-paasta-settings", &ic::SETTINGS_GEAR, settings_label, settings_open)
+                    .on_press(|s: &mut App, tx: &mut Tx| {
+                        if !s.settings_open() {
+                            s.toggle_settings(tx);
+                        }
+                    })
+            ]).into_iter().flatten())
     });
 
     let shelf_idx = settings.running_tray().then_some(list_view.shelf_idx).flatten();
@@ -302,10 +325,12 @@ pub fn view(s: &App, p: &Pal) -> El {
         let loading = row().key("nav-loading").w_full().padding(8.0).justify_center().child(rune_kit::Loader::new().build(&crate::palette::kit(p)));
         col().key("nav-sessions-body").w_full().pb(8.0).child(loading)
     } else if list_view.empty {
-        let empty = col().key("nav-empty").w_full().py(28.0).px(12.0).gap(4.0).center();
+        let empty = col().key("nav-empty").w_full().min_w(0.0).py(28.0).px(12.0).gap(4.0);
         let empty = empty
-            .child(text(t!("navigation.empty.title")).font(UI_MED).color(p.muted))
-            .child(text(t!("navigation.empty.description")).font(UI_SMALL).color(p.faint));
+            .child(text(t!("navigation.empty.title")).font(UI_MED).color(p.muted)
+                .wrap().wrap_anywhere().align(rune::Align::Center).w_full().min_w(0.0))
+            .child(text(t!("navigation.empty.description")).font(UI_SMALL).color(p.faint)
+                .wrap().wrap_anywhere().align(rune::Align::Center).w_full().min_w(0.0));
         col().key("nav-sessions-body").w_full().gap(10.0).pb(8.0).child(crate::view::sidebar::section_head::list_header(s, p)).child(empty)
     } else if lines.is_empty() {
         col().key("nav-sessions-body").w_full().pb(8.0).child(crate::view::sidebar::section_head::list_header(s, p))

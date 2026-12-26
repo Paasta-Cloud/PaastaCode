@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "PaastaCode Browse",
+  "version": "0.3.3",
+  "description": "اتصال مرورگر کروم به ایجنت پاستاکد از طریق رله محلی WebSocket و پروتکل Chrome DevTools.",
+  "permissions": [
+    "debugger",
+    "tabs",
+    "tabGroups",
+    "storage",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "PaastaCode Browse",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

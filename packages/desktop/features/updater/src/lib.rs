@@ -87,6 +87,8 @@ pub struct BuildInfo {
 #[derive(Clone, Copy)]
 pub struct UpdaterConfig {
     pub build: BuildInfo,
+    /// A downstream host may prohibit use of the upstream application distribution.
+    pub distribution_disabled: fn() -> bool,
     pub updates_dir: fn() -> Option<PathBuf>,
     /// Formats a raw OS/helper error string for user-facing failure toasts.
     pub plain_error: fn(&str) -> String,
@@ -121,9 +123,9 @@ const DEFAULT_BUILD: BuildInfo = BuildInfo {
     version: "0.0.0",
     commit: None,
     product_name: match option_env!("OPENCODE_RUNE_BUILD_CHANNEL") {
-        Some(ch) if matches!(ch.as_bytes(), b"stable") => "OpenCode",
-        Some(ch) if matches!(ch.as_bytes(), b"beta") => "OpenCode (Rune) Beta",
-        _ => "OpenCode Dev",
+        Some(ch) if matches!(ch.as_bytes(), b"stable") => "PaastaCode",
+        Some(ch) if matches!(ch.as_bytes(), b"beta") => "PaastaCode Beta",
+        _ => "PaastaCode Dev",
     },
 };
 

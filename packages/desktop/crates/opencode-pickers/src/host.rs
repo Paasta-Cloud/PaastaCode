@@ -2,7 +2,7 @@
 //! and the keys.
 
 mod keys;
-mod models;
+pub(crate) mod models;
 mod selection;
 
 use opencode_kit::model::{ModelRef, capitalize, effort_label};
@@ -210,6 +210,8 @@ pub trait PickerHost: Sized + 'static {
     fn picker_subagent(&self) -> Option<(String, Selection)> { None }
     /// The picks kept for `scope` changed: a host that keeps them across a relaunch writes
     /// them (`selection-machine.ts` `persist.write`).
+    /// Returns true if an external consumer (e.g. PaastaCode Teams) consumed the model pick.
+    fn picker_intercept_model_pick(&mut self, _key: &str, _tx: &mut Tx) -> bool { false }
     fn picker_changed(&mut self, _scope: &str) {}
     /// Whether switching agents is enabled by host settings (`general.showCustomAgents`).
     fn picker_agent_enabled(&self) -> bool { true }
@@ -383,17 +385,46 @@ pub trait PickerHost: Sized + 'static {
                 || models::model_items(pk, &selection.model.key()),
             ),
             Kind::Agent => PickerItems::from_vec(
-                pk.catalog.agents.iter().map(|a| Item::new(a.clone(), capitalize(a))).collect(),
+                pk.catalog.agents.iter().map(|a| {
+                    let fa = opencode_i18n::locale().id() == "fa";
+                    let label = if fa {
+                        match a.as_str() {
+                            "build" => "ساخت".to_owned(),
+                            "plan" => "برنامه‌ریزی".to_owned(),
+                            "general" => "عمومی".to_owned(),
+                            "explore" => "کاوش".to_owned(),
+                            _ => capitalize(a),
+                        }
+                    } else {
+                        capitalize(a)
+                    };
+                    Item::new(a.clone(), label)
+                }).collect(),
             ),
             Kind::Effort => {
+                let fa = opencode_i18n::locale().id() == "fa";
+                let label_for = |v: &str| {
+                    if fa {
+                        match v.to_ascii_lowercase().as_str() {
+                            "low" => "کم".to_owned(),
+                            "medium" => "متوسط".to_owned(),
+                            "high" => "زیاد".to_owned(),
+                            "xhigh" => "بسیار زیاد".to_owned(),
+                            "default" | "" => "پیش‌فرض".to_owned(),
+                            _ => effort_label(v),
+                        }
+                    } else {
+                        effort_label(v)
+                    }
+                };
                 let variants = pk.catalog.models.find_first_ref(&selection.model.provider, &selection.model.id);
                 if self.picker_uses_presets() {
                     let levels = variants.into_iter().flat_map(|m| m.effort_levels());
-                    return PickerItems::from_vec(levels.map(|v| Item::new(v.to_owned(), effort_label(v))).collect());
+                    return PickerItems::from_vec(levels.map(|v| Item::new(v.to_owned(), label_for(v))).collect());
                 }
                 PickerItems::from_vec(
                     std::iter::once(Item::new("default", opencode_i18n::t!("common.default")))
-                        .chain(variants.into_iter().flat_map(|m| &m.variants).map(|v| Item::new(v.clone(), effort_label(v))))
+                        .chain(variants.into_iter().flat_map(|m| &m.variants).map(|v| Item::new(v.clone(), label_for(v))))
                         .collect(),
                 )
             }
@@ -620,6 +651,11 @@ pub trait PickerHost: Sized + 'static {
         if kind == Kind::Project {
             if key != ADD_PROJECT_KEY { self.close_picker_with(menu::CloseReason::Picked, tx); }
             self.picker_choose_project(key, tx);
+            return;
+        }
+        if kind == Kind::Model && self.picker_intercept_model_pick(key, tx) {
+            tx.color_motion(rune::Spring::NONE);
+            self.close_picker_with(menu::CloseReason::Picked, tx);
             return;
         }
         if !self.apply_selection_for(kind, key) { return; }

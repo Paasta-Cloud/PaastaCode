@@ -708,9 +708,18 @@ pub fn identify(product: &win_install::Product, headless: bool) {
         return;
     }
     #[cfg(target_os = "windows")]
-    match rune_notify::adopt(&rune_notify::Identity::new(product.id(), product.name())) {
-        Ok(()) => note_status_change(),
-        Err(e) => opencode_kernel::diag_eprintln!("notifications: {e}"),
+    {
+        // For portable branded builds without an installer Start Menu shortcut, calling
+        // `SetCurrentProcessExplicitAppUserModelID` makes Windows show a blank taskbar square;
+        // `settle_once` still adopts the identity when `Identity::Installed`.
+        let defer_adopt = option_env!("OPENCODE_RUNE_WINDOW_TITLE")
+            .is_some_and(|title| title.starts_with("PaastaCode"));
+        if !defer_adopt {
+            match rune_notify::adopt(&rune_notify::Identity::new(product.id(), product.name())) {
+                Ok(()) => note_status_change(),
+                Err(e) => opencode_kernel::diag_eprintln!("notifications: {e}"),
+            }
+        }
     }
     #[cfg(target_os = "linux")]
     {

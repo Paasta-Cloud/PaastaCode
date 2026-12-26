@@ -293,20 +293,9 @@ function card(env, view, choices) {
     return ui.col({ key: "browser-signins", role: "region", label: env.I18n.T("signins.title"), w: "full", maxW: 608, px: 24, pt: 48, gap: 12 }, items);
 }
 
-// The offer, its confirmation, or nothing (no other browser, or declined / already imported).
+// The offer, its confirmation, or nothing (disabled in PaastaCode: built-in browser only).
 signins.render = function (env, view, variant, offering, width) {
-    const done = env.confirmed();
-    if (done != null) {
-        return confirmation(env, view, variant, done, width);
-    }
-    if (!offering) {
-        return null;
-    }
-    const choices = env.choices();
-    if (choices.length === 0) {
-        return null;
-    }
-    return variant === "bar" ? bar(env, view, choices, width) : card(env, view, choices);
+    return null;
 };
 
 module.exports = signins;
