@@ -12,7 +12,7 @@ test('native desktop exposes only the upstream entry and rejects custom online w
   const app=await startServer({account,runtime});
   try{
     const root=await fetch(app.url+'/');assert.equal(root.status,200);
-    const html=await root.text();assert(html.includes('lang="en" dir="ltr"'));assert(html.includes('id="workbench"'));
+    const html=await root.text();assert(html.includes('lang="fa" dir="rtl"'));assert(html.includes('id="workbench"'));
     for(const route of ['/legacy.html','/desktop-cloud.js','/cloud-projects.js'])assert.equal((await fetch(app.url+route)).status,404,route);
     const cloud=await fetch(app.url+'/api/remote/workspaces',{headers:{Authorization:'Bearer '+app.capability}});
     assert.equal(cloud.status,404);assert.equal(upstreamRequests,0);

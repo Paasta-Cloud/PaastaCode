@@ -26,15 +26,15 @@ try{
   pid=await application.evaluate(()=>process.pid);
   const page=await application.firstWindow({timeout:30000});
   await page.locator('#account-dialog').waitFor({state:'visible',timeout:60000});
-  assert.equal(await page.locator('html').getAttribute('dir'),'ltr');
-  assert.equal(await page.locator('#login').innerText(),'Sign in with Paasta');
-  await page.frameLocator('#workbench').getByRole('button',{name:'Use your Paasta subscription or pay-as-you-go balance'}).waitFor({timeout:60000});
+  assert.equal(await page.locator('html').getAttribute('dir'),'rtl');
+  assert.equal(await page.locator('#login').innerText(),'ورود با پاستا');
+  await page.frameLocator('#workbench').getByRole('button',{name:'از اشتراک کدنویسی یا موجودی پرداخت به‌ازای مصرف پاستا استفاده کنید'}).waitFor({timeout:60000});
   assert.equal(await page.locator('#account-status').textContent(),'');
   assert.equal(new URL(page.url()).search,'');
   const directory=await realpath(join(documents,'Default Project'));
   const connection=await readPrivate(join(process.env.PAASTACODE_HOME,'workspace-'+workspaceKey(directory)+'.json'));
   assert.equal(connection.workspace,directory);
-  await page.waitForFunction(()=>document.fonts.check('13px Geist'),null,{timeout:30000});
+  await page.waitForFunction(()=>document.fonts.check('13px Vazirmatn')||document.fonts.check('13px Geist'),null,{timeout:30000});
   await mkdir('.artifacts',{recursive:true});await page.screenshot({path:'.artifacts/native-first-run.png'});
   console.log('Actual first run opened the original workbench directly, without online/local or folder prompts.');
 }finally{

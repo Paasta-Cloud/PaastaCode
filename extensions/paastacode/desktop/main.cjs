@@ -33,7 +33,7 @@ app.whenReady().then(async()=>{
   if(!workspace&&process.env.PAASTACODE_DESKTOP_SMOKE)workspace=process.cwd();
   if(!workspace){app.quit();return;}
   window=new BrowserWindow({title:"PaastaCode",width:1280,height:880,minWidth:360,minHeight:580,
-    icon:path.join(__dirname,"icon.png"),show:process.env.PAASTACODE_DESKTOP_VISIBLE_SMOKE!=="0"&&(!process.env.PAASTACODE_DESKTOP_SMOKE||process.env.PAASTACODE_DESKTOP_VISIBLE_SMOKE==="1"),autoHideMenuBar:true,backgroundColor:"#f5f7fa",
+    icon:path.join(__dirname,"icon.png"),show:process.env.PAASTACODE_DESKTOP_VISIBLE_SMOKE!=="0"&&(!process.env.PAASTACODE_DESKTOP_SMOKE||process.env.PAASTACODE_DESKTOP_VISIBLE_SMOKE==="1"),autoHideMenuBar:true,backgroundColor:"#141414",
     webPreferences:{preload:path.join(__dirname,"preload.cjs"),nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true}});
   window.webContents.setWindowOpenHandler(({url})=>{
     if(allowedExternal(url,process.env.PAASTACODE_CONSOLE||"https://console.paasta.cloud"))void shell.openExternal(url).catch(()=>dialog.showErrorBox('Unable to open browser','Open console.paasta.cloud/paastacode in your browser.'));
