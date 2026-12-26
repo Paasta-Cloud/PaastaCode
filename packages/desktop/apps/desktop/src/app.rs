@@ -306,7 +306,7 @@ impl App {
             }
             *self.layout = layout_state::Shell::at_rest(self.settings.effective_tab_layout());
         }
-        if flag("--paasta-sessions-sidebar") && arg("--tab-layout").is_none() {
+        if (crate::paasta_brand::enabled() || flag("--paasta-sessions-sidebar")) && arg("--tab-layout").is_none() {
             use crate::settings::new_navigation::{NavMode, SidebarSort};
             self.settings.new_navigation.mode = NavMode::Sessions;
             self.settings.new_navigation.sidebar_sort = SidebarSort::Recent;
