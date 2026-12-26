@@ -253,6 +253,7 @@ fn search_filter_impl<H: SettingsHost + 'static>(p: &Pal, edit: &TextEdit) -> El
 /// Settings › Models page (delegates through `split_bridge` on `wasm32`).
 #[inline]
 pub fn view<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal) -> El {
+    if let Some(access) = s.paasta_settings_account() { return super::paasta_access_page(s, p, "settings-paasta-models", true, access); }
     #[cfg(target_arch = "wasm32")]
     {
         split_bridge::view(s, p)

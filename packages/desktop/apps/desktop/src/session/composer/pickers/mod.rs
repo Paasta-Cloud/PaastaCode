@@ -89,6 +89,17 @@ impl PickerHost for App {
             },
         ))
     }
+    fn picker_intercept_model_pick(&mut self, key: &str, tx: &mut Tx) -> bool {
+        #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+        {
+            crate::paasta_teams::intercept_model_pick(self, key, tx)
+        }
+        #[cfg(not(all(feature = "paasta-native-brand", not(target_arch = "wasm32"))))]
+        {
+            let _ = (key, tx);
+            false
+        }
+    }
     fn picker_changed(&mut self, scope: &str) {
         saved::save(self, scope);
         crate::go_limit::on_model_changed(self, scope);
@@ -240,6 +251,7 @@ impl PickerHost for App {
     }
 
     fn picker_model_actions(&self) -> Vec<ModelAction> {
+        if crate::paasta_brand::enabled() { return Vec::new(); }
         vec![ModelAction::Connect, ModelAction::Manage]
     }
     fn picker_model_action(&mut self, action: ModelAction, tx: &mut Tx) {
@@ -248,6 +260,19 @@ impl PickerHost for App {
         }
     }
     fn picker_open_unpaid(&mut self, tx: &mut Tx) -> bool {
+        if crate::paasta_brand::enabled() {
+            if !self.composer_ext.pickers.catalog.models.is_empty() { return false; }
+            self.picker_model_opening(tx);
+            let fa = opencode_i18n::locale().id() == "fa";
+            let title = if fa { "در حال دریافت مدل‌های پاستاکلود..." } else { "Loading PaastaCloud models..." };
+            let detail = if fa {
+                "فهرست مدل‌ها تا چند لحظه دیگر آماده می‌شود؛ دوباره کلیک کنید."
+            } else {
+                "The model catalog is loading; please click again in a moment."
+            };
+            crate::status_toast::say(self, title, detail);
+            return true;
+        }
         if cfg!(target_arch = "wasm32") && opencode_ui::brand::ENABLED {
             // Paasta accounts obtain their models from the outer workbench. The
             // upstream free-provider cards have their own sign-in flow.

@@ -10,7 +10,9 @@ pub(super) static ICON: Slot<Tray> = Slot::new();
 
 pub(super) fn create(app: AppHandle<App>) -> Result<Tray, TrayError> {
     let product = crate::launch::product();
-    let png: &[u8] = if matches!(option_env!("OPENCODE_RUNE_BUILD_CHANNEL"), Some("stable")) {
+    let png: &[u8] = if cfg!(feature = "paasta-native-brand") {
+        include_bytes!("../../../assets/paasta-brand/32x32.png")
+    } else if matches!(option_env!("OPENCODE_RUNE_BUILD_CHANNEL"), Some("stable")) {
         include_bytes!("../../../assets/icon-prod/32x32.png")
     } else {
         include_bytes!("../../../assets/icon-dev/32x32.png")

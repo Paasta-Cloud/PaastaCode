@@ -353,6 +353,12 @@ pub fn build() -> Kernel<App> {
     ));
     crate::commands::register_shell_commands(&mut b);
     macro_rules! reg_slots { ($($s:path),+ $(,)?) => { $(b.register_slot(&$s);)+ }; }
+    #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+    b.register_slot(&crate::paasta_panel::PANEL);
+    #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+    b.register_slot(&crate::paasta_teams::TEAMS_STATE);
+    #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+    b.register_slot(&crate::paasta_gui_settings::GUI_SETTINGS);
     reg_slots!(
         crate::layout_state::PEEK, crate::layout_state::PEEK_INPUT,
         crate::app::VIEW_RUNS, crate::app::DISPLAY_HZ, crate::app::ACTIVE_RENDERER, crate::app::OUTPUT_ERRORS,
@@ -361,6 +367,11 @@ pub fn build() -> Kernel<App> {
         crate::session_catalog::CATALOG,
         crate::session::meta::flags::FLAGS,
         crate::shell::view::sidebar::SIDEBAR_LIVE,
+        crate::shell::view::regions::PAASTA_PAGE,
+        crate::shell::view::regions::PAASTA_USAGE_CONTROLLER,
+        crate::shell::view::regions::PAASTA_CLOUD_SNAPSHOT,
+        crate::shell::view::sidebar::PAASTA_SIDEBAR_ACCOUNT,
+        crate::shell::view::sidebar::PAASTA_SIDEBAR_CREDIT,
         crate::events::TAIL_CHANGE,
         crate::speech::SPEECH, crate::crash_notice::CRASH_NOTICE, crate::deep_links::LOOKUPS,
         crate::diag_capture::DIAG_CAPTURE, crate::export_logs::EXPORT_LOGS, crate::install_cli::INSTALL_CLI,

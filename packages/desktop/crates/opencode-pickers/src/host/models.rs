@@ -3,6 +3,140 @@
 use crate::order::{collapse_aliases, dedup_aliases, newest_first, same_name};
 use crate::{FAVORITES, FREE, Item, Model, Pickers, RECENT, search, workspace};
 
+use std::sync::atomic::{AtomicU8, Ordering};
+
+/// Active model category tab: 0 = Agent/Chat, 1 = Image, 2 = Video.
+pub(crate) static MODEL_TAB: AtomicU8 = AtomicU8::new(0);
+/// Active sort order: 0 = Default, 1 = Cheapest, 2 = Most expensive, 3 = Best value, 4 = Strongest.
+pub(crate) static MODEL_SORT: AtomicU8 = AtomicU8::new(0);
+/// Active brand filter index (0 = All, 1+ = index into `BRAND_FILTERS`).
+pub(crate) static MODEL_BRAND: AtomicU8 = AtomicU8::new(0);
+
+pub(crate) const BRAND_FILTERS: [(&str, &str); 11] = [
+    ("", "همه"),
+    ("google", "Google"),
+    ("openai", "OpenAI"),
+    ("anthropic", "Anthropic"),
+    ("deepseek", "DeepSeek"),
+    ("qwen", "Qwen"),
+    ("meta", "Meta"),
+    ("z-ai", "GLM"),
+    ("minimax", "MiniMax"),
+    ("moonshot", "Kimi"),
+    ("black-forest", "FLUX"),
+];
+
+pub(crate) fn matches_brand(m: &Model, idx: u8) -> bool {
+    let Some((prefix, _)) = BRAND_FILTERS.get(idx as usize) else { return true };
+    if prefix.is_empty() { return true; }
+    let low_id = m.id().to_lowercase();
+    let low_name = m.name.to_lowercase();
+    low_id.contains(prefix) || low_name.contains(prefix) || (*prefix == "z-ai" && low_name.contains("glm")) || (*prefix == "moonshot" && low_name.contains("kimi"))
+}
+
+pub(crate) fn model_kind(m: &Model) -> u8 {
+    let id = m.id();
+    if id.ends_with(":image") || m.name.contains("هر تصویر") {
+        1
+    } else if id.ends_with(":video") || m.name.contains("هر ثانیه") {
+        2
+    } else {
+        0
+    }
+}
+
+pub(crate) fn model_weight(m: &Model) -> Option<f64> {
+    let badge = m.name.split_once(" || ").map(|(_, b)| b).unwrap_or("");
+    for part in badge.split(" · ") {
+        let p = part.trim();
+        if let Some(num) = p.strip_suffix('x') {
+            if let Ok(v) = num.parse::<f64>() {
+                if v.is_finite() && v >= 0.0 {
+                    return Some(v);
+                }
+            }
+        }
+    }
+    for part in badge.split(" · ") {
+        let p = part.trim();
+        if let Some((_, rest)) = p.split_once(": ") {
+            let first = rest.split('/').next().unwrap_or(rest).trim();
+            let first = first.trim_start_matches('≈').trim();
+            let token = first.split_whitespace().next().unwrap_or(first);
+            let (num_str, mult) = if let Some(s) = token.strip_suffix('M').or_else(|| token.strip_suffix('m')) {
+                (s, 1_000_000.0)
+            } else if let Some(s) = token.strip_suffix('K').or_else(|| token.strip_suffix('k')) {
+                (s, 1_000.0)
+            } else {
+                (token, 1.0)
+            };
+            let cleaned: String = num_str.chars().filter(|c| c.is_ascii_digit() || *c == '.').collect();
+            if !cleaned.is_empty() {
+                if let Ok(v) = cleaned.parse::<f64>() {
+                    let scaled = v * mult;
+                    if scaled.is_finite() && scaled > 0.0 {
+                        return Some(scaled);
+                    }
+                }
+            }
+        }
+    }
+    None
+}
+
+fn strength_score(m: &Model) -> f64 {
+    let low = m.name.to_lowercase();
+    let mut bonus = 0.0;
+    for (kw, s) in [
+        // Chat / Agent
+        ("opus", 100.0), ("carbon", 96.0), ("gemini 4", 94.0), ("kimi k3.1", 92.0), ("kimi k3", 90.0),
+        ("glm 5.4", 88.0), ("deepseek v4 pro", 86.0), ("ultra", 85.0), ("glm 5.3", 82.0), ("pro", 80.0),
+        ("gemini 3.8", 80.0), ("max", 78.0), ("minimax m4", 76.0), ("coder", 72.0), ("flash", 55.0),
+        ("lite", 40.0), ("35b", 35.0),
+        // Image
+        ("flux 3", 90.0), ("nano banana 3", 88.0), ("gpt-image", 88.0), ("imagen", 86.0),
+        ("muse image 2", 84.0), ("recraft v4", 82.0), ("ideogram", 80.0), ("seedream", 78.0),
+        ("mai-image", 74.0), ("krea", 70.0), ("klein", 52.0), ("turbo", 50.0),
+        // Video
+        ("veo", 95.0), ("sora", 94.0), ("kling", 88.0), ("wan 3.0 prime", 88.0), ("wan 3", 82.0),
+        ("gemini omni", 84.0), ("seedance", 80.0), ("grok imagine", 78.0), ("runway", 86.0),
+        ("hailuo", 76.0), ("happyhorse", 72.0), ("happywan", 68.0), ("mini", 46.0),
+    ] {
+        if low.contains(kw) {
+            bonus += s;
+        }
+    }
+    let w = model_weight(m).unwrap_or(1.0);
+    let norm = if w >= 100.0 { w / 10_000.0 } else { w };
+    bonus + norm.log10().max(0.0) * 18.0
+}
+
+fn value_score(m: &Model) -> f64 {
+    let w = model_weight(m).unwrap_or(1.0).max(0.05);
+    let norm = if w >= 100.0 { w / 10_000.0 } else { w };
+    strength_score(m) / (norm + 0.5).sqrt()
+}
+
+fn cmp_models_by_sort(a: &Model, b: &Model, sort: u8) -> std::cmp::Ordering {
+    match sort {
+        1 => {
+            let wa = model_weight(a).unwrap_or(f64::INFINITY);
+            let wb = model_weight(b).unwrap_or(f64::INFINITY);
+            wa.partial_cmp(&wb).unwrap_or(std::cmp::Ordering::Equal)
+        }
+        2 => {
+            let wa = model_weight(a).unwrap_or(f64::NEG_INFINITY);
+            let wb = model_weight(b).unwrap_or(f64::NEG_INFINITY);
+            wb.partial_cmp(&wa).unwrap_or(std::cmp::Ordering::Equal)
+        }
+        3 => value_score(b).partial_cmp(&value_score(a)).unwrap_or(std::cmp::Ordering::Equal),
+        4 => strength_score(b).partial_cmp(&strength_score(a)).unwrap_or(std::cmp::Ordering::Equal),
+        _ => std::cmp::Ordering::Equal,
+    }
+}
+
+
+
 /// Groups `models` by provider id in the order each provider first appears.
 fn group_by_provider<'a>(models: impl IntoIterator<Item = &'a Model>) -> Vec<(String, Vec<&'a Model>)> {
     let mut out: Vec<(String, Vec<&'a Model>)> = Vec::new();
@@ -29,7 +163,7 @@ fn group_by_provider<'a>(models: impl IntoIterator<Item = &'a Model>) -> Vec<(St
 ///
 /// With no search, each provider's shown models go newest first and the providers in Desktop's
 /// order (`select-dialog.tsx:85-98`, `:496`): its popular ones first, then the rest by name.
-pub(super) fn model_items(pk: &Pickers, current: &str) -> Vec<Item> {
+pub(crate) fn model_items(pk: &Pickers, current: &str) -> Vec<Item> {
     // Rows are grouped by the provider's id; the header says its name as sent.
     let item = |m: &Model, group: &str, heading: &str, note: bool| Item {
         key: m.key.to_string(), label: m.name.to_string(), group: group.to_owned(), heading: heading.to_owned(),
@@ -38,7 +172,10 @@ pub(super) fn model_items(pk: &Pickers, current: &str) -> Vec<Item> {
     };
     let current = &pk.standard_key(current);
     let provider_filter = pk.provider_filter.as_deref();
-    let matches_provider = |m: &Model| provider_filter.is_none_or(|p| m.provider() == p);
+    let tab = MODEL_TAB.load(Ordering::Relaxed);
+    let sort = MODEL_SORT.load(Ordering::Relaxed);
+    let brand = MODEL_BRAND.load(Ordering::Relaxed);
+    let matches_provider = |m: &Model| provider_filter.is_none_or(|p| m.provider() == p) && model_kind(m) == tab && matches_brand(m, brand);
     let searching = !pk.search.text.trim().is_empty();
     let (favorites, recent, raw_groups) = if searching {
         let query = search::Query::new(&pk.search.text);
@@ -104,9 +241,24 @@ pub(super) fn model_items(pk: &Pickers, current: &str) -> Vec<Item> {
         .into_iter()
         .enumerate()
         .collect();
-        rest.sort_unstable_by(|&(ia, a), &(ib, b)| cmp_provider_rank(a, b).then_with(|| newest_first(a, b)).then_with(|| ia.cmp(&ib)));
-        (favorites, recent, group_by_provider(rest.into_iter().map(|(_, m)| m)))
+        rest.sort_unstable_by(|&(ia, a), &(ib, b)| {
+            if sort != 0 {
+                cmp_models_by_sort(a, b, sort).then_with(|| ia.cmp(&ib))
+            } else {
+                cmp_provider_rank(a, b).then_with(|| newest_first(a, b)).then_with(|| ia.cmp(&ib))
+            }
+        });
+        let (fav_out, rec_out) = if sort != 0 { (Vec::new(), Vec::new()) } else { (favorites, recent) };
+        (fav_out, rec_out, group_by_provider(rest.into_iter().map(|(_, m)| m)))
     };
+
+    if sort != 0 && !searching {
+        return raw_groups
+            .into_iter()
+            .flat_map(|(_, items)| items)
+            .map(|m| item(m, m.provider(), &m.group, false))
+            .collect();
+    }
 
     let split = opencode_kit::model::split_free_models(raw_groups);
     let managed = pk.console_provider_ids();

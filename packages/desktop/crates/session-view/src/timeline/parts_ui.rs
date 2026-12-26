@@ -509,7 +509,11 @@ pub(super) fn build_reply_meta(
 ) -> Vec<(String, bool, Option<String>)> {
     let mut items = Vec::new();
     if let Some(m) = facts.model {
-        items.push((model_name.unwrap_or_default(), false, None));
+        let clean_name = model_name
+            .as_deref()
+            .map(|s| s.split(" || ").next().unwrap_or(s).trim().to_owned())
+            .unwrap_or_default();
+        items.push((clean_name, false, None));
         if let Some(variant) = capitalize_variant(&m.variant) {
             items.push((variant, true, None));
         }

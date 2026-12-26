@@ -87,6 +87,8 @@ pub struct BuildInfo {
 #[derive(Clone, Copy)]
 pub struct UpdaterConfig {
     pub build: BuildInfo,
+    /// A downstream host may prohibit use of the upstream application distribution.
+    pub distribution_disabled: fn() -> bool,
     pub updates_dir: fn() -> Option<PathBuf>,
     /// Formats a raw OS/helper error string for user-facing failure toasts.
     pub plain_error: fn(&str) -> String,

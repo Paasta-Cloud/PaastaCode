@@ -306,6 +306,14 @@ impl App {
             }
             *self.layout = layout_state::Shell::at_rest(self.settings.effective_tab_layout());
         }
+        if flag("--paasta-sessions-sidebar") && arg("--tab-layout").is_none() {
+            use crate::settings::new_navigation::{NavMode, SidebarSort};
+            self.settings.new_navigation.mode = NavMode::Sessions;
+            self.settings.new_navigation.sidebar_sort = SidebarSort::Recent;
+            self.settings.new_navigation.show_project = true;
+            *self.sidebar_open = true;
+            *self.layout = layout_state::Shell::at_rest(self.settings.effective_tab_layout());
+        }
         self.apply_appearance();
         knobs::pull_settings(self);
         if let Some(name) = arg("--preset") {
@@ -775,18 +783,27 @@ impl App {
             match &*self.route {
                 Route::Session { id, .. } => self.session(id).map(|s| start_location::Here::Page(self.session_draft_dir(s))),
                 Route::Draft(_) => Some(start_location::Here::Page(self.draft_dir().to_owned())),
+                Route::Automations if crate::paasta_brand::enabled() && !self.default_dir.is_empty() => {
+                    Some(start_location::Here::Page((*self.default_dir).clone()))
+                }
                 Route::Home | Route::Automations => None,
             }
         };
         let here = here.filter(|h| !opencode_kit::path::is_scratch(h.as_str()));
         if here.is_none() && scratch {
+            if crate::paasta_brand::enabled() {
+                self.close_settings();
+                crate::view::regions::clear_paasta_page(self);
+                self.project_state.home_menu_open = false;
+            }
             return self.start_scratch(start_location::Scratch::New, tx);
         }
         let dir = start_location::resolve_for_new_session(self, here, home);
-        if home && dir.is_none() { return; }
+        if home && dir.is_none() && !crate::paasta_brand::enabled() { return; }
         self.close_settings();
         self.close_picker(false);
         self.close_project_switcher(false);
+        if crate::paasta_brand::enabled() { crate::view::regions::clear_paasta_page(self); }
         self.project_state.home_menu_open = false;
         if let Some(dir) = dir.filter(|d| !d.is_empty()) {
             let server = crate::servers::runtime::active(self).clone();

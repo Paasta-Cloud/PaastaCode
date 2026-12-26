@@ -12,6 +12,7 @@
 use std::any::TypeId;
 use std::hash::{Hash, Hasher};
 use std::ops::Range;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use opencode_kit::model::{effort_label, is_default_effort};
 use opencode_search::case_fold::{contains_fold, lower_query};
@@ -56,7 +57,7 @@ pub fn layer<S: PickerHost>(s: &S, p: &Pal) -> Vec<El> {
     let has_flyout = flyout.is_some();
     // A press on the scrim closes it and hands focus back to the composer, as Desktop's picker
     // does on an outside click.
-    let scrim = col().key("picker-model-scrim").absolute(0.0, 0.0).w_full().h_full().px(16.0).py(48.0).center()
+    let scrim = col().key("picker-model-scrim").absolute(0.0, 0.0).w_full().h_full().px(20.0).py(24.0).center()
         .fill(p.scrim)
         .transition(Transition::none())
         // Omit the scrim's implicit modal `dialog` role (avoiding a nested dialog around
@@ -81,8 +82,8 @@ pub fn layer<S: PickerHost>(s: &S, p: &Pal) -> Vec<El> {
                 s.close_picker(true);
             }
         })
-        // The size's box holds the fitting dialog at its top; the room under it is the scrim's.
-        .child(col().key("picker-model-box").w_full().max_w(SIZE.width(f32::INFINITY)).h(SIZE.height(f32::INFINITY)).shrink().min_h(0.0).child(dialog(s, p, has_flyout)));
+        // Large responsive centered modal box that never clips at top/bottom.
+        .child(col().key("picker-model-box").w_frac(0.95).max_w(960.0).h_full().max_h(660.0).min_w(0.0).min_h(0.0).child(dialog(s, p, has_flyout)));
     let mut out = vec![hover::watch::<S>(scrim)];
     out.extend(flyout);
     out
@@ -141,6 +142,7 @@ mod dialog_ops {
     }
 }
 
+#[allow(dead_code)]
 #[inline(never)]
 fn dialog_inner(s: &dyn dialog_ops::DialogOps, p: &Pal, has_flyout: bool) -> El {
     let pk = s.pickers();
@@ -224,12 +226,302 @@ fn dialog_inner(s: &dyn dialog_ops::DialogOps, p: &Pal, has_flyout: bool) -> El 
     )
 }
 
+static BRAND_MENU_OPEN: AtomicBool = AtomicBool::new(false);
+
+fn modal_header<S: PickerHost>(p: &Pal, count: usize) -> El {
+    let fa = opencode_i18n::locale().id() == "fa";
+    let d = if fa { rune::Direction::Rtl } else { rune::Direction::Ltr };
+    let title = if fa { "انتخاب مدل" } else { "Select model" };
+    let sub = if fa { format!("{count} مدل") } else { format!("{count} models") };
+    let close_btn = row().key("picker-modal-close").role("button").label(if fa { "بستن" } else { "Close" })
+        .size(28.0, 28.0).radius(6.0).center().hover(p.hover).press(p.pressed)
+        .on_press(|s: &mut S, tx: &mut Tx| { tx.instant(); s.close_picker(true); })
+        .child(icon(&ic::CLOSE, 15.0).color(p.icon_muted));
+    row().key("picker-modal-header").dir(d).w_full().h(48.0).px(16.0).gap(10.0).center_y().justify_between()
+        .child(row().dir(d).gap(8.0).center_y()
+            .child(text(title).dir(d).font(opencode_ui::dialog::TITLE).color(p.text))
+            .child(row().px(7.0).py(2.0).radius(999.0).fill(p.hover)
+                .child(text(sub).dir(d).font(rune::TextStyle::new(11.0, 500.0)).color(p.muted))))
+        .child(close_btn)
+}
+
+fn brand_trigger_and_panel<S: PickerHost>(p: &Pal, d: rune::Direction, fa: bool, brand: u8) -> (El, Option<El>) {
+    let open = BRAND_MENU_OPEN.load(Ordering::Relaxed);
+    let label = super::host::models::BRAND_FILTERS
+        .get(brand as usize)
+        .map(|(_, l)| if brand == 0 && !fa { "All" } else { *l })
+        .unwrap_or(if fa { "همه" } else { "All" });
+    let trig = row().key("picker-brand-trigger").role("button").label(label)
+        .h(26.0).px(10.0).gap(6.0).radius(6.0).center_y()
+        .fill(if brand != 0 || open { p.accent.alpha(0.14) } else { p.bg_base })
+        .border(1.0, if brand != 0 || open { p.accent } else { p.border_muted })
+        .hover(p.hover)
+        .on_press(|_s: &mut S, tx: &mut Tx| {
+            BRAND_MENU_OPEN.store(!BRAND_MENU_OPEN.load(Ordering::Relaxed), Ordering::Relaxed);
+            tx.instant();
+        })
+        .child(text(format!("{} {label}", if fa { "برند:" } else { "Brand:" })).dir(d)
+            .font(rune::TextStyle::new(11.5, 520.0)).color(if brand != 0 { p.accent } else { p.text }))
+        .child(icon(&ic::CHEVRON_DOWN, 12.0).color(p.muted).icon_rotation(if open { std::f32::consts::PI } else { 0.0 }));
+    let panel = open.then(|| {
+        let items: Vec<El> = super::host::models::BRAND_FILTERS.iter().copied().enumerate()
+            .map(|(idx, (_, lbl))| {
+                let id = idx as u8;
+                let active = brand == id;
+                let title = if id == 0 && !fa { "All" } else if id == 0 { "همهٔ برندها" } else { lbl };
+                row().key(format!("picker-brand-opt-{id}")).role("option").label(title)
+                    .h(26.0).px(10.0).gap(5.0).radius(999.0).center_y()
+                    .fill(if active { p.accent.alpha(0.18) } else { p.layer2 })
+                    .border(1.0, if active { p.accent } else { p.border_muted })
+                    .hover(p.hover)
+                    .on_press(move |s: &mut S, tx: &mut Tx| {
+                        super::host::models::MODEL_BRAND.store(id, Ordering::Relaxed);
+                        BRAND_MENU_OPEN.store(false, Ordering::Relaxed);
+                        s.pickers_mut().clear_items_cache();
+                        s.pickers_mut().query_changed();
+                        tx.instant();
+                    })
+                    .children(active.then(|| icon(&ic::CHECK, 11.0).color(p.accent)))
+                    .child(text(title).dir(if id == 0 { d } else { rune::Direction::Ltr })
+                        .font(rune::TextStyle::new(11.5, if active { 600.0 } else { 460.0 }))
+                        .color(if active { p.accent } else { p.text }))
+            })
+            .collect();
+        row().key("picker-brand-panel").dir(d).w_full().wrap().px(10.0).py(8.0).gap(6.0).radius(8.0)
+            .fill(p.bg_base).border(1.0, p.border_muted)
+            .children(items)
+    });
+    (trig, panel)
+}
+
+fn category_and_sort_bar<S: PickerHost>(s: &S, p: &Pal) -> El {
+    let fa = opencode_i18n::locale().id() == "fa";
+    let tab = super::host::models::MODEL_TAB.load(Ordering::Relaxed);
+    let sort = super::host::models::MODEL_SORT.load(Ordering::Relaxed);
+    let brand = super::host::models::MODEL_BRAND.load(Ordering::Relaxed);
+    let d = if fa { rune::Direction::Rtl } else { rune::Direction::Ltr };
+    let (mut c_chat, mut c_img, mut c_vid) = (0usize, 0usize, 0usize);
+    for m in s.pickers().catalog.models.iter() {
+        match super::host::models::model_kind(m) {
+            1 => c_img += 1,
+            2 => c_vid += 1,
+            _ => c_chat += 1,
+        }
+    }
+    let tabs: [(u8, String); 3] = if fa {
+        [(0, format!("چت و کدنویسی · {c_chat}")), (1, format!("تصویرساز · {c_img}")), (2, format!("ویدیوساز · {c_vid}"))]
+    } else {
+        [(0, format!("Chat & Agent · {c_chat}")), (1, format!("Image · {c_img}")), (2, format!("Video · {c_vid}"))]
+    };
+    let sorts: [(u8, &'static str); 5] = if fa {
+        [(0, "پیش‌فرض"), (1, "ارزان‌ترین"), (2, "گران‌ترین"), (3, "به‌صرفه‌ترین"), (4, "قوی‌ترین")]
+    } else {
+        [(0, "Default"), (1, "Cheapest"), (2, "Priciest"), (3, "Best value"), (4, "Strongest")]
+    };
+    let tab_btn = |(id, label): (u8, String)| {
+        let active = tab == id;
+        let el_btn = row().key(format!("picker-tab-{id}")).role("button").label(label.clone())
+            .grow(1.0).h(30.0).px(12.0).radius(6.0).center()
+            .on_press(move |s: &mut S, tx: &mut Tx| {
+                super::host::models::MODEL_TAB.store(id, Ordering::Relaxed);
+                s.pickers_mut().clear_items_cache();
+                s.pickers_mut().query_changed();
+                tx.instant();
+            })
+            .child(text(label).dir(d).font(rune::TextStyle::new(12.5, if active { 560.0 } else { 440.0 }))
+                .color(if active { p.text } else { p.muted }));
+        if active { el_btn.fill(p.layer2).elevate(p.raised) } else { el_btn.hover(p.hover) }
+    };
+    let sort_btn = |(id, label): (u8, &'static str)| {
+        let active = sort == id;
+        let el_btn = row().key(format!("picker-sort-{id}")).role("button").label(label)
+            .h(24.0).px(10.0).radius(5.0).center()
+            .on_press(move |s: &mut S, tx: &mut Tx| {
+                super::host::models::MODEL_SORT.store(id, Ordering::Relaxed);
+                s.pickers_mut().clear_items_cache();
+                s.pickers_mut().query_changed();
+                tx.instant();
+            })
+            .child(text(label).dir(d).font(rune::TextStyle::new(11.5, if active { 560.0 } else { 430.0 }))
+                .color(if active { p.text } else { p.faint }));
+        if active { el_btn.fill(p.row_active) } else { el_btn.hover(p.hover) }
+    };
+    let (brand_trig, brand_panel) = brand_trigger_and_panel::<S>(p, d, fa, brand);
+    col().key("picker-filters").w_full().gap(8.0).px(16.0).py(10.0)
+        .child(row().dir(d).w_full().gap(3.0).padding(3.0).radius(8.0).fill(p.bg_base)
+            .children(tabs.into_iter().map(tab_btn)))
+        .child(row().dir(d).w_full().justify_between().gap(8.0).center_y()
+            .child(row().dir(d).gap(4.0).center_y()
+                .child(text(if fa { "مرتب‌سازی:" } else { "Sort:" }).dir(d)
+                    .font(rune::TextStyle::new(11.5, 430.0)).color(p.faint).pr(4.0))
+                .children(sorts.into_iter().map(sort_btn)))
+            .child(brand_trig))
+        .children(brand_panel)
+}
+
+fn modal_cards<S: PickerHost>(s: &S, p: &Pal, items: &[Item]) -> El {
+    let fa = opencode_i18n::locale().id() == "fa";
+    let d = if fa { rune::Direction::Rtl } else { rune::Direction::Ltr };
+    let pk = s.pickers();
+    let selected = pk.standard_key(&s.picker_current(Kind::Model));
+    if items.is_empty() {
+        return col().key("picker-empty").w_full().grow(1.0).center().py(48.0)
+            .child(text(opencode_i18n::t!("dialog.model.empty")).font(UI).color(p.muted));
+    }
+    let card = |item: &Item| {
+        let key = item.key.clone();
+        let pick = key.clone();
+        let is_selected = item.key == selected;
+        let (clean_label, rate_badge) = match item.label.split_once(" || ") {
+            Some((name, badge)) => (name, badge),
+            None => (item.label.as_str(), ""),
+        };
+        let parts: Vec<&str> = rate_badge.split(" · ").filter(|s| !s.is_empty()).collect();
+        let credit_part = parts.iter().copied().find(|s| s.ends_with('x'));
+        let price_part = parts.iter().copied().find(|s| !s.ends_with('x'));
+        let is_high = credit_part.and_then(|s| s.strip_suffix('x')).and_then(|v| v.trim().parse::<f64>().ok()).is_some_and(|v| v >= 5.0);
+        let stripped = key.strip_prefix("paasta/").unwrap_or(&key);
+        let maker = stripped.split('/').next().unwrap_or("");
+        let mark_icon = opencode_ui::provider_mark::icon_for(maker, Some(stripped), Some(stripped))
+            .or_else(|| opencode_ui::provider_mark::icon_for("openrouter", None, Some(stripped)))
+            .unwrap_or_else(|| opencode_ui::provider_mark::mark(stripped));
+        let top = row().dir(rune::Direction::Ltr).w_full().gap(10.0).center_y().justify_between()
+            .child(row().dir(rune::Direction::Ltr).grow(1.0).min_w(0.0).gap(10.0).center_y()
+                .child(row().size(30.0, 30.0).radius(7.0).fill(if is_selected { p.layer3 } else { p.layer2 }).center()
+                    .child(icon(mark_icon, 18.0).color(if is_selected { p.accent } else { p.icon_muted })))
+                .child(col().grow(1.0).min_w(0.0).gap(2.0)
+                    .child(row().dir(rune::Direction::Ltr).gap(6.0).center_y()
+                        .child(text(clean_label.to_owned()).dir(rune::Direction::Ltr)
+                            .font(rune::TextStyle::new(13.5, if is_selected { 580.0 } else { 490.0 }))
+                            .color(p.text).truncate())
+                        .children(is_selected.then(|| icon(&ic::CHECK, 14.0).color(p.accent))))
+                    .child(text(if rate_badge.contains("هر تصویر") {
+                        if fa { "تصویرساز · تعرفه به ازای هر ۱ تصویر" } else { "Image generation · billed per 1 image" }
+                    } else if rate_badge.contains("هر ثانیه") {
+                        if fa { "ویدیوساز · تعرفه به ازای هر ۱ ثانیه" } else { "Video generation · billed per 1 second" }
+                    } else if rate_badge.contains("1M:") {
+                        if fa { "چت و کدنویسی · مصرف به ازای ۱ میلیون توکن" } else { "Chat & coding · per 1M tokens" }
+                    } else {
+                        if fa { "فعال در حساب پاستاکلود" } else { "Available in PaastaCloud account" }
+                    }).dir(d).align(rune::Align::Start).font(rune::TextStyle::new(11.0, 420.0)).color(p.faint).truncate())))
+            .child(row().dir(d).gap(6.0).center_y()
+                .children(credit_part.map(|c|
+                    row().px(7.0).py(2.5).radius(5.0)
+                        .fill(if is_high { p.warning.alpha(0.14) } else { p.accent.alpha(0.14) }).center_y()
+                        .child(text(if fa { format!("{c} کریدیت") } else { format!("{c} credit") }).dir(d)
+                            .font(rune::TextStyle::new(11.0, 560.0))
+                            .color(if is_high { p.warning } else { p.accent }))))
+                .children(price_part.map(|pr| {
+                    let formatted = if let Some(rest) = pr.strip_prefix("1M: ") {
+                        if let Some((inp, out)) = rest.split_once('/') {
+                            if fa { format!("{inp} / {out} ت · ۱M") } else { format!("{inp} / {out} T · 1M") }
+                        } else { rest.to_owned() }
+                    } else { pr.to_owned() };
+                    row().px(7.0).py(2.5).radius(5.0).fill(p.hover).center_y()
+                        .child(text(formatted).dir(d)
+                            .font(rune::TextStyle::new(11.0, 480.0))
+                            .color(p.muted))
+                })));
+        let base = row().key(format!("modal-opt-{}", key)).role("option").label(clean_label.to_owned()).checked(is_selected)
+            .w_full().min_w(0.0).px(10.0).py(9.0).radius(8.0)
+            .on_press(move |s: &mut S, tx: &mut Tx| s.choose_picker_tx(&pick, tx))
+            .child(top);
+        if is_selected {
+            base.fill(p.row_active)
+        } else {
+            base.hover(p.hover).press(p.pressed)
+        }
+    };
+    col().key("picker-modal-scroll").grow(1.0).w_full().min_w(0.0).min_h(0.0)
+        .scroll(rune::ScrollSpec { stick_bottom: false })
+        .px(10.0).py(6.0).gap(2.0)
+        .children(items.iter().map(card))
+}
+
+fn modal_footer(p: &Pal, count: usize) -> El {
+    let fa = opencode_i18n::locale().id() == "fa";
+    let d = if fa { rune::Direction::Rtl } else { rune::Direction::Ltr };
+    let tab = super::host::models::MODEL_TAB.load(Ordering::Relaxed);
+    let hint = match (tab, fa) {
+        (1, true) => "مدل‌های تصویرساز · کاتالوگ و تعرفه زنده از حساب متصل پاستاکلود",
+        (1, false) => "Image models · live catalog & pricing from connected PaastaCloud account",
+        (2, true) => "مدل‌های ویدیوساز · کاتالوگ و تعرفه زنده از حساب متصل پاستاکلود",
+        (2, false) => "Video models · live catalog & pricing from connected PaastaCloud account",
+        (_, true) => "مدل‌های چت و کدنویسی · مصرف از اشتراک متصل با ابزار کامل و MCP پاستاکلود",
+        (_, false) => "Chat & Agent models · billed to connected subscription with full tools & Paasta MCP",
+    };
+    let right = if fa { format!("{count} مورد · Esc برای بستن") } else { format!("{count} shown · Esc to close") };
+    row().key("picker-modal-footer").dir(d).w_full().h(34.0).px(16.0).gap(12.0).center_y().justify_between()
+        .fill(p.bg_base)
+        .child(text(hint).dir(d).font(rune::TextStyle::new(11.0, 440.0))
+            .color(if tab == 0 { p.muted } else { p.warning }).truncate())
+        .child(text(right).dir(d).font(rune::TextStyle::new(10.5, 430.0)).color(p.faint))
+}
+
 fn dialog<S: PickerHost>(s: &S, p: &Pal, has_flyout: bool) -> El {
-    dialog_inner(s, p, has_flyout)
+    use dialog_ops::DialogOps as _;
+    let pk = s.pickers();
+    let items = s.picker_items_for(Kind::Model);
+    let flyout_active = has_flyout && s.flyout_active();
+    let preedit = (flyout_active && !pk.search.focused).then(|| pk.hover.ime_preedit()).flatten();
+    let active_desc = (!flyout_active)
+        .then(|| s.picker_active().map(|k| format!("option-{k}")))
+        .flatten();
+    let placeholder = if preedit.is_some() { "" } else { opencode_i18n::t!("dialog.model.search.placeholder") };
+    let mut field = pop::search_field(p, "picker-search", &pk.search, placeholder)
+        .label_static(opencode_i18n::t!("dialog.model.search.placeholder"))
+        .role("combobox")
+        .has_popup(rune::HasPopup::Listbox)
+        .auto_complete(rune::AutoComplete::List)
+        .expanded(true)
+        .controls("picker-options");
+    if flyout_active {
+        field = field.ime_cursor();
+    }
+    if let Some(id) = active_desc {
+        field = field.active_descendant(id);
+    }
+    let field = s.wire_search_field(field);
+    let search_slot = row().key("picker-search-slot").grow(1.0).shrink().min_w(0.0).h_full().center_y().child(field);
+    let trailing: Vec<El> = s.model_actions().into_iter().map(|a| s.model_action(p, a)).collect();
+    s.wire_dialog(
+        col()
+            .key("picker-model")
+            .role("dialog")
+            .a11y_modal()
+            .label_static(opencode_i18n::t!("dialog.model.select.title"))
+            .w_full()
+            .h_full()
+            .min_w(0.0)
+            .min_h(0.0)
+            .radius(12.0)
+            .fill(p.layer1)
+            .elevate(p.overlay)
+            .transition(Transition::none())
+            .motion(Spring::NONE)
+            .instant_changes(),
+    )
+    .child(
+        col()
+            .w_full()
+            .h_full()
+            .min_w(0.0)
+            .min_h(0.0)
+            .clip_rounded(12.0)
+            .child(modal_header::<S>(p, items.len()))
+            .child(row().w_full().h(1.0).fill(p.border_muted))
+            .child(pop::search_row(p, "picker-search-row", search_slot, trailing))
+            .child(category_and_sort_bar::<S>(s, p))
+            .child(row().w_full().h(1.0).fill(p.border_muted))
+            .child(modal_cards::<S>(s, p, &items))
+            .child(row().w_full().h(1.0).fill(p.border_muted))
+            .child(modal_footer(p, items.len())),
+    )
 }
 
 /// Exact total height of `items` under `stuck_headers`, used to clamp stale scroll windows when
 /// filtering shrinks the list before the scroll reset commits.
+#[allow(dead_code)]
 fn exact_list_height(items: &[Item], has_ws_header: bool) -> f32 {
     if items.is_empty() {
         return LIST.inset + EMPTY_H;
@@ -255,6 +547,7 @@ fn exact_list_height(items: &[Item], has_ws_header: bool) -> f32 {
 }
 
 /// The results under its search, as tall as their rows up to the dialog's height.
+#[allow(dead_code)]
 fn list<S: PickerHost>(s: &S, p: &Pal) -> El {
     let pk = s.pickers();
     let items = s.picker_items();
@@ -349,6 +642,7 @@ fn memo_model_row<S: PickerHost>(
 }
 
 #[inline(never)]
+#[allow(dead_code)]
 fn model_row_inner(s: &dyn dialog_ops::DialogOps, p: &Pal, item: &Item, inputs: ModelRowInputs) -> El {
     let ModelRowInputs { lit, selected, starred, mark, budget, effort } = inputs;
     let name = match mark {

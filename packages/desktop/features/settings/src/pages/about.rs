@@ -187,6 +187,67 @@ fn view_impl<H: SettingsHost + 'static>(s: &H, p: &Pal) -> El {
                         .group_opacity(0.0, 1.0),
                 ),
         );
+    let fa = opencode_i18n::locale().id() == "fa";
+    let paasta_mark = s.paasta_settings_mark(p);
+    if paasta_mark.is_some() {
+        let gh = "github.com/Paasta-Cloud/PaastaCode";
+        let gh_link = text(gh)
+            .key("settings-about-site")
+            .dir(rune::Direction::Ltr)
+            .font(BODY)
+            .color(p.accent)
+            .link(Link::new(0..gh.len(), "https://github.com/Paasta-Cloud/PaastaCode").role("link").label(gh).hover(link_hover))
+            .on_link(|s: &mut H, url: &str, tx: &mut Tx| crate::open_external(s, url, tx));
+        let web = "paasta.cloud";
+        let web_link = text(web)
+            .key("settings-about-paasta-web")
+            .dir(rune::Direction::Ltr)
+            .font(BODY)
+            .color(p.accent)
+            .link(Link::new(0..web.len(), "https://paasta.cloud").role("link").label(web).hover(link_hover))
+            .on_link(|s: &mut H, url: &str, tx: &mut Tx| crate::open_external(s, url, tx));
+        let content = col()
+            .key("settings-about-content")
+            .w_full()
+            .max_w(520.0)
+            .pt(80.0)
+            .pb(80.0)
+            .gap(18.0)
+            .items_center()
+            .child(col().key("settings-about-intro").items_center().gap(10.0).child(version_button))
+            .children(paasta_mark)
+            .child(
+                text(if fa {
+                    "پاستاکد — محیط هوشمند کدنویسی و مدیریت ابری پاستاکلود"
+                } else {
+                    "PaastaCode — AI coding & cloud desktop by PaastaCloud"
+                })
+                .font(BODY)
+                .color(p.text)
+                .wrap()
+                .align(rune::Align::Center),
+            )
+            .child(row().gap(16.0).center_y().child(web_link).child(gh_link))
+            .child(
+                text(if fa {
+                    "قدرت گرفته از هستهٔ متن‌باز OpenCode (مجوز MIT)"
+                } else {
+                    "Powered by open-source OpenCode core (MIT License)"
+                })
+                .font(BODY)
+                .color(p.faint)
+                .wrap()
+                .align(rune::Align::Center),
+            )
+            .child(notices)
+            .child(
+                text("© PaastaCloud · MIT License")
+                    .font(BODY)
+                    .color(p.faint)
+                    .align(rune::Align::Center),
+            );
+        return col().key("settings-about").w_full().px(24.0).items_center().child(content);
+    }
     build_about_page(s, p, info.other_contributors, [version_button, site, notices], wire_external_link::<H>)
 }
 
@@ -231,7 +292,7 @@ fn build_about_page(s: &dyn SettingsHost, p: &Pal, others: u32, parts: [El; 3], 
         .gap(24.0)
         .items_center()
         .child(col().key("settings-about-intro").items_center().gap(14.0).child(version_button).child(line("license", t!("settings.about.license"), false)))
-        .child(wordmark)
+        .child(s.paasta_settings_mark(p).unwrap_or(wordmark))
         .child(
             col()
                 .key("settings-about-credits")

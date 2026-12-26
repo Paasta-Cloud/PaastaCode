@@ -30,9 +30,20 @@ use crate::jobs::SettingsJob;
 use crate::pages;
 use crate::types::{ReduceMotion, Renderer, RendererOverride, TextRenderer};
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum PaastaSettingsAccount { Disconnected, Pending, Verified }
+
 /// Object-safe host boundary for the Settings screen, preferences, search, and all built-in pages.
 pub trait SettingsHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback + opencode_kernel::AppOverlays {
     fn settings(&self) -> &Settings;
+    fn paasta_settings_account(&self) -> Option<PaastaSettingsAccount> { None }
+    fn open_paasta_settings_usage(&mut self, _tx: &mut Tx) {}
+    fn paasta_settings_mark(&self, _p: &Pal) -> Option<El> { None }
+    fn paasta_settings_models_body(&self, _p: &Pal) -> Option<El> { None }
+    fn paasta_settings_providers_body(&self, _p: &Pal) -> Option<El> { None }
+    fn paasta_settings_mcps_panel(&self, _p: &Pal) -> Option<El> { None }
+    fn paasta_settings_skills_panel(&self, _p: &Pal) -> Option<El> { None }
+    fn paasta_settings_plugins_panel(&self, _p: &Pal) -> Option<El> { None }
     fn settings_mut(&mut self) -> &mut Settings;
     fn settings_open(&self) -> bool;
     fn set_settings_open(&mut self, open: bool);

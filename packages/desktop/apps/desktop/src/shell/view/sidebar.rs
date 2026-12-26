@@ -318,7 +318,8 @@ pub(super) fn region_inputs(s: &App, p: &Pal) -> impl std::hash::Hash {
         crate::plugin_host::sidebar_surfaces_version(s, chrome().layout != crate::layout_state::TabLayout::Horizontal),
         crate::plugin_host::ui::tooltip::slot_version_any(s, &["slot:sidebar.header:", "slot:sidebar.section:", "slot:sidebar.footer:", "titlebar:"]),
         crate::keymap::overrides::version(),
-        (sidebar_sessions_stamp(s), if s.shows_sidebar() { list_stamp::working_jobs_sidebar_digest(s) } else { 0 }),
+        (sidebar_sessions_stamp(s), if s.shows_sidebar() { list_stamp::working_jobs_sidebar_digest(s) } else { 0 },
+            if crate::paasta_brand::enabled() { (s.kernel.slots.version(&PAASTA_SIDEBAR_ACCOUNT), crate::view::regions::paasta_usage_auth_ready(s), s.kernel.slots.version(&PAASTA_SIDEBAR_CREDIT)) } else { (0, false, 0) }),
         s.browser_heard_stamp(),
         if s.shows_sidebar() { crate::shell::navigation::drafts::drafts_restore_stamp(s) } else { 0 },
         (
@@ -358,14 +359,14 @@ fn contents(s: &App, p: &Pal, top: f32, peek_shown: bool, inputs: impl std::hash
     let actions_el = show_actions.then(|| {
         let settings_open = s.settings_open();
         let route = rune::Tracked::untracked(&s.route);
-        let automations_open = *route == Route::Automations && !settings_open;
+        let automations_open = *route == Route::Automations && !settings_open && crate::view::regions::paasta_page(s) == crate::view::regions::PaastaPage::None;
         let home = *route == Route::Home && *rune::Tracked::untracked(&s.gestures.home_open) && !settings_open;
         let actions_inputs = (
             (p.theme, p.generation, p.dark, p.forced, p.readable, opencode_ui::readability::stamp()),
             opencode_i18n::locale().id(),
             session_view::scroller::device_scale().to_bits(),
             crate::keymap::overrides::version(),
-            (home, automations_open, settings_open),
+            (home, automations_open, settings_open, crate::view::regions::paasta_page(s)),
             s.search_label(),
         );
         rune::region_with("sidebar-actions", actions_inputs, || {
@@ -373,7 +374,7 @@ fn contents(s: &App, p: &Pal, top: f32, peek_shown: bool, inputs: impl std::hash
                 .key("sidebar-actions")
                 .w_full()
                 .gap(3.0)
-                .children(actions(p, home, automations_open, s.search_label()))
+                .children(actions(p, home, automations_open, crate::view::regions::paasta_page(s) == crate::view::regions::PaastaPage::Cloud, s.search_label()))
         })
     });
     let header_slots = crate::plugin_host::sidebar_header_slots(s, p);
@@ -426,6 +427,202 @@ fn contents(s: &App, p: &Pal, top: f32, peek_shown: bool, inputs: impl std::hash
             })
         })
         .children(crate::plugin_host::sidebar_items(s, p))
+        .children(crate::paasta_brand::enabled().then(|| paasta_sidebar_credit_view(s, p)))
+        .children(crate::paasta_brand::enabled().then(|| paasta_account_footer(s, p)))
+}
+
+// Only authenticated native controller code may publish an already verified display projection.
+// Raw account responses, credentials, URL avatars and payment actions never enter this view.
+pub(crate) struct PaastaSidebarAccount {
+    pub(crate) name: String,
+    pub(crate) wallet_toman: Option<u64>,
+}
+impl PaastaSidebarAccount {
+    #[allow(dead_code)]
+    pub(crate) fn from_verified_display(name: &str, wallet_toman: Option<u64>) -> Option<Self> {
+        let cleaned: String = name.chars().take(128).filter(|c| {
+            !c.is_control() && !matches!(*c, '\u{061c}' | '\u{200e}' | '\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
+        }).collect();
+        let name: String = cleaned.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(60).collect();
+        if name.is_empty() { return None; }
+        Some(Self { name, wallet_toman })
+    }
+
+    fn initials(&self) -> String {
+        self.name.split_whitespace().take(2)
+            .filter_map(|word| word.chars().find(|c| c.is_alphanumeric()))
+            .map(|c| c.to_ascii_uppercase()).collect()
+    }
+}
+pub(crate) static PAASTA_SIDEBAR_ACCOUNT: opencode_kernel::Slot<Option<PaastaSidebarAccount>> = opencode_kernel::Slot::new();
+
+// Clear with None on sign-out or observed account/window scope change before any new snapshot.
+#[allow(dead_code)]
+pub(crate) fn set_paasta_sidebar_account_snapshot(s: &mut App, account: Option<PaastaSidebarAccount>) {
+    if account.is_none() { set_paasta_sidebar_credit(s, None); }
+    if let Some(slot) = s.kernel.slots.try_get_mut(&PAASTA_SIDEBAR_ACCOUNT) {
+        *slot = account;
+    }
+}
+fn paasta_account_snapshot(s: &App) -> Option<&PaastaSidebarAccount> {
+    s.kernel.slots.try_get(&PAASTA_SIDEBAR_ACCOUNT).and_then(Option::as_ref)
+}
+pub(crate) fn paasta_wallet_amount(toman: u64) -> String {
+    let digits = toman.to_string();
+    let mut formatted = String::new();
+    for (i, c) in digits.chars().enumerate() {
+        if i != 0 && (digits.len()-i) % 3 == 0 { formatted.push(','); }
+        formatted.push(c);
+    }
+    formatted
+}
+fn paasta_footer_login(s: &mut App, tx: &mut Tx) {
+    use crate::view::regions as paasta;
+    if !crate::paasta_brand::enabled() || paasta_account_snapshot(s).is_some() || !paasta::paasta_usage_auth_ready(s) {
+        return;
+    }
+    paasta::open_paasta_page(s, tx, paasta::PaastaPage::Usage);
+    // One explicit click; same account controller and scoped action as the Usage page.
+    paasta::start_usage_authentication(s, tx);
+}
+
+#[derive(Default, Clone, Copy)]
+pub(crate) struct PaastaSidebarCredit {
+    pub(crate) burst_seconds: Option<u32>,
+    pub(crate) burst: Option<PaastaCreditWindow>,
+    pub(crate) week: Option<PaastaCreditWindow>,
+}
+#[derive(Clone, Copy)]
+pub(crate) struct PaastaCreditWindow { pub(crate) remaining: f64, pub(crate) total: f64 }
+impl PaastaCreditWindow {
+    fn valid(&self) -> bool {
+        self.remaining.is_finite() && self.total.is_finite() &&
+            self.remaining >= 0.0 && self.total >= self.remaining && self.total <= 1_000_000_000.0
+    }
+}
+#[derive(Default)]
+pub(crate) struct PaastaSidebarCreditState {
+    pub(crate) credit: Option<PaastaSidebarCredit>,
+    expanded: bool,
+}
+pub(crate) static PAASTA_SIDEBAR_CREDIT: opencode_kernel::Slot<PaastaSidebarCreditState> = opencode_kernel::Slot::new();
+
+// Incoming credits are a current-window authenticated Subscription projection, never the wallet.
+#[allow(dead_code)]
+pub(crate) fn set_paasta_sidebar_credit(s: &mut App, credit: Option<PaastaSidebarCredit>) {
+    if let Some(slot) = s.kernel.slots.try_get_mut(&PAASTA_SIDEBAR_CREDIT) {
+        if credit.is_none() { slot.expanded = false; }
+        slot.credit = credit.map(|view| PaastaSidebarCredit {
+            burst_seconds: view.burst_seconds.filter(|v| *v == 18_000),
+            burst: view.burst.filter(PaastaCreditWindow::valid),
+            week: view.week.filter(PaastaCreditWindow::valid),
+        });
+    }
+}
+fn toggle_paasta_week_credit(s: &mut App, tx: &mut Tx) {
+    if let Some(slot) = s.kernel.slots.try_get_mut(&PAASTA_SIDEBAR_CREDIT) {
+        slot.expanded = !slot.expanded;
+        tx.instant();
+    }
+}
+fn format_paasta_credit(value: f64) -> String {
+    if value > 0.0 && value < 0.01 { return "<0.01".to_owned(); }
+    let raw = format!("{value:.2}");
+    let (whole, fractional) = raw.split_once('.').unwrap_or((&raw, "00"));
+    let whole = whole.parse::<u64>().map(paasta_wallet_amount).unwrap_or_else(|_| whole.to_owned());
+    let fractional = fractional.trim_end_matches('0');
+    if fractional.is_empty() { whole } else { format!("{whole}.{fractional}") }
+}
+fn paasta_sidebar_credit_view(s: &App, p: &Pal) -> El {
+    let (credit, expanded) = s.kernel.slots.try_get(&PAASTA_SIDEBAR_CREDIT)
+        .map_or((None, false), |st| (st.credit, st.expanded));
+    let credit = paasta_account_snapshot(s).is_some().then_some(credit).flatten().unwrap_or_default();
+    let fa = opencode_i18n::locale().id() == "fa";
+    let d = crate::view::ui_direction();
+    let local = |persian: &'static str, english: &'static str| if fa { persian } else { english };
+    let choose = if credit.burst_seconds == Some(18_000) {
+        local("اعتبار ۵ ساعته","5-hour credits")
+    } else {
+        local("اعتبار کوتاه‌مدت","Short-window credits")
+    };
+    let quota_line = |label: &str, window: Option<PaastaCreditWindow>| {
+        let (detail, ratio, low) = window.map_or_else(
+            || (local("در دسترس نیست", "Unavailable").to_owned(), 0.0f32, false),
+            |value| {
+                let remaining = format_paasta_credit(value.remaining);
+                let total = format_paasta_credit(value.total);
+                let frac = if value.total > 0.0 {
+                    (value.remaining / value.total).clamp(0.0, 1.0) as f32
+                } else {
+                    0.0
+                };
+                let pct = (frac * 100.0).round() as u32;
+                let text = if fa {
+                    format!("{remaining} / {total} ({pct}%)")
+                } else {
+                    format!("{remaining} / {total} ({pct}%)")
+                };
+                (text, frac, frac < 0.2)
+            },
+        );
+        let fill_color = if low { p.warning } else { p.accent };
+        let pct_fill = ratio.clamp(0.0, 1.0);
+        let pct_rest = (1.0 - pct_fill).max(0.0);
+        let bar = row().dir(rune::Direction::Ltr).w_full().h(4.0).radius(999.0).fill(p.hover)
+            .children((pct_fill > 0.005).then(|| el().h(4.0).grow(pct_fill).radius(999.0).fill(fill_color)))
+            .children((pct_rest > 0.005).then(|| el().h(4.0).grow(pct_rest)));
+        col().w_full().min_w(0.0).gap(4.0)
+            .child(row().dir(d).w_full().min_w(0.0).justify_between().center_y().gap(6.0)
+                .child(text(label.to_owned()).dir(d).align(Align::Start).font(TextStyle::new(11.5, 520.0)).color(p.text).truncate())
+                .child(text(detail).dir(rune::Direction::Ltr).font(TextStyle::new(11.0, 480.0)).color(p.muted)))
+            .child(bar)
+    };
+    let (caption, arrow) = if expanded {
+        (local("پنهان کردن اعتبار هفتگی","Hide weekly credit"), &ic::OUTLINE_CHEVRON_DOWN)
+    } else {
+        (local("نمایش اعتبار هفتگی","Show weekly credit"), &ic::OUTLINE_CHEVRON_RIGHT)
+    };
+    let toggle = row().key("paasta-credit-week-toggle").role("button").label(caption).help(caption)
+        .size(24.0,24.0).radius(5.0).center().focus_inset(p).hover(p.hover).press(p.pressed)
+        .child(icon(arrow, 13.0).color(p.muted).mirror_in_rtl())
+        .on_press(toggle_paasta_week_credit);
+    let divider = || el().w_full().h(1.0).fill(p.border);
+    col().key("paasta-sidebar-credit").dir(d).w_full().min_w(0.0).mt(6.0).gap(6.0)
+        .child(divider())
+        .child(col().w_full().min_w(0.0).px(6.0).py(4.0).gap(7.0)
+            .child(row().w_full().min_w(0.0).gap(4.0).center_y()
+                .child(col().grow(1.0).min_w(0.0).child(quota_line(choose, credit.burst)))
+                .child(toggle))
+            .children(expanded.then(|| quota_line(local("اعتبار هفتگی","Weekly credits"), credit.week).key("paasta-credit-week-row"))))
+        .child(divider())
+}
+
+fn paasta_account_footer(s: &App, p: &Pal) -> El {
+    let fa = opencode_i18n::locale().id() == "fa";
+    let align = if fa { Align::End } else { Align::Start };
+    let frame = col().key("paasta-account-footer").w_full().min_w(0.0).mt(7.0)
+        .padding(6.0).radius(9.0);
+    if let Some(account) = paasta_account_snapshot(s) {
+        let initials = account.initials();
+        let initials = if initials.is_empty() { "·".to_owned() } else { initials };
+        let balance = match (fa, account.wallet_toman) {
+            (true, Some(v)) => format!("کیف پول: {} تومان", paasta_wallet_amount(v)),
+            (false, Some(v)) => format!("Wallet: {} toman", paasta_wallet_amount(v)),
+            (true, None) => "موجودی در دسترس نیست".to_owned(),
+            (false, None) => "Wallet balance unavailable".to_owned(),
+        };
+        return frame.child(row().w_full().min_w(0.0).gap(8.0).center_y()
+            .child(row().key("paasta-avatar").size(30.0,30.0).radius(15.0).fill(p.bg_base).center()
+                .child(text(initials).font(TextStyle::new(13.0,560.0)).color(p.text)))
+            .child(col().grow(1.0).min_w(0.0).gap(2.0)
+                .child(text(account.name.clone()).key("paasta-account-name").font(TextStyle::new(13.0,550.0)).color(p.text).w_full().wrap().wrap_anywhere().align(align))
+                .child(text(balance).key("paasta-wallet-balance").font(TextStyle::new(12.0,430.0)).color(p.muted).w_full().wrap().wrap_anywhere().align(align))));
+    }
+    let label = if fa { "ورود با پاستا" } else { "Sign in with Paasta" };
+    let ready = crate::view::regions::paasta_usage_auth_ready(s);
+    frame.child(opencode_ui::widgets::button(label, rune_kit::ButtonVariant::Neutral)
+        .disabled(!ready).on_press(paasta_footer_login)
+        .build(&crate::palette::kit(p)).key("paasta-account-sign-in").w_full())
 }
 
 /// Native sidebar header row (macOS/Linux side tabs), isolated in its own `"sidebar-header"`
@@ -449,7 +646,7 @@ fn native_header(s: &App, p: &Pal, lights_end: f32, header_slots: Vec<El>) -> El
     rune::region_with("sidebar-header", inputs, || build_row(None))
 }
 
-fn actions(p: &Pal, home: bool, automations_open: bool, search_label: &'static str) -> Vec<El> {
+fn actions(p: &Pal, home: bool, automations_open: bool, cloud_open: bool, search_label: &'static str) -> Vec<El> {
     let new = action_row(p, "new", &ic::EDIT, t!("command.session.new"), crate::keymap::Bind::TabNew.keycaps(), false)
         .matched(super::titlebar::NAV_NEW).matched_crop().motion(GLIDE)
         .preserve_focus_on_press(true)
@@ -470,7 +667,11 @@ fn actions(p: &Pal, home: bool, automations_open: bool, search_label: &'static s
     let automations = action_row(p, "vertical-tabs-automations", &crate::automations::CLOCK, t!("automations.title"), vec![], automations_open)
         .matched(super::titlebar::NAV_AUTOMATIONS).matched_crop().motion(GLIDE)
         .on_press(|s: &mut App, tx: &mut Tx| crate::automations::toggle(s, tx));
-    vec![new, home, search, automations]
+    let utility = if crate::paasta_brand::enabled() {
+        crate::view::regions::paasta_cloud_nav(p, "vertical-tabs-paasta-cloud", cloud_open, false)
+            .matched(super::titlebar::NAV_AUTOMATIONS).matched_crop().motion(GLIDE)
+    } else { automations };
+    vec![new, home, search, utility]
 }
 
 /// The sidebar's list: shares `App::nav_surface` with `App::nav_order` so rendered order and

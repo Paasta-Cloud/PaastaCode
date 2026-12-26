@@ -419,6 +419,15 @@ fn embedded_builtins() -> &'static [EmbeddedBuiltin] {
 /// The built-ins: the copies built into the binary, after (in a debug build) the repository's
 /// folders, so saving one reloads it. A release build reads no file here.
 pub fn builtins() -> Vec<Found> {
+    let mut found = all_builtins();
+    if crate::updater::product_updates_disabled() {
+        // The bundled updater's What's New also has an independent upstream HTTP path.
+        found.retain(|plugin| plugin.manifest.id != "updater");
+    }
+    found
+}
+
+fn all_builtins() -> Vec<Found> {
     #[cfg(disk_builtins)]
     {
         opencode_plugin_runtime::sources::scan(Tier::Bundled, disk::root())
@@ -449,6 +458,9 @@ pub fn builtins() -> Vec<Found> {
 /// Looks up a single built-in plugin by manifest `id`, preferring the repository folder in debug
 /// builds and cloning only the matched cached embedded manifest otherwise.
 pub fn builtin_by_id(id: &str) -> Option<Found> {
+    if id == "updater" && crate::updater::product_updates_disabled() {
+        return None;
+    }
     #[cfg(disk_builtins)]
     {
         read_dir_builtin(disk::root(), id).or_else(|| {

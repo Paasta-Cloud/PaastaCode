@@ -310,6 +310,7 @@ pub(crate) static SPLASH: Slot<Splash> = Slot::new();
 
 #[cfg(not(target_arch = "wasm32"))]
 fn should_show(s: &App) -> bool {
+    if crate::paasta_brand::splash_fixture() { return true; }
     crate::launch::onboarding::eligible_for_splash(s)
         && !crate::launch::offline(s)
         && !s.settings_open()
@@ -322,6 +323,7 @@ fn should_show(s: &App) -> bool {
 /// offline/non-local/Drive launch, in-window Settings opening, or restored tabs / route changes.
 #[cfg(not(target_arch = "wasm32"))]
 fn should_reveal_immediately(s: &App) -> bool {
+    if crate::paasta_brand::splash_fixture() { return false; }
     !crate::launch::onboarding::eligible_for_splash(s)
         || crate::launch::offline(s)
         || s.settings_open()
@@ -633,8 +635,17 @@ pub(super) fn view(s: &App, p: &Pal, cx: &Cx<App>, safe: [f32; 4], reduced_motio
 
     let stroke = p.icon_faint.alpha(p.icon_faint.a * 0.5);
     let mark = (mark_w > 0.0 && mark_h > 0.0).then(|| {
-        // Match `main-content`'s `.paint_contained(main)` so fractional-DPI pixel snapping aligns
-        // the splash outline with `draft.rs` / `egg::view::wordmark` to 0 px.
+        if crate::paasta_brand::enabled() {
+            return rune::col()
+                .key("first-launch-splash-stage")
+                .pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0))
+                .dir(Direction::Ltr)
+                .unmirrored()
+                .center()
+                .gap(16.0)
+                .child(crate::paasta_brand::splash_mark(p.text, progress, 340.0, 64.0).key("first-launch-splash-mark"))
+                .children(crate::paasta_brand::paastacloud_logo_view(p.dark, 24.0));
+        }
         el().key("first-launch-splash-stage")
             .pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0))
             .dir(Direction::Ltr)

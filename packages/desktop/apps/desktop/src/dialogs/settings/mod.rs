@@ -135,6 +135,44 @@ pub(crate) static SETTINGS_SCREEN: opencode_kernel::Slot<SettingsScreen> = openc
 pub(crate) static SETTINGS_PAGES: opencode_kernel::Slot<pages::State> = opencode_kernel::Slot::new();
 
 impl SettingsHost for App {
+    fn paasta_settings_account(&self) -> Option<opencode_feature_settings::host::PaastaSettingsAccount> {
+        use opencode_feature_settings::host::PaastaSettingsAccount::*;
+        if !crate::paasta_brand::enabled() { return None; }
+        #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+        let phase = crate::paasta_panel::phase(self);
+        #[cfg(not(all(feature = "paasta-native-brand", not(target_arch = "wasm32"))))]
+        let phase = 0u8;
+        Some(match phase { 1 => Pending, 2 | 4 | 5 | 9 => Verified, _ => Disconnected })
+    }
+    fn open_paasta_settings_usage(&mut self, tx: &mut Tx) {
+        use crate::view::regions::{PaastaPage,open_paasta_page};
+        open_paasta_page(self,tx,PaastaPage::Usage);
+    }
+    fn paasta_settings_mark(&self, p: &crate::palette::Pal) -> Option<El> {
+        crate::paasta_brand::enabled().then(|| crate::paasta_brand::mark_row(p,178.0,0.0))
+    }
+    #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+    fn paasta_settings_models_body(&self, p: &crate::palette::Pal) -> Option<El> {
+        crate::paasta_gui_settings::models_body(self, p)
+    }
+    #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+    fn paasta_settings_providers_body(&self, p: &crate::palette::Pal) -> Option<El> {
+        let connected = matches!(crate::paasta_panel::phase(self), 2 | 4 | 5 | 9);
+        crate::paasta_gui_settings::providers_body(self, p, connected)
+    }
+    #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+    fn paasta_settings_mcps_panel(&self, p: &crate::palette::Pal) -> Option<El> {
+        crate::paasta_gui_settings::mcps_panel(self, p)
+    }
+    #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+    fn paasta_settings_skills_panel(&self, p: &crate::palette::Pal) -> Option<El> {
+        crate::paasta_gui_settings::skills_panel(self, p)
+    }
+    #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+    fn paasta_settings_plugins_panel(&self, p: &crate::palette::Pal) -> Option<El> {
+        crate::paasta_gui_settings::plugins_panel(self, p)
+    }
+
     crate::kernel::impl_app_field_methods!(settings => get: settings, mut: settings_mut -> Settings);
     crate::kernel::impl_app_slot_methods!(SETTINGS_PAGES => get: settings_pages, mut: settings_pages_mut -> pages::State);
     crate::kernel::delegate_app_host_methods!(

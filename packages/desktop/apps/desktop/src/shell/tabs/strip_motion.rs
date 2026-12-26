@@ -386,6 +386,7 @@ impl App {
     /// Whether vertical sidebar tabs should smoothly animate on interactive close and ⇧⌘T reopen.
     pub(crate) fn animate_sidebar_tabs(&self) -> bool {
         self.tab_layout() == crate::layout_state::TabLayout::Vertical
+            && !self.paasta_recent_title_tabs()
             && !self.narrow()
             && !*self.appearance_state.reduced_motion
     }

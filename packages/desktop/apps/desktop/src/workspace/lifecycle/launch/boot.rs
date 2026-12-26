@@ -109,6 +109,12 @@ pub fn unwind_check_if_asked() {
 
 /// Window title (`"OpenCode"` on stable, `"OpenCode Dev"` on dev/local, or `OPENCODE_RUNE_WINDOW_TITLE`).
 pub fn window_title() -> &'static str {
+    if let Some(explicit) = option_env!("OPENCODE_RUNE_WINDOW_TITLE") {
+        return explicit;
+    }
+    if crate::paasta_brand::enabled() {
+        return "PaastaCode";
+    }
     #[cfg(not(target_arch = "wasm32"))]
     let fallback = win_install::default_name(option_env!("OPENCODE_RUNE_BUILD_CHANNEL"));
     #[cfg(target_arch = "wasm32")]
@@ -160,6 +166,13 @@ pub fn instance_id() -> String {
 pub fn apply_app_icon() {
     if !crate::headless() {
         rune::set_app_icon_resource(1);
+        #[cfg(feature = "paasta-native-brand")]
+        {
+            const ICON_PNG: &[u8] = include_bytes!("../../../../assets/paasta-brand/icon.png");
+            if let Err(e) = rune::set_app_icon(ICON_PNG) {
+                opencode_kernel::diag_eprintln!("app icon: {e}");
+            }
+        }
     }
 }
 
@@ -620,7 +633,7 @@ pub(super) fn spawn_probe_waking(s: &App, beta_tabs: bool, fallback_fixture: boo
                 if fallback {
                     Ready::default()
                 } else {
-                    let msg = start_err.unwrap_or_else(|| format!("No OpenCode server responded at {}", actual.base));
+                    let msg = start_err.unwrap_or_else(|| format!("No PaastaCode server responded at {}", actual.base));
                     Ready { server: Some(actual), first: Some(Err(msg)), ..Default::default() }
                 }
             } else {

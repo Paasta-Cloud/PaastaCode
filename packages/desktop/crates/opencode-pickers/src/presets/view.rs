@@ -133,7 +133,8 @@ struct TriggerLabel<'a> {
 // Toolbar folding must measure the same parts as the visible and accessible labels.
 fn trigger_label<'a>(pk: &'a Pickers, sel: &'a ModelRef) -> TriggerLabel<'a> {
     let item = current_model_inner(pk, sel).filter(|_| pk.is_model_available(sel));
-    let mut name = pk.model_name(sel);
+    let raw_name = pk.model_name(sel);
+    let mut name = raw_name.split(" || ").next().unwrap_or(raw_name.as_str()).trim().to_owned();
     if pk.catalog.models.find_ref(&sel.provider, &sel.id).is_some_and(Model::free)
         && !super::free::has_free_word(&name)
     {
@@ -150,7 +151,20 @@ fn trigger_label<'a>(pk: &'a Pickers, sel: &'a ModelRef) -> TriggerLabel<'a> {
         provider: full.and_then(|name| visible_provider(pk, sel, name)),
         full,
         go: crate::go_badge::is_go(&sel.provider),
-        effort: (item.is_some() && !variant.is_empty()).then(|| effort_label(variant)),
+        effort: (item.is_some() && !variant.is_empty()).then(|| {
+            if opencode_i18n::locale().id() == "fa" {
+                match variant.to_ascii_lowercase().as_str() {
+                    "low" => "کم".to_owned(),
+                    "medium" => "متوسط".to_owned(),
+                    "high" => "زیاد".to_owned(),
+                    "xhigh" => "بسیار زیاد".to_owned(),
+                    "default" | "" => "پیش‌فرض".to_owned(),
+                    _ => effort_label(variant),
+                }
+            } else {
+                effort_label(variant)
+            }
+        }),
         speed,
     }
 }

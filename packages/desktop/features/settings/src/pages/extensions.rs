@@ -388,11 +388,20 @@ pub(crate) fn view_any<H: 'static>(host: &dyn Any, p: &Pal) -> El {
 #[inline(never)]
 fn view_inner(s: &dyn SettingsHost, ops: &dyn ExtensionsOps, p: &Pal) -> El {
     let tab = s.settings_pages().tab;
-    let (link, content) = match tab {
-        ExtensionsTab::Mcps => (manage(p), mcps(s, ops, p)),
-        ExtensionsTab::Plugins => (plugins_header_actions(s, ops, p), plugins_body(s, ops, p)),
-        ExtensionsTab::Skills => (ops.skills_link(p), skills_body(s, ops, p)),
+    let branded = s.paasta_settings_account().is_some();
+    let (link, mut content) = match tab {
+        ExtensionsTab::Mcps => (if branded { manage_gui(p) } else { manage(p) }, mcps(s, ops, p)),
+        ExtensionsTab::Plugins => (if branded { manage_gui(p) } else { plugins_header_actions(s, ops, p) }, plugins_body(s, ops, p)),
+        ExtensionsTab::Skills => (if branded { manage_gui(p) } else { ops.skills_link(p) }, skills_body(s, ops, p)),
     };
+    let gui_panel = match tab {
+        ExtensionsTab::Mcps => s.paasta_settings_mcps_panel(p),
+        ExtensionsTab::Plugins => s.paasta_settings_plugins_panel(p),
+        ExtensionsTab::Skills => s.paasta_settings_skills_panel(p),
+    };
+    if let Some(panel) = gui_panel {
+        content.insert(0, panel);
+    }
     let extra = (tab == ExtensionsTab::Plugins).then(|| s.plugin_extensions_section(p)).flatten();
     let tab_id = match tab {
         ExtensionsTab::Mcps => "mcps",
@@ -408,6 +417,13 @@ fn view_inner(s: &dyn SettingsHost, ops: &dyn ExtensionsOps, p: &Pal) -> El {
         content,
         extra,
     )
+}
+
+fn manage_gui(p: &Pal) -> El {
+    let fa = opencode_i18n::locale().id() == "fa";
+    text(if fa { "مدیریت گرافیکی در پاستاکد" } else { "Managed graphically in PaastaCode" })
+        .font(LINE)
+        .color(p.muted)
 }
 
 #[inline(never)]

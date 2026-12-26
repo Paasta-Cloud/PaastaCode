@@ -242,6 +242,7 @@ enum HostGate {
     Policy(Decision),
     PackageManaged,
     EnvDisabled,
+    DownstreamDistribution,
 }
 
 impl HostGate {
@@ -254,6 +255,7 @@ impl HostGate {
             Self::Policy(decision) => decision_str(decision),
             Self::PackageManaged => "package_managed",
             Self::EnvDisabled => "env_disabled",
+            Self::DownstreamDistribution => "downstream_distribution",
         }
     }
 }
@@ -273,6 +275,9 @@ fn eval_host_gate(decision: Decision) -> HostGate {
 
 fn host_gate() -> HostGate {
     static GATE: OnceLock<HostGate> = OnceLock::new();
+    if crate::registered_config().is_some_and(|cfg| (cfg.distribution_disabled)()) {
+        return HostGate::DownstreamDistribution;
+    }
     if crate::registered_config().is_none() {
         return eval_host_gate(start_decision());
     }
@@ -363,6 +368,7 @@ fn log_suppressed_once(gate: HostGate) {
         }
         HostGate::PackageManaged => "package-managed install (Nix)",
         HostGate::EnvDisabled => "disabled via OPENCODE_DISABLE_AUTOUPDATE",
+        HostGate::DownstreamDistribution => "no downstream update distribution",
         HostGate::Policy(_) => return,
     };
     if !LOGGED.swap(true, Ordering::Relaxed) {
