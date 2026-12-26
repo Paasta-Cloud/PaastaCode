@@ -1,0 +1,105 @@
+name: PaastaCode Android Signed Release
+on:
+  push:
+    branches: [native-rune-v267]
+    paths:
+      - '.github/workflows/paastacode-android-release.yml'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing prerelease tag to attach APK to
+        required: false
+        type: string
+        default: 'v0.3.3-beta.3'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: paastacode-android-release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  RELEASE_TAG: ${{ github.event_name == 'push' && 'v0.3.3-beta.3' || inputs.release_tag }}
+
+jobs:
+  android-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: extensions/paastacode/android
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          sparse-checkout: |
+            /.gitignore
+            /extensions/paastacode/android/
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build and verify Android APK
+        env:
+          KEYSTORE_B64: ${{ secrets.PAASTACODE_ANDROID_KEYSTORE_BASE64 }}
+          PAASTACODE_ANDROID_STORE_PASSWORD: ${{ secrets.PAASTACODE_ANDROID_STORE_PASSWORD }}
+          PAASTACODE_ANDROID_KEY_ALIAS: ${{ secrets.PAASTACODE_ANDROID_KEY_ALIAS }}
+          PAASTACODE_ANDROID_KEY_PASSWORD: ${{ secrets.PAASTACODE_ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          out="$RUNNER_TEMP/out"
+          mkdir -p "$out"
+          ver="$(grep -E "versionName\s+'" app/build.gradle | head -n 1 | sed -E "s/.*'([^']+)'.*/\1/")"
+          test -n "$ver"
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$PAASTACODE_ANDROID_STORE_PASSWORD" ] && [ -n "$PAASTACODE_ANDROID_KEY_ALIAS" ] && [ -n "$PAASTACODE_ANDROID_KEY_PASSWORD" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/publisher.jks"
+            export PAASTACODE_ANDROID_KEYSTORE="$RUNNER_TEMP/publisher.jks"
+            ./gradlew --no-daemon assembleRelease lintRelease
+            apk_src="$(find app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' ! -name '*-unsigned.apk' | head -n 1)"
+            test -n "$apk_src"
+            apk_name="PaastaCode-Android-${ver}.apk"
+            cp "$apk_src" "$out/$apk_name"
+            apksigner_bin="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+            zipalign_bin="$(find "$ANDROID_HOME/build-tools" -type f -name zipalign | sort -V | tail -n 1)"
+            test -n "$apksigner_bin"
+            test -n "$zipalign_bin"
+            "$apksigner_bin" verify --verbose "$out/$apk_name"
+            "$zipalign_bin" -c -P 16 4 "$out/$apk_name"
+          else
+            echo "::notice::Publisher signing secrets not available on this repository; building debug + unsigned APK."
+            ./gradlew --no-daemon assembleDebug
+            cp app/build/outputs/apk/debug/*.apk "$out/PaastaCode-Android-${ver}-debug.apk"
+          fi
+          (cd "$out" && sha256sum *.apk > SHA256SUMS-android.txt)
+          ls -lh "$out"
+
+      - name: Clean up temporary keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/publisher.jks"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: paastacode-android-release
+          path: ${{ runner.temp }}/out/*
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload APK to GitHub release
+        if: env.RELEASE_TAG != '' && github.repository == 'Paasta-Cloud/PaastaCode'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh release upload "${{ env.RELEASE_TAG }}" \
+            "$RUNNER_TEMP"/out/* \
+            --repo "${{ github.repository }}" \
+            --clobber
