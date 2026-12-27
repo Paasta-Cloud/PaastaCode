@@ -1,0 +1,201 @@
+name: PaastaCode Native Windows Release
+on:
+  push:
+    branches: [native-rune-v267]
+    paths:
+      - '.github/workflows/paastacode-windows-release.yml'
+      - 'packages/desktop/**'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version without leading v (e.g. 0.3.3-beta.4)
+        required: true
+        type: string
+        default: '0.3.3-beta.4'
+      release_tag:
+        description: Existing prerelease tag to attach artifacts to (leave empty to skip upload)
+        required: false
+        type: string
+        default: 'v0.3.3-beta.4'
+      profile:
+        description: Cargo profile (release-quick or release-thin)
+        required: false
+        type: string
+        default: 'release-quick'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: paastacode-native-windows-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_INCREMENTAL: '0'
+  OPENCODE_RUNE_WINDOW_TITLE: 'PaastaCode'
+  OPENCODE_RUNE_BUILD_CHANNEL: 'beta'
+  APP_VERSION: ${{ inputs.version || '0.3.3-beta.4' }}
+  RELEASE_TAG: ${{ github.event_name == 'push' && 'v0.3.3-beta.4' || inputs.release_tag }}
+  CARGO_PROFILE: ${{ inputs.profile || 'release-quick' }}
+  OPENCODE_RUNE_VERSION: ${{ inputs.version || '0.3.3-beta.4' }}
+  OPENCODE_VERSION: ${{ inputs.version || '0.3.3-beta.4' }}
+  CLI_VERSION: '2.4.5'
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          sparse-checkout: |
+            /.gitignore
+            /packages/desktop/
+          sparse-checkout-cone-mode: false
+
+      - name: Install Rust toolchain
+        working-directory: packages/desktop
+        shell: bash
+        run: |
+          rustup toolchain install
+          rustup target add x86_64-pc-windows-msvc
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        with:
+          workspaces: packages/desktop -> target
+          key: paastacode-native-win32-x64-${{ env.CARGO_PROFILE }}
+
+      - name: Ensure build tools (nasm & Inno Setup)
+        shell: pwsh
+        run: |
+          if (-not (Get-Command nasm -ErrorAction SilentlyContinue)) {
+            choco install nasm -y --no-progress
+            "C:\Program Files\NASM" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          }
+          $iscc = @(
+            (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source,
+            "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
+            "C:\Program Files\Inno Setup 6\ISCC.exe"
+          ) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+          if (-not $iscc) {
+            choco install innosetup -y --no-progress
+          }
+
+      - name: Download matching Windows engine CLI
+        shell: pwsh
+        run: |
+          $stage = Join-Path $env:RUNNER_TEMP "PaastaCode-$env:APP_VERSION-win32-x64"
+          $dl = Join-Path $env:RUNNER_TEMP "cli-dl"
+          New-Item -ItemType Directory -Force -Path $stage, $dl | Out-Null
+          $zip = Join-Path $dl "opencode-windows-x64.zip"
+          Invoke-WebRequest -Uri "https://github.com/anomalyco/opencode/releases/download/v$env:CLI_VERSION/opencode-windows-x64.zip" -OutFile $zip
+          Expand-Archive -Path $zip -DestinationPath (Join-Path $dl "extracted") -Force
+          $cli = Get-ChildItem -Path (Join-Path $dl "extracted") -Recurse -Filter "opencode.exe" -File | Select-Object -First 1
+          if (-not $cli) { throw "opencode.exe not found in downloaded CLI archive" }
+          Copy-Item $cli.FullName (Join-Path $stage "opencode-cli.exe") -Force
+          [IO.File]::WriteAllText((Join-Path $stage "opencode-cli.version"), $env:CLI_VERSION)
+
+      - name: Stamp crate version
+        working-directory: packages/desktop
+        shell: bash
+        run: bash apps/desktop/scripts/set-crate-version.sh "$PWD" "${{ env.APP_VERSION }}"
+
+      - name: Build native PaastaCode (win32-x64)
+        working-directory: packages/desktop
+        shell: bash
+        run: |
+          cargo build --locked \
+            --target x86_64-pc-windows-msvc \
+            --profile "${{ env.CARGO_PROFILE }}" \
+            -p opencode-desktop \
+            --features paasta-native-brand
+
+      - name: Package Windows portable zip and Setup installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $stage = Join-Path $env:RUNNER_TEMP "PaastaCode-$env:APP_VERSION-win32-x64"
+          $out = Join-Path $env:RUNNER_TEMP "out"
+          New-Item -ItemType Directory -Force -Path $stage, $out | Out-Null
+          Copy-Item "packages\desktop\target\x86_64-pc-windows-msvc\$env:CARGO_PROFILE\opencode-desktop.exe" (Join-Path $stage "PaastaCode.exe") -Force
+          Copy-Item "packages\desktop\apps\desktop\assets\paasta-brand\icon.ico" (Join-Path $stage "paastacode.ico") -Force
+          $extSrc = "packages\desktop\apps\desktop\assets\paasta-browse-extension"
+          if (Test-Path $extSrc) {
+            Copy-Item $extSrc (Join-Path $stage "paasta-browse-extension") -Recurse -Force
+          }
+
+          $portableZip = Join-Path $out "PaastaCode-$env:APP_VERSION-win32-x64-portable.zip"
+          Compress-Archive -Path "$stage\*" -DestinationPath $portableZip -Force
+
+          $iscc = @(
+            (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source,
+            "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
+            "C:\Program Files\Inno Setup 6\ISCC.exe"
+          ) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+          if (-not $iscc) { throw "ISCC.exe not found" }
+
+          $issPath = Join-Path $env:RUNNER_TEMP "paastacode.iss"
+          $iconPath = (Join-Path $stage "paastacode.ico")
+          @"
+          [Setup]
+          AppId={{7A9B4C2E-6F1D-4E8A-9C3B-2D5F8E1A4B7C}
+          AppName=PaastaCode
+          AppVersion=$env:APP_VERSION
+          AppPublisher=PaastaCloud
+          AppPublisherURL=https://paasta.cloud
+          DefaultDirName={localappdata}\Programs\PaastaCode
+          DefaultGroupName=PaastaCode
+          PrivilegesRequired=lowest
+          OutputDir=$out
+          OutputBaseFilename=PaastaCode-$env:APP_VERSION-win32-x64-Setup
+          SetupIconFile=$iconPath
+          UninstallDisplayIcon={app}\PaastaCode.exe
+          Compression=lzma2/fast
+          SolidCompression=yes
+          ArchitecturesAllowed=x64compatible
+          ArchitecturesInstallIn64BitMode=x64compatible
+          CloseApplications=yes
+
+          [Files]
+          Source: "$stage\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+          [Icons]
+          Name: "{group}\PaastaCode"; Filename: "{app}\PaastaCode.exe"; IconFilename: "{app}\paastacode.ico"
+          Name: "{autodesktop}\PaastaCode"; Filename: "{app}\PaastaCode.exe"; IconFilename: "{app}\paastacode.ico"; Tasks: desktopicon
+
+          [Tasks]
+          Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional icons:"; Flags: unchecked
+
+          [Run]
+          Filename: "{app}\PaastaCode.exe"; Description: "Launch PaastaCode"; Flags: nowait postinstall skipifsilent
+          "@ | Set-Content -Path $issPath -Encoding UTF8
+          & $iscc $issPath
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
+
+          $setupExe = Join-Path $out "PaastaCode-$env:APP_VERSION-win32-x64-Setup.exe"
+          $lines = @()
+          foreach ($file in @($setupExe, $portableZip)) {
+            $hash = (Get-FileHash -Algorithm SHA256 -Path $file).Hash.ToLower()
+            $name = Split-Path $file -Leaf
+            $lines += "$hash  $name"
+          }
+          [IO.File]::WriteAllLines((Join-Path $out "SHA256SUMS-win32-x64.txt"), $lines)
+          Get-ChildItem $out | Format-Table Name, Length
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: paastacode-native-win32-x64
+          path: ${{ runner.temp }}/out/*
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload asset to GitHub release
+        if: env.RELEASE_TAG != '' && github.repository == 'Paasta-Cloud/PaastaCode'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh release upload "${{ env.RELEASE_TAG }}" \
+            "$RUNNER_TEMP"/out/* \
+            --repo "${{ github.repository }}" \
+            --clobber
