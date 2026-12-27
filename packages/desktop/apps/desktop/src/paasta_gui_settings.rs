@@ -22,6 +22,10 @@ pub(crate) struct CustomMcp {
     pub target: String,
     #[serde(default)]
     pub token: String,
+    #[serde(default)]
+    pub env_key: String,
+    #[serde(default)]
+    pub description: String,
     #[serde(default = "default_true")]
     pub enabled: bool,
 }
@@ -154,11 +158,132 @@ fn read_masked_api_key() -> Option<String> {
     Some(format!("••••{tail}"))
 }
 
+/// Curated, npm/HTTP-verified Persian, dev, and Iranian messenger MCP presets.
+pub(crate) fn preset_mcps() -> Vec<CustomMcp> {
+    vec![
+        CustomMcp {
+            name: "vibefarsi".into(),
+            kind: "remote".into(),
+            target: "https://vibefarsi.ir/mcp".into(),
+            token: String::new(),
+            env_key: String::new(),
+            description: "طراحی RTL، قوانین تایپوگرافی فارسی و کامپوننت‌های آمادهٔ وایب‌فارسی (فعال پیش‌فرض)".into(),
+            enabled: true,
+        },
+        CustomMcp {
+            name: "parsi".into(),
+            kind: "local".into(),
+            target: "npx -y parsi-mcp".into(),
+            token: String::new(),
+            env_key: String::new(),
+            description: "تقویم جلالی، اعتبارسنجی کد ملی/شبا، ابزار متن فارسی و فرانت‌اند RTL (فعال پیش‌فرض)".into(),
+            enabled: true,
+        },
+        CustomMcp {
+            name: "bale".into(),
+            kind: "local".into(),
+            target: "npx -y @nabuxai/bale-mcp".into(),
+            token: String::new(),
+            env_key: "BALE_BOT_TOKEN".into(),
+            description: "پیام‌رسان بله — توکن بات از @BotFather داخل بله (نیازمند توکن)".into(),
+            enabled: false,
+        },
+        CustomMcp {
+            name: "eitaa".into(),
+            kind: "local".into(),
+            target: "npx -y @nabuxai/eitaa-mcp".into(),
+            token: String::new(),
+            env_key: "EITAA_BOT_TOKEN".into(),
+            description: "پیام‌رسان ایتا — توکن بات از پنل eitaayar.ir (نیازمند توکن)".into(),
+            enabled: false,
+        },
+        CustomMcp {
+            name: "rubika".into(),
+            kind: "local".into(),
+            target: "npx -y @nabuxai/rubika-mcp".into(),
+            token: String::new(),
+            env_key: "RUBIKA_BOT_TOKEN".into(),
+            description: "پیام‌رسان روبیکا — توکن بات از @BotFather داخل روبیکا (نیازمند توکن)".into(),
+            enabled: false,
+        },
+        CustomMcp {
+            name: "soroushplus".into(),
+            kind: "local".into(),
+            target: "npx -y @nabuxai/soroushplus-mcp".into(),
+            token: String::new(),
+            env_key: "SOROUSHPLUS_BOT_TOKEN".into(),
+            description: "پیام‌رسان سروش‌پلاس — نیازمند SOROUSHPLUS_BOT_TOKEN".into(),
+            enabled: false,
+        },
+        CustomMcp {
+            name: "gap".into(),
+            kind: "local".into(),
+            target: "npx -y @nabuxai/gap-mcp".into(),
+            token: String::new(),
+            env_key: "GAP_BOT_TOKEN".into(),
+            description: "پیام‌رسان گپ — نیازمند GAP_BOT_TOKEN".into(),
+            enabled: false,
+        },
+        CustomMcp {
+            name: "context7".into(),
+            kind: "local".into(),
+            target: "npx -y @upstash/context7-mcp".into(),
+            token: String::new(),
+            env_key: String::new(),
+            description: "دریافت مستندات و نمونه‌کد به‌روز کتابخانه‌ها در کنار کد پروژه".into(),
+            enabled: false,
+        },
+        CustomMcp {
+            name: "figma".into(),
+            kind: "remote".into(),
+            target: "https://mcp.figma.com/mcp".into(),
+            token: String::new(),
+            env_key: String::new(),
+            description: "خواندن طرح، اندازه‌ها و کامپوننت‌های رابط کاربری از Figma".into(),
+            enabled: false,
+        },
+    ]
+}
+
 fn load_mcps() -> Vec<CustomMcp> {
-    mcps_path()
+    let saved: Vec<CustomMcp> = mcps_path()
         .and_then(|p| std::fs::read_to_string(p).ok())
         .and_then(|s| serde_json::from_str(&s).ok())
-        .unwrap_or_default()
+        .unwrap_or_default();
+    let mut merged = preset_mcps();
+    for s in saved {
+        if let Some(slot) = merged.iter_mut().find(|p| p.name == s.name) {
+            let desc = if s.description.is_empty() { slot.description.clone() } else { s.description };
+            let env_key = if s.env_key.is_empty() { slot.env_key.clone() } else { s.env_key };
+            *slot = CustomMcp { description: desc, env_key, ..s };
+        } else {
+            merged.push(s);
+        }
+    }
+    merged
+}
+
+/// Active MCP servers ready to emit into `opencode.json`.
+pub(crate) fn load_active_mcps() -> Vec<CustomMcp> {
+    load_mcps()
+        .into_iter()
+        .filter(|m| {
+            if !m.enabled || m.target.trim().is_empty() {
+                return false;
+            }
+            if !m.env_key.trim().is_empty() && m.token.trim().is_empty() {
+                return false;
+            }
+            true
+        })
+        .collect()
+}
+
+pub(crate) fn read_saved_api_key() -> Option<String> {
+    let path = api_key_path()?;
+    let raw = std::fs::read_to_string(path).ok()?;
+    let trimmed = raw.trim();
+    valid_api_key(trimmed).then(|| trimmed.to_owned())
 }
 
 fn save_mcps(list: &[CustomMcp]) -> Result<(), String> {
@@ -167,7 +292,10 @@ fn save_mcps(list: &[CustomMcp]) -> Result<(), String> {
         std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     }
     let json = serde_json::to_string_pretty(list).map_err(|e| e.to_string())?;
-    std::fs::write(path, json).map_err(|e| e.to_string())
+    std::fs::write(path, json).map_err(|e| e.to_string())?;
+    #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+    crate::paasta_direct_auth::notify_config_changed();
+    Ok(())
 }
 
 fn load_plugins() -> Vec<CustomPlugin> {
@@ -704,9 +832,15 @@ pub(crate) fn mcps_panel(s: &App, p: &Pal) -> Option<El> {
                                 .center_y()
                                 .child(text(m.name.clone()).dir(Direction::Ltr).font(TextStyle::new(13.0, 600.0)).color(p.text))
                                 .child(badge(p, kind_label, m.enabled))
-                                .child(badge(p, if m.enabled { loc("فعال", "On") } else { loc("غیرفعال", "Off") }, m.enabled)),
+                                .child(badge(p, if m.enabled { loc("فعال", "On") } else { loc("غیرفعال", "Off") }, m.enabled))
+                                .children((!m.env_key.is_empty() && m.token.trim().is_empty()).then(|| {
+                                    badge(p, loc("نیاز به توکن", "Needs token"), false)
+                                })),
                         )
-                        .child(text(m.target.clone()).dir(Direction::Ltr).font(TextStyle::new(11.5, 420.0)).color(p.muted).truncate()),
+                        .children((!m.description.is_empty()).then(|| {
+                            text(m.description.clone()).dir(d).font(TextStyle::new(11.5, 430.0)).color(p.muted).wrap()
+                        }))
+                        .child(text(m.target.clone()).dir(Direction::Ltr).font(TextStyle::new(11.0, 420.0)).color(p.faint).truncate()),
                 )
                 .child(
                     row()
@@ -821,15 +955,20 @@ pub(crate) fn mcps_panel(s: &App, p: &Pal) -> Option<El> {
                     .color(p.text)
                     .on_edit(|app: &mut App| &mut app.kernel.slots.get_mut(&GUI_SETTINGS).mcp_target),
             ))
-            .children((!st.mcp_kind_local).then(|| {
-                field_box(
-                    p,
-                    rune::text_input(&st.mcp_token, TextStyle::new(13.0, 440.0))
-                        .placeholder(loc("توکن Bearer (اختیاری)", "Bearer token (optional)"), p.faint)
-                        .color(p.text)
-                        .on_edit(|app: &mut App| &mut app.kernel.slots.get_mut(&GUI_SETTINGS).mcp_token),
-                )
-            }))
+            .child(field_box(
+                p,
+                rune::text_input(&st.mcp_token, TextStyle::new(13.0, 440.0))
+                    .placeholder(
+                        if st.mcp_kind_local {
+                            loc("توکن ربات / API (برای بله، ایتا، روبیکا، سروش، گپ)", "Bot / API token (optional for local MCP)")
+                        } else {
+                            loc("توکن Bearer (اختیاری)", "Bearer token (optional)")
+                        },
+                        p.faint,
+                    )
+                    .color(p.text)
+                    .on_edit(|app: &mut App| &mut app.kernel.slots.get_mut(&GUI_SETTINGS).mcp_token),
+            ))
             .child(
                 row()
                     .dir(d)
@@ -846,11 +985,19 @@ pub(crate) fn mcps_panel(s: &App, p: &Pal) -> Option<El> {
                                     tx.instant();
                                     return;
                                 }
+                                let existing = st.mcp_editing.as_deref()
+                                    .and_then(|prev| st.mcps.iter().find(|x| x.name == prev))
+                                    .or_else(|| st.mcps.iter().find(|x| x.name == name));
+                                let env_key = existing.map(|x| x.env_key.clone()).unwrap_or_default();
+                                let description = existing.map(|x| x.description.clone()).unwrap_or_default();
+                                let token = st.mcp_token.text.trim().to_owned();
                                 let item = CustomMcp {
                                     name: name.clone(),
                                     kind: if st.mcp_kind_local { "local" } else { "remote" }.to_owned(),
                                     target,
-                                    token: st.mcp_token.text.trim().to_owned(),
+                                    token,
+                                    env_key,
+                                    description,
                                     enabled: true,
                                 };
                                 if let Some(prev) = st.mcp_editing.take() {

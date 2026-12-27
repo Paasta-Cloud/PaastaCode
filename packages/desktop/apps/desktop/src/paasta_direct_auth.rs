@@ -288,15 +288,119 @@ fn extract_credit_weights(sub: &Value) -> BTreeMap<String, f64> {
     out
 }
 
-fn is_vision_family(id: &str) -> bool {
-    let s = id.to_ascii_lowercase();
-    s.contains("gemini")
-        || s.contains("claude")
-        || s.contains("gpt-4")
-        || s.contains("gpt-5")
-        || (s.contains("qwen") && s.contains("vl"))
-        || s.contains("kimi")
-        || s.contains("omni")
+fn is_row_available(row: &Value) -> bool {
+    if row["available"].as_bool() == Some(false) {
+        return false;
+    }
+    if let Some(status) = row["availability"].as_str() {
+        if matches!(status, "unavailable" | "disabled" | "deprecated" | "retired") {
+            return false;
+        }
+    }
+    true
+}
+
+fn build_mcp_servers() -> Map<String, Value> {
+    let mut servers = Map::new();
+    for m in crate::paasta_gui_settings::load_active_mcps() {
+        let timeout = json!({ "connection": 6_000, "catalog": 8_000, "execution": 30_000 });
+        let entry = if m.kind == "local" {
+            let parts: Vec<String> = m.target.split_whitespace().map(str::to_owned).collect();
+            if parts.is_empty() {
+                continue;
+            }
+            let mut obj = json!({
+                "type": "local",
+                "command": parts,
+                "codemode": false,
+                "disabled": false,
+                "timeout": timeout,
+            });
+            if !m.env_key.trim().is_empty() && !m.token.trim().is_empty() {
+                let mut env = Map::new();
+                env.insert(m.env_key.trim().to_owned(), Value::String(m.token.trim().to_owned()));
+                obj["environment"] = Value::Object(env);
+            }
+            obj
+        } else {
+            let mut obj = json!({
+                "type": "remote",
+                "url": m.target.trim(),
+                "codemode": false,
+                "disabled": false,
+                "timeout": timeout,
+            });
+            if !m.token.trim().is_empty() {
+                obj["headers"] = json!({ "Authorization": format!("Bearer {}", m.token.trim()) });
+            }
+            obj
+        };
+        servers.insert(m.name, entry);
+    }
+    servers
+}
+
+pub(crate) fn notify_config_changed() {
+    let origin = origin();
+    std::thread::Builder::new()
+        .name("paasta-config-refresh".into())
+        .spawn(move || {
+            if let Some(creds) = effective_credentials(&origin) {
+                let agent = make_agent_with_timeout(MODELS_TIMEOUT_SECS);
+                let _ = refresh_engine_config(&agent, &creds, None, true);
+                crate::servers::sidecar::restart_for_paasta();
+            }
+        })
+        .ok();
+}
+
+/// Switches PaastaCloud billing mode to `payg` (wallet) in the background when a user picks a paid/wallet model.
+pub(crate) fn ensure_payg_mode_async() {
+    let origin = origin();
+    std::thread::Builder::new()
+        .name("paasta-payg-switch".into())
+        .spawn(move || {
+            let Some(creds) = load_credentials(&origin) else { return };
+            let agent = make_agent_with_timeout(HTTP_TIMEOUT_SECS);
+            let url = format!("{}/api/paastacode/subscription", origin.trim_end_matches('/'));
+            let HttpResult::Ok(200, sub) = request_json(&agent, "GET", &url, Some(&creds.token), None) else {
+                return;
+            };
+            if sub["mode"].as_str() == Some("payg") {
+                return;
+            }
+            if sub["saleEnabled"].as_bool() != Some(true) {
+                return;
+            }
+            let Some(revision) = sub["preferencesRevision"].as_u64() else { return };
+            let used = sub["paygBudget"]["usedToman"].as_u64().unwrap_or(0);
+            let configured_limit = sub["paygBudget"]["limitToman"].as_u64().filter(|n| *n > 0);
+            let balance = parse_balance_toman(&sub["account"]["balanceToman"]).unwrap_or(0);
+            let limit = configured_limit
+                .map(|l| l.max(used))
+                .unwrap_or_else(|| balance.min(2_000_000).max(used));
+            if limit == 0 || limit > 1_000_000_000 {
+                return;
+            }
+            let body = json!({
+                "action": "preferences",
+                "mode": "payg",
+                "revision": revision,
+                "limitToman": limit,
+            });
+            let _ = request_json(&agent, "POST", &url, Some(&creds.token), Some(&body));
+        })
+        .ok();
+}
+
+fn effective_credentials(expected_origin: &str) -> Option<Credentials> {
+    let mut creds = load_credentials(expected_origin)?;
+    if creds.ai_key.as_deref().is_none_or(str::is_empty) {
+        if let Some(saved_key) = crate::paasta_gui_settings::read_saved_api_key() {
+            creds.ai_key = Some(saved_key);
+        }
+    }
+    Some(creds)
 }
 
 fn build_engine_config(
@@ -307,10 +411,11 @@ fn build_engine_config(
     let ai_key = creds.ai_key.as_deref().filter(|k| !k.is_empty())?;
     let ai_base = format!("{}/api/ai/v1", creds.origin.trim_end_matches('/'));
     let conn_url = format!("{}/api/paastacode/connection", creds.origin.trim_end_matches('/'));
-    let mut weights = match request_json(agent, "GET", &conn_url, Some(&creds.token), None) {
-        HttpResult::Ok(200, conn) => extract_credit_weights(&conn),
-        _ => BTreeMap::new(),
+    let conn_json = match request_json(agent, "GET", &conn_url, Some(&creds.token), None) {
+        HttpResult::Ok(200, conn) => Some(conn),
+        _ => None,
     };
+    let mut weights = conn_json.as_ref().map(extract_credit_weights).unwrap_or_default();
     if weights.is_empty() {
         weights = if let Some(sub) = sub_hint {
             extract_credit_weights(sub)
@@ -327,100 +432,117 @@ fn build_engine_config(
     let mut first_chat: Option<String> = None;
     let mut count = 0usize;
 
-    // 1) Chat & Agent models
-    if let HttpResult::Ok(200, data) =
-        request_json(agent, "GET", &format!("{ai_base}/models"), Some(ai_key), None)
-    {
-        let mut rows = data["data"].as_array().cloned().unwrap_or_default();
-        rows.sort_by(|a, b| {
-            let ca = json_f64(&a["input_toman_per_million"]).filter(|n| *n > 0.0).unwrap_or(9e12);
-            let cb = json_f64(&b["input_toman_per_million"]).filter(|n| *n > 0.0).unwrap_or(9e12);
-            ca.total_cmp(&cb)
-        });
-        for row in rows {
-            let Some(id) = row["id"].as_str().filter(|s| !s.is_empty()) else { continue };
-            if models.contains_key(id) {
-                continue;
-            }
-            let base_name = strip_high_usage_tag(row["name"].as_str().unwrap_or(id));
-            let base_name = if base_name.is_empty() { id.to_owned() } else { base_name };
-            let mut badges = Vec::new();
-            if let Some(&w) = weights.get(id) {
-                badges.push(format!("{w}x"));
-            }
-            let in_cost = json_f64(&row["input_toman_per_million"]).unwrap_or(0.0);
-            let out_cost = json_f64(&row["output_toman_per_million"]).unwrap_or(0.0);
-            if in_cost > 0.0 {
-                let out_val = if out_cost > 0.0 { out_cost } else { 0.0 };
-                badges.push(format!("1M: {}/{}", format_toman_short(in_cost), format_toman_short(out_val)));
-            }
-            let display = if badges.is_empty() {
-                base_name
-            } else {
-                format!("{base_name} || {}", badges.join(" · "))
-            };
-            let mut input_mods = Vec::new();
-            if let Some(arr) = row["input_modalities"].as_array() {
-                for item in arr {
-                    let mapped = match item.as_str() {
-                        Some("file") => Some("pdf"),
-                        Some("text") => Some("text"),
-                        Some("image") => Some("image"),
-                        Some("pdf") => Some("pdf"),
-                        _ => None,
-                    };
-                    if let Some(m) = mapped {
-                        if !input_mods.iter().any(|x| x == m) {
-                            input_mods.push(m.to_owned());
-                        }
+    // 1) Chat & Agent models — prefer live connection.models (contains exact subscription_rate & availability)
+    let mut chat_rows: Vec<Value> = conn_json
+        .as_ref()
+        .and_then(|c| c["models"].as_array())
+        .cloned()
+        .unwrap_or_default();
+    if chat_rows.is_empty() {
+        if let HttpResult::Ok(200, data) =
+            request_json(agent, "GET", &format!("{ai_base}/models"), Some(ai_key), None)
+        {
+            chat_rows = data["data"].as_array().cloned().unwrap_or_default();
+        }
+    }
+    chat_rows.sort_by(|a, b| {
+        let ca = json_f64(&a["input_toman_per_million"]).filter(|n| *n > 0.0).unwrap_or(9e12);
+        let cb = json_f64(&b["input_toman_per_million"]).filter(|n| *n > 0.0).unwrap_or(9e12);
+        ca.total_cmp(&cb)
+    });
+    for row in chat_rows {
+        if !is_row_available(&row) {
+            continue;
+        }
+        let Some(id) = row["id"].as_str().filter(|s| !s.is_empty()) else { continue };
+        if models.contains_key(id) {
+            continue;
+        }
+        let base_name = strip_high_usage_tag(row["name"].as_str().unwrap_or(id));
+        let base_name = if base_name.is_empty() { id.to_owned() } else { base_name };
+        let mut badges = Vec::new();
+        if let Some(&w) = weights.get(id) {
+            badges.push(format!("{w}x"));
+        }
+        let in_cost = json_f64(&row["input_toman_per_million"]).unwrap_or(0.0);
+        let out_cost = json_f64(&row["output_toman_per_million"]).unwrap_or(0.0);
+        if in_cost > 0.0 {
+            let out_val = if out_cost > 0.0 { out_cost } else { 0.0 };
+            badges.push(format!("1M: {}/{}", format_toman_short(in_cost), format_toman_short(out_val)));
+        }
+        match row["subscription_rate"].as_bool() {
+            Some(true) => badges.push("اشتراکی".to_owned()),
+            Some(false) => badges.push("کیف پول".to_owned()),
+            None => {}
+        }
+        let display = if badges.is_empty() {
+            base_name
+        } else {
+            format!("{base_name} || {}", badges.join(" · "))
+        };
+        // Trust live input_modalities verbatim — do not fabricate image support for text/file-only models.
+        let mut input_mods = Vec::new();
+        if let Some(arr) = row["input_modalities"].as_array() {
+            for item in arr {
+                let mapped = match item.as_str() {
+                    Some("file" | "pdf") => Some("pdf"),
+                    Some("text") => Some("text"),
+                    Some("image") => Some("image"),
+                    Some("audio") => Some("audio"),
+                    Some("video") => Some("video"),
+                    _ => None,
+                };
+                if let Some(m) = mapped {
+                    if !input_mods.iter().any(|x| x == m) {
+                        input_mods.push(m.to_owned());
                     }
                 }
             }
-            if !input_mods.iter().any(|x| x == "text") {
-                input_mods.insert(0, "text".to_owned());
-            }
-            if is_vision_family(id) && !input_mods.iter().any(|x| x == "image") {
-                input_mods.push("image".to_owned());
-            }
-            let raw_ctx = json_f64(&row["context_length"]).unwrap_or(0.0);
-            let ctx = if raw_ctx > 4096.0 { raw_ctx.floor() as u64 } else { 131_072 };
-            let raw_out = json_f64(&row["max_output_tokens"]).unwrap_or(0.0);
-            let max_out = ctx.min(if raw_out >= 1024.0 {
-                raw_out.floor() as u64
-            } else {
-                16_384
-            });
-            let supports_reasoning = row["supported_parameters"]
-                .as_array()
-                .is_some_and(|arr| {
-                    arr.iter().any(|v| matches!(v.as_str(), Some("reasoning_effort" | "reasoning")))
-                });
-            let mut entry = json!({
-                "modelID": id,
-                "name": display,
-                "capabilities": {
-                    "tools": true,
-                    "input": input_mods,
-                    "output": ["text"],
-                },
-                "limit": {
-                    "context": ctx,
-                    "output": max_out,
-                },
-            });
-            if supports_reasoning {
-                entry["variants"] = json!([
-                    { "id": "low", "body": { "reasoning_effort": "low" } },
-                    { "id": "medium", "body": { "reasoning_effort": "medium" } },
-                    { "id": "high", "body": { "reasoning_effort": "high" } },
-                ]);
-            }
-            if first_chat.is_none() {
-                first_chat = Some(id.to_owned());
-            }
-            models.insert(id.to_owned(), entry);
-            count += 1;
         }
+        if !input_mods.iter().any(|x| x == "text") {
+            input_mods.insert(0, "text".to_owned());
+        }
+        let raw_ctx = json_f64(&row["context_length"]).unwrap_or(0.0);
+        let ctx = if raw_ctx > 4096.0 { raw_ctx.floor() as u64 } else { 131_072 };
+        let raw_out = json_f64(&row["max_output_tokens"]).unwrap_or(0.0);
+        let max_out = ctx.min(if raw_out >= 1024.0 {
+            raw_out.floor() as u64
+        } else {
+            16_384
+        });
+        let supports_tools = row["supported_parameters"]
+            .as_array()
+            .map_or(true, |arr| arr.is_empty() || arr.iter().any(|v| v.as_str() == Some("tools")));
+        let supports_reasoning = row["supported_parameters"]
+            .as_array()
+            .is_some_and(|arr| {
+                arr.iter().any(|v| matches!(v.as_str(), Some("reasoning_effort" | "reasoning")))
+            });
+        let mut entry = json!({
+            "modelID": id,
+            "name": display,
+            "capabilities": {
+                "tools": supports_tools,
+                "input": input_mods,
+                "output": ["text"],
+            },
+            "limit": {
+                "context": ctx,
+                "output": max_out,
+            },
+        });
+        if supports_reasoning {
+            entry["variants"] = json!([
+                { "id": "low", "body": { "reasoning_effort": "low" } },
+                { "id": "medium", "body": { "reasoning_effort": "medium" } },
+                { "id": "high", "body": { "reasoning_effort": "high" } },
+            ]);
+        }
+        if first_chat.is_none() {
+            first_chat = Some(id.to_owned());
+        }
+        models.insert(id.to_owned(), entry);
+        count += 1;
     }
 
     // 2) Image generation models
@@ -433,6 +555,9 @@ fn build_engine_config(
             .cloned()
             .unwrap_or_default();
         for row in rows {
+            if !is_row_available(&row) {
+                continue;
+            }
             let Some(id) = row["id"].as_str().or_else(|| row["model"].as_str()).filter(|s| !s.is_empty()) else {
                 continue;
             };
@@ -461,16 +586,23 @@ fn build_engine_config(
                 5_500
             };
             let price_label = if raw_price.is_finite() && raw_price > 0.0 {
-                format!("هر تصویر: {} تومان", format_with_commas(raw_price.round() as u64))
+                format!("هر تصویر: {} تومان · کیف پول", format_with_commas(raw_price.round() as u64))
             } else {
-                format!("هر تصویر: ≈ {} تومان (حدودی)", format_with_commas(est))
+                format!("هر تصویر: ≈ {} تومان (حدودی) · کیف پول", format_with_commas(est))
             };
+            let mut img_mods = vec!["text".to_owned()];
+            if row["input_modalities"]
+                .as_array()
+                .is_some_and(|a| a.iter().any(|v| v.as_str() == Some("image")))
+            {
+                img_mods.push("image".to_owned());
+            }
             models.insert(
                 id.to_owned(),
                 json!({
                     "modelID": id,
                     "name": format!("{clean_name} || {price_label}"),
-                    "capabilities": { "tools": false, "input": ["text"], "output": ["text"] },
+                    "capabilities": { "tools": false, "input": img_mods, "output": ["image"] },
                     "limit": { "context": 16_384, "output": 4_096 },
                 }),
             );
@@ -488,6 +620,9 @@ fn build_engine_config(
             .cloned()
             .unwrap_or_default();
         for row in rows {
+            if !is_row_available(&row) {
+                continue;
+            }
             let Some(id) = row["id"].as_str().or_else(|| row["model"].as_str()).filter(|s| !s.is_empty()) else {
                 continue;
             };
@@ -524,16 +659,23 @@ fn build_engine_config(
                 16_500
             };
             let price_label = if raw_sec.is_finite() && raw_sec > 0.0 {
-                format!("هر ثانیه: {} تومان", format_with_commas(raw_sec.round() as u64))
+                format!("هر ثانیه: {} تومان · کیف پول", format_with_commas(raw_sec.round() as u64))
             } else {
-                format!("هر ثانیه: ≈ {} تومان (حدودی)", format_with_commas(est))
+                format!("هر ثانیه: ≈ {} تومان (حدودی) · کیف پول", format_with_commas(est))
             };
+            let mut vid_mods = vec!["text".to_owned()];
+            if row["input_modalities"]
+                .as_array()
+                .is_some_and(|a| a.iter().any(|v| v.as_str() == Some("image")))
+            {
+                vid_mods.push("image".to_owned());
+            }
             models.insert(
                 id.to_owned(),
                 json!({
                     "modelID": id,
                     "name": format!("{clean_name} || {price_label}"),
-                    "capabilities": { "tools": false, "input": ["text"], "output": ["text"] },
+                    "capabilities": { "tools": false, "input": vid_mods, "output": ["video"] },
                     "limit": { "context": 16_384, "output": 4_096 },
                 }),
             );
@@ -545,13 +687,14 @@ fn build_engine_config(
         return None;
     }
 
-    let default_id = if models.contains_key("qwen/qwen4-35b-a3b") {
-        Some("qwen/qwen4-35b-a3b".to_owned())
-    } else {
-        first_chat
-    };
+    let default_id = ["qwen/qwen4-35b-a3b", "minimax/minimax-m3.1-flash", "deepseek/deepseek-v4.1-flash-1214"]
+        .into_iter()
+        .find(|id| models.contains_key(*id))
+        .map(str::to_owned)
+        .or(first_chat);
 
     // Never persist the raw API key on disk; reference it via `{env:PAASTA_AI_KEY}`.
+    let mcp_servers = build_mcp_servers();
     let mut config = json!({
         "providers": {
             "paasta": {
@@ -573,6 +716,9 @@ fn build_engine_config(
         "update": "disable",
         "share": "disabled",
     });
+    if !mcp_servers.is_empty() {
+        config["mcp"] = json!({ "servers": mcp_servers });
+    }
     if let Some(def) = default_id {
         let model_ref = format!("paasta/{def}");
         config["model"] = Value::String(model_ref.clone());
@@ -626,7 +772,7 @@ fn refresh_engine_config(
 
 pub(crate) fn prepare_engine_env(env: &mut BTreeMap<String, String>) {
     let expected_origin = origin();
-    let creds = load_credentials(&expected_origin);
+    let creds = effective_credentials(&expected_origin);
     let ai_key = creds.as_ref().and_then(|c| c.ai_key.as_deref()).filter(|k| !k.is_empty());
     let Some(ai_key) = ai_key else {
         for k in [

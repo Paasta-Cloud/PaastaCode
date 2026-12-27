@@ -92,6 +92,9 @@ impl PickerHost for App {
     fn picker_intercept_model_pick(&mut self, key: &str, tx: &mut Tx) -> bool {
         #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
         {
+            if self.pickers().catalog.models.find_key(key).is_some_and(|m| m.name.contains("کیف پول")) {
+                crate::paasta_direct_auth::ensure_payg_mode_async();
+            }
             crate::paasta_teams::intercept_model_pick(self, key, tx)
         }
         #[cfg(not(all(feature = "paasta-native-brand", not(target_arch = "wasm32"))))]

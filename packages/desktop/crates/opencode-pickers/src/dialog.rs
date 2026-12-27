@@ -300,18 +300,31 @@ fn category_and_sort_bar<S: PickerHost>(s: &S, p: &Pal) -> El {
     let sort = super::host::models::MODEL_SORT.load(Ordering::Relaxed);
     let brand = super::host::models::MODEL_BRAND.load(Ordering::Relaxed);
     let d = if fa { rune::Direction::Rtl } else { rune::Direction::Ltr };
-    let (mut c_chat, mut c_img, mut c_vid) = (0usize, 0usize, 0usize);
+    let (mut c_chat, mut c_img, mut c_vid, mut c_paid) = (0usize, 0usize, 0usize, 0usize);
     for m in s.pickers().catalog.models.iter() {
         match super::host::models::model_kind(m) {
             1 => c_img += 1,
             2 => c_vid += 1,
             _ => c_chat += 1,
         }
+        if super::host::models::is_paid_wallet_model(m) {
+            c_paid += 1;
+        }
     }
-    let tabs: [(u8, String); 3] = if fa {
-        [(0, format!("چت و کدنویسی · {c_chat}")), (1, format!("تصویرساز · {c_img}")), (2, format!("ویدیوساز · {c_vid}"))]
+    let tabs: [(u8, String); 4] = if fa {
+        [
+            (0, format!("چت و کدنویسی · {c_chat}")),
+            (3, format!("مدل‌های پولی · {c_paid}")),
+            (1, format!("تصویرساز · {c_img}")),
+            (2, format!("ویدیوساز · {c_vid}")),
+        ]
     } else {
-        [(0, format!("Chat & Agent · {c_chat}")), (1, format!("Image · {c_img}")), (2, format!("Video · {c_vid}"))]
+        [
+            (0, format!("Chat & Agent · {c_chat}")),
+            (3, format!("Paid (Wallet) · {c_paid}")),
+            (1, format!("Image · {c_img}")),
+            (2, format!("Video · {c_vid}")),
+        ]
     };
     let sorts: [(u8, &'static str); 5] = if fa {
         [(0, "پیش‌فرض"), (1, "ارزان‌ترین"), (2, "گران‌ترین"), (3, "به‌صرفه‌ترین"), (4, "قوی‌ترین")]
@@ -378,32 +391,49 @@ fn modal_cards<S: PickerHost>(s: &S, p: &Pal, items: &[Item]) -> El {
         };
         let parts: Vec<&str> = rate_badge.split(" · ").filter(|s| !s.is_empty()).collect();
         let credit_part = parts.iter().copied().find(|s| s.ends_with('x'));
-        let price_part = parts.iter().copied().find(|s| !s.ends_with('x'));
+        let is_wallet = parts.iter().any(|s| *s == "کیف پول") || rate_badge.contains("هر تصویر") || rate_badge.contains("هر ثانیه");
+        let is_sub = parts.iter().any(|s| *s == "اشتراکی");
+        let price_part = parts.iter().copied().find(|s| !s.ends_with('x') && *s != "کیف پول" && *s != "اشتراکی");
         let is_high = credit_part.and_then(|s| s.strip_suffix('x')).and_then(|v| v.trim().parse::<f64>().ok()).is_some_and(|v| v >= 5.0);
+        let cat_model = pk.catalog.models.find_key(&key);
+        let has_image = cat_model.is_some_and(|m| m.inputs.supports_image());
+        let has_pdf = cat_model.is_some_and(|m| m.inputs.supports_pdf());
+        let has_reasoning = cat_model.is_some_and(|m| !m.variants.is_empty());
+        let has_tools = cat_model.is_some_and(|m| m.tools());
         let stripped = key.strip_prefix("paasta/").unwrap_or(&key);
         let maker = stripped.split('/').next().unwrap_or("");
         let mark_icon = opencode_ui::provider_mark::icon_for(maker, Some(stripped), Some(stripped))
             .or_else(|| opencode_ui::provider_mark::icon_for("openrouter", None, Some(stripped)))
             .unwrap_or_else(|| opencode_ui::provider_mark::mark(stripped));
+        let cap_pill = |lbl: &'static str| {
+            row().px(5.5).py(1.5).radius(4.0).fill(p.layer2).center_y()
+                .child(text(lbl).dir(d).font(rune::TextStyle::new(10.0, 500.0)).color(p.muted))
+        };
         let top = row().dir(rune::Direction::Ltr).w_full().gap(10.0).center_y().justify_between()
             .child(row().dir(rune::Direction::Ltr).grow(1.0).min_w(0.0).gap(10.0).center_y()
                 .child(row().size(30.0, 30.0).radius(7.0).fill(if is_selected { p.layer3 } else { p.layer2 }).center()
                     .child(icon(mark_icon, 18.0).color(if is_selected { p.accent } else { p.icon_muted })))
-                .child(col().grow(1.0).min_w(0.0).gap(2.0)
+                .child(col().grow(1.0).min_w(0.0).gap(3.0)
                     .child(row().dir(rune::Direction::Ltr).gap(6.0).center_y()
                         .child(text(clean_label.to_owned()).dir(rune::Direction::Ltr)
                             .font(rune::TextStyle::new(13.5, if is_selected { 580.0 } else { 490.0 }))
                             .color(p.text).truncate())
                         .children(is_selected.then(|| icon(&ic::CHECK, 14.0).color(p.accent))))
-                    .child(text(if rate_badge.contains("هر تصویر") {
-                        if fa { "تصویرساز · تعرفه به ازای هر ۱ تصویر" } else { "Image generation · billed per 1 image" }
-                    } else if rate_badge.contains("هر ثانیه") {
-                        if fa { "ویدیوساز · تعرفه به ازای هر ۱ ثانیه" } else { "Video generation · billed per 1 second" }
-                    } else if rate_badge.contains("1M:") {
-                        if fa { "چت و کدنویسی · مصرف به ازای ۱ میلیون توکن" } else { "Chat & coding · per 1M tokens" }
-                    } else {
-                        if fa { "فعال در حساب پاستاکلود" } else { "Available in PaastaCloud account" }
-                    }).dir(d).align(rune::Align::Start).font(rune::TextStyle::new(11.0, 420.0)).color(p.faint).truncate())))
+                    .child(row().dir(d).gap(5.0).center_y().wrap()
+                        .children(is_wallet.then(|| {
+                            row().px(5.5).py(1.5).radius(4.0).fill(p.warning.alpha(0.14)).center_y()
+                                .child(text(if fa { "کیف پول" } else { "Wallet" }).dir(d)
+                                    .font(rune::TextStyle::new(10.0, 560.0)).color(p.warning))
+                        }))
+                        .children((!is_wallet && is_sub).then(|| {
+                            row().px(5.5).py(1.5).radius(4.0).fill(p.accent.alpha(0.14)).center_y()
+                                .child(text(if fa { "اشتراک" } else { "Plan" }).dir(d)
+                                    .font(rune::TextStyle::new(10.0, 560.0)).color(p.accent))
+                        }))
+                        .children(has_image.then(|| cap_pill(if fa { "عکس" } else { "Image" })))
+                        .children(has_pdf.then(|| cap_pill(if fa { "فایل" } else { "File" })))
+                        .children(has_reasoning.then(|| cap_pill(if fa { "تفکر" } else { "Think" })))
+                        .children(has_tools.then(|| cap_pill(if fa { "ابزار" } else { "Tools" }))))))
             .child(row().dir(d).gap(6.0).center_y()
                 .children(credit_part.map(|c|
                     row().px(7.0).py(2.5).radius(5.0)
@@ -443,6 +473,8 @@ fn modal_footer(p: &Pal, count: usize) -> El {
     let d = if fa { rune::Direction::Rtl } else { rune::Direction::Ltr };
     let tab = super::host::models::MODEL_TAB.load(Ordering::Relaxed);
     let hint = match (tab, fa) {
+        (3, true) => "مدل‌های پولی · کسر مستقیم از کیف پول (بدون محدودیت سهمیهٔ اشتراک) با دسترسی کامل به مدل‌ها",
+        (3, false) => "Paid models · billed directly from wallet balance without subscription quota caps",
         (1, true) => "مدل‌های تصویرساز · کاتالوگ و تعرفه زنده از حساب متصل پاستاکلود",
         (1, false) => "Image models · live catalog & pricing from connected PaastaCloud account",
         (2, true) => "مدل‌های ویدیوساز · کاتالوگ و تعرفه زنده از حساب متصل پاستاکلود",

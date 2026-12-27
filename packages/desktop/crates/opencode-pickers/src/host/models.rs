@@ -5,14 +5,14 @@ use crate::{FAVORITES, FREE, Item, Model, Pickers, RECENT, search, workspace};
 
 use std::sync::atomic::{AtomicU8, Ordering};
 
-/// Active model category tab: 0 = Agent/Chat, 1 = Image, 2 = Video.
+/// Active model category tab: 0 = Agent/Chat, 1 = Image, 2 = Video, 3 = Paid (Wallet).
 pub(crate) static MODEL_TAB: AtomicU8 = AtomicU8::new(0);
 /// Active sort order: 0 = Default, 1 = Cheapest, 2 = Most expensive, 3 = Best value, 4 = Strongest.
 pub(crate) static MODEL_SORT: AtomicU8 = AtomicU8::new(0);
 /// Active brand filter index (0 = All, 1+ = index into `BRAND_FILTERS`).
 pub(crate) static MODEL_BRAND: AtomicU8 = AtomicU8::new(0);
 
-pub(crate) const BRAND_FILTERS: [(&str, &str); 11] = [
+pub(crate) const BRAND_FILTERS: [(&str, &str); 18] = [
     ("", "همه"),
     ("google", "Google"),
     ("openai", "OpenAI"),
@@ -23,7 +23,14 @@ pub(crate) const BRAND_FILTERS: [(&str, &str); 11] = [
     ("z-ai", "GLM"),
     ("minimax", "MiniMax"),
     ("moonshot", "Kimi"),
+    ("x-ai", "Grok"),
+    ("mistral", "Mistral"),
     ("black-forest", "FLUX"),
+    ("bytedance", "ByteDance"),
+    ("kling", "Kling"),
+    ("wan", "Wan"),
+    ("recraft", "Recraft"),
+    ("ideogram", "Ideogram"),
 ];
 
 pub(crate) fn matches_brand(m: &Model, idx: u8) -> bool {
@@ -31,7 +38,12 @@ pub(crate) fn matches_brand(m: &Model, idx: u8) -> bool {
     if prefix.is_empty() { return true; }
     let low_id = m.id().to_lowercase();
     let low_name = m.name.to_lowercase();
-    low_id.contains(prefix) || low_name.contains(prefix) || (*prefix == "z-ai" && low_name.contains("glm")) || (*prefix == "moonshot" && low_name.contains("kimi"))
+    low_id.contains(prefix)
+        || low_name.contains(prefix)
+        || (*prefix == "z-ai" && low_name.contains("glm"))
+        || (*prefix == "moonshot" && low_name.contains("kimi"))
+        || (*prefix == "x-ai" && low_name.contains("grok"))
+        || (*prefix == "bytedance" && (low_name.contains("seedream") || low_name.contains("seedance")))
 }
 
 pub(crate) fn model_kind(m: &Model) -> u8 {
@@ -45,7 +57,18 @@ pub(crate) fn model_kind(m: &Model) -> u8 {
     }
 }
 
-pub(crate) fn model_weight(m: &Model) -> Option<f64> {
+pub(crate) fn is_paid_wallet_model(m: &Model) -> bool {
+    m.name.contains("کیف پول") || model_kind(m) != 0
+}
+
+pub(crate) fn model_matches_tab(m: &Model, tab: u8) -> bool {
+    match tab {
+        3 => is_paid_wallet_model(m),
+        _ => model_kind(m) == tab,
+    }
+}
+
+pub(crate) fn model_credit_weight(m: &Model) -> Option<f64> {
     let badge = m.name.split_once(" || ").map(|(_, b)| b).unwrap_or("");
     for part in badge.split(" · ") {
         let p = part.trim();
@@ -57,6 +80,11 @@ pub(crate) fn model_weight(m: &Model) -> Option<f64> {
             }
         }
     }
+    None
+}
+
+pub(crate) fn model_price_toman(m: &Model) -> Option<f64> {
+    let badge = m.name.split_once(" || ").map(|(_, b)| b).unwrap_or("");
     for part in badge.split(" · ") {
         let p = part.trim();
         if let Some((_, rest)) = p.split_once(": ") {
@@ -82,6 +110,11 @@ pub(crate) fn model_weight(m: &Model) -> Option<f64> {
         }
     }
     None
+}
+
+/// Consistent unit key for sorting: prefers Toman price so credit weights (`0.11x`) never mix with prices (`128,000`).
+pub(crate) fn model_weight(m: &Model) -> Option<f64> {
+    model_price_toman(m).or_else(|| model_credit_weight(m).map(|w| w * 100_000.0))
 }
 
 fn strength_score(m: &Model) -> f64 {
@@ -175,7 +208,7 @@ pub(crate) fn model_items(pk: &Pickers, current: &str) -> Vec<Item> {
     let tab = MODEL_TAB.load(Ordering::Relaxed);
     let sort = MODEL_SORT.load(Ordering::Relaxed);
     let brand = MODEL_BRAND.load(Ordering::Relaxed);
-    let matches_provider = |m: &Model| provider_filter.is_none_or(|p| m.provider() == p) && model_kind(m) == tab && matches_brand(m, brand);
+    let matches_provider = |m: &Model| provider_filter.is_none_or(|p| m.provider() == p) && model_matches_tab(m, tab) && matches_brand(m, brand);
     let searching = !pk.search.text.trim().is_empty();
     let (favorites, recent, raw_groups) = if searching {
         let query = search::Query::new(&pk.search.text);
@@ -214,7 +247,13 @@ pub(crate) fn model_items(pk: &Pickers, current: &str) -> Vec<Item> {
                 (seq, tier, score, m)
             })
             .collect();
-        kept.sort_unstable_by(|a, b| b.1.cmp(&a.1).then_with(|| b.2.cmp(&a.2)).then_with(|| newest_first(a.3, b.3)).then_with(|| a.0.cmp(&b.0)));
+        kept.sort_unstable_by(|a, b| {
+            if sort != 0 {
+                cmp_models_by_sort(a.3, b.3, sort).then_with(|| b.1.cmp(&a.1)).then_with(|| b.2.cmp(&a.2)).then_with(|| a.0.cmp(&b.0))
+            } else {
+                b.1.cmp(&a.1).then_with(|| b.2.cmp(&a.2)).then_with(|| newest_first(a.3, b.3)).then_with(|| a.0.cmp(&b.0))
+            }
+        });
         (Vec::new(), Vec::new(), group_by_provider(kept.into_iter().map(|(_, _, _, m)| m)))
     } else {
         let prefs = &pk.prefs;
