@@ -300,28 +300,33 @@ fn category_and_sort_bar<S: PickerHost>(s: &S, p: &Pal) -> El {
     let sort = super::host::models::MODEL_SORT.load(Ordering::Relaxed);
     let brand = super::host::models::MODEL_BRAND.load(Ordering::Relaxed);
     let d = if fa { rune::Direction::Rtl } else { rune::Direction::Ltr };
-    let (mut c_chat, mut c_img, mut c_vid, mut c_paid) = (0usize, 0usize, 0usize, 0usize);
+    let (mut c_chat, mut c_credit, mut c_img, mut c_vid, mut c_paid) = (0usize, 0usize, 0usize, 0usize, 0usize);
     for m in s.pickers().catalog.models.iter() {
         match super::host::models::model_kind(m) {
             1 => c_img += 1,
             2 => c_vid += 1,
             _ => c_chat += 1,
         }
+        if super::host::models::is_credit_model(m) {
+            c_credit += 1;
+        }
         if super::host::models::is_paid_wallet_model(m) {
             c_paid += 1;
         }
     }
-    let tabs: [(u8, String); 4] = if fa {
+    let tabs: [(u8, String); 5] = if fa {
         [
-            (0, format!("چت و کدنویسی · {c_chat}")),
-            (3, format!("مدل‌های پولی · {c_paid}")),
+            (0, format!("همه چت · {c_chat}")),
+            (4, format!("کریدیتی · {c_credit}")),
+            (3, format!("کیف پول · {c_paid}")),
             (1, format!("تصویرساز · {c_img}")),
             (2, format!("ویدیوساز · {c_vid}")),
         ]
     } else {
         [
-            (0, format!("Chat & Agent · {c_chat}")),
-            (3, format!("Paid (Wallet) · {c_paid}")),
+            (0, format!("All Chat · {c_chat}")),
+            (4, format!("Credit · {c_credit}")),
+            (3, format!("Wallet · {c_paid}")),
             (1, format!("Image · {c_img}")),
             (2, format!("Video · {c_vid}")),
         ]
@@ -433,7 +438,7 @@ fn modal_cards<S: PickerHost>(s: &S, p: &Pal, items: &[Item]) -> El {
                         }))
                         .children((!is_free && !is_wallet && is_sub).then(|| {
                             row().px(5.5).py(1.5).radius(4.0).fill(p.accent.alpha(0.14)).center_y()
-                                .child(text(if fa { "اشتراک" } else { "Plan" }).dir(d)
+                                .child(text(if fa { "کریدیت" } else { "Credit" }).dir(d)
                                     .font(rune::TextStyle::new(10.0, 560.0)).color(p.accent))
                         }))
                         .children(has_image.then(|| cap_pill(if fa { "عکس" } else { "Image" })))
@@ -479,8 +484,10 @@ fn modal_footer(p: &Pal, count: usize) -> El {
     let d = if fa { rune::Direction::Rtl } else { rune::Direction::Ltr };
     let tab = super::host::models::MODEL_TAB.load(Ordering::Relaxed);
     let hint = match (tab, fa) {
-        (3, true) => "مدل‌های پولی · کسر مستقیم از کیف پول (بدون محدودیت سهمیهٔ اشتراک) با دسترسی کامل به مدل‌ها",
-        (3, false) => "Paid models · billed directly from wallet balance without subscription quota caps",
+        (4, true) => "مدل‌های کریدیتی · کسر مستقیم از سهمیهٔ اشتراک پاستاکلود (بدون کسر از کیف پول)",
+        (4, false) => "Credit models · billed to your PaastaCloud subscription quota (not wallet)",
+        (3, true) => "مدل‌های کیف پول · کسر مستقیم از موجودی تومانی (برای ۳۷۴ مدل کامل: کلید AI API در تنظیمات ← ارائه‌دهندگان)",
+        (3, false) => "Wallet models · billed to Toman balance (for all 374 models: add AI API key in Settings › Providers)",
         (1, true) => "مدل‌های تصویرساز · کاتالوگ و تعرفه زنده از حساب متصل پاستاکلود",
         (1, false) => "Image models · live catalog & pricing from connected PaastaCloud account",
         (2, true) => "مدل‌های ویدیوساز · کاتالوگ و تعرفه زنده از حساب متصل پاستاکلود",

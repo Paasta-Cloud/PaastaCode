@@ -57,6 +57,10 @@ pub(crate) fn model_kind(m: &Model) -> u8 {
     }
 }
 
+pub(crate) fn is_credit_model(m: &Model) -> bool {
+    (m.name.contains("اشتراکی") || model_credit_weight(m).is_some()) && !m.name.contains("رایگان") && model_kind(m) == 0
+}
+
 pub(crate) fn is_paid_wallet_model(m: &Model) -> bool {
     (m.name.contains("کیف پول") && !m.name.contains("رایگان") && !m.name.contains("اشتراکی"))
         || model_kind(m) != 0
@@ -65,6 +69,7 @@ pub(crate) fn is_paid_wallet_model(m: &Model) -> bool {
 pub(crate) fn model_matches_tab(m: &Model, tab: u8) -> bool {
     match tab {
         3 => is_paid_wallet_model(m),
+        4 => is_credit_model(m),
         _ => model_kind(m) == tab,
     }
 }
@@ -128,9 +133,19 @@ pub(crate) fn model_price_toman(m: &Model) -> Option<f64> {
     None
 }
 
-/// Consistent unit key for sorting: prefers 90/10 blended Toman price so credit weights (`0.23x`) never mix with prices (`46,592`).
+/// Consistent unit key for sorting: uses exact `creditWeights` for credit models when comparing
+/// within the credit tab, and 90/10 blended Toman price otherwise so `0.23x` never mixes with `46,592`.
 pub(crate) fn model_weight(m: &Model) -> Option<f64> {
     model_price_toman(m).or_else(|| model_credit_weight(m).map(|w| w * 200_000.0))
+}
+
+fn sort_key_for_tab(m: &Model, tab: u8) -> Option<f64> {
+    if tab == 4 {
+        if let Some(cw) = model_credit_weight(m) {
+            return Some(cw * 200_000.0);
+        }
+    }
+    model_weight(m)
 }
 
 fn strength_score(m: &Model) -> f64 {
@@ -177,13 +192,13 @@ fn cmp_models_by_sort(a: &Model, b: &Model, sort: u8, tab: u8) -> std::cmp::Orde
     }
     match sort {
         1 => {
-            let wa = model_weight(a).unwrap_or(f64::INFINITY);
-            let wb = model_weight(b).unwrap_or(f64::INFINITY);
+            let wa = sort_key_for_tab(a, tab).unwrap_or(f64::INFINITY);
+            let wb = sort_key_for_tab(b, tab).unwrap_or(f64::INFINITY);
             wa.partial_cmp(&wb).unwrap_or(std::cmp::Ordering::Equal)
         }
         2 => {
-            let wa = model_weight(a).unwrap_or(f64::NEG_INFINITY);
-            let wb = model_weight(b).unwrap_or(f64::NEG_INFINITY);
+            let wa = sort_key_for_tab(a, tab).unwrap_or(f64::NEG_INFINITY);
+            let wb = sort_key_for_tab(b, tab).unwrap_or(f64::NEG_INFINITY);
             wb.partial_cmp(&wa).unwrap_or(std::cmp::Ordering::Equal)
         }
         3 => value_score(b).partial_cmp(&value_score(a)).unwrap_or(std::cmp::Ordering::Equal),
@@ -278,6 +293,12 @@ pub(crate) fn model_items(pk: &Pickers, current: &str) -> Vec<Item> {
                 b.1.cmp(&a.1).then_with(|| b.2.cmp(&a.2)).then_with(|| newest_first(a.3, b.3)).then_with(|| a.0.cmp(&b.0))
             }
         });
+        if sort != 0 {
+            return kept
+                .into_iter()
+                .map(|(_, _, _, m)| item(m, m.provider(), &m.group, false))
+                .collect();
+        }
         (Vec::new(), Vec::new(), group_by_provider(kept.into_iter().map(|(_, _, _, m)| m)))
     } else {
         let prefs = &pk.prefs;
@@ -286,18 +307,31 @@ pub(crate) fn model_items(pk: &Pickers, current: &str) -> Vec<Item> {
             pk.catalog.models.find_key(&std_key).filter(|m| !m.is_speed() && pk.visible(m) && matches_provider(m))
         };
         let cur = find(current);
-        let favorites = dedup_aliases(prefs.favorites.iter().filter_map(|k| find(k)), current, prefs);
-        let recent = dedup_aliases(
-            prefs.recent.iter()
-                .filter_map(|k| find(k))
-                .filter(|m| !favorites.iter().any(|f| same_name(m, f)))
-                .map(|m| cur.filter(|c| same_name(m, c)).unwrap_or(m)),
-            current,
-            prefs,
-        );
+        let favorites = if sort == 0 {
+            dedup_aliases(prefs.favorites.iter().filter_map(|k| find(k)), current, prefs)
+        } else {
+            Vec::new()
+        };
+        let recent = if sort == 0 {
+            dedup_aliases(
+                prefs.recent.iter()
+                    .filter_map(|k| find(k))
+                    .filter(|m| !favorites.iter().any(|f| same_name(m, f)))
+                    .map(|m| cur.filter(|c| same_name(m, c)).unwrap_or(m)),
+                current,
+                prefs,
+            )
+        } else {
+            Vec::new()
+        };
         let mut rest: Vec<(usize, &Model)> = dedup_aliases(
             pk.catalog.models.iter()
-                .filter(|m| !m.is_speed() && pk.visible(m) && matches_provider(m) && !favorites.iter().chain(&recent).any(|x| same_name(m, x))),
+                .filter(|m| {
+                    !m.is_speed()
+                        && pk.visible(m)
+                        && matches_provider(m)
+                        && (sort != 0 || !favorites.iter().chain(&recent).any(|x| same_name(m, x)))
+                }),
             current,
             prefs,
         )
@@ -311,17 +345,14 @@ pub(crate) fn model_items(pk: &Pickers, current: &str) -> Vec<Item> {
                 cmp_provider_rank(a, b).then_with(|| newest_first(a, b)).then_with(|| ia.cmp(&ib))
             }
         });
-        let (fav_out, rec_out) = if sort != 0 { (Vec::new(), Vec::new()) } else { (favorites, recent) };
-        (fav_out, rec_out, group_by_provider(rest.into_iter().map(|(_, m)| m)))
+        if sort != 0 {
+            return rest
+                .into_iter()
+                .map(|(_, m)| item(m, m.provider(), &m.group, false))
+                .collect();
+        }
+        (favorites, recent, group_by_provider(rest.into_iter().map(|(_, m)| m)))
     };
-
-    if sort != 0 && !searching {
-        return raw_groups
-            .into_iter()
-            .flat_map(|(_, items)| items)
-            .map(|m| item(m, m.provider(), &m.group, false))
-            .collect();
-    }
 
     let split = opencode_kit::model::split_free_models(raw_groups);
     let managed = pk.console_provider_ids();

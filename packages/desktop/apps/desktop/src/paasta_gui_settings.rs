@@ -61,6 +61,7 @@ pub(crate) struct GuiSettingsState {
     pub api_key_status: Option<String>,
     // MCPs GUI
     pub mcps: Vec<CustomMcp>,
+    pub mcp_modal_open: bool,
     pub mcp_editing: Option<String>,
     pub mcp_name: TextEdit,
     pub mcp_kind_local: bool,
@@ -69,6 +70,7 @@ pub(crate) struct GuiSettingsState {
     pub mcp_status: Option<String>,
     // Skills GUI
     pub skills: Vec<LocalSkill>,
+    pub skill_modal_open: bool,
     pub skill_editing: Option<String>,
     pub skill_name: TextEdit,
     pub skill_desc: TextEdit,
@@ -76,6 +78,8 @@ pub(crate) struct GuiSettingsState {
     pub skill_status: Option<String>,
     // Plugins GUI
     pub plugins: Vec<CustomPlugin>,
+    pub plugin_modal_open: bool,
+    pub plugin_editing: Option<String>,
     pub plugin_spec: TextEdit,
     pub plugin_status: Option<String>,
 }
@@ -89,6 +93,7 @@ impl Default for GuiSettingsState {
             api_key_input: TextEdit::new(""),
             api_key_status: None,
             mcps: Vec::new(),
+            mcp_modal_open: false,
             mcp_editing: None,
             mcp_name: TextEdit::new(""),
             mcp_kind_local: false,
@@ -96,12 +101,15 @@ impl Default for GuiSettingsState {
             mcp_token: TextEdit::new(""),
             mcp_status: None,
             skills: Vec::new(),
+            skill_modal_open: false,
             skill_editing: None,
             skill_name: TextEdit::new(""),
             skill_desc: TextEdit::new(""),
             skill_body: TextEdit::new(""),
             skill_status: None,
             plugins: Vec::new(),
+            plugin_modal_open: false,
+            plugin_editing: None,
             plugin_spec: TextEdit::new(""),
             plugin_status: None,
         }
@@ -795,7 +803,439 @@ pub(crate) fn providers_body(s: &App, p: &Pal, connected: bool) -> Option<El> {
     )
 }
 
-/// Settings › Extensions › MCPs GUI manager (writes custom-mcps.json, no raw JSON).
+fn icon_action_btn(p: &Pal, key: String, icon_el: El, label: &str, primary: bool, d: Direction) -> El {
+    row()
+        .key(key)
+        .role("button")
+        .label(label.to_owned())
+        .dir(d)
+        .h(30.0)
+        .px(10.0)
+        .gap(6.0)
+        .radius(7.0)
+        .center_y()
+        .fill(if primary { p.accent.alpha(0.16) } else { p.layer2 })
+        .border(1.0, if primary { p.accent.alpha(0.45) } else { p.border_muted })
+        .hover(p.hover)
+        .press(p.pressed)
+        .child(icon_el)
+        .child(
+            text(label.to_owned())
+                .dir(d)
+                .font(TextStyle::new(12.0, if primary { 600.0 } else { 500.0 }))
+                .color(if primary { p.accent } else { p.text }),
+        )
+}
+
+fn close_all_modals(st: &mut GuiSettingsState) {
+    st.mcp_modal_open = false;
+    st.skill_modal_open = false;
+    st.plugin_modal_open = false;
+}
+
+fn modal_shell(
+    p: &Pal,
+    d: Direction,
+    key: &'static str,
+    title: &str,
+    lead_icon: El,
+    body: El,
+    close_fn: fn(&mut App, &mut Tx),
+) -> El {
+    let header = row()
+        .dir(d)
+        .w_full()
+        .justify_between()
+        .center_y()
+        .gap(10.0)
+        .pb(10.0)
+        .border_b(1.0, p.border_muted)
+        .child(
+            row()
+                .dir(d)
+                .gap(8.0)
+                .center_y()
+                .child(lead_icon)
+                .child(text(title.to_owned()).dir(d).font(TextStyle::new(14.5, 650.0)).color(p.text)),
+        )
+        .child(
+            row()
+                .key(format!("{key}-close"))
+                .role("button")
+                .label(loc("بستن", "Close").to_owned())
+                .size(28.0, 28.0)
+                .radius(6.0)
+                .center()
+                .hover(p.hover)
+                .press(p.pressed)
+                .on_press(close_fn)
+                .child(icon(&ic::CLOSE, 14.0).color(p.icon_muted)),
+        );
+    let dialog = col()
+        .key(key)
+        .dir(d)
+        .w_frac(0.92)
+        .max_w(520.0)
+        .gap(12.0)
+        .padding(18.0)
+        .radius(12.0)
+        .fill(p.bg_base)
+        .border(1.0, p.border_muted)
+        .elevate(p.overlay)
+        .on_press(|_: &mut App| {})
+        .child(header)
+        .child(body);
+    col()
+        .key(format!("{key}-scrim"))
+        .absolute(0.0, 0.0)
+        .w_full()
+        .h_full()
+        .px(20.0)
+        .py(24.0)
+        .center()
+        .fill(p.scrim)
+        .escape_band(rune::EscapeBand::MODAL)
+        .modal_tx(true, move |app: &mut App, tx: &mut Tx| {
+            close_fn(app, tx);
+        })
+        .child(dialog)
+}
+
+/// Renders whichever Add/Edit modal is currently open over the Settings page.
+pub(crate) fn active_modal(s: &App, p: &Pal) -> Option<El> {
+    if !crate::paasta_brand::enabled() {
+        return None;
+    }
+    let st = s.kernel.slots.try_get(&GUI_SETTINGS)?;
+    let d = dir();
+    if st.mcp_modal_open {
+        return Some(mcp_modal(st, p, d));
+    }
+    if st.skill_modal_open {
+        return Some(skill_modal(st, p, d));
+    }
+    if st.plugin_modal_open {
+        return Some(plugin_modal(st, p, d));
+    }
+    None
+}
+
+fn mcp_modal(st: &GuiSettingsState, p: &Pal, d: Direction) -> El {
+    let title = if st.mcp_editing.is_some() {
+        loc("ویرایش سرور MCP", "Edit MCP Server")
+    } else {
+        loc("افزودن سرور MCP جدید", "Add New MCP Server")
+    };
+    let body = col()
+        .w_full()
+        .gap(10.0)
+        .child(
+            row()
+                .dir(d)
+                .gap(8.0)
+                .child(
+                    pill(p, "gui-mcp-kind-remote".into(), loc("راه‌دور (URL)", "Remote (URL)"), !st.mcp_kind_local)
+                        .on_press(|app: &mut App, tx: &mut Tx| {
+                            app.kernel.slots.get_mut(&GUI_SETTINGS).mcp_kind_local = false;
+                            tx.instant();
+                        }),
+                )
+                .child(
+                    pill(p, "gui-mcp-kind-local".into(), loc("محلی (دستور)", "Local (Command)"), st.mcp_kind_local)
+                        .on_press(|app: &mut App, tx: &mut Tx| {
+                            app.kernel.slots.get_mut(&GUI_SETTINGS).mcp_kind_local = true;
+                            tx.instant();
+                        }),
+                ),
+        )
+        .child(field_box(
+            p,
+            rune::text_input(&st.mcp_name, TextStyle::new(13.0, 440.0))
+                .placeholder(loc("نام کوتاه (مثلاً github یا my-mcp)", "Short name (e.g. github or my-mcp)"), p.faint)
+                .color(p.text)
+                .on_edit(|app: &mut App| &mut app.kernel.slots.get_mut(&GUI_SETTINGS).mcp_name),
+        ))
+        .child(field_box(
+            p,
+            rune::text_input(&st.mcp_target, TextStyle::new(13.0, 440.0))
+                .placeholder(
+                    if st.mcp_kind_local {
+                        loc("دستور اجرا (مثلاً npx -y @modelcontextprotocol/server-filesystem .)", "Command (e.g. npx -y ...)")
+                    } else {
+                        loc("آدرس سرور (https://...)", "Server URL (https://...)")
+                    },
+                    p.faint,
+                )
+                .color(p.text)
+                .on_edit(|app: &mut App| &mut app.kernel.slots.get_mut(&GUI_SETTINGS).mcp_target),
+        ))
+        .child(field_box(
+            p,
+            rune::text_input(&st.mcp_token, TextStyle::new(13.0, 440.0))
+                .placeholder(
+                    if st.mcp_kind_local {
+                        loc("توکن ربات / API (اختیاری برای بله، ایتا، روبیکا...)", "Bot / API token (optional)")
+                    } else {
+                        loc("توکن Bearer (اختیاری)", "Bearer token (optional)")
+                    },
+                    p.faint,
+                )
+                .color(p.text)
+                .on_edit(|app: &mut App| &mut app.kernel.slots.get_mut(&GUI_SETTINGS).mcp_token),
+        ))
+        .children(st.mcp_status.as_ref().map(|msg| {
+            text(msg.clone()).dir(d).w_full().wrap().font(TextStyle::new(12.0, 500.0)).color(p.accent)
+        }))
+        .child(
+            row()
+                .dir(d)
+                .w_full()
+                .justify_end()
+                .gap(8.0)
+                .pt(4.0)
+                .child(
+                    icon_action_btn(p, "gui-mcp-cancel".into(), icon(&ic::CLOSE, 13.0).color(p.muted), loc("لغو", "Cancel"), false, d)
+                        .on_press(|app: &mut App, tx: &mut Tx| {
+                            let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
+                            st.mcp_modal_open = false;
+                            st.mcp_editing = None;
+                            st.mcp_name = TextEdit::new("");
+                            st.mcp_target = TextEdit::new("");
+                            st.mcp_token = TextEdit::new("");
+                            tx.instant();
+                        }),
+                )
+                .child(
+                    icon_action_btn(p, "gui-mcp-save".into(), icon(&ic::CHECK, 13.0).color(p.accent), loc("ذخیره سرور", "Save server"), true, d)
+                        .on_press(|app: &mut App, tx: &mut Tx| {
+                            ensure_loaded(app);
+                            let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
+                            let name = st.mcp_name.text.trim().to_owned();
+                            let target = st.mcp_target.text.trim().to_owned();
+                            if !valid_slug(&name) || target.is_empty() {
+                                st.mcp_status = Some(loc("نام معتبر (حروف انگلیسی، عدد، خط تیره) و آدرس/دستور را وارد کنید.", "Enter a valid slug name and URL/command.").to_owned());
+                                tx.instant();
+                                return;
+                            }
+                            let existing = st.mcp_editing.as_deref()
+                                .and_then(|prev| st.mcps.iter().find(|x| x.name == prev))
+                                .or_else(|| st.mcps.iter().find(|x| x.name == name));
+                            let env_key = existing.map(|x| x.env_key.clone()).unwrap_or_default();
+                            let description = existing.map(|x| x.description.clone()).unwrap_or_default();
+                            let token = st.mcp_token.text.trim().to_owned();
+                            let item = CustomMcp {
+                                name: name.clone(),
+                                kind: if st.mcp_kind_local { "local" } else { "remote" }.to_owned(),
+                                target,
+                                token,
+                                env_key,
+                                description,
+                                enabled: true,
+                            };
+                            if let Some(prev) = st.mcp_editing.take() {
+                                st.mcps.retain(|x| x.name != prev && x.name != name);
+                            } else {
+                                st.mcps.retain(|x| x.name != name);
+                            }
+                            st.mcps.push(item);
+                            st.mcps.sort_by(|a, b| a.name.cmp(&b.name));
+                            st.mcp_name = TextEdit::new("");
+                            st.mcp_target = TextEdit::new("");
+                            st.mcp_token = TextEdit::new("");
+                            st.mcp_modal_open = false;
+                            st.mcp_status = Some(match save_mcps(&st.mcps) {
+                                Ok(()) => loc("سرور MCP ذخیره شد و موتور در حال همگام‌سازی است.", "MCP server saved and syncing.").to_owned(),
+                                Err(e) => e,
+                            });
+                            tx.instant();
+                        }),
+                ),
+        );
+    modal_shell(p, d, "gui-mcp-modal", title, icon(&ic::SERVER, 16.0).color(p.accent), body, |app, tx| {
+        close_all_modals(app.kernel.slots.get_mut(&GUI_SETTINGS));
+        tx.instant();
+    })
+}
+
+fn skill_modal(st: &GuiSettingsState, p: &Pal, d: Direction) -> El {
+    let title = if st.skill_editing.is_some() {
+        loc("ویرایش مهارت", "Edit Skill")
+    } else {
+        loc("افزودن مهارت جدید (SKILL.md)", "Add New Skill (SKILL.md)")
+    };
+    let body = col()
+        .w_full()
+        .gap(10.0)
+        .child(field_box(
+            p,
+            rune::text_input(&st.skill_name, TextStyle::new(13.0, 440.0))
+                .placeholder(loc("نام کوتاه مهارت (مثلاً persian-reviewer)", "Skill slug (e.g. persian-reviewer)"), p.faint)
+                .color(p.text)
+                .on_edit(|app: &mut App| &mut app.kernel.slots.get_mut(&GUI_SETTINGS).skill_name),
+        ))
+        .child(field_box(
+            p,
+            rune::text_input(&st.skill_desc, TextStyle::new(13.0, 440.0))
+                .placeholder(loc("توضیح کوتاه (چه زمانی این مهارت فعال شود)", "Short description"), p.faint)
+                .color(p.text)
+                .on_edit(|app: &mut App| &mut app.kernel.slots.get_mut(&GUI_SETTINGS).skill_desc),
+        ))
+        .child(field_box(
+            p,
+            rune::text_input(&st.skill_body, TextStyle::new(13.0, 440.0))
+                .placeholder(loc("دستورالعمل‌های مهارت برای هوش مصنوعی...", "Skill instructions for the AI..."), p.faint)
+                .color(p.text)
+                .on_edit(|app: &mut App| &mut app.kernel.slots.get_mut(&GUI_SETTINGS).skill_body),
+        ))
+        .children(st.skill_status.as_ref().map(|msg| {
+            text(msg.clone()).dir(d).w_full().wrap().font(TextStyle::new(12.0, 500.0)).color(p.accent)
+        }))
+        .child(
+            row()
+                .dir(d)
+                .w_full()
+                .justify_end()
+                .gap(8.0)
+                .pt(4.0)
+                .child(
+                    icon_action_btn(p, "gui-skill-cancel".into(), icon(&ic::CLOSE, 13.0).color(p.muted), loc("لغو", "Cancel"), false, d)
+                        .on_press(|app: &mut App, tx: &mut Tx| {
+                            let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
+                            st.skill_modal_open = false;
+                            st.skill_editing = None;
+                            st.skill_name = TextEdit::new("");
+                            st.skill_desc = TextEdit::new("");
+                            st.skill_body = TextEdit::new("");
+                            tx.instant();
+                        }),
+                )
+                .child(
+                    icon_action_btn(p, "gui-skill-save".into(), icon(&ic::CHECK, 13.0).color(p.accent), loc("ذخیره مهارت", "Save skill"), true, d)
+                        .on_press(|app: &mut App, tx: &mut Tx| {
+                            ensure_loaded(app);
+                            let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
+                            let slug = st.skill_name.text.trim().to_owned();
+                            let desc = st.skill_desc.text.trim().to_owned();
+                            let body = st.skill_body.text.trim().to_owned();
+                            if !valid_slug(&slug) || body.is_empty() {
+                                st.skill_status = Some(loc("نام کوتاه انگلیسی و متن دستورالعمل الزامی است.", "A valid slug name and instructions are required.").to_owned());
+                                tx.instant();
+                                return;
+                            }
+                            let content = format!("---\nname: {slug}\ndescription: {desc}\n---\n\n{body}\n");
+                            let res = skills_dir()
+                                .ok_or_else(|| "مسیر مهارت‌ها پیدا نشد".to_owned())
+                                .and_then(|dir| {
+                                    if let Some(prev) = st.skill_editing.as_deref().filter(|prev| *prev != slug) {
+                                        let _ = std::fs::remove_dir_all(dir.join(prev));
+                                    }
+                                    let target = dir.join(&slug);
+                                    std::fs::create_dir_all(&target).map_err(|e| e.to_string())?;
+                                    std::fs::write(target.join("SKILL.md"), content).map_err(|e| e.to_string())
+                                });
+                            match res {
+                                Ok(()) => {
+                                    st.skill_modal_open = false;
+                                    st.skill_editing = None;
+                                    st.skill_name = TextEdit::new("");
+                                    st.skill_desc = TextEdit::new("");
+                                    st.skill_body = TextEdit::new("");
+                                    st.skills = load_skills();
+                                    st.skill_status = Some(loc("مهارت ذخیره شد.", "Skill saved.").to_owned());
+                                }
+                                Err(e) => st.skill_status = Some(e),
+                            }
+                            tx.instant();
+                        }),
+                ),
+        );
+    modal_shell(p, d, "gui-skill-modal", title, icon(&ic::OUTLINE_BRAIN, 16.0).color(p.accent), body, |app, tx| {
+        close_all_modals(app.kernel.slots.get_mut(&GUI_SETTINGS));
+        tx.instant();
+    })
+}
+
+fn plugin_modal(st: &GuiSettingsState, p: &Pal, d: Direction) -> El {
+    let title = if st.plugin_editing.is_some() {
+        loc("ویرایش افزونه", "Edit Plugin")
+    } else {
+        loc("افزودن افزونه جدید", "Add New Plugin")
+    };
+    let body = col()
+        .w_full()
+        .gap(10.0)
+        .child(
+            text(loc("نام بسته npm یا مسیر محلی افزونه (مثل file:///...) را وارد کنید.", "Enter an npm package name or local plugin path (e.g. file:///...)."))
+                .dir(d)
+                .w_full()
+                .wrap()
+                .font(TextStyle::new(12.0, 430.0))
+                .color(p.muted),
+        )
+        .child(field_box(
+            p,
+            rune::text_input(&st.plugin_spec, TextStyle::new(13.0, 440.0))
+                .placeholder(loc("مثلاً my-paasta-plugin یا file:///...", "e.g. my-paasta-plugin or file:///..."), p.faint)
+                .color(p.text)
+                .on_edit(|app: &mut App| &mut app.kernel.slots.get_mut(&GUI_SETTINGS).plugin_spec),
+        ))
+        .children(st.plugin_status.as_ref().map(|msg| {
+            text(msg.clone()).dir(d).w_full().wrap().font(TextStyle::new(12.0, 500.0)).color(p.accent)
+        }))
+        .child(
+            row()
+                .dir(d)
+                .w_full()
+                .justify_end()
+                .gap(8.0)
+                .pt(4.0)
+                .child(
+                    icon_action_btn(p, "gui-plugin-cancel".into(), icon(&ic::CLOSE, 13.0).color(p.muted), loc("لغو", "Cancel"), false, d)
+                        .on_press(|app: &mut App, tx: &mut Tx| {
+                            let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
+                            st.plugin_modal_open = false;
+                            st.plugin_editing = None;
+                            st.plugin_spec = TextEdit::new("");
+                            tx.instant();
+                        }),
+                )
+                .child(
+                    icon_action_btn(p, "gui-plugin-save".into(), icon(&ic::CHECK, 13.0).color(p.accent), loc("ذخیره افزونه", "Save plugin"), true, d)
+                        .on_press(|app: &mut App, tx: &mut Tx| {
+                            ensure_loaded(app);
+                            let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
+                            let spec = st.plugin_spec.text.trim().to_owned();
+                            if spec.is_empty() {
+                                st.plugin_status = Some(loc("نام بسته یا مسیر افزونه را وارد کنید.", "Enter a package name or local path.").to_owned());
+                                tx.instant();
+                                return;
+                            }
+                            let enabled = st.plugin_editing.as_deref()
+                                .and_then(|prev| st.plugins.iter().find(|x| x.spec == prev))
+                                .map_or(true, |x| x.enabled);
+                            if let Some(prev) = st.plugin_editing.take() {
+                                st.plugins.retain(|x| x.spec != prev && x.spec != spec);
+                            } else {
+                                st.plugins.retain(|x| x.spec != spec);
+                            }
+                            st.plugins.push(CustomPlugin { spec, enabled });
+                            st.plugin_spec = TextEdit::new("");
+                            st.plugin_modal_open = false;
+                            st.plugin_status = Some(match save_plugins(&st.plugins) {
+                                Ok(()) => loc("افزونه ذخیره شد. پس از راه‌اندازی مجدد فعال می‌شود.", "Plugin saved. Restart PaastaCode to activate it.").to_owned(),
+                                Err(e) => e,
+                            });
+                            tx.instant();
+                        }),
+                ),
+        );
+    modal_shell(p, d, "gui-plugin-modal", title, icon(&ic::OUTLINE_SLIDERS, 16.0).color(p.accent), body, |app, tx| {
+        close_all_modals(app.kernel.slots.get_mut(&GUI_SETTINGS));
+        tx.instant();
+    })
+}
+
+/// Settings › Extensions › MCPs GUI manager (clean icon-driven list + Add/Edit modal).
 pub(crate) fn mcps_panel(s: &App, p: &Pal) -> Option<El> {
     if !crate::paasta_brand::enabled() {
         return None;
@@ -803,6 +1243,7 @@ pub(crate) fn mcps_panel(s: &App, p: &Pal) -> Option<El> {
     let st = s.kernel.slots.try_get(&GUI_SETTINGS)?;
     let d = dir();
     let list = if st.loaded { st.mcps.clone() } else { load_mcps() };
+    let count = list.len();
 
     let mut items = Vec::new();
     for m in list {
@@ -811,6 +1252,11 @@ pub(crate) fn mcps_panel(s: &App, p: &Pal) -> Option<El> {
         let name_del = m.name.clone();
         let edit_copy = m.clone();
         let kind_label = if m.kind == "local" { loc("محلی", "Local") } else { loc("راه‌دور", "Remote") };
+        let lead_ic = if m.kind == "local" {
+            icon(&ic::OUTLINE_CONSOLE, 14.0).color(if m.enabled { p.accent } else { p.muted })
+        } else {
+            icon(&ic::OUTLINE_GLOBE, 14.0).color(if m.enabled { p.accent } else { p.muted })
+        };
         items.push(
             row()
                 .key(format!("gui-mcp-{}", m.name))
@@ -825,221 +1271,149 @@ pub(crate) fn mcps_panel(s: &App, p: &Pal) -> Option<El> {
                 .fill(p.bg_base)
                 .box_shadow(Pal::ring_in(p.border_muted))
                 .child(
-                    col()
+                    row()
                         .grow(1.0)
                         .min_w(0.0)
-                        .gap(2.0)
+                        .gap(10.0)
+                        .center_y()
+                        .child(row().size(30.0, 30.0).radius(7.0).fill(p.layer2).center().child(lead_ic))
                         .child(
-                            row()
-                                .dir(d)
-                                .gap(6.0)
-                                .center_y()
-                                .child(text(m.name.clone()).dir(Direction::Ltr).font(TextStyle::new(13.0, 600.0)).color(p.text))
-                                .child(badge(p, kind_label, m.enabled))
-                                .child(badge(p, if m.enabled { loc("فعال", "On") } else { loc("غیرفعال", "Off") }, m.enabled))
-                                .children((!m.env_key.is_empty() && m.token.trim().is_empty()).then(|| {
-                                    badge(p, loc("نیاز به توکن", "Needs token"), false)
-                                })),
-                        )
-                        .children((!m.description.is_empty()).then(|| {
-                            text(m.description.clone()).dir(d).font(TextStyle::new(11.5, 430.0)).color(p.muted).wrap()
-                        }))
-                        .child(text(m.target.clone()).dir(Direction::Ltr).font(TextStyle::new(11.0, 420.0)).color(p.faint).truncate()),
+                            col()
+                                .grow(1.0)
+                                .min_w(0.0)
+                                .gap(2.0)
+                                .child(
+                                    row()
+                                        .dir(d)
+                                        .gap(6.0)
+                                        .center_y()
+                                        .wrap()
+                                        .child(text(m.name.clone()).dir(Direction::Ltr).font(TextStyle::new(13.0, 600.0)).color(p.text))
+                                        .child(badge(p, kind_label, m.enabled))
+                                        .child(badge(p, if m.enabled { loc("فعال", "On") } else { loc("غیرفعال", "Off") }, m.enabled))
+                                        .children((!m.env_key.is_empty() && m.token.trim().is_empty()).then(|| {
+                                            badge(p, loc("نیاز به توکن", "Needs token"), false)
+                                        })),
+                                )
+                                .children((!m.description.is_empty()).then(|| {
+                                    text(m.description.clone()).dir(d).font(TextStyle::new(11.5, 430.0)).color(p.muted).wrap()
+                                }))
+                                .child(text(m.target.clone()).dir(Direction::Ltr).font(TextStyle::new(11.0, 420.0)).color(p.faint).truncate()),
+                        ),
                 )
                 .child(
                     row()
+                        .dir(d)
                         .gap(6.0)
                         .child(
-                            widgets::button(if m.enabled { loc("خاموش", "Off") } else { loc("روشن", "On") }, ButtonVariant::Neutral)
-                                .on_press(move |app: &mut App, tx: &mut Tx| {
-                                    ensure_loaded(app);
-                                    let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
-                                    if let Some(x) = st.mcps.iter_mut().find(|x| x.name == name_tog) {
-                                        x.enabled = !x.enabled;
-                                    }
-                                    st.mcp_status = Some(match save_mcps(&st.mcps) {
-                                        Ok(()) => loc("ذخیره شد — برای اعمال، پاستاکد را مجدداً باز کنید.", "Saved — restart PaastaCode to apply.").to_owned(),
-                                        Err(e) => e,
-                                    });
-                                    tx.instant();
-                                })
-                                .build(&kit(p))
-                                .key(format!("gui-mcp-tog-{}", m.name)),
+                            icon_action_btn(
+                                p,
+                                format!("gui-mcp-tog-{}", m.name),
+                                icon(&ic::CHECK, 12.0).color(if m.enabled { p.accent } else { p.muted }),
+                                if m.enabled { loc("خاموش", "Off") } else { loc("روشن", "On") },
+                                m.enabled,
+                                d,
+                            )
+                            .on_press(move |app: &mut App, tx: &mut Tx| {
+                                ensure_loaded(app);
+                                let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
+                                if let Some(x) = st.mcps.iter_mut().find(|x| x.name == name_tog) {
+                                    x.enabled = !x.enabled;
+                                }
+                                st.mcp_status = Some(match save_mcps(&st.mcps) {
+                                    Ok(()) => loc("ذخیره شد و موتور در حال همگام‌سازی است.", "Saved and syncing.").to_owned(),
+                                    Err(e) => e,
+                                });
+                                tx.instant();
+                            }),
                         )
                         .child(
-                            widgets::button(loc("ویرایش", "Edit"), ButtonVariant::Neutral)
-                                .on_press(move |app: &mut App, tx: &mut Tx| {
-                                    ensure_loaded(app);
-                                    let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
-                                    st.mcp_editing = Some(name_edit.clone());
-                                    st.mcp_name = TextEdit::new(&edit_copy.name);
-                                    st.mcp_kind_local = edit_copy.kind == "local";
-                                    st.mcp_target = TextEdit::new(&edit_copy.target);
-                                    st.mcp_token = TextEdit::new(&edit_copy.token);
-                                    tx.instant();
-                                })
-                                .build(&kit(p))
-                                .key(format!("gui-mcp-edit-{}", m.name)),
+                            icon_action_btn(
+                                p,
+                                format!("gui-mcp-edit-{}", m.name),
+                                icon(&ic::OUTLINE_SLIDERS, 12.0).color(p.muted),
+                                loc("ویرایش", "Edit"),
+                                false,
+                                d,
+                            )
+                            .on_press(move |app: &mut App, tx: &mut Tx| {
+                                ensure_loaded(app);
+                                let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
+                                close_all_modals(st);
+                                st.mcp_editing = Some(name_edit.clone());
+                                st.mcp_name = TextEdit::new(&edit_copy.name);
+                                st.mcp_kind_local = edit_copy.kind == "local";
+                                st.mcp_target = TextEdit::new(&edit_copy.target);
+                                st.mcp_token = TextEdit::new(&edit_copy.token);
+                                st.mcp_status = None;
+                                st.mcp_modal_open = true;
+                                tx.instant();
+                            }),
                         )
                         .child(
-                            widgets::button(loc("حذف", "Delete"), ButtonVariant::Neutral)
-                                .on_press(move |app: &mut App, tx: &mut Tx| {
-                                    ensure_loaded(app);
-                                    let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
-                                    st.mcps.retain(|x| x.name != name_del);
-                                    st.mcp_status = Some(match save_mcps(&st.mcps) {
-                                        Ok(()) => loc("سرور حذف شد.", "Server removed.").to_owned(),
-                                        Err(e) => e,
-                                    });
-                                    tx.instant();
-                                })
-                                .build(&kit(p))
-                                .key(format!("gui-mcp-del-{}", m.name)),
+                            icon_action_btn(
+                                p,
+                                format!("gui-mcp-del-{}", m.name),
+                                icon(&ic::XMARK_SMALL, 12.0).color(p.muted),
+                                loc("حذف", "Delete"),
+                                false,
+                                d,
+                            )
+                            .on_press(move |app: &mut App, tx: &mut Tx| {
+                                ensure_loaded(app);
+                                let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
+                                st.mcps.retain(|x| x.name != name_del);
+                                st.mcp_status = Some(match save_mcps(&st.mcps) {
+                                    Ok(()) => loc("سرور حذف شد.", "Server removed.").to_owned(),
+                                    Err(e) => e,
+                                });
+                                tx.instant();
+                            }),
                         ),
                 ),
         );
     }
 
-    let form_title = if st.mcp_editing.is_some() {
-        loc("ویرایش سرور MCP", "Edit MCP Server")
-    } else {
-        loc("افزودن سرور MCP جدید (بدون JSON)", "Add New MCP Server (No JSON)")
-    };
-
-    let form = card(
+    let header = card(
         p,
-        col()
+        row()
+            .dir(d)
             .w_full()
-            .gap(8.0)
+            .justify_between()
+            .center_y()
+            .gap(10.0)
             .child(
                 row()
                     .dir(d)
-                    .gap(6.0)
+                    .gap(8.0)
                     .center_y()
-                    .child(icon(&ic::PLUS, 14.0).color(p.accent))
-                    .child(text(form_title).dir(d).font(TextStyle::new(13.5, 600.0)).color(p.text)),
+                    .child(icon(&ic::SERVER, 16.0).color(p.accent))
+                    .child(text(loc("سرورهای MCP", "MCP Servers")).dir(d).font(TextStyle::new(14.0, 600.0)).color(p.text))
+                    .child(badge(p, &format!("{count}"), count > 0)),
             )
             .child(
-                row()
-                    .dir(d)
-                    .gap(8.0)
-                    .child(
-                        pill(p, "gui-mcp-kind-remote".into(), loc("راه‌دور (URL)", "Remote (URL)"), !st.mcp_kind_local)
-                            .on_press(|app: &mut App, tx: &mut Tx| {
-                                app.kernel.slots.get_mut(&GUI_SETTINGS).mcp_kind_local = false;
-                                tx.instant();
-                            }),
-                    )
-                    .child(
-                        pill(p, "gui-mcp-kind-local".into(), loc("محلی (دستور)", "Local (Command)"), st.mcp_kind_local)
-                            .on_press(|app: &mut App, tx: &mut Tx| {
-                                app.kernel.slots.get_mut(&GUI_SETTINGS).mcp_kind_local = true;
-                                tx.instant();
-                            }),
-                    ),
-            )
-            .child(field_box(
-                p,
-                rune::text_input(&st.mcp_name, TextStyle::new(13.0, 440.0))
-                    .placeholder(loc("نام کوتاه (مثلاً github یا my-mcp)", "Short name (e.g. github or my-mcp)"), p.faint)
-                    .color(p.text)
-                    .on_edit(|app: &mut App| &mut app.kernel.slots.get_mut(&GUI_SETTINGS).mcp_name),
-            ))
-            .child(field_box(
-                p,
-                rune::text_input(&st.mcp_target, TextStyle::new(13.0, 440.0))
-                    .placeholder(
-                        if st.mcp_kind_local {
-                            loc("دستور اجرا (مثلاً npx -y @modelcontextprotocol/server-filesystem .)", "Command (e.g. npx -y ...)")
-                        } else {
-                            loc("آدرس سرور (https://...)", "Server URL (https://...)")
-                        },
-                        p.faint,
-                    )
-                    .color(p.text)
-                    .on_edit(|app: &mut App| &mut app.kernel.slots.get_mut(&GUI_SETTINGS).mcp_target),
-            ))
-            .child(field_box(
-                p,
-                rune::text_input(&st.mcp_token, TextStyle::new(13.0, 440.0))
-                    .placeholder(
-                        if st.mcp_kind_local {
-                            loc("توکن ربات / API (برای بله، ایتا، روبیکا، سروش، گپ)", "Bot / API token (optional for local MCP)")
-                        } else {
-                            loc("توکن Bearer (اختیاری)", "Bearer token (optional)")
-                        },
-                        p.faint,
-                    )
-                    .color(p.text)
-                    .on_edit(|app: &mut App| &mut app.kernel.slots.get_mut(&GUI_SETTINGS).mcp_token),
-            ))
-            .child(
-                row()
-                    .dir(d)
-                    .gap(8.0)
-                    .child(
-                        widgets::button(loc("ذخیره سرور MCP", "Save MCP server"), ButtonVariant::Neutral)
-                            .on_press(|app: &mut App, tx: &mut Tx| {
-                                ensure_loaded(app);
-                                let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
-                                let name = st.mcp_name.text.trim().to_owned();
-                                let target = st.mcp_target.text.trim().to_owned();
-                                if !valid_slug(&name) || target.is_empty() {
-                                    st.mcp_status = Some(loc("نام معتبر (حروف انگلیسی، عدد، خط تیره) و آدرس/دستور را وارد کنید.", "Enter a valid slug name and URL/command.").to_owned());
-                                    tx.instant();
-                                    return;
-                                }
-                                let existing = st.mcp_editing.as_deref()
-                                    .and_then(|prev| st.mcps.iter().find(|x| x.name == prev))
-                                    .or_else(|| st.mcps.iter().find(|x| x.name == name));
-                                let env_key = existing.map(|x| x.env_key.clone()).unwrap_or_default();
-                                let description = existing.map(|x| x.description.clone()).unwrap_or_default();
-                                let token = st.mcp_token.text.trim().to_owned();
-                                let item = CustomMcp {
-                                    name: name.clone(),
-                                    kind: if st.mcp_kind_local { "local" } else { "remote" }.to_owned(),
-                                    target,
-                                    token,
-                                    env_key,
-                                    description,
-                                    enabled: true,
-                                };
-                                if let Some(prev) = st.mcp_editing.take() {
-                                    st.mcps.retain(|x| x.name != prev && x.name != name);
-                                } else {
-                                    st.mcps.retain(|x| x.name != name);
-                                }
-                                st.mcps.push(item);
-                                st.mcps.sort_by(|a, b| a.name.cmp(&b.name));
-                                st.mcp_name = TextEdit::new("");
-                                st.mcp_target = TextEdit::new("");
-                                st.mcp_token = TextEdit::new("");
-                                st.mcp_status = Some(match save_mcps(&st.mcps) {
-                                    Ok(()) => loc("سرور MCP ذخیره شد. برای فعال‌سازی روی موتور، برنامه را مجدداً باز کنید.", "MCP server saved. Restart PaastaCode to activate it.").to_owned(),
-                                    Err(e) => e,
-                                });
-                                tx.instant();
-                            })
-                            .build(&kit(p))
-                            .key("gui-mcp-save"),
-                    )
-                    .children(st.mcp_editing.is_some().then(|| {
-                        widgets::button(loc("لغو", "Cancel"), ButtonVariant::Neutral)
-                            .on_press(|app: &mut App, tx: &mut Tx| {
-                                let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
-                                st.mcp_editing = None;
-                                st.mcp_name = TextEdit::new("");
-                                st.mcp_target = TextEdit::new("");
-                                st.mcp_token = TextEdit::new("");
-                                tx.instant();
-                            })
-                            .build(&kit(p))
-                            .key("gui-mcp-cancel")
-                    })),
-            )
-            .children(st.mcp_status.as_ref().map(|msg| {
-                text(msg.clone()).dir(d).w_full().wrap().font(TextStyle::new(12.0, 500.0)).color(p.accent)
-            })),
+                icon_action_btn(
+                    p,
+                    "gui-mcp-open-add".into(),
+                    icon(&ic::PLUS, 13.0).color(p.accent),
+                    loc("افزودن MCP", "Add MCP"),
+                    true,
+                    d,
+                )
+                .on_press(|app: &mut App, tx: &mut Tx| {
+                    ensure_loaded(app);
+                    let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
+                    close_all_modals(st);
+                    st.mcp_editing = None;
+                    st.mcp_kind_local = false;
+                    st.mcp_name = TextEdit::new("");
+                    st.mcp_target = TextEdit::new("");
+                    st.mcp_token = TextEdit::new("");
+                    st.mcp_status = None;
+                    st.mcp_modal_open = true;
+                    tx.instant();
+                }),
+            ),
     );
 
     Some(
@@ -1048,13 +1422,25 @@ pub(crate) fn mcps_panel(s: &App, p: &Pal) -> Option<El> {
             .dir(d)
             .w_full()
             .min_w(0.0)
-            .gap(12.0)
-            .child(form)
-            .children((!items.is_empty()).then(|| card(p, col().w_full().gap(6.0).child(text(loc("سرورهای سفارشی ذخیره‌شده", "Saved custom servers")).dir(d).font(TextStyle::new(13.0, 600.0)).color(p.text)).children(items)))),
+            .gap(10.0)
+            .child(header)
+            .children(st.mcp_status.as_ref().map(|msg| {
+                text(msg.clone()).dir(d).w_full().wrap().font(TextStyle::new(12.0, 500.0)).color(p.accent)
+            }))
+            .children((!items.is_empty()).then(|| card(p, col().w_full().gap(6.0).children(items))))
+            .children(items.is_empty().then(|| {
+                card(
+                    p,
+                    text(loc("هنوز سرور MCP سفارشی اضافه نشده است. روی «افزودن MCP» کلیک کنید.", "No custom MCP servers yet. Click Add MCP."))
+                        .dir(d)
+                        .font(TextStyle::new(12.5, 430.0))
+                        .color(p.muted),
+                )
+            })),
     )
 }
 
-/// Settings › Extensions › Skills manual add/edit/delete manager.
+/// Settings › Extensions › Skills manual manager (clean list + Add/Edit modal).
 pub(crate) fn skills_panel(s: &App, p: &Pal) -> Option<El> {
     if !crate::paasta_brand::enabled() {
         return None;
@@ -1062,6 +1448,7 @@ pub(crate) fn skills_panel(s: &App, p: &Pal) -> Option<El> {
     let st = s.kernel.slots.try_get(&GUI_SETTINGS)?;
     let d = dir();
     let list = if st.loaded { st.skills.clone() } else { load_skills() };
+    let count = list.len();
 
     let mut items = Vec::new();
     for sk in list {
@@ -1082,143 +1469,110 @@ pub(crate) fn skills_panel(s: &App, p: &Pal) -> Option<El> {
                 .fill(p.bg_base)
                 .box_shadow(Pal::ring_in(p.border_muted))
                 .child(
-                    col()
+                    row()
                         .grow(1.0)
                         .min_w(0.0)
-                        .gap(2.0)
-                        .child(text(sk.slug.clone()).dir(Direction::Ltr).font(TextStyle::new(13.0, 600.0)).color(p.text))
-                        .child(text(sk.description.clone()).dir(d).font(TextStyle::new(11.5, 420.0)).color(p.muted).truncate()),
+                        .gap(10.0)
+                        .center_y()
+                        .child(row().size(30.0, 30.0).radius(7.0).fill(p.layer2).center().child(icon(&ic::OUTLINE_BRAIN, 14.0).color(p.accent)))
+                        .child(
+                            col()
+                                .grow(1.0)
+                                .min_w(0.0)
+                                .gap(2.0)
+                                .child(text(sk.slug.clone()).dir(Direction::Ltr).font(TextStyle::new(13.0, 600.0)).color(p.text))
+                                .child(text(sk.description.clone()).dir(d).font(TextStyle::new(11.5, 420.0)).color(p.muted).truncate()),
+                        ),
                 )
                 .child(
                     row()
+                        .dir(d)
                         .gap(6.0)
                         .child(
-                            widgets::button(loc("ویرایش", "Edit"), ButtonVariant::Neutral)
-                                .on_press(move |app: &mut App, tx: &mut Tx| {
-                                    ensure_loaded(app);
-                                    let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
-                                    st.skill_editing = Some(slug_edit.clone());
-                                    st.skill_name = TextEdit::new(&sk_copy.slug);
-                                    st.skill_desc = TextEdit::new(&sk_copy.description);
-                                    st.skill_body = TextEdit::new(&sk_copy.instructions);
-                                    tx.instant();
-                                })
-                                .build(&kit(p))
-                                .key(format!("gui-skill-edit-{}", sk.slug)),
+                            icon_action_btn(
+                                p,
+                                format!("gui-skill-edit-{}", sk.slug),
+                                icon(&ic::OUTLINE_SLIDERS, 12.0).color(p.muted),
+                                loc("ویرایش", "Edit"),
+                                false,
+                                d,
+                            )
+                            .on_press(move |app: &mut App, tx: &mut Tx| {
+                                ensure_loaded(app);
+                                let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
+                                close_all_modals(st);
+                                st.skill_editing = Some(slug_edit.clone());
+                                st.skill_name = TextEdit::new(&sk_copy.slug);
+                                st.skill_desc = TextEdit::new(&sk_copy.description);
+                                st.skill_body = TextEdit::new(&sk_copy.instructions);
+                                st.skill_status = None;
+                                st.skill_modal_open = true;
+                                tx.instant();
+                            }),
                         )
                         .child(
-                            widgets::button(loc("حذف", "Delete"), ButtonVariant::Neutral)
-                                .on_press(move |app: &mut App, tx: &mut Tx| {
-                                    ensure_loaded(app);
-                                    if let Some(dir) = skills_dir() {
-                                        let _ = std::fs::remove_dir_all(dir.join(&slug_del));
-                                    }
-                                    let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
-                                    st.skills.retain(|x| x.slug != slug_del);
-                                    st.skill_status = Some(loc("مهارت حذف شد.", "Skill deleted.").to_owned());
-                                    tx.instant();
-                                })
-                                .build(&kit(p))
-                                .key(format!("gui-skill-del-{}", sk.slug)),
+                            icon_action_btn(
+                                p,
+                                format!("gui-skill-del-{}", sk.slug),
+                                icon(&ic::XMARK_SMALL, 12.0).color(p.muted),
+                                loc("حذف", "Delete"),
+                                false,
+                                d,
+                            )
+                            .on_press(move |app: &mut App, tx: &mut Tx| {
+                                ensure_loaded(app);
+                                if let Some(dir) = skills_dir() {
+                                    let _ = std::fs::remove_dir_all(dir.join(&slug_del));
+                                }
+                                let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
+                                st.skills.retain(|x| x.slug != slug_del);
+                                st.skill_status = Some(loc("مهارت حذف شد.", "Skill deleted.").to_owned());
+                                tx.instant();
+                            }),
                         ),
                 ),
         );
     }
 
-    let form = card(
+    let header = card(
         p,
-        col()
+        row()
+            .dir(d)
             .w_full()
-            .gap(8.0)
-            .child(
-                text(if st.skill_editing.is_some() {
-                    loc("ویرایش مهارت", "Edit Skill")
-                } else {
-                    loc("افزودن مهارت دستی (SKILL.md)", "Add Skill Manually (SKILL.md)")
-                })
-                .dir(d)
-                .font(TextStyle::new(13.5, 600.0))
-                .color(p.text),
-            )
-            .child(field_box(
-                p,
-                rune::text_input(&st.skill_name, TextStyle::new(13.0, 440.0))
-                    .placeholder(loc("نام کوتاه مهارت (مثلاً persian-reviewer)", "Skill slug (e.g. persian-reviewer)"), p.faint)
-                    .color(p.text)
-                    .on_edit(|app: &mut App| &mut app.kernel.slots.get_mut(&GUI_SETTINGS).skill_name),
-            ))
-            .child(field_box(
-                p,
-                rune::text_input(&st.skill_desc, TextStyle::new(13.0, 440.0))
-                    .placeholder(loc("توضیح کوتاه (چه زمانی این مهارت فعال شود)", "Short description"), p.faint)
-                    .color(p.text)
-                    .on_edit(|app: &mut App| &mut app.kernel.slots.get_mut(&GUI_SETTINGS).skill_desc),
-            ))
-            .child(field_box(
-                p,
-                rune::text_input(&st.skill_body, TextStyle::new(13.0, 440.0))
-                    .placeholder(loc("دستورالعمل‌های مهارت برای هوش مصنوعی...", "Skill instructions for the AI..."), p.faint)
-                    .color(p.text)
-                    .on_edit(|app: &mut App| &mut app.kernel.slots.get_mut(&GUI_SETTINGS).skill_body),
-            ))
+            .justify_between()
+            .center_y()
+            .gap(10.0)
             .child(
                 row()
                     .dir(d)
                     .gap(8.0)
-                    .child(
-                        widgets::button(loc("ذخیره مهارت", "Save skill"), ButtonVariant::Neutral)
-                            .on_press(|app: &mut App, tx: &mut Tx| {
-                                ensure_loaded(app);
-                                let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
-                                let slug = st.skill_name.text.trim().to_owned();
-                                let desc = st.skill_desc.text.trim().to_owned();
-                                let body = st.skill_body.text.trim().to_owned();
-                                if !valid_slug(&slug) || body.is_empty() {
-                                    st.skill_status = Some(loc("نام کوتاه انگلیسی و متن دستورالعمل الزامی است.", "A valid slug name and instructions are required.").to_owned());
-                                    tx.instant();
-                                    return;
-                                }
-                                let content = format!("---\nname: {slug}\ndescription: {desc}\n---\n\n{body}\n");
-                                let res = skills_dir()
-                                    .ok_or_else(|| "مسیر مهارت‌ها پیدا نشد".to_owned())
-                                    .and_then(|dir| {
-                                        let target = dir.join(&slug);
-                                        std::fs::create_dir_all(&target).map_err(|e| e.to_string())?;
-                                        std::fs::write(target.join("SKILL.md"), content).map_err(|e| e.to_string())
-                                    });
-                                match res {
-                                    Ok(()) => {
-                                        st.skill_editing = None;
-                                        st.skill_name = TextEdit::new("");
-                                        st.skill_desc = TextEdit::new("");
-                                        st.skill_body = TextEdit::new("");
-                                        st.skills = load_skills();
-                                        st.skill_status = Some(loc("مهارت ذخیره شد.", "Skill saved.").to_owned());
-                                    }
-                                    Err(e) => st.skill_status = Some(e),
-                                }
-                                tx.instant();
-                            })
-                            .build(&kit(p))
-                            .key("gui-skill-save"),
-                    )
-                    .children(st.skill_editing.is_some().then(|| {
-                        widgets::button(loc("لغو", "Cancel"), ButtonVariant::Neutral)
-                            .on_press(|app: &mut App, tx: &mut Tx| {
-                                let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
-                                st.skill_editing = None;
-                                st.skill_name = TextEdit::new("");
-                                st.skill_desc = TextEdit::new("");
-                                st.skill_body = TextEdit::new("");
-                                tx.instant();
-                            })
-                            .build(&kit(p))
-                            .key("gui-skill-cancel")
-                    })),
+                    .center_y()
+                    .child(icon(&ic::OUTLINE_BRAIN, 16.0).color(p.accent))
+                    .child(text(loc("مهارت‌های شخصی (SKILL.md)", "Custom Skills (SKILL.md)")).dir(d).font(TextStyle::new(14.0, 600.0)).color(p.text))
+                    .child(badge(p, &format!("{count}"), count > 0)),
             )
-            .children(st.skill_status.as_ref().map(|msg| {
-                text(msg.clone()).dir(d).w_full().wrap().font(TextStyle::new(12.0, 500.0)).color(p.accent)
-            })),
+            .child(
+                icon_action_btn(
+                    p,
+                    "gui-skill-open-add".into(),
+                    icon(&ic::PLUS, 13.0).color(p.accent),
+                    loc("افزودن مهارت", "Add skill"),
+                    true,
+                    d,
+                )
+                .on_press(|app: &mut App, tx: &mut Tx| {
+                    ensure_loaded(app);
+                    let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
+                    close_all_modals(st);
+                    st.skill_editing = None;
+                    st.skill_name = TextEdit::new("");
+                    st.skill_desc = TextEdit::new("");
+                    st.skill_body = TextEdit::new("");
+                    st.skill_status = None;
+                    st.skill_modal_open = true;
+                    tx.instant();
+                }),
+            ),
     );
 
     Some(
@@ -1227,13 +1581,25 @@ pub(crate) fn skills_panel(s: &App, p: &Pal) -> Option<El> {
             .dir(d)
             .w_full()
             .min_w(0.0)
-            .gap(12.0)
-            .child(form)
-            .children((!items.is_empty()).then(|| card(p, col().w_full().gap(6.0).child(text(loc("مهارت‌های شخصی ذخیره‌شده", "Saved custom skills")).dir(d).font(TextStyle::new(13.0, 600.0)).color(p.text)).children(items)))),
+            .gap(10.0)
+            .child(header)
+            .children(st.skill_status.as_ref().map(|msg| {
+                text(msg.clone()).dir(d).w_full().wrap().font(TextStyle::new(12.0, 500.0)).color(p.accent)
+            }))
+            .children((!items.is_empty()).then(|| card(p, col().w_full().gap(6.0).children(items))))
+            .children(items.is_empty().then(|| {
+                card(
+                    p,
+                    text(loc("هنوز مهارتی ثبت نشده است. روی «افزودن مهارت» کلیک کنید.", "No custom skills yet. Click Add skill."))
+                        .dir(d)
+                        .font(TextStyle::new(12.5, 430.0))
+                        .color(p.muted),
+                )
+            })),
     )
 }
 
-/// Settings › Extensions › Plugins manual add/toggle/delete manager.
+/// Settings › Extensions › Plugins manual manager (clean list + Add/Edit modal).
 pub(crate) fn plugins_panel(s: &App, p: &Pal) -> Option<El> {
     if !crate::paasta_brand::enabled() {
         return None;
@@ -1241,10 +1607,12 @@ pub(crate) fn plugins_panel(s: &App, p: &Pal) -> Option<El> {
     let st = s.kernel.slots.try_get(&GUI_SETTINGS)?;
     let d = dir();
     let list = if st.loaded { st.plugins.clone() } else { load_plugins() };
+    let count = list.len();
 
     let mut items = Vec::new();
     for pl in list {
         let spec_tog = pl.spec.clone();
+        let spec_edit = pl.spec.clone();
         let spec_del = pl.spec.clone();
         items.push(
             row()
@@ -1263,94 +1631,126 @@ pub(crate) fn plugins_panel(s: &App, p: &Pal) -> Option<El> {
                     row()
                         .grow(1.0)
                         .min_w(0.0)
-                        .gap(6.0)
+                        .gap(10.0)
                         .center_y()
-                        .child(text(pl.spec.clone()).dir(Direction::Ltr).font(TextStyle::new(13.0, 560.0)).color(p.text).truncate())
-                        .child(badge(p, if pl.enabled { loc("فعال", "On") } else { loc("غیرفعال", "Off") }, pl.enabled)),
+                        .child(row().size(30.0, 30.0).radius(7.0).fill(p.layer2).center().child(icon(&ic::OUTLINE_SLIDERS, 14.0).color(if pl.enabled { p.accent } else { p.muted })))
+                        .child(
+                            row()
+                                .grow(1.0)
+                                .min_w(0.0)
+                                .gap(6.0)
+                                .center_y()
+                                .child(text(pl.spec.clone()).dir(Direction::Ltr).font(TextStyle::new(13.0, 560.0)).color(p.text).truncate())
+                                .child(badge(p, if pl.enabled { loc("فعال", "On") } else { loc("غیرفعال", "Off") }, pl.enabled)),
+                        ),
                 )
                 .child(
                     row()
+                        .dir(d)
                         .gap(6.0)
                         .child(
-                            widgets::button(if pl.enabled { loc("خاموش", "Off") } else { loc("روشن", "On") }, ButtonVariant::Neutral)
-                                .on_press(move |app: &mut App, tx: &mut Tx| {
-                                    ensure_loaded(app);
-                                    let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
-                                    if let Some(x) = st.plugins.iter_mut().find(|x| x.spec == spec_tog) {
-                                        x.enabled = !x.enabled;
-                                    }
-                                    st.plugin_status = Some(match save_plugins(&st.plugins) {
-                                        Ok(()) => loc("ذخیره شد — برای اعمال، پاستاکد را مجدداً باز کنید.", "Saved — restart PaastaCode to apply.").to_owned(),
-                                        Err(e) => e,
-                                    });
-                                    tx.instant();
-                                })
-                                .build(&kit(p))
-                                .key(format!("gui-plugin-tog-{}", pl.spec)),
+                            icon_action_btn(
+                                p,
+                                format!("gui-plugin-tog-{}", pl.spec),
+                                icon(&ic::CHECK, 12.0).color(if pl.enabled { p.accent } else { p.muted }),
+                                if pl.enabled { loc("خاموش", "Off") } else { loc("روشن", "On") },
+                                pl.enabled,
+                                d,
+                            )
+                            .on_press(move |app: &mut App, tx: &mut Tx| {
+                                ensure_loaded(app);
+                                let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
+                                if let Some(x) = st.plugins.iter_mut().find(|x| x.spec == spec_tog) {
+                                    x.enabled = !x.enabled;
+                                }
+                                st.plugin_status = Some(match save_plugins(&st.plugins) {
+                                    Ok(()) => loc("ذخیره شد — برای اعمال، پاستاکد را مجدداً باز کنید.", "Saved — restart PaastaCode to apply.").to_owned(),
+                                    Err(e) => e,
+                                });
+                                tx.instant();
+                            }),
                         )
                         .child(
-                            widgets::button(loc("حذف", "Delete"), ButtonVariant::Neutral)
-                                .on_press(move |app: &mut App, tx: &mut Tx| {
-                                    ensure_loaded(app);
-                                    let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
-                                    st.plugins.retain(|x| x.spec != spec_del);
-                                    st.plugin_status = Some(match save_plugins(&st.plugins) {
-                                        Ok(()) => loc("افزونه حذف شد.", "Plugin removed.").to_owned(),
-                                        Err(e) => e,
-                                    });
-                                    tx.instant();
-                                })
-                                .build(&kit(p))
-                                .key(format!("gui-plugin-del-{}", pl.spec)),
+                            icon_action_btn(
+                                p,
+                                format!("gui-plugin-edit-{}", pl.spec),
+                                icon(&ic::OUTLINE_SLIDERS, 12.0).color(p.muted),
+                                loc("ویرایش", "Edit"),
+                                false,
+                                d,
+                            )
+                            .on_press(move |app: &mut App, tx: &mut Tx| {
+                                ensure_loaded(app);
+                                let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
+                                close_all_modals(st);
+                                st.plugin_editing = Some(spec_edit.clone());
+                                st.plugin_spec = TextEdit::new(&spec_edit);
+                                st.plugin_status = None;
+                                st.plugin_modal_open = true;
+                                tx.instant();
+                            }),
+                        )
+                        .child(
+                            icon_action_btn(
+                                p,
+                                format!("gui-plugin-del-{}", pl.spec),
+                                icon(&ic::XMARK_SMALL, 12.0).color(p.muted),
+                                loc("حذف", "Delete"),
+                                false,
+                                d,
+                            )
+                            .on_press(move |app: &mut App, tx: &mut Tx| {
+                                ensure_loaded(app);
+                                let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
+                                st.plugins.retain(|x| x.spec != spec_del);
+                                st.plugin_status = Some(match save_plugins(&st.plugins) {
+                                    Ok(()) => loc("افزونه حذف شد.", "Plugin removed.").to_owned(),
+                                    Err(e) => e,
+                                });
+                                tx.instant();
+                            }),
                         ),
                 ),
         );
     }
 
-    let form = card(
+    let header = card(
         p,
-        col()
+        row()
+            .dir(d)
             .w_full()
-            .gap(8.0)
+            .justify_between()
+            .center_y()
+            .gap(10.0)
             .child(
-                text(loc("افزودن افزونه دستی (نام بسته یا مسیر فایل)", "Add Plugin Manually (Package or Local Path)"))
+                row()
                     .dir(d)
-                    .font(TextStyle::new(13.5, 600.0))
-                    .color(p.text),
+                    .gap(8.0)
+                    .center_y()
+                    .child(icon(&ic::OUTLINE_SLIDERS, 16.0).color(p.accent))
+                    .child(text(loc("افزونه‌های سفارشی", "Custom Plugins")).dir(d).font(TextStyle::new(14.0, 600.0)).color(p.text))
+                    .child(badge(p, &format!("{count}"), count > 0)),
             )
-            .child(field_box(
-                p,
-                rune::text_input(&st.plugin_spec, TextStyle::new(13.0, 440.0))
-                    .placeholder(loc("مثلاً my-paasta-plugin یا file:///...", "e.g. my-paasta-plugin or file:///..."), p.faint)
-                    .color(p.text)
-                    .on_edit(|app: &mut App| &mut app.kernel.slots.get_mut(&GUI_SETTINGS).plugin_spec),
-            ))
             .child(
-                widgets::button(loc("افزودن افزونه", "Add plugin"), ButtonVariant::Neutral)
-                    .on_press(|app: &mut App, tx: &mut Tx| {
-                        ensure_loaded(app);
-                        let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
-                        let spec = st.plugin_spec.text.trim().to_owned();
-                        if spec.is_empty() {
-                            st.plugin_status = Some(loc("نام بسته یا مسیر افزونه را وارد کنید.", "Enter a package name or local path.").to_owned());
-                            tx.instant();
-                            return;
-                        }
-                        st.plugins.retain(|x| x.spec != spec);
-                        st.plugins.push(CustomPlugin { spec, enabled: true });
-                        st.plugin_spec = TextEdit::new("");
-                        st.plugin_status = Some(match save_plugins(&st.plugins) {
-                            Ok(()) => loc("افزونه ذخیره شد. پس از راه‌اندازی مجدد فعال می‌شود.", "Plugin saved. Restart PaastaCode to activate it.").to_owned(),
-                            Err(e) => e,
-                        });
-                        tx.instant();
-                    })
-                    .build(&kit(p))
-                    .key("gui-plugin-add"),
-            )
-            .children(st.plugin_status.as_ref().map(|msg| {
-                text(msg.clone()).dir(d).w_full().wrap().font(TextStyle::new(12.0, 500.0)).color(p.accent)
-            })),
+                icon_action_btn(
+                    p,
+                    "gui-plugin-open-add".into(),
+                    icon(&ic::PLUS, 13.0).color(p.accent),
+                    loc("افزودن افزونه", "Add plugin"),
+                    true,
+                    d,
+                )
+                .on_press(|app: &mut App, tx: &mut Tx| {
+                    ensure_loaded(app);
+                    let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
+                    close_all_modals(st);
+                    st.plugin_editing = None;
+                    st.plugin_spec = TextEdit::new("");
+                    st.plugin_status = None;
+                    st.plugin_modal_open = true;
+                    tx.instant();
+                }),
+            ),
     );
 
     Some(
@@ -1359,8 +1759,20 @@ pub(crate) fn plugins_panel(s: &App, p: &Pal) -> Option<El> {
             .dir(d)
             .w_full()
             .min_w(0.0)
-            .gap(12.0)
-            .child(form)
-            .children((!items.is_empty()).then(|| card(p, col().w_full().gap(6.0).child(text(loc("افزونه‌های اضافه‌شده", "Added plugins")).dir(d).font(TextStyle::new(13.0, 600.0)).color(p.text)).children(items)))),
+            .gap(10.0)
+            .child(header)
+            .children(st.plugin_status.as_ref().map(|msg| {
+                text(msg.clone()).dir(d).w_full().wrap().font(TextStyle::new(12.0, 500.0)).color(p.accent)
+            }))
+            .children((!items.is_empty()).then(|| card(p, col().w_full().gap(6.0).children(items))))
+            .children(items.is_empty().then(|| {
+                card(
+                    p,
+                    text(loc("هنوز افزونهٔ سفارشی اضافه نشده است. روی «افزودن افزونه» کلیک کنید.", "No custom plugins yet. Click Add plugin."))
+                        .dir(d)
+                        .font(TextStyle::new(12.5, 430.0))
+                        .color(p.muted),
+                )
+            })),
     )
 }

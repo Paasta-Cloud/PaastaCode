@@ -1119,11 +1119,15 @@ pub(super) fn settings_region(s: &App, p: &Pal, settings_sz: (f32, f32)) -> El {
         .then(crate::plugin_host::contrib::epoch);
     let active_renderer = matches!(active_page, crate::settings::pages::Page::Appearance)
         .then(|| s.active_renderer());
+    #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+    let gui_settings_ver = s.kernel.slots.version(&crate::paasta_gui_settings::GUI_SETTINGS);
+    #[cfg(not(all(feature = "paasta-native-brand", not(target_arch = "wasm32"))))]
+    let gui_settings_ver = 0u64;
     let inputs = (
         shell_region_stamp(p),
         [settings_sz.0.to_bits(), settings_sz.1.to_bits()],
         crate::speech::listening(s),
-        (updater_rev, about_others, shortcuts_ver, active_renderer, project_servers_stamp()),
+        (updater_rev, about_others, shortcuts_ver, active_renderer, project_servers_stamp(), gui_settings_ver),
         crate::plugin_host::ui::view::settings_surfaces_version(s),
         s.kernel.slots.version(&crate::settings::SETTINGS_SPLIT),
         [
@@ -1135,5 +1139,19 @@ pub(super) fn settings_region(s: &App, p: &Pal, settings_sz: (f32, f32)) -> El {
         ]
         .map(|k| opencode_ui::scroller::gutter(k) > 0.0),
     );
-    rune::region_with("settings-page", inputs, || crate::settings::render_page_lazy(s, p, settings_sz))
+    rune::region_with("settings-page", inputs, || {
+        let page = crate::settings::render_page_lazy(s, p, settings_sz);
+        #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+        if let Some(modal) = crate::paasta_gui_settings::active_modal(s, p) {
+            return rune::col()
+                .key("settings-page-modal-wrap")
+                .w_full()
+                .h_full()
+                .min_w(0.0)
+                .min_h(0.0)
+                .child(page)
+                .child(modal);
+        }
+        page
+    })
 }
