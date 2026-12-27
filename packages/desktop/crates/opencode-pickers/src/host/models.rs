@@ -58,7 +58,8 @@ pub(crate) fn model_kind(m: &Model) -> u8 {
 }
 
 pub(crate) fn is_paid_wallet_model(m: &Model) -> bool {
-    m.name.contains("کیف پول") || model_kind(m) != 0
+    (m.name.contains("کیف پول") && !m.name.contains("رایگان") && !m.name.contains("اشتراکی"))
+        || model_kind(m) != 0
 }
 
 pub(crate) fn model_matches_tab(m: &Model, tab: u8) -> bool {
@@ -83,38 +84,53 @@ pub(crate) fn model_credit_weight(m: &Model) -> Option<f64> {
     None
 }
 
+fn parse_toman_token(raw: &str) -> Option<f64> {
+    let trimmed = raw.trim().trim_start_matches('≈').trim();
+    let token = trimmed.split_whitespace().next().unwrap_or(trimmed);
+    let (num_str, mult) = if let Some(s) = token.strip_suffix('M').or_else(|| token.strip_suffix('m')) {
+        (s, 1_000_000.0)
+    } else if let Some(s) = token.strip_suffix('K').or_else(|| token.strip_suffix('k')) {
+        (s, 1_000.0)
+    } else {
+        (token, 1.0)
+    };
+    let cleaned: String = num_str.chars().filter(|c| c.is_ascii_digit() || *c == '.').collect();
+    if cleaned.is_empty() {
+        return None;
+    }
+    let v = cleaned.parse::<f64>().ok()?;
+    let scaled = v * mult;
+    (scaled.is_finite() && scaled >= 0.0).then_some(scaled)
+}
+
 pub(crate) fn model_price_toman(m: &Model) -> Option<f64> {
     let badge = m.name.split_once(" || ").map(|(_, b)| b).unwrap_or("");
     for part in badge.split(" · ") {
         let p = part.trim();
+        if p == "رایگان" {
+            return Some(0.0);
+        }
         if let Some((_, rest)) = p.split_once(": ") {
-            let first = rest.split('/').next().unwrap_or(rest).trim();
-            let first = first.trim_start_matches('≈').trim();
-            let token = first.split_whitespace().next().unwrap_or(first);
-            let (num_str, mult) = if let Some(s) = token.strip_suffix('M').or_else(|| token.strip_suffix('m')) {
-                (s, 1_000_000.0)
-            } else if let Some(s) = token.strip_suffix('K').or_else(|| token.strip_suffix('k')) {
-                (s, 1_000.0)
-            } else {
-                (token, 1.0)
-            };
-            let cleaned: String = num_str.chars().filter(|c| c.is_ascii_digit() || *c == '.').collect();
-            if !cleaned.is_empty() {
-                if let Ok(v) = cleaned.parse::<f64>() {
-                    let scaled = v * mult;
-                    if scaled.is_finite() && scaled > 0.0 {
-                        return Some(scaled);
+            // Blended 90/10 pricing for chat badges like `1M: 61.4K/410K` (matches PaastaCloud creditWeights).
+            if let Some((in_s, out_s)) = rest.split_once('/') {
+                if let Some(in_p) = parse_toman_token(in_s) {
+                    let out_p = parse_toman_token(out_s).unwrap_or(0.0);
+                    let blended = 0.9 * in_p + 0.1 * out_p;
+                    if blended.is_finite() && blended > 0.0 {
+                        return Some(blended);
                     }
                 }
+            } else if let Some(single) = parse_toman_token(rest).filter(|v| *v > 0.0) {
+                return Some(single);
             }
         }
     }
     None
 }
 
-/// Consistent unit key for sorting: prefers Toman price so credit weights (`0.11x`) never mix with prices (`128,000`).
+/// Consistent unit key for sorting: prefers 90/10 blended Toman price so credit weights (`0.23x`) never mix with prices (`46,592`).
 pub(crate) fn model_weight(m: &Model) -> Option<f64> {
-    model_price_toman(m).or_else(|| model_credit_weight(m).map(|w| w * 100_000.0))
+    model_price_toman(m).or_else(|| model_credit_weight(m).map(|w| w * 200_000.0))
 }
 
 fn strength_score(m: &Model) -> f64 {
@@ -150,7 +166,15 @@ fn value_score(m: &Model) -> f64 {
     strength_score(m) / (norm + 0.5).sqrt()
 }
 
-fn cmp_models_by_sort(a: &Model, b: &Model, sort: u8) -> std::cmp::Ordering {
+fn cmp_models_by_sort(a: &Model, b: &Model, sort: u8, tab: u8) -> std::cmp::Ordering {
+    // In the mixed Paid tab, keep unit types grouped (chat 1M tokens / image / video per sec)
+    // so prices with incomparable units are not interleaved.
+    if tab == 3 && matches!(sort, 1 | 2) {
+        let ord = model_kind(a).cmp(&model_kind(b));
+        if ord != std::cmp::Ordering::Equal {
+            return ord;
+        }
+    }
     match sort {
         1 => {
             let wa = model_weight(a).unwrap_or(f64::INFINITY);
@@ -249,7 +273,7 @@ pub(crate) fn model_items(pk: &Pickers, current: &str) -> Vec<Item> {
             .collect();
         kept.sort_unstable_by(|a, b| {
             if sort != 0 {
-                cmp_models_by_sort(a.3, b.3, sort).then_with(|| b.1.cmp(&a.1)).then_with(|| b.2.cmp(&a.2)).then_with(|| a.0.cmp(&b.0))
+                cmp_models_by_sort(a.3, b.3, sort, tab).then_with(|| b.1.cmp(&a.1)).then_with(|| b.2.cmp(&a.2)).then_with(|| a.0.cmp(&b.0))
             } else {
                 b.1.cmp(&a.1).then_with(|| b.2.cmp(&a.2)).then_with(|| newest_first(a.3, b.3)).then_with(|| a.0.cmp(&b.0))
             }
@@ -282,7 +306,7 @@ pub(crate) fn model_items(pk: &Pickers, current: &str) -> Vec<Item> {
         .collect();
         rest.sort_unstable_by(|&(ia, a), &(ib, b)| {
             if sort != 0 {
-                cmp_models_by_sort(a, b, sort).then_with(|| ia.cmp(&ib))
+                cmp_models_by_sort(a, b, sort, tab).then_with(|| ia.cmp(&ib))
             } else {
                 cmp_provider_rank(a, b).then_with(|| newest_first(a, b)).then_with(|| ia.cmp(&ib))
             }
@@ -322,7 +346,7 @@ pub(crate) fn model_items(pk: &Pickers, current: &str) -> Vec<Item> {
 
 /// Desktop's `popularProviders` (`providers/catalog/order.ts`), which lead the list in this order.
 // `packages/app/src/providers/catalog/order.ts` (`opencode#66736`).
-const POPULAR: [&str; 10] = ["opencode-go", "opencode", "google-ai-plan", "openai", "anthropic", "claude-agent", "github-copilot", "google", "openrouter", "vercel"];
+const POPULAR: [&str; 12] = ["paasta", "paasta-api", "opencode-go", "opencode", "google-ai-plan", "openai", "anthropic", "claude-agent", "github-copilot", "google", "openrouter", "vercel"];
 
 fn cmp_fold(a: &str, b: &str) -> std::cmp::Ordering {
     if a.is_ascii() && b.is_ascii() {

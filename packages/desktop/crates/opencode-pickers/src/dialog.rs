@@ -391,16 +391,17 @@ fn modal_cards<S: PickerHost>(s: &S, p: &Pal, items: &[Item]) -> El {
         };
         let parts: Vec<&str> = rate_badge.split(" · ").filter(|s| !s.is_empty()).collect();
         let credit_part = parts.iter().copied().find(|s| s.ends_with('x'));
-        let is_wallet = parts.iter().any(|s| *s == "کیف پول") || rate_badge.contains("هر تصویر") || rate_badge.contains("هر ثانیه");
-        let is_sub = parts.iter().any(|s| *s == "اشتراکی");
-        let price_part = parts.iter().copied().find(|s| !s.ends_with('x') && *s != "کیف پول" && *s != "اشتراکی");
+        let is_free = parts.iter().any(|s| *s == "رایگان");
+        let is_wallet = !is_free && (parts.iter().any(|s| *s == "کیف پول") || rate_badge.contains("هر تصویر") || rate_badge.contains("هر ثانیه"));
+        let is_sub = !is_free && parts.iter().any(|s| *s == "اشتراکی");
+        let price_part = parts.iter().copied().find(|s| !s.ends_with('x') && *s != "کیف پول" && *s != "اشتراکی" && *s != "رایگان");
         let is_high = credit_part.and_then(|s| s.strip_suffix('x')).and_then(|v| v.trim().parse::<f64>().ok()).is_some_and(|v| v >= 5.0);
         let cat_model = pk.catalog.models.find_key(&key);
         let has_image = cat_model.is_some_and(|m| m.inputs.supports_image());
         let has_pdf = cat_model.is_some_and(|m| m.inputs.supports_pdf());
         let has_reasoning = cat_model.is_some_and(|m| !m.variants.is_empty());
         let has_tools = cat_model.is_some_and(|m| m.tools());
-        let stripped = key.strip_prefix("paasta/").unwrap_or(&key);
+        let stripped = key.strip_prefix("paasta-api/").or_else(|| key.strip_prefix("paasta/")).unwrap_or(&key);
         let maker = stripped.split('/').next().unwrap_or("");
         let mark_icon = opencode_ui::provider_mark::icon_for(maker, Some(stripped), Some(stripped))
             .or_else(|| opencode_ui::provider_mark::icon_for("openrouter", None, Some(stripped)))
@@ -420,12 +421,17 @@ fn modal_cards<S: PickerHost>(s: &S, p: &Pal, items: &[Item]) -> El {
                             .color(p.text).truncate())
                         .children(is_selected.then(|| icon(&ic::CHECK, 14.0).color(p.accent))))
                     .child(row().dir(d).gap(5.0).center_y().wrap()
+                        .children(is_free.then(|| {
+                            row().px(5.5).py(1.5).radius(4.0).fill(p.accent.alpha(0.18)).center_y()
+                                .child(text(if fa { "رایگان" } else { "Free" }).dir(d)
+                                    .font(rune::TextStyle::new(10.0, 560.0)).color(p.accent))
+                        }))
                         .children(is_wallet.then(|| {
                             row().px(5.5).py(1.5).radius(4.0).fill(p.warning.alpha(0.14)).center_y()
                                 .child(text(if fa { "کیف پول" } else { "Wallet" }).dir(d)
                                     .font(rune::TextStyle::new(10.0, 560.0)).color(p.warning))
                         }))
-                        .children((!is_wallet && is_sub).then(|| {
+                        .children((!is_free && !is_wallet && is_sub).then(|| {
                             row().px(5.5).py(1.5).radius(4.0).fill(p.accent.alpha(0.14)).center_y()
                                 .child(text(if fa { "اشتراک" } else { "Plan" }).dir(d)
                                     .font(rune::TextStyle::new(10.0, 560.0)).color(p.accent))
@@ -479,8 +485,8 @@ fn modal_footer(p: &Pal, count: usize) -> El {
         (1, false) => "Image models · live catalog & pricing from connected PaastaCloud account",
         (2, true) => "مدل‌های ویدیوساز · کاتالوگ و تعرفه زنده از حساب متصل پاستاکلود",
         (2, false) => "Video models · live catalog & pricing from connected PaastaCloud account",
-        (_, true) => "مدل‌های چت و کدنویسی · مصرف از اشتراک متصل با ابزار کامل و MCP پاستاکلود",
-        (_, false) => "Chat & Agent models · billed to connected subscription with full tools & Paasta MCP",
+        (_, true) => "مدل‌های چت و کدنویسی · اشتراک، رایگان و کیف پول (کلید AI API اختیاری از تنظیمات ← ارائه‌دهندگان)",
+        (_, false) => "Chat & Agent models · plan, free & wallet (optional AI API key in Settings › Providers)",
     };
     let right = if fa { format!("{count} مورد · Esc برای بستن") } else { format!("{count} shown · Esc to close") };
     row().key("picker-modal-footer").dir(d).w_full().h(34.0).px(16.0).gap(12.0).center_y().justify_between()

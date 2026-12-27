@@ -164,6 +164,10 @@ pub(crate) fn engine_env_stamp(env: &BTreeMap<String, String>) -> String {
     };
     let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
     fnv1a_update(&mut hash, key.as_bytes());
+    if let Some(api_key) = env.get("PAASTA_API_KEY").filter(|k| !k.is_empty()) {
+        fnv1a_update(&mut hash, b"|api:");
+        fnv1a_update(&mut hash, api_key.as_bytes());
+    }
     fnv1a_update(&mut hash, b"|");
     if let Some(content) = env.get("OPENCODE_CONFIG_CONTENT") {
         fnv1a_update(&mut hash, content.as_bytes());
@@ -181,39 +185,54 @@ pub(crate) fn cached_models_payload() -> Option<(String, String)> {
     let path = engine_config_path()?;
     let raw = std::fs::read_to_string(path).ok()?;
     let doc: Value = serde_json::from_str(&raw).ok()?;
-    let models_obj = doc.pointer("/providers/paasta/models")?.as_object()?;
-    if models_obj.is_empty() {
+    let providers_obj = doc.get("providers")?.as_object()?;
+    let mut providers_out = Vec::new();
+    let mut out = Vec::new();
+    for prov_id in ["paasta", "paasta-api"] {
+        let Some(prov) = providers_obj.get(prov_id) else { continue };
+        let Some(models_obj) = prov.get("models").and_then(Value::as_object) else { continue };
+        if models_obj.is_empty() {
+            continue;
+        }
+        let prov_name = prov
+            .get("name")
+            .and_then(Value::as_str)
+            .unwrap_or(if prov_id == "paasta-api" {
+                "Paasta Cloud API"
+            } else {
+                "Paasta Cloud"
+            });
+        providers_out.push(json!({ "id": prov_id, "name": prov_name }));
+        for (key, entry) in models_obj {
+            let id = entry.get("modelID").and_then(Value::as_str).unwrap_or(key.as_str());
+            let name = entry.get("name").and_then(Value::as_str).unwrap_or(id);
+            let caps = entry.get("capabilities").cloned().unwrap_or_else(|| json!({
+                "tools": true,
+                "input": ["text"],
+                "output": ["text"]
+            }));
+            let limit = entry.get("limit").cloned().unwrap_or_else(|| json!({
+                "context": 128_000,
+                "output": 16_384
+            }));
+            let mut model_val = json!({
+                "id": id,
+                "providerID": prov_id,
+                "name": name,
+                "enabled": true,
+                "capabilities": caps,
+                "limit": limit,
+            });
+            if let Some(variants) = entry.get("variants") {
+                model_val["variants"] = variants.clone();
+            }
+            out.push(model_val);
+        }
+    }
+    if out.is_empty() {
         return None;
     }
-    let providers_json = serde_json::to_string(&json!([
-        { "id": "paasta", "name": "Paasta Cloud" }
-    ])).ok()?;
-    let mut out = Vec::with_capacity(models_obj.len());
-    for (key, entry) in models_obj {
-        let id = entry.get("modelID").and_then(Value::as_str).unwrap_or(key.as_str());
-        let name = entry.get("name").and_then(Value::as_str).unwrap_or(id);
-        let caps = entry.get("capabilities").cloned().unwrap_or_else(|| json!({
-            "tools": true,
-            "input": ["text"],
-            "output": ["text"]
-        }));
-        let limit = entry.get("limit").cloned().unwrap_or_else(|| json!({
-            "context": 128_000,
-            "output": 16_384
-        }));
-        let mut model_val = json!({
-            "id": id,
-            "providerID": "paasta",
-            "name": name,
-            "enabled": true,
-            "capabilities": caps,
-            "limit": limit,
-        });
-        if let Some(variants) = entry.get("variants") {
-            model_val["variants"] = variants.clone();
-        }
-        out.push(model_val);
-    }
+    let providers_json = serde_json::to_string(&providers_out).ok()?;
     let models_json = serde_json::to_string(&out).ok()?;
     Some((providers_json, models_json))
 }
@@ -394,13 +413,134 @@ pub(crate) fn ensure_payg_mode_async() {
 }
 
 fn effective_credentials(expected_origin: &str) -> Option<Credentials> {
-    let mut creds = load_credentials(expected_origin)?;
-    if creds.ai_key.as_deref().is_none_or(str::is_empty) {
-        if let Some(saved_key) = crate::paasta_gui_settings::read_saved_api_key() {
-            creds.ai_key = Some(saved_key);
+    if let Some(mut creds) = load_credentials(expected_origin) {
+        if creds.ai_key.as_deref().is_none_or(str::is_empty) {
+            if let Some(saved_key) = crate::paasta_gui_settings::read_saved_api_key() {
+                creds.ai_key = Some(saved_key);
+            }
+        }
+        return Some(creds);
+    }
+    let saved_key = crate::paasta_gui_settings::read_saved_api_key()?;
+    Some(Credentials {
+        origin: expected_origin.to_owned(),
+        token: String::new(),
+        ai_key: Some(saved_key),
+        daily_limit_toman: None,
+    })
+}
+
+/// Official PaastaCloud blended cost formula (`ai-coding` docs: 90% input / 10% output).
+fn model_blended_cost(row: &Value) -> Option<f64> {
+    let in_cost = json_f64(&row["input_toman_per_million"]).filter(|n| *n >= 0.0)?;
+    let out_cost = json_f64(&row["output_toman_per_million"]).filter(|n| *n >= 0.0).unwrap_or(0.0);
+    let blended = 0.9 * in_cost + 0.1 * out_cost;
+    (blended.is_finite() && blended >= 0.0).then_some(blended)
+}
+
+fn build_chat_model_entry(
+    row: &Value,
+    weights: &BTreeMap<String, f64>,
+    from_coding_sub: bool,
+) -> Option<(String, Value)> {
+    if !is_row_available(row) {
+        return None;
+    }
+    let id = row["id"].as_str().filter(|s| !s.is_empty())?;
+    if matches!(row["endpoint"].as_str(), Some("decisions" | "image" | "video" | "audio" | "rerank" | "embedding")) {
+        return None;
+    }
+    let base_name = strip_high_usage_tag(row["name"].as_str().unwrap_or(id));
+    let base_name = if base_name.is_empty() { id.to_owned() } else { base_name };
+    let is_free = row["customer_free"].as_bool() == Some(true) || id.ends_with(":free");
+    // `codingSubscription: true` means included in the AI Coding subscription quota.
+    // `subscription_rate` only flags special high-usage rate models, NOT wallet billing.
+    let is_coding_sub = !is_free && (from_coding_sub || row["codingSubscription"].as_bool() == Some(true));
+    let mut badges = Vec::new();
+    if is_coding_sub {
+        if let Some(&w) = weights.get(id) {
+            badges.push(format!("{w}x"));
         }
     }
-    Some(creds)
+    let in_cost = json_f64(&row["input_toman_per_million"]).unwrap_or(0.0);
+    let out_cost = json_f64(&row["output_toman_per_million"]).unwrap_or(0.0);
+    if is_free {
+        badges.push("رایگان".to_owned());
+    } else if in_cost > 0.0 {
+        let out_val = if out_cost > 0.0 { out_cost } else { 0.0 };
+        badges.push(format!("1M: {}/{}", format_toman_short(in_cost), format_toman_short(out_val)));
+    }
+    if is_free {
+        // Already badged as free above.
+    } else if is_coding_sub {
+        badges.push("اشتراکی".to_owned());
+    } else {
+        badges.push("کیف پول".to_owned());
+    }
+    let display = if badges.is_empty() {
+        base_name
+    } else {
+        format!("{base_name} || {}", badges.join(" · "))
+    };
+    // Trust live input_modalities verbatim — do not fabricate image support for text/file-only models.
+    let mut input_mods = Vec::new();
+    if let Some(arr) = row["input_modalities"].as_array() {
+        for item in arr {
+            let mapped = match item.as_str() {
+                Some("file" | "pdf") => Some("pdf"),
+                Some("text") => Some("text"),
+                Some("image") => Some("image"),
+                Some("audio") => Some("audio"),
+                Some("video") => Some("video"),
+                _ => None,
+            };
+            if let Some(m) = mapped {
+                if !input_mods.iter().any(|x| x == m) {
+                    input_mods.push(m.to_owned());
+                }
+            }
+        }
+    }
+    if !input_mods.iter().any(|x| x == "text") {
+        input_mods.insert(0, "text".to_owned());
+    }
+    let raw_ctx = json_f64(&row["context_length"]).unwrap_or(0.0);
+    let ctx = if raw_ctx > 4096.0 { raw_ctx.floor() as u64 } else { 131_072 };
+    let raw_out = json_f64(&row["max_output_tokens"]).unwrap_or(0.0);
+    let max_out = ctx.min(if raw_out >= 1024.0 {
+        raw_out.floor() as u64
+    } else {
+        16_384
+    });
+    let supports_tools = row["supported_parameters"]
+        .as_array()
+        .map_or(true, |arr| arr.is_empty() || arr.iter().any(|v| v.as_str() == Some("tools")));
+    let supports_reasoning = row["supported_parameters"]
+        .as_array()
+        .is_some_and(|arr| {
+            arr.iter().any(|v| matches!(v.as_str(), Some("reasoning_effort" | "reasoning")))
+        });
+    let mut entry = json!({
+        "modelID": id,
+        "name": display,
+        "capabilities": {
+            "tools": supports_tools,
+            "input": input_mods,
+            "output": ["text"],
+        },
+        "limit": {
+            "context": ctx,
+            "output": max_out,
+        },
+    });
+    if supports_reasoning {
+        entry["variants"] = json!([
+            { "id": "low", "body": { "reasoning_effort": "low" } },
+            { "id": "medium", "body": { "reasoning_effort": "medium" } },
+            { "id": "high", "body": { "reasoning_effort": "high" } },
+        ]);
+    }
+    Some((id.to_owned(), entry))
 }
 
 fn build_engine_config(
@@ -410,13 +550,17 @@ fn build_engine_config(
 ) -> Option<(Value, usize)> {
     let ai_key = creds.ai_key.as_deref().filter(|k| !k.is_empty())?;
     let ai_base = format!("{}/api/ai/v1", creds.origin.trim_end_matches('/'));
-    let conn_url = format!("{}/api/paastacode/connection", creds.origin.trim_end_matches('/'));
-    let conn_json = match request_json(agent, "GET", &conn_url, Some(&creds.token), None) {
-        HttpResult::Ok(200, conn) => Some(conn),
-        _ => None,
+    let conn_json = if creds.token.is_empty() {
+        None
+    } else {
+        let conn_url = format!("{}/api/paastacode/connection", creds.origin.trim_end_matches('/'));
+        match request_json(agent, "GET", &conn_url, Some(&creds.token), None) {
+            HttpResult::Ok(200, conn) => Some(conn),
+            _ => None,
+        }
     };
     let mut weights = conn_json.as_ref().map(extract_credit_weights).unwrap_or_default();
-    if weights.is_empty() {
+    if weights.is_empty() && !creds.token.is_empty() {
         weights = if let Some(sub) = sub_hint {
             extract_credit_weights(sub)
         } else {
@@ -432,12 +576,14 @@ fn build_engine_config(
     let mut first_chat: Option<String> = None;
     let mut count = 0usize;
 
-    // 1) Chat & Agent models — prefer live connection.models (contains exact subscription_rate & availability)
-    let mut chat_rows: Vec<Value> = conn_json
+    // 1) Chat & Agent models — prefer live connection.models (AI Coding subscription, 18 models)
+    let conn_models: Vec<Value> = conn_json
         .as_ref()
         .and_then(|c| c["models"].as_array())
         .cloned()
         .unwrap_or_default();
+    let from_coding_sub = !conn_models.is_empty();
+    let mut chat_rows = conn_models;
     if chat_rows.is_empty() {
         if let HttpResult::Ok(200, data) =
             request_json(agent, "GET", &format!("{ai_base}/models"), Some(ai_key), None)
@@ -446,102 +592,21 @@ fn build_engine_config(
         }
     }
     chat_rows.sort_by(|a, b| {
-        let ca = json_f64(&a["input_toman_per_million"]).filter(|n| *n > 0.0).unwrap_or(9e12);
-        let cb = json_f64(&b["input_toman_per_million"]).filter(|n| *n > 0.0).unwrap_or(9e12);
+        let ca = model_blended_cost(a).unwrap_or(9e12);
+        let cb = model_blended_cost(b).unwrap_or(9e12);
         ca.total_cmp(&cb)
     });
-    for row in chat_rows {
-        if !is_row_available(&row) {
+    for row in &chat_rows {
+        let Some((id, entry)) = build_chat_model_entry(row, &weights, from_coding_sub) else {
             continue;
-        }
-        let Some(id) = row["id"].as_str().filter(|s| !s.is_empty()) else { continue };
-        if models.contains_key(id) {
-            continue;
-        }
-        let base_name = strip_high_usage_tag(row["name"].as_str().unwrap_or(id));
-        let base_name = if base_name.is_empty() { id.to_owned() } else { base_name };
-        let mut badges = Vec::new();
-        if let Some(&w) = weights.get(id) {
-            badges.push(format!("{w}x"));
-        }
-        let in_cost = json_f64(&row["input_toman_per_million"]).unwrap_or(0.0);
-        let out_cost = json_f64(&row["output_toman_per_million"]).unwrap_or(0.0);
-        if in_cost > 0.0 {
-            let out_val = if out_cost > 0.0 { out_cost } else { 0.0 };
-            badges.push(format!("1M: {}/{}", format_toman_short(in_cost), format_toman_short(out_val)));
-        }
-        match row["subscription_rate"].as_bool() {
-            Some(true) => badges.push("اشتراکی".to_owned()),
-            Some(false) => badges.push("کیف پول".to_owned()),
-            None => {}
-        }
-        let display = if badges.is_empty() {
-            base_name
-        } else {
-            format!("{base_name} || {}", badges.join(" · "))
         };
-        // Trust live input_modalities verbatim — do not fabricate image support for text/file-only models.
-        let mut input_mods = Vec::new();
-        if let Some(arr) = row["input_modalities"].as_array() {
-            for item in arr {
-                let mapped = match item.as_str() {
-                    Some("file" | "pdf") => Some("pdf"),
-                    Some("text") => Some("text"),
-                    Some("image") => Some("image"),
-                    Some("audio") => Some("audio"),
-                    Some("video") => Some("video"),
-                    _ => None,
-                };
-                if let Some(m) = mapped {
-                    if !input_mods.iter().any(|x| x == m) {
-                        input_mods.push(m.to_owned());
-                    }
-                }
-            }
-        }
-        if !input_mods.iter().any(|x| x == "text") {
-            input_mods.insert(0, "text".to_owned());
-        }
-        let raw_ctx = json_f64(&row["context_length"]).unwrap_or(0.0);
-        let ctx = if raw_ctx > 4096.0 { raw_ctx.floor() as u64 } else { 131_072 };
-        let raw_out = json_f64(&row["max_output_tokens"]).unwrap_or(0.0);
-        let max_out = ctx.min(if raw_out >= 1024.0 {
-            raw_out.floor() as u64
-        } else {
-            16_384
-        });
-        let supports_tools = row["supported_parameters"]
-            .as_array()
-            .map_or(true, |arr| arr.is_empty() || arr.iter().any(|v| v.as_str() == Some("tools")));
-        let supports_reasoning = row["supported_parameters"]
-            .as_array()
-            .is_some_and(|arr| {
-                arr.iter().any(|v| matches!(v.as_str(), Some("reasoning_effort" | "reasoning")))
-            });
-        let mut entry = json!({
-            "modelID": id,
-            "name": display,
-            "capabilities": {
-                "tools": supports_tools,
-                "input": input_mods,
-                "output": ["text"],
-            },
-            "limit": {
-                "context": ctx,
-                "output": max_out,
-            },
-        });
-        if supports_reasoning {
-            entry["variants"] = json!([
-                { "id": "low", "body": { "reasoning_effort": "low" } },
-                { "id": "medium", "body": { "reasoning_effort": "medium" } },
-                { "id": "high", "body": { "reasoning_effort": "high" } },
-            ]);
+        if models.contains_key(&id) {
+            continue;
         }
         if first_chat.is_none() {
-            first_chat = Some(id.to_owned());
+            first_chat = Some(id.clone());
         }
-        models.insert(id.to_owned(), entry);
+        models.insert(id, entry);
         count += 1;
     }
 
@@ -683,6 +748,32 @@ fn build_engine_config(
         }
     }
 
+    // 4) Optional separate Console AI API key (`api-key.txt`): unlocks the full 374-model PAYG/free catalog
+    // alongside the 18-model AI Coding subscription key.
+    let mut api_models = Map::new();
+    if let Some(saved_key) = crate::paasta_gui_settings::read_saved_api_key().filter(|k| k != ai_key) {
+        if let HttpResult::Ok(200, data) =
+            request_json(agent, "GET", &format!("{ai_base}/models"), Some(&saved_key), None)
+        {
+            let mut api_rows = data["data"].as_array().cloned().unwrap_or_default();
+            api_rows.sort_by(|a, b| {
+                let ca = model_blended_cost(a).unwrap_or(9e12);
+                let cb = model_blended_cost(b).unwrap_or(9e12);
+                ca.total_cmp(&cb)
+            });
+            for row in &api_rows {
+                let Some((id, entry)) = build_chat_model_entry(row, &BTreeMap::new(), false) else {
+                    continue;
+                };
+                if api_models.contains_key(&id) {
+                    continue;
+                }
+                api_models.insert(id, entry);
+                count += 1;
+            }
+        }
+    }
+
     if count == 0 {
         return None;
     }
@@ -693,26 +784,42 @@ fn build_engine_config(
         .map(str::to_owned)
         .or(first_chat);
 
-    // Never persist the raw API key on disk; reference it via `{env:PAASTA_AI_KEY}`.
+    // Never persist raw API keys on disk; reference them via `{env:...}`.
+    let mut providers = json!({
+        "paasta": {
+            "name": "Paasta Cloud",
+            "package": "@opencode/ai/providers/openai-compatible",
+            "env": ["PAASTA_AI_KEY"],
+            "settings": {
+                "baseURL": ai_base,
+                "apiKey": "{env:PAASTA_AI_KEY}",
+                "encoding": "none",
+            },
+            "models": models,
+        }
+    });
+    let mut policies = vec![
+        json!({ "action": "provider.use", "resource": "*", "effect": "deny" }),
+        json!({ "action": "provider.use", "resource": "paasta", "effect": "allow" }),
+    ];
+    if !api_models.is_empty() {
+        providers["paasta-api"] = json!({
+            "name": "Paasta Cloud API",
+            "package": "@opencode/ai/providers/openai-compatible",
+            "env": ["PAASTA_API_KEY"],
+            "settings": {
+                "baseURL": ai_base,
+                "apiKey": "{env:PAASTA_API_KEY}",
+                "encoding": "none",
+            },
+            "models": api_models,
+        });
+        policies.push(json!({ "action": "provider.use", "resource": "paasta-api", "effect": "allow" }));
+    }
     let mcp_servers = build_mcp_servers();
     let mut config = json!({
-        "providers": {
-            "paasta": {
-                "name": "Paasta Cloud",
-                "package": "@opencode/ai/providers/openai-compatible",
-                "env": ["PAASTA_AI_KEY"],
-                "settings": {
-                    "baseURL": ai_base,
-                    "apiKey": "{env:PAASTA_AI_KEY}",
-                    "encoding": "none",
-                },
-                "models": models,
-            }
-        },
-        "policies": [
-            { "action": "provider.use", "resource": "*", "effect": "deny" },
-            { "action": "provider.use", "resource": "paasta", "effect": "allow" },
-        ],
+        "providers": providers,
+        "policies": policies,
         "update": "disable",
         "share": "disabled",
     });
@@ -777,6 +884,7 @@ pub(crate) fn prepare_engine_env(env: &mut BTreeMap<String, String>) {
     let Some(ai_key) = ai_key else {
         for k in [
             "PAASTA_AI_KEY",
+            "PAASTA_API_KEY",
             "OPENCODE_CONFIG",
             "OPENCODE_CONFIG_DIR",
             "OPENCODE_CONFIG_CONTENT",
@@ -802,6 +910,11 @@ pub(crate) fn prepare_engine_env(env: &mut BTreeMap<String, String>) {
     // Windows' 32,767-char environment variable limit (~59 KB).
     env.remove("OPENCODE_CONFIG_CONTENT");
     env.insert("PAASTA_AI_KEY".into(), ai_key.to_owned());
+    if let Some(saved_api_key) = crate::paasta_gui_settings::read_saved_api_key().filter(|k| k != ai_key) {
+        env.insert("PAASTA_API_KEY".into(), saved_api_key);
+    } else {
+        env.remove("PAASTA_API_KEY");
+    }
     env.insert("OPENCODE_CONFIG".into(), path.to_string_lossy().into_owned());
     env.insert("OPENCODE_CONFIG_DIR".into(), dir.to_string_lossy().into_owned());
     env.insert("OPENCODE_DISABLE_MODELS_FETCH".into(), "true".into());

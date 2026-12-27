@@ -704,7 +704,9 @@ pub(crate) fn providers_body(s: &App, p: &Pal, connected: bool) -> Option<El> {
             }) {
                 Some(()) => {
                     st.api_key_input = TextEdit::new("");
-                    st.api_key_status = Some(loc("کلید ذخیره شد. پس از راه‌اندازی مجدد برای مدل‌های تصویر/ویدیو و حساب جداگانه فعال می‌شود.", "Key saved. Restart PaastaCode to apply it for media models or a separate account.").to_owned());
+                    st.api_key_status = Some(loc("کلید ذخیره شد. کاتالوگ کامل AI API (۳۷۴ مدل شامل رایگان و کیف پول) در حال همگام‌سازی است.", "Key saved. Syncing the full AI API catalog (374 models incl. free & wallet).").to_owned());
+                    #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+                    crate::paasta_direct_auth::notify_config_changed();
                 }
                 None => {
                     st.api_key_status = Some(loc("ذخیره کلید ناموفق بود.", "Failed to save API key.").to_owned());
@@ -722,7 +724,9 @@ pub(crate) fn providers_body(s: &App, p: &Pal, connected: bool) -> Option<El> {
                     let _ = std::fs::remove_file(path);
                 }
                 let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
-                st.api_key_status = Some(loc("کلید API اختصاصی حذف شد.", "Custom API key removed.").to_owned());
+                st.api_key_status = Some(loc("کلید API اختصاصی حذف شد. کاتالوگ در حال به‌روزرسانی است.", "Custom API key removed. Refreshing catalog.").to_owned());
+                #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+                crate::paasta_direct_auth::notify_config_changed();
                 tx.instant();
             })
             .build(&kit(p))
@@ -758,8 +762,8 @@ pub(crate) fn providers_body(s: &App, p: &Pal, connected: bool) -> Option<El> {
             )
             .child(
                 text(loc(
-                    "برای فعال‌سازی ساخت تصویر و ویدیو یا اتصال به یک حساب پاستاکلود دیگر، کلید API کیف پول خود را ذخیره کنید. کلید هرگز در رابط کاربری نمایش داده نمی‌شود.",
-                    "Save a wallet AI key to enable image/video generation or use a separate PaastaCloud account. The raw key is never displayed again.",
+                    "برای دسترسی به کاتالوگ کامل AI API (۳۷۴ مدل شامل مدل‌های رایگان و کیف پول) در کنار ۱۸ مدل اشتراک کدنویسی، کلید API معمولی کنسول پاستا را ذخیره کنید. کلید هرگز نمایش داده نمی‌شود.",
+                    "Save a regular Console AI API key to unlock the full 374-model catalog (free & wallet) alongside your 18-model AI Coding subscription. The raw key is never shown again.",
                 ))
                 .dir(d)
                 .w_full()
