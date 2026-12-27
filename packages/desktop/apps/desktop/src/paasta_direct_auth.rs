@@ -412,6 +412,35 @@ pub(crate) fn ensure_payg_mode_async() {
         .ok();
 }
 
+/// Switches PaastaCloud billing mode back to `subscription` when a user explicitly picks from the Credit tab.
+pub(crate) fn ensure_subscription_mode_async() {
+    let origin = origin();
+    std::thread::Builder::new()
+        .name("paasta-sub-switch".into())
+        .spawn(move || {
+            let Some(creds) = load_credentials(&origin) else { return };
+            let agent = make_agent_with_timeout(HTTP_TIMEOUT_SECS);
+            let url = format!("{}/api/paastacode/subscription", origin.trim_end_matches('/'));
+            let HttpResult::Ok(200, sub) = request_json(&agent, "GET", &url, Some(&creds.token), None) else {
+                return;
+            };
+            if sub["mode"].as_str() == Some("subscription") {
+                return;
+            }
+            if !sub["current"].is_object() {
+                return;
+            }
+            let Some(revision) = sub["preferencesRevision"].as_u64() else { return };
+            let body = json!({
+                "action": "preferences",
+                "mode": "subscription",
+                "revision": revision,
+            });
+            let _ = request_json(&agent, "POST", &url, Some(&creds.token), Some(&body));
+        })
+        .ok();
+}
+
 fn effective_credentials(expected_origin: &str) -> Option<Credentials> {
     if let Some(mut creds) = load_credentials(expected_origin) {
         if creds.ai_key.as_deref().is_none_or(str::is_empty) {

@@ -287,9 +287,13 @@ fn brand_trigger_and_panel<S: PickerHost>(p: &Pal, d: rune::Direction, fa: bool,
                         .color(if active { p.accent } else { p.text }))
             })
             .collect();
-        row().key("picker-brand-panel").dir(d).w_full().wrap().px(10.0).py(8.0).gap(6.0).radius(8.0)
+        let rows: Vec<El> = items
+            .chunks(6)
+            .map(|chunk| row().dir(d).w_full().min_w(0.0).gap(6.0).children(chunk.to_vec()))
+            .collect();
+        col().key("picker-brand-panel").dir(d).w_full().min_w(0.0).px(10.0).py(8.0).gap(6.0).radius(8.0)
             .fill(p.bg_base).border(1.0, p.border_muted)
-            .children(items)
+            .children(rows)
     });
     (trig, panel)
 }
@@ -314,23 +318,27 @@ fn category_and_sort_bar<S: PickerHost>(s: &S, p: &Pal) -> El {
             c_paid += 1;
         }
     }
-    let tabs: [(u8, String); 5] = if fa {
-        [
-            (0, format!("همه چت · {c_chat}")),
-            (4, format!("کریدیتی · {c_credit}")),
-            (3, format!("کیف پول · {c_paid}")),
-            (1, format!("تصویرساز · {c_img}")),
-            (2, format!("ویدیوساز · {c_vid}")),
-        ]
+    let mut tabs: Vec<(u8, String)> = Vec::with_capacity(5);
+    if fa {
+        tabs.push((0, format!("همه چت · {c_chat}")));
+        if c_credit > 0 {
+            tabs.push((4, format!("کریدیتی · {c_credit}")));
+        }
+        tabs.push((3, format!("کیف پول · {c_paid}")));
+        tabs.push((1, format!("تصویرساز · {c_img}")));
+        tabs.push((2, format!("ویدیوساز · {c_vid}")));
     } else {
-        [
-            (0, format!("All Chat · {c_chat}")),
-            (4, format!("Credit · {c_credit}")),
-            (3, format!("Wallet · {c_paid}")),
-            (1, format!("Image · {c_img}")),
-            (2, format!("Video · {c_vid}")),
-        ]
-    };
+        tabs.push((0, format!("All Chat · {c_chat}")));
+        if c_credit > 0 {
+            tabs.push((4, format!("Credit · {c_credit}")));
+        }
+        tabs.push((3, format!("Wallet · {c_paid}")));
+        tabs.push((1, format!("Image · {c_img}")));
+        tabs.push((2, format!("Video · {c_vid}")));
+    }
+    if tab == 4 && c_credit == 0 {
+        super::host::models::MODEL_TAB.store(0, Ordering::Relaxed);
+    }
     let sorts: [(u8, &'static str); 5] = if fa {
         [(0, "پیش‌فرض"), (1, "ارزان‌ترین"), (2, "گران‌ترین"), (3, "به‌صرفه‌ترین"), (4, "قوی‌ترین")]
     } else {
@@ -396,9 +404,10 @@ fn modal_cards<S: PickerHost>(s: &S, p: &Pal, items: &[Item]) -> El {
         };
         let parts: Vec<&str> = rate_badge.split(" · ").filter(|s| !s.is_empty()).collect();
         let credit_part = parts.iter().copied().find(|s| s.ends_with('x'));
+        let tab = super::host::models::MODEL_TAB.load(Ordering::Relaxed);
         let is_free = parts.iter().any(|s| *s == "رایگان");
-        let is_wallet = !is_free && (parts.iter().any(|s| *s == "کیف پول") || rate_badge.contains("هر تصویر") || rate_badge.contains("هر ثانیه"));
-        let is_sub = !is_free && parts.iter().any(|s| *s == "اشتراکی");
+        let is_wallet = !is_free && (tab == 3 || parts.iter().any(|s| *s == "کیف پول") || rate_badge.contains("هر تصویر") || rate_badge.contains("هر ثانیه"));
+        let is_sub = !is_free && tab != 3 && parts.iter().any(|s| *s == "اشتراکی");
         let price_part = parts.iter().copied().find(|s| !s.ends_with('x') && *s != "کیف پول" && *s != "اشتراکی" && *s != "رایگان");
         let is_high = credit_part.and_then(|s| s.strip_suffix('x')).and_then(|v| v.trim().parse::<f64>().ok()).is_some_and(|v| v >= 5.0);
         let cat_model = pk.catalog.models.find_key(&key);
@@ -486,8 +495,8 @@ fn modal_footer(p: &Pal, count: usize) -> El {
     let hint = match (tab, fa) {
         (4, true) => "مدل‌های کریدیتی · کسر مستقیم از سهمیهٔ اشتراک پاستاکلود (بدون کسر از کیف پول)",
         (4, false) => "Credit models · billed to your PaastaCloud subscription quota (not wallet)",
-        (3, true) => "مدل‌های کیف پول · کسر مستقیم از موجودی تومانی (برای ۳۷۴ مدل کامل: کلید AI API در تنظیمات ← ارائه‌دهندگان)",
-        (3, false) => "Wallet models · billed to Toman balance (for all 374 models: add AI API key in Settings › Providers)",
+        (3, true) => "مدل‌های چت و کدنویسی با پرداخت از کیف پول (بدون مصرف سهمیهٔ کریدیت؛ تصویر و ویدیو در تب‌های مجزا)",
+        (3, false) => "Chat & coding models paid from wallet balance (without spending credit quota; image/video in separate tabs)",
         (1, true) => "مدل‌های تصویرساز · کاتالوگ و تعرفه زنده از حساب متصل پاستاکلود",
         (1, false) => "Image models · live catalog & pricing from connected PaastaCloud account",
         (2, true) => "مدل‌های ویدیوساز · کاتالوگ و تعرفه زنده از حساب متصل پاستاکلود",
@@ -789,6 +798,11 @@ fn search_match(name: &str, query: &str) -> Option<std::ops::Range<usize>> {
         return None;
     }
     hay.find(needle).map(|at| at..at + needle.len())
+}
+
+/// Returns the currently selected model category tab (`0`=All Chat, `1`=Image, `2`=Video, `3`=Wallet, `4`=Credit).
+pub fn active_model_tab() -> u8 {
+    super::host::models::MODEL_TAB.load(Ordering::Relaxed)
 }
 
 /// A `ghost-muted` button at the search's end (`select-dialog.tsx:1010-1034`): it closes the

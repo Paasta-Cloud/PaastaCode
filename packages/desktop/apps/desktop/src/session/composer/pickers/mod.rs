@@ -92,13 +92,15 @@ impl PickerHost for App {
     fn picker_intercept_model_pick(&mut self, key: &str, tx: &mut Tx) -> bool {
         #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
         {
-            if self.pickers().catalog.models.find_key(key).is_some_and(|m| {
-                m.provider() == "paasta"
-                    && m.name.contains("کیف پول")
-                    && !m.name.contains("اشتراکی")
-                    && !m.name.contains("رایگان")
-            }) {
-                crate::paasta_direct_auth::ensure_payg_mode_async();
+            if let Some(m) = self.pickers().catalog.models.find_key(key) {
+                let tab = opencode_pickers::dialog::active_model_tab();
+                if m.provider() == "paasta" && !m.name.contains("رایگان") {
+                    if tab == 3 || (m.name.contains("کیف پول") && !m.name.contains("اشتراکی")) {
+                        crate::paasta_direct_auth::ensure_payg_mode_async();
+                    } else if tab == 4 {
+                        crate::paasta_direct_auth::ensure_subscription_mode_async();
+                    }
+                }
             }
             crate::paasta_teams::intercept_model_pick(self, key, tx)
         }

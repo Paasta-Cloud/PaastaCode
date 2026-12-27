@@ -615,10 +615,14 @@ fn composer_popup_row_shell(
         r.label.as_ref().to_owned()
     };
     let description = collapse_cow(r.description);
+    let is_token = label.starts_with('/') || label.starts_with('@');
     let mut words = row().key("words").grow(1.0).shrink().min_w(0.0).gap(8.0).center_y().children(r.lead);
-    words = words.child(text(label).key("label").font(COMPOSER_WORDS).color(p.text));
+    let label_el = text(label).key("label").font(COMPOSER_WORDS).color(p.text);
+    words = words.child(if is_token { label_el.dir(rune::Direction::Ltr) } else { label_el });
     if !description.is_empty() {
-        words = words.child(text(description).key("description").font(COMPOSER_WORDS).color(p.muted).truncate());
+        let has_fa = description.chars().any(|c| ('\u{0600}'..='\u{06FF}').contains(&c));
+        let desc_dir = if has_fa { rune::Direction::Rtl } else { rune::Direction::Ltr };
+        words = words.child(text(description).key("description").dir(desc_dir).font(COMPOSER_WORDS).color(p.muted).truncate());
     }
     let trail = match r.trail {
         ComposerRowTrailRef::None => None,

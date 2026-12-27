@@ -532,8 +532,57 @@ fn hash_catalog(refs: &[Reference], skills: &[crate::Skill], agents: &[(String, 
     h.finish()
 }
 
+fn fa_mention_description(name: &str, raw: String) -> String {
+    if opencode_i18n::locale().id() != "fa" {
+        return raw;
+    }
+    let key = name.trim().to_ascii_lowercase();
+    let mapped = match key.as_str() {
+        "opencode" | "paastacode" => Some("راهنمای کامل پاستاکد برای پاسخ به پرسش‌های مربوط به برنامه"),
+        "report" => Some("گزارش مشکل یا باگ در پاستاکد"),
+        "browser" => Some("استفاده از مرورگر داخلی برای باز کردن و خواندن صفحات وب"),
+        "ai-behavior-trees-utility-ai" => Some("ساخت درخت رفتار (BT) و هوش مصنوعی سودمندی (Utility AI)"),
+        "apple-design" => Some("اصول طراحی رابط کاربری و انیمیشن‌های روان به سبک اپل"),
+        "audio-design" => Some("میکس صدا، موسیقی پویا و طراحی افکت صوتی بازی"),
+        "bevy-ecs" => Some("ساختاردهی بازی با Bevy و الگوی ECS در Rust"),
+        "camera-systems" => Some("طراحی دوربین بازی دو‌بُعدی و سه‌بُعدی با حرکت نرم"),
+        "card-game" => Some("طراحی و پیاده‌سازی بازی کارتی و مدیریت دست و نوبت"),
+        "cline-sdk" => Some("ساخت عامل‌های هوش مصنوعی با Cline SDK"),
+        "create-game-assets" => Some("برنامه‌ریزی و تولید دارایی‌های بصری یکپارچه برای بازی"),
+        "data-analyst" => Some("تحلیل تعاملی داده‌ها، SQL و گزارش‌سازی"),
+        "dialogue-systems" => Some("طراحی گفتگوی شاخه‌ای و روایت در بازی"),
+        "exa-search" => Some("جستجو و پژوهش عمیق وب با Exa"),
+        "game-ai" => Some("هوش مصنوعی دشمنان و NPC با FSM، BT و مسیریابی A*"),
+        "game-feel" => Some("افزودن حس ضربه، لرزش دوربین و بازخورد بصری بازی"),
+        "game-jam" => Some("برنامه‌ریزی و تحویل سریع بازی در محدودیت زمانی گیم‌جم"),
+        "game-ui-ux" => Some("طراحی HUD و منوهای واکنش‌گرای بازی"),
+        "level-design" => Some("طراحی مرحله، ریتم و چیدمان مسیرهای بازی"),
+        "performance-optimization" => Some("پروفایلینگ و بهینه‌سازی عملکرد و نرخ فریم بازی"),
+        "physics-tuning" => Some("تنظیم فیزیک پایدار و برخوردهای دقیق در بازی"),
+        "platformer" => Some("ساخت بازی پلتفرمر دو‌بُعدی با کنترل پرش دقیق"),
+        "procedural-gen" => Some("تولید رویه‌ای نقشه، نویز و غنائم بازی"),
+        "prototype-fast" => Some("ساخت نمونهٔ اولیهٔ سریع برای آزمودن گیم‌پلی"),
+        "puzzle" => Some("ساخت بازی معمایی و منطقی شبکه‌ای"),
+        "roguelike" => Some("ساخت بازی روگ‌لایک با سیاه‌چاله‌های تصادفی"),
+        "rpg" => Some("ساخت سیستم‌های نقش‌آفرینی، آمار، تجهیزات و مأموریت"),
+        "save-systems" => Some("ذخیره و بازیابی امن وضعیت بازی و نسخه‌بندی"),
+        "shader-programming" => Some("نوشتن شیدرهای دو‌بُعدی و سه‌بُعدی (GLSL/HLSL)"),
+        "survival-crafting" => Some("ساخت سیستم بقا، جمع‌آوری منابع و ساخت‌وساز"),
+        "tower-defense" => Some("ساخت بازی دفاع از برج و موج دشمنان"),
+        "ui-ux-pro-max" => Some("اصول حرفه‌ای طراحی رابط و تجربهٔ کاربری"),
+        "visual-novel" => Some("ساخت رمان تصویری با داستان شاخه‌ای"),
+        "web-design-guidelines" => Some("بررسی رابط کاربری وب از نظر استانداردها و دسترس‌پذیری"),
+        _ => None,
+    };
+    match mapped {
+        Some(text) => text.to_owned(),
+        None => raw.replace("OpenCode", "PaastaCode").replace("opencode", "paastacode"),
+    }
+}
+
 fn tagged_item(prefix: &str, id: &str, kind: Kind, name: &str, description: String) -> Item {
     let label = ["@", name].concat();
+    let description = fa_mention_description(name, description);
     Item { key: [prefix, id].concat(), kind, content: label.clone(), label, description, recent: false }
 }
 

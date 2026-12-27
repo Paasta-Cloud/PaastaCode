@@ -61,9 +61,9 @@ pub(crate) fn is_credit_model(m: &Model) -> bool {
     (m.name.contains("اشتراکی") || model_credit_weight(m).is_some()) && !m.name.contains("رایگان") && model_kind(m) == 0
 }
 
+/// Wallet tab shows ALL non-free chat/coding models (never Image or Video models, which have their own tabs).
 pub(crate) fn is_paid_wallet_model(m: &Model) -> bool {
-    (m.name.contains("کیف پول") && !m.name.contains("رایگان") && !m.name.contains("اشتراکی"))
-        || model_kind(m) != 0
+    model_kind(m) == 0 && !m.name.contains("رایگان")
 }
 
 pub(crate) fn model_matches_tab(m: &Model, tab: u8) -> bool {

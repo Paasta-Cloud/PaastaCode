@@ -447,6 +447,43 @@ pub fn slash_query(host: &dyn SlashHost) -> Option<String> {
 /// Every `/` command, as Desktop lists them (`composer/model.ts:261-291`): the server's, then
 /// the app's in Desktop's order ([`ORDER`]), each with its description only (none for
 /// `/new` and `/terminal`) and its keys.
+fn fa_slash_description(name: &str, raw: &str) -> String {
+    if opencode_i18n::locale().id() != "fa" {
+        return rune::text::collapse_whitespace(raw).into_owned();
+    }
+    let mapped = match name.trim().to_ascii_lowercase().as_str() {
+        "init" => Some("راه‌اندازی هدایت‌شدهٔ فایل راهنمای پروژه (AGENTS.md)"),
+        "review" => Some("بررسی تغییرات کد (commit، branch یا PR)"),
+        "goal" => Some("ادامهٔ خودکار کار تا رسیدن کامل به هدف (مکث/ادامه)"),
+        "automation" => Some("ساخت، فهرست، مکث یا ادامهٔ کارهای زمان‌بندی‌شده"),
+        "new" => Some("شروع یک جلسهٔ جدید"),
+        "undo" => Some("لغو آخرین پیام"),
+        "redo" => Some("بازگرداندن پیام لغوشده"),
+        "compact" => Some("خلاصه‌سازی جلسه برای کاهش اندازهٔ زمینه"),
+        "fork" => Some("ساخت جلسهٔ جدید از پیام قبلی"),
+        "export" => Some("صدور رونوشت کامل جلسه به صورت JSON"),
+        "cd" => Some("انتقال جلسه به پوشهٔ دیگر"),
+        "terminal" => Some("باز یا بسته کردن ترمینال"),
+        "share" => Some("اشتراک‌گذاری پیوند جلسه"),
+        "unshare" => Some("لغو اشتراک‌گذاری جلسه"),
+        "rename" => Some("تغییر عنوان جلسه"),
+        "model" | "models" => Some("باز کردن انتخابگر مدل"),
+        "agent" | "agents" => Some("تغییر عامل فعال"),
+        "mcp" => Some("مشاهده و مدیریت سرورهای MCP"),
+        "skills" => Some("مشاهده و مدیریت مهارت‌ها"),
+        "settings" => Some("باز کردن تنظیمات پاستاکد"),
+        "theme" => Some("تغییر تم ظاهری"),
+        "clear" => Some("پاک کردن ورودی یا گفتگو"),
+        "help" => Some("نمایش راهنمای دستورات پاستاکد"),
+        "parsi:rtl-frontend-guidelines" => Some("راهنمای فارسی طراحی رابط کاربری راست‌به‌چپ (RTL)"),
+        _ => None,
+    };
+    match mapped {
+        Some(text) => text.to_owned(),
+        None => rune::text::collapse_whitespace(raw).into_owned(),
+    }
+}
+
 pub fn slash_list(host: &dyn SlashHost) -> Vec<Item> {
     let server_key = host.slash_server_key();
     let dir = host.slash_directory();
@@ -454,7 +491,7 @@ pub fn slash_list(host: &dyn SlashHost) -> Vec<Item> {
         id: c.name.clone(),
         name: c.name.clone(),
         title: c.name.clone(),
-        description: rune::text::collapse_whitespace(&c.description).into_owned(),
+        description: fa_slash_description(&c.name, &c.description),
         keys: Vec::new(),
         builtin: None,
         args: false,
@@ -465,17 +502,20 @@ pub fn slash_list(host: &dyn SlashHost) -> Vec<Item> {
     let mut own: Vec<Item> = host
         .builtin_slash_commands()
         .into_iter()
-        .map(|c| Item {
-            id: format!("builtin.{}", c.id),
-            name: c.name,
-            title: c.title,
-            description: rune::text::collapse_whitespace_owned(c.description),
-            keys: c.keys,
-            builtin: Some(c.id),
-            args: c.args,
-            row_key: String::new(),
-            label: String::new(),
-            keycaps: Vec::new(),
+        .map(|c| {
+            let description = fa_slash_description(&c.name, &c.description);
+            Item {
+                id: format!("builtin.{}", c.id),
+                name: c.name,
+                title: c.title,
+                description,
+                keys: c.keys,
+                builtin: Some(c.id),
+                args: c.args,
+                row_key: String::new(),
+                label: String::new(),
+                keycaps: Vec::new(),
+            }
         })
         .collect();
     own.sort_by_key(|c| ORDER.iter().position(|n| *n == c.name).unwrap_or(ORDER.len()));

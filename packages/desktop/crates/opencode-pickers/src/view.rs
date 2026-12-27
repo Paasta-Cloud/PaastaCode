@@ -263,9 +263,13 @@ pub fn model_trigger<S: PickerHost>(
     wrap(s, p, Kind::Model, &current, button)
 }
 
+fn display_provider(provider: Option<&str>) -> Option<&str> {
+    provider.filter(|p| !matches!(*p, "Paasta Cloud" | "Paasta Cloud API"))
+}
+
 pub(crate) fn model_words(p: &Pal, provider: Option<&str>, model: &str, font: rune::TextStyle, ink: Color) -> El {
     let mut label = row().key("model-label").shrink().min_w(0.0).center_y();
-    if let Some(provider) = provider {
+    if let Some(provider) = display_provider(provider) {
         label = label
             .child(text(provider.to_owned()).key("model-provider").font(font).color(p.faint).shrink().truncate_fade())
             .child(crate::chrome::slash(p, 6.0));
@@ -274,7 +278,7 @@ pub(crate) fn model_words(p: &Pal, provider: Option<&str>, model: &str, font: ru
 }
 
 pub(crate) fn model_path(provider: Option<&str>, model: &str) -> String {
-    match provider {
+    match display_provider(provider) {
         Some(provider) => format!("{provider} / {model}"),
         None => model.to_owned(),
     }
@@ -282,7 +286,7 @@ pub(crate) fn model_path(provider: Option<&str>, model: &str) -> String {
 
 pub(crate) fn model_words_w(provider: Option<&str>, model: &str, measure: &dyn Fn(&str) -> f32) -> f32 {
     // The slash takes 6 pt either side, a little more than the spaces measured.
-    match provider {
+    match display_provider(provider) {
         Some(_) => measure(&model_path(provider, model)) + 4.0,
         None => measure(model),
     }
@@ -426,7 +430,7 @@ fn agent_icon_face(p: &Pal, name: &str, open_here: bool, uses_drawer: bool) -> E
         .center()
         .motion(Spring::NONE)
         .focus_inset(p)
-        .child(icon(&ic::BRAIN, 16.0).color(if open_here { p.icon } else { p.icon_muted }))
+        .child(icon(&ic::OUTLINE_SLIDERS, 16.0).color(if open_here { p.icon } else { p.icon_muted }))
         .press_on_down();
     if open_here {
         b.fill(p.pressed)
@@ -560,21 +564,31 @@ fn effort_trigger_wrap(button: El, shown: bool) -> El {
 pub fn effort_trigger<S: PickerHost>(s: &S, p: &Pal, variant: &str, chevron: bool) -> El {
     let default = is_default_effort(variant);
     let fa = opencode_i18n::locale().id() == "fa";
-    let label = if default {
-        if fa { "تفکر: پیش‌فرض".to_owned() } else { opencode_i18n::t!("common.default").to_owned() }
+    let short_label = if default {
+        if fa { "پیش‌فرض".to_owned() } else { opencode_i18n::t!("common.default").to_owned() }
     } else if fa {
         match variant.to_ascii_lowercase().as_str() {
-            "low" => "تفکر: کم".to_owned(),
-            "medium" => "تفکر: متوسط".to_owned(),
-            "high" => "تفکر: زیاد".to_owned(),
-            "xhigh" => "تفکر: بسیار زیاد".to_owned(),
-            _ => format!("تفکر: {}", effort_label(variant)),
+            "low" => "کم".to_owned(),
+            "medium" => "متوسط".to_owned(),
+            "high" => "زیاد".to_owned(),
+            "xhigh" => "بسیار زیاد".to_owned(),
+            _ => effort_label(variant),
         }
     } else {
         effort_label(variant)
     };
-    let button = trigger(s, p, Kind::Effort, &label, p.muted, chevron);
-    effort_trigger_wrap(button, true)
+    let a11y_label = if fa { format!("تفکر: {short_label}") } else { format!("Thinking: {short_label}") };
+    let open = s.pickers().open() == Some(Kind::Effort);
+    let ink = if open { p.text } else { p.muted };
+    let d = if fa { rune::Direction::Rtl } else { rune::Direction::Ltr };
+    let content = row()
+        .dir(d)
+        .gap(4.0)
+        .center_y()
+        .child(icon(&ic::BRAIN, 13.0).color(if open { p.accent } else { p.icon_muted }))
+        .child(text(short_label).dir(d).font(BUTTON).color(ink).truncate_fade());
+    let button = crate::chrome::ghost_with(p, Kind::Effort.key(), content, chevron, open);
+    effort_trigger_wrap(wrap(s, p, Kind::Effort, &a11y_label, button), true)
 }
 
 /// Invalidation key for `picker_menu_width`. Pinned `rune` does not publicly expose
