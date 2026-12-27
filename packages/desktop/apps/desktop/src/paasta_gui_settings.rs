@@ -3,7 +3,7 @@
 use std::path::PathBuf;
 
 use opencode_kernel::Slot;
-use opencode_ui::palette::{Pal, kit};
+use opencode_ui::palette::{Elevate, Pal, kit};
 use opencode_ui::widgets;
 use rune::{Align, Direction, El, TextEdit, TextStyle, Tx, col, icon, row, text};
 use rune_kit::ButtonVariant;
@@ -842,35 +842,39 @@ fn modal_shell(
     body: El,
     close_fn: fn(&mut App, &mut Tx),
 ) -> El {
-    let header = row()
-        .dir(d)
+    let header = col()
         .w_full()
-        .justify_between()
-        .center_y()
         .gap(10.0)
-        .pb(10.0)
-        .border_b(1.0, p.border_muted)
         .child(
             row()
                 .dir(d)
-                .gap(8.0)
+                .w_full()
+                .justify_between()
                 .center_y()
-                .child(lead_icon)
-                .child(text(title.to_owned()).dir(d).font(TextStyle::new(14.5, 650.0)).color(p.text)),
+                .gap(10.0)
+                .child(
+                    row()
+                        .dir(d)
+                        .gap(8.0)
+                        .center_y()
+                        .child(lead_icon)
+                        .child(text(title.to_owned()).dir(d).font(TextStyle::new(14.5, 650.0)).color(p.text)),
+                )
+                .child(
+                    row()
+                        .key(format!("{key}-close"))
+                        .role("button")
+                        .label(loc("بستن", "Close").to_owned())
+                        .size(28.0, 28.0)
+                        .radius(6.0)
+                        .center()
+                        .hover(p.hover)
+                        .press(p.pressed)
+                        .on_press(close_fn)
+                        .child(icon(&ic::CLOSE, 14.0).color(p.icon_muted)),
+                ),
         )
-        .child(
-            row()
-                .key(format!("{key}-close"))
-                .role("button")
-                .label(loc("بستن", "Close").to_owned())
-                .size(28.0, 28.0)
-                .radius(6.0)
-                .center()
-                .hover(p.hover)
-                .press(p.pressed)
-                .on_press(close_fn)
-                .child(icon(&ic::CLOSE, 14.0).color(p.icon_muted)),
-        );
+        .child(rune::el().w_full().h(1.0).fill(p.border_muted));
     let dialog = col()
         .key(key)
         .dir(d)
@@ -1416,6 +1420,7 @@ pub(crate) fn mcps_panel(s: &App, p: &Pal) -> Option<El> {
             ),
     );
 
+    let is_empty = items.is_empty();
     Some(
         col()
             .key("settings-paasta-mcps-gui")
@@ -1427,8 +1432,8 @@ pub(crate) fn mcps_panel(s: &App, p: &Pal) -> Option<El> {
             .children(st.mcp_status.as_ref().map(|msg| {
                 text(msg.clone()).dir(d).w_full().wrap().font(TextStyle::new(12.0, 500.0)).color(p.accent)
             }))
-            .children((!items.is_empty()).then(|| card(p, col().w_full().gap(6.0).children(items))))
-            .children(items.is_empty().then(|| {
+            .children((!is_empty).then(|| card(p, col().w_full().gap(6.0).children(items))))
+            .children(is_empty.then(|| {
                 card(
                     p,
                     text(loc("هنوز سرور MCP سفارشی اضافه نشده است. روی «افزودن MCP» کلیک کنید.", "No custom MCP servers yet. Click Add MCP."))
@@ -1575,6 +1580,7 @@ pub(crate) fn skills_panel(s: &App, p: &Pal) -> Option<El> {
             ),
     );
 
+    let is_empty = items.is_empty();
     Some(
         col()
             .key("settings-paasta-skills-gui")
@@ -1586,8 +1592,8 @@ pub(crate) fn skills_panel(s: &App, p: &Pal) -> Option<El> {
             .children(st.skill_status.as_ref().map(|msg| {
                 text(msg.clone()).dir(d).w_full().wrap().font(TextStyle::new(12.0, 500.0)).color(p.accent)
             }))
-            .children((!items.is_empty()).then(|| card(p, col().w_full().gap(6.0).children(items))))
-            .children(items.is_empty().then(|| {
+            .children((!is_empty).then(|| card(p, col().w_full().gap(6.0).children(items))))
+            .children(is_empty.then(|| {
                 card(
                     p,
                     text(loc("هنوز مهارتی ثبت نشده است. روی «افزودن مهارت» کلیک کنید.", "No custom skills yet. Click Add skill."))
@@ -1753,6 +1759,7 @@ pub(crate) fn plugins_panel(s: &App, p: &Pal) -> Option<El> {
             ),
     );
 
+    let is_empty = items.is_empty();
     Some(
         col()
             .key("settings-paasta-plugins-gui")
@@ -1764,8 +1771,8 @@ pub(crate) fn plugins_panel(s: &App, p: &Pal) -> Option<El> {
             .children(st.plugin_status.as_ref().map(|msg| {
                 text(msg.clone()).dir(d).w_full().wrap().font(TextStyle::new(12.0, 500.0)).color(p.accent)
             }))
-            .children((!items.is_empty()).then(|| card(p, col().w_full().gap(6.0).children(items))))
-            .children(items.is_empty().then(|| {
+            .children((!is_empty).then(|| card(p, col().w_full().gap(6.0).children(items))))
+            .children(is_empty.then(|| {
                 card(
                     p,
                     text(loc("هنوز افزونهٔ سفارشی اضافه نشده است. روی «افزودن افزونه» کلیک کنید.", "No custom plugins yet. Click Add plugin."))
