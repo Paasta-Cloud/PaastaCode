@@ -336,6 +336,25 @@ fn ensure_cached_paasta_models(s: &mut App) -> bool {
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_millis() as u64);
     let prev = LAST_TRY_MS.load(std::sync::atomic::Ordering::Relaxed);
+    if s.composer_ext.pickers.models_loaded() {
+        // The live server already answered without any `paasta` models (e.g. during the brief
+        // sidecar boot window before policies/providers finish loading, or after a config sync).
+        // Never overwrite an authoritative live catalog with disk-cached JSON — stale retired
+        // model IDs would fail with `Model unavailable` on submit. Poll the live server instead.
+        if s.live() && (prev == 0 || now_ms.saturating_sub(prev) >= 2_000) {
+            LAST_TRY_MS.store(now_ms, std::sync::atomic::Ordering::Relaxed);
+            crate::connect::picker_reads::refresh_if_stale(
+                s,
+                &[
+                    crate::connect::PickerList::Providers,
+                    crate::connect::PickerList::Config,
+                    crate::connect::PickerList::Models,
+                ],
+                Duration::from_secs(2),
+            );
+        }
+        return false;
+    }
     if prev != 0 && now_ms.saturating_sub(prev) < 1_000 {
         return false;
     }

@@ -25,7 +25,7 @@ const CLIENT_NAME: &str = "PaastaCode";
 const MAX_SAFE_INT: u64 = 9_007_199_254_740_991;
 const HTTP_TIMEOUT_SECS: u64 = 15;
 const MODELS_TIMEOUT_SECS: u64 = 10;
-const MODELS_CACHE_TTL_SECS: u64 = 15 * 60;
+const MODELS_CACHE_TTL_SECS: u64 = 2 * 60;
 const POLL_INTERVAL_MS: u64 = 3_000;
 const OFFER_TTL_MS: u64 = 40_000;
 
@@ -163,7 +163,7 @@ pub(crate) fn engine_env_stamp(env: &BTreeMap<String, String>) -> String {
         return "default".to_owned();
     };
     let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
-    fnv1a_update(&mut hash, key.len().to_string().as_bytes());
+    fnv1a_update(&mut hash, key.as_bytes());
     fnv1a_update(&mut hash, b"|");
     if let Some(content) = env.get("OPENCODE_CONFIG_CONTENT") {
         fnv1a_update(&mut hash, content.as_bytes());
@@ -894,13 +894,17 @@ fn handle_refresh_account(state: &mut WorkerState, agent: &ureq::Agent) -> Reply
             state.cached_usage = parse_usage_from_subscription(&sub);
             if let Some(creds) = state.credentials.clone() {
                 if creds.ai_key.as_deref().is_some_and(|k| !k.is_empty()) {
-                    let _ = refresh_engine_config(agent, &creds, Some(&sub), false);
-                    if let Some(cfg_path) = engine_config_path().filter(|p| p.is_file()) {
+                    let cfg_path = engine_config_path();
+                    let prev_cfg = cfg_path.as_deref().and_then(|p| std::fs::read(p).ok());
+                    let refreshed = refresh_engine_config(agent, &creds, Some(&sub), true).is_some();
+                    if let Some(cfg_path) = cfg_path.filter(|p| p.is_file()) {
+                        let cfg_changed = refreshed
+                            && std::fs::read(&cfg_path).ok().as_deref() != prev_cfg.as_deref();
                         let mut dummy = BTreeMap::new();
                         dummy.insert("PAASTA_AI_KEY".into(), creds.ai_key.clone().unwrap_or_default());
                         dummy.insert("OPENCODE_CONFIG".into(), cfg_path.to_string_lossy().into_owned());
                         let new_stamp = engine_env_stamp(&dummy);
-                        if read_applied_stamp().as_deref() != Some(new_stamp.as_str()) {
+                        if cfg_changed || read_applied_stamp().as_deref() != Some(new_stamp.as_str()) {
                             crate::servers::sidecar::restart_for_paasta();
                         }
                     }

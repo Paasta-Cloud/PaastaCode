@@ -343,7 +343,7 @@ fn report_retry_notice(notice: service::RetryNotice) {
 /// Stops any adopted different-version background service and starts the bundled CLI off the UI
 /// thread, publishing the new endpoint to every window when ready.
 fn restart_bundled() {
-    restart_with_policy(VersionPolicy::RequireBundled, false);
+    restart_with_policy(VersionPolicy::RequireBundled);
 }
 
 #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
@@ -355,20 +355,46 @@ pub(crate) fn restart_for_paasta() {
     if reuse {
         return;
     }
-    std::thread::Builder::new()
+    static IN_FLIGHT: AtomicBool = AtomicBool::new(false);
+    static PENDING: AtomicBool = AtomicBool::new(false);
+    if IN_FLIGHT
+        .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
+        .is_err()
+    {
+        PENDING.store(true, Ordering::Release);
+        return;
+    }
+    let spawned = std::thread::Builder::new()
         .name("paasta-sidecar-restart".into())
         .spawn(move || {
-            let env = shell_env::cached_service_env(isolated);
-            if let Some(file) = registration_file(false, isolated, Some(&env)) {
-                let _ = service::stop(&file, service::PtyMode::Clear, service::DEFAULT_TIMING);
+            loop {
+                PENDING.store(false, Ordering::Release);
+                let env = shell_env::cached_service_env(isolated);
+                if let Some(file) = registration_file(false, isolated, Some(&env)) {
+                    let _ = service::stop(&file, service::PtyMode::Clear, service::DEFAULT_TIMING);
+                }
+                restart_with_policy(VersionPolicy::Standard);
+                wake_all();
+                if !PENDING.swap(false, Ordering::AcqRel) {
+                    IN_FLIGHT.store(false, Ordering::Release);
+                    if PENDING.load(Ordering::Acquire)
+                        && IN_FLIGHT
+                            .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
+                            .is_ok()
+                    {
+                        continue;
+                    }
+                    break;
+                }
             }
-            restart_with_policy(VersionPolicy::Standard, true);
-            wake_all();
         })
-        .ok();
+        .is_ok();
+    if !spawned {
+        IN_FLIGHT.store(false, Ordering::Release);
+    }
 }
 
-fn restart_with_policy(policy: VersionPolicy, _force_stop: bool) {
+fn restart_with_policy(policy: VersionPolicy) {
     if !managed() {
         return;
     }

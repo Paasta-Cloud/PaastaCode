@@ -31,7 +31,7 @@ export function estimatedModelCost(model,profile={}) {
   const cacheRate=['number','string'].includes(typeof cache)&&String(cache).trim()!==''&&Number.isFinite(Number(cache))&&Number(cache)>=0?Number(cache):Number(model.input_toman_per_million);
   return ((input-cached)*Number(model.input_toman_per_million)+cached*cacheRate+output*Number(model.output_toman_per_million))/1e6;
 }
-const economicIds=new Set([...domesticModelIds,'xiaomi/mimo-v2.6-flash','deepseek/deepseek-v4.1-flash','deepseek/deepseek-v4.1-flash-1017','minimax/minimax-m3.1-flash','minimax/minimax-m2.5','z-ai/glm-5.3-flash']);
+const economicIds=new Set([...domesticModelIds,'xiaomi/mimo-v2.6-flash','deepseek/deepseek-v4.1-flash','deepseek/deepseek-v4.1-flash-1214','minimax/minimax-m3.1-flash','minimax/minimax-m2.5','z-ai/glm-5.3-flash']);
 export function modelOptions(models = [], profile) {
   const eligible = models.filter(paidCodingModel), byId = new Map(eligible.map(model => [model.id, model]));
   const executor = byId.get(deepseek), presets = [];
