@@ -9,6 +9,7 @@ use crate::paasta_panel_stdio::{Action, NativePanel};
 use crate::view::{regions, sidebar};
 
 static CLAIMED: AtomicBool = AtomicBool::new(false);
+static PANEL_WAKER: std::sync::Mutex<Option<Waker>> = std::sync::Mutex::new(None);
 pub(crate) static PANEL: Slot<Option<State>> = Slot::new();
 
 pub(crate) struct State {
@@ -24,10 +25,34 @@ pub(crate) struct State {
     enable_ack_awaited: bool,
 }
 
+pub(crate) fn is_disconnected(s: &App) -> bool {
+    s.kernel.slots.try_get(&PANEL).and_then(Option::as_ref).is_none()
+}
+
+pub(crate) fn retry_connection(s: &mut App, tx: &mut Tx) {
+    if !crate::paasta_brand::enabled() { return; }
+    let Some(wake) = PANEL_WAKER.lock().ok().and_then(|g| g.clone()) else { return };
+    let pipe = if crate::flag("--paasta-native-panel-ipc") {
+        crate::paasta_panel_stdio::start(wake)
+    } else {
+        crate::paasta_direct_auth::start(wake)
+    };
+    if let Some(pipe) = pipe {
+        *s.kernel.slots.get_mut(&PANEL) = Some(State {
+            pipe, activated: false, controller: false, phase: 0,
+            poll_at: None, reply_by: None, login_by: None, offer_until: None,
+            enable_attempted: false, enable_ack_awaited: false,
+        });
+        tx.instant();
+        tx.wake_after(Duration::from_secs(2));
+    }
+}
+
 // Use the private stdio broker when launched with `--paasta-native-panel-ipc`,
 // otherwise run the standalone pure-Rust PaastaCloud auth adapter directly.
 pub(crate) fn setup(s: &mut App, wake: Waker) {
     if !crate::paasta_brand::enabled() || CLAIMED.swap(true, Ordering::AcqRel) { return; }
+    if let Ok(mut g) = PANEL_WAKER.lock() { *g = Some(wake.clone()); }
     let pipe = if crate::flag("--paasta-native-panel-ipc") {
         crate::paasta_panel_stdio::start(wake)
     } else {

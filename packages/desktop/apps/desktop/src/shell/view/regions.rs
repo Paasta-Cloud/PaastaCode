@@ -227,13 +227,29 @@ pub(in crate::shell::view) fn paasta_utility_or_automations(s: &App, p: &Pal, si
         // Rune alignment is logical: Start is the right edge of an explicitly RTL paragraph.
         let line = |value: &'static str| text(value).dir(direction).w_full().min_w(0.0).wrap().wrap_anywhere().align(Align::Start);
         let authentication = (page == PaastaPage::Usage && matches!(panel_phase, 0 | 1 | 3)).then(|| {
+            #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+            let pipe_dead = crate::paasta_panel::is_disconnected(s);
+            #[cfg(not(all(feature = "paasta-native-brand", not(target_arch = "wasm32"))))]
+            let pipe_dead = false;
+            if !auth_ready && pipe_dead {
+                let caption = if fa { "تلاش مجدد برای اتصال حساب" } else { "Retry account connection" };
+                return opencode_ui::widgets::button(caption, rune_kit::ButtonVariant::Neutral)
+                    .on_press(|s: &mut App, tx: &mut Tx| {
+                        #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+                        crate::paasta_panel::retry_connection(s, tx);
+                        #[cfg(not(all(feature = "paasta-native-brand", not(target_arch = "wasm32"))))]
+                        let _ = (s, tx);
+                    })
+                    .build(&crate::palette::kit(p))
+                    .key("paasta-usage-retry-connection");
+            }
             let caption = match (fa, panel_phase, auth_ready) {
                 (true, 1, _) => "در انتظار تأیید ورود در مرورگر...",
                 (false, 1, _) => "Waiting for browser sign-in...",
                 (true, _, true) => "ورود در مرورگر پاستاکلود",
-                (true, _, false) => "ورود هنوز در دسترس نیست",
+                (true, _, false) => "در حال بررسی وضعیت حساب...",
                 (false, _, true) => "Sign in in the PaastaCloud browser",
-                (false, _, false) => "Sign-in is not available yet",
+                (false, _, false) => "Checking account status...",
             };
             opencode_ui::widgets::button(caption, rune_kit::ButtonVariant::Neutral)
                 .disabled(!auth_ready)
@@ -321,7 +337,7 @@ fn paasta_usage_visual_cards(s: &App, p: &Pal, fa: bool) -> El {
         .child(account_card)
         .child(bar_card("paasta-usage-burst-card", local("سهمیه ۵ ساعته", "5-hour quota"), burst))
         .child(bar_card("paasta-usage-week-card", local("سهمیه هفتگی", "Weekly quota"), week))
-        .child(paasta_usage_history_card(p, fa))
+        .child(paasta_usage_history_card(account.is_some(), p, fa))
 }
 
 fn paasta_usage_events_path() -> Option<std::path::PathBuf> {
@@ -348,21 +364,33 @@ fn paasta_fmt_tokens(n: u64) -> String {
     else { n.to_string() }
 }
 
-fn paasta_usage_history_card(p: &Pal, fa: bool) -> El {
+fn paasta_usage_history_card(account_connected: bool, p: &Pal, fa: bool) -> El {
     let d = ui_direction();
     let local = |persian: &'static str, english: &'static str| if fa { persian } else { english };
+    if !account_connected {
+        return col().key("paasta-usage-history-empty").w_full().gap(6.0).padding(12.0).radius(8.0).fill(p.bg_base)
+            .child(text(local("گزارش ساعتی و جزئیات مصرف", "Hourly & detailed usage")).dir(d).font(TextStyle::new(13.0, 560.0)).color(p.text))
+            .child(text(local("برای مشاهدهٔ آمار زندهٔ مصرف و سهمیه، ابتدا حساب پاستاکلود خود را متصل کنید.", "Connect your PaastaCloud account first to view live usage and quota details."))
+                .dir(d).w_full().wrap().font(TextStyle::new(12.0, 430.0)).color(p.muted));
+    }
+    let now_ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|dur| dur.as_millis() as u64)
+        .unwrap_or(0);
+    let cutoff_ms = now_ms.saturating_sub(12 * 3_600_000u64);
     let mut events: Vec<(u64, String, String, u64, u64, u64, u64)> = Vec::new(); // ts_ms, model, kind, status, dur_ms, prompt, completion
     if let Some(path) = paasta_usage_events_path() {
         if let Ok(raw) = std::fs::read_to_string(path) {
             for line in raw.lines().rev().take(200) {
                 if let Ok(v) = serde_json::from_str::<serde_json::Value>(line) {
                     let ts = v.get("ts").and_then(|x| x.as_u64()).unwrap_or(0);
+                    if ts < cutoff_ms { continue; }
+                    let pt = v.get("prompt_tokens").and_then(|x| x.as_u64()).unwrap_or(0);
+                    let ct = v.get("completion_tokens").and_then(|x| x.as_u64()).unwrap_or(0);
                     let model = v.get("model").and_then(|x| x.as_str()).unwrap_or("unknown").to_owned();
                     let kind = v.get("kind").and_then(|x| x.as_str()).unwrap_or("chat").to_owned();
                     let status = v.get("status").and_then(|x| x.as_u64()).unwrap_or(0);
                     let dur = v.get("duration_ms").and_then(|x| x.as_u64()).unwrap_or(0);
-                    let pt = v.get("prompt_tokens").and_then(|x| x.as_u64()).unwrap_or(0);
-                    let ct = v.get("completion_tokens").and_then(|x| x.as_u64()).unwrap_or(0);
                     events.push((ts, model, kind, status, dur, pt, ct));
                 }
             }
@@ -371,15 +399,11 @@ fn paasta_usage_history_card(p: &Pal, fa: bool) -> El {
 
     if events.is_empty() {
         return col().key("paasta-usage-history-empty").w_full().gap(6.0).padding(12.0).radius(8.0).fill(p.bg_base)
-            .child(text(local("گزارش ساعتی و جزئیات مصرف", "Hourly & detailed usage")).dir(d).font(TextStyle::new(13.0, 560.0)).color(p.text))
-            .child(text(local("هنوز درخواستی ثبت نشده است. با ارسال پیام، جزئیات مصرف هر ساعت و هر مدل به‌صورت خودکار و محلی (بدون ذخیرهٔ متن پرامپت یا کلیدها) در اینجا نمایش داده می‌شود.", "No requests logged yet. Once you send a message, hourly and per-model usage appears here automatically (stored locally without prompt text or keys)."))
+            .child(text(local("گزارش ساعتی و جزئیات مصرف (۱۲ ساعت اخیر)", "Hourly & detailed usage (last 12h)")).dir(d).font(TextStyle::new(13.0, 560.0)).color(p.text))
+            .child(text(local("در ۱۲ ساعت گذشته رویداد محلی ثبت نشده است. مصرف زندهٔ اشتراک و کیف پول در کارت‌های بالا نمایش داده می‌شود.", "No local request events recorded in the last 12 hours. Live subscription and wallet balance are shown above."))
                 .dir(d).w_full().wrap().font(TextStyle::new(12.0, 430.0)).color(p.muted));
     }
 
-    let now_ms = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|dur| dur.as_millis() as u64)
-        .unwrap_or(0);
     let total_reqs = events.len() as u64;
     let total_tok: u64 = events.iter().map(|e| e.5 + e.6).sum();
     let total_dur: u64 = events.iter().map(|e| e.4).sum();
@@ -396,7 +420,7 @@ fn paasta_usage_history_card(p: &Pal, fa: bool) -> El {
             let diff = cur_hour - ev_hour;
             if diff < 12 {
                 let idx = 11 - diff as usize;
-                buckets[idx] += (e.5 + e.6).max(1);
+                buckets[idx] += e.5 + e.6;
                 bucket_reqs[idx] += 1;
             }
         }
@@ -751,13 +775,28 @@ fn paasta_cloud_page(s: &App, p: &Pal, size: [f32;2]) -> El {
             .on_press(|s:&mut App, _tx:&mut Tx| set_paasta_cloud_tab(s, 5))
             .build(&crate::palette::kit(p)).key("paasta-cloud-go-ai-tab");
         let auth_btn = matches!(panel_phase, 0 | 1 | 3).then(|| {
+            #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+            let pipe_dead = crate::paasta_panel::is_disconnected(s);
+            #[cfg(not(all(feature = "paasta-native-brand", not(target_arch = "wasm32"))))]
+            let pipe_dead = false;
+            if !auth_ready && pipe_dead {
+                let caption = if fa { "تلاش مجدد برای اتصال حساب" } else { "Retry account connection" };
+                return opencode_ui::widgets::button(caption, rune_kit::ButtonVariant::Neutral)
+                    .on_press(|s: &mut App, tx: &mut Tx| {
+                        #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+                        crate::paasta_panel::retry_connection(s, tx);
+                        #[cfg(not(all(feature = "paasta-native-brand", not(target_arch = "wasm32"))))]
+                        let _ = (s, tx);
+                    })
+                    .build(&crate::palette::kit(p)).key("paasta-cloud-retry-btn");
+            }
             let caption = match (fa, panel_phase, auth_ready) {
                 (true, 1, _) => "در انتظار تأیید ورود در مرورگر...",
                 (false, 1, _) => "Waiting for browser sign-in...",
                 (true, _, true) => "ورود در مرورگر پاستاکلود",
-                (true, _, false) => "ورود هنوز در دسترس نیست",
+                (true, _, false) => "در حال بررسی وضعیت حساب...",
                 (false, _, true) => "Sign in in the PaastaCloud browser",
-                (false, _, false) => "Sign-in is not available yet",
+                (false, _, false) => "Checking account status...",
             };
             opencode_ui::widgets::button(caption, rune_kit::ButtonVariant::Neutral)
                 .disabled(!auth_ready)

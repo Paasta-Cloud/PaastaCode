@@ -322,7 +322,7 @@ fn is_row_available(row: &Value) -> bool {
 fn build_mcp_servers() -> Map<String, Value> {
     let mut servers = Map::new();
     for m in crate::paasta_gui_settings::load_active_mcps() {
-        let timeout = json!({ "connection": 6_000, "catalog": 8_000, "execution": 30_000 });
+        let timeout = json!({ "startup": 6_000, "catalog": 8_000, "execution": 30_000 });
         let entry = if m.kind == "local" {
             let parts: Vec<String> = m.target.split_whitespace().map(str::to_owned).collect();
             if parts.is_empty() {
@@ -331,7 +331,7 @@ fn build_mcp_servers() -> Map<String, Value> {
             let mut obj = json!({
                 "type": "local",
                 "command": parts,
-                "codemode": false,
+                "codemode": true,
                 "disabled": false,
                 "timeout": timeout,
             });
@@ -345,7 +345,7 @@ fn build_mcp_servers() -> Map<String, Value> {
             let mut obj = json!({
                 "type": "remote",
                 "url": m.target.trim(),
-                "codemode": false,
+                "codemode": true,
                 "disabled": false,
                 "timeout": timeout,
             });
@@ -865,16 +865,11 @@ fn build_engine_config(
         let _ = std::fs::create_dir_all(&cfg_dir);
         let lang_path = cfg_dir.join("paasta-lang-fa.md");
         let lang_rules = "\
-# PaastaCode Identity, Language & Memory Rules\n\
-- You are **PaastaCode (پاستاکد)**, NOT OpenCode. Never refer to yourself as OpenCode.\n\
-- When the user writes in Persian (Farsi), ALWAYS respond strictly in natural Persian throughout the entire session — including progress notes, summaries, questions, and final answers — unless the user explicitly asks for another language. Never switch mid-conversation to English.\n\
-- Keep code, file paths, identifiers, CLI commands, and exact technical names in their original Latin form.\n\
-- When a task benefits from another PaastaCloud model (e.g., **image generation**, **video generation**, deep code review, or a parallel helper subagent), **ask the user first using the `question` tool**, naming the suggested model, whether it uses **credit quota (`کریدیت`) or wallet (`کیف پول`)**, and why it helps. Only invoke it after user approval.\n\
-- When **compacting/summarizing** a session, produce a dense, high-signal engineering checkpoint (inspired by Claude Code / Aider / Cline best practices) with these exact sections — omit raw logs and filler to minimize tokens without losing fidelity:\n\
-  1. **Active Goal & Constraints**: exact user ask, language, safety rules.\n\
-  2. **Completed Changes**: bullet list of `path:line` edits & verified outcomes.\n\
-  3. **Errors & Root Causes**: exact error codes, proven causes, what NOT to retry.\n\
-  4. **Decisions & Next Step**: single clear next action and open questions.\n";
+# PaastaCode Rules\n\
+- Identity: **PaastaCode (پاستاکد)**, never OpenCode.\n\
+- Language: Reply strictly in Persian when the user writes Persian (progress, questions, summaries). Keep code, paths, identifiers, and CLI commands in Latin.\n\
+- Paid/Media delegation: Before invoking another paid or media PaastaCloud model (image/video/subagent), ask via `question` naming model ID and billing (`کریدیت` vs `کیف پول`).\n\
+- Compaction checkpoint (dense, no raw logs): 1. Goal & constraints 2. Done (`path:line`) 3. Errors & proven causes 4. Next step.\n";
         if std::fs::write(&lang_path, lang_rules).is_ok() {
             instructions.push(lang_path.to_string_lossy().into_owned());
         }
@@ -882,13 +877,18 @@ fn build_engine_config(
         let skill_dir = cfg_dir.join("skills").join("openresearch");
         if std::fs::create_dir_all(&skill_dir).is_ok() {
             let skill_path = skill_dir.join("SKILL.md");
-            if !skill_path.exists() {
-                let skill_md = "---\nname: openresearch\ndescription: پژوهش ساختارمند، مرور مقالات، فرضیه‌سازی، اجرای آزمایش محلی و تولید گزارش مستند (الهام‌گرفته از OpenResearch)\n---\n\n\
-# پژوهش علمی و فنی (OpenResearch Workflow)\n\n\
-1. **مرور ادبیات و منابع**: پیش از نتیجه‌گیری، با جست‌وجوی وب یا منابع علمی (alphaXiv / arXiv / PubMed / مستندات رسمی) شواهد معتبر و لینک دقیق جمع‌آوری کن.\n\
-2. **فرضیه‌سازی شفاف**: فرضیه، معیار سنجش موفقیت و متغیرهای کنترل‌شده را کوتاه و قابل‌آزمون بنویس.\n\
-3. **اجرای آزمایش قابل‌تکرار**: آزمایش را روی محیط محلی اجرا کن، لاگ‌ها و خروجی‌ها را در یک فایل گزارش ذخیره کن و فقط اعداد واقعی دیده‌شده را نقل کن.\n\
-4. **گزارش مستند فارسی**: یافته، مقایسه، محدودیت‌ها و پیشنهاد گام بعدی را به‌صورت خلاصه، مستند و به فارسی روان ارائه بده.\n";
+            let skill_md = "---\nname: openresearch\ndescription: پژوهش ساختارمند، مرور مقالات، فرضیه‌سازی، اجرای آزمایش محلی و گزارش مستند\n---\n\n<!-- paastacode-managed:v2 -->\n# پژوهش علمی و فنی (OpenResearch)\n\n\
+1. مرور منابع معتبر با جست‌وجوی وب و لینک دقیق.\n\
+2. فرضیه و معیار سنجش قابل‌آزمون.\n\
+3. آزمایش محلی قابل‌تکرار و نقل فقط اعداد واقعی.\n\
+4. گزارش فارسی کوتاه و مستند با محدودیت‌ها و گام بعدی.\n";
+            let needs_write = std::fs::read_to_string(&skill_path)
+                .map(|c| {
+                    c.starts_with("<!-- paastacode-managed:")
+                        || (c.contains("<!-- paastacode-managed:") && !c.contains("<!-- paastacode-managed:v2 -->"))
+                })
+                .unwrap_or(true);
+            if needs_write {
                 let _ = std::fs::write(&skill_path, skill_md);
             }
         }
@@ -896,15 +896,16 @@ fn build_engine_config(
         let helper_skill_dir = cfg_dir.join("skills").join("paasta-multi-model");
         if std::fs::create_dir_all(&helper_skill_dir).is_ok() {
             let helper_path = helper_skill_dir.join("SKILL.md");
-            if !helper_path.exists() {
-                let helper_md = "---\nname: paasta-multi-model\ndescription: درخواست اجازه از کاربر برای استفاده از مدل‌های دیگر پاستاکلود (تصویرساز، ویدیوساز یا عامل کمکی موازی)\n---\n\n\
-# استفاده از مدل‌های کمکی پاستاکلود\n\n\
-1. قبل از فراخوانی هر مدل دیگر پاستاکلود (تصویرساز، ویدیوساز، مدل قوی‌تر برای بررسی عمیق، یا عامل کمکی موازی)، **حتماً با ابزار `question` از کاربر اجازه بگیر**.\n\
-2. در گزینه‌ها به‌صورت شفاف بنویس:\n\
-   - نام دقیق مدل پیشنهادی\n\
-   - نوع مصرف: **کریدیت اشتراک** یا **کیف پول تومانی**\n\
-   - دلیل کمک گرفتن (مثلاً تولید تصویر کاور، بازبینی معماری یا اجرای موازی)\n\
-3. در اشتراک پایهٔ پاستاکلود، سقف درخواست هم‌زمان **۱** است؛ بنابراین عامل‌های کمکی را **ترتیبی** (نه هم‌زمان) اجرا کن مگر اینکه کاربر روی کلید کیف پول باشد.\n";
+            let helper_md = "---\nname: paasta-multi-model\ndescription: درخواست اجازه پیش از استفاده از مدل‌های دیگر پاستاکلود (تصویرساز، ویدیوساز یا عامل کمکی)\n---\n\n<!-- paastacode-managed:v2 -->\n# استفاده از مدل‌های کمکی پاستاکلود\n\n\
+1. قبل از فراخوانی مدل دیگر پاستاکلود (تصویرساز، ویدیوساز یا عامل کمکی)، با `question` اجازه بگیر و نام دقیق مدل + نوع مصرف (**کریدیت** یا **کیف پول**) + دلیل را بنویس.\n\
+2. روی اشتراک پایهٔ کدنویسی پاستا سقف هم‌زمانی ممکن است **۱** باشد؛ اگر خطای `subscription_concurrency` گرفتی، عامل‌ها را **ترتیبی** اجرا کن.\n";
+            let needs_write = std::fs::read_to_string(&helper_path)
+                .map(|c| {
+                    c.starts_with("<!-- paastacode-managed:")
+                        || (c.contains("<!-- paastacode-managed:") && !c.contains("<!-- paastacode-managed:v2 -->"))
+                })
+                .unwrap_or(true);
+            if needs_write {
                 let _ = std::fs::write(&helper_path, helper_md);
             }
         }
@@ -914,6 +915,10 @@ fn build_engine_config(
         "policies": policies,
         "update": "disable",
         "share": "disabled",
+        "tool_output": {
+            "max_lines": 200,
+            "max_bytes": 16384,
+        },
         "compaction": {
             "auto": token_opt.auto_compact,
             "background": token_opt.background_compact,

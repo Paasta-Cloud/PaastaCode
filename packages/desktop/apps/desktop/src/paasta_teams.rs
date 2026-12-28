@@ -264,6 +264,10 @@ fn call_engine_prompt(
         }
     };
 
+    let sent_ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as i64)
+        .unwrap_or(0);
     let req_body = serde_json::json!({ "text": prompt_text });
     let agent = http_agent(20);
     agent.post(&format!("{base}/api/session/{sid}/prompt"))
@@ -273,7 +277,6 @@ fn call_engine_prompt(
         .map_err(|e| format!("خطا در ارسال پیام: {e}"))?;
 
     let deadline = Instant::now() + Duration::from_secs(90);
-    let mut last_count = 0usize;
     let poll_agent = http_agent(10);
     while Instant::now() < deadline {
         std::thread::sleep(Duration::from_millis(1200));
@@ -286,10 +289,10 @@ fn call_engine_prompt(
         let Ok(raw) = resp.body_mut().read_to_string() else { continue };
         let Ok(val) = serde_json::from_str::<serde_json::Value>(&raw) else { continue };
         let Some(rows) = val["data"].as_array() else { continue };
-        if last_count == 0 {
-            last_count = rows.len();
-        }
-        if let Some(asst) = rows.iter().find(|m| m["type"].as_str() == Some("assistant")) {
+        if let Some(asst) = rows.iter().find(|m| {
+            m["type"].as_str() == Some("assistant")
+                && m["time"]["created"].as_i64().unwrap_or(0) >= sent_ms - 2_000
+        }) {
             if let Some(err) = asst.get("error").filter(|v| !v.is_null()) {
                 let msg = err["message"].as_str().unwrap_or("خطای مدل");
                 return Err(msg.to_owned());

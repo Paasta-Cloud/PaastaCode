@@ -536,18 +536,19 @@ fn format_paasta_credit(value: f64) -> String {
 fn paasta_sidebar_credit_view(s: &App, p: &Pal) -> El {
     let (credit, expanded) = s.kernel.slots.try_get(&PAASTA_SIDEBAR_CREDIT)
         .map_or((None, false), |st| (st.credit, st.expanded));
-    let credit = paasta_account_snapshot(s).is_some().then_some(credit).flatten().unwrap_or_default();
+    let connected = paasta_account_snapshot(s).is_some();
+    let credit = connected.then_some(credit).flatten().unwrap_or_default();
     let fa = opencode_i18n::locale().id() == "fa";
     let d = crate::view::ui_direction();
     let local = |persian: &'static str, english: &'static str| if fa { persian } else { english };
-    let choose = if credit.burst_seconds == Some(18_000) {
-        local("اعتبار ۵ ساعته","5-hour credits")
+    let choose = if credit.burst_seconds == Some(18_000) || !connected {
+        local("سهمیه ۵ ساعته","5-hour quota")
     } else {
         local("اعتبار کوتاه‌مدت","Short-window credits")
     };
     let quota_line = |label: &str, window: Option<PaastaCreditWindow>| {
         let (detail, ratio, low) = window.map_or_else(
-            || (local("در دسترس نیست", "Unavailable").to_owned(), 0.0f32, false),
+            || (if connected { local("در دسترس نیست", "Unavailable") } else { local("متصل نشده", "Not signed in") }.to_owned(), 0.0f32, false),
             |value| {
                 let remaining = format_paasta_credit(value.remaining);
                 let total = format_paasta_credit(value.total);
@@ -632,8 +633,23 @@ fn paasta_account_footer(s: &App, p: &Pal) -> El {
                 .child(icon(&ic::ARROW_LEFT, 11.0).color(p.muted).mirror_in_rtl())
                 .child(text(if fa { "خروج از حساب" } else { "Sign out" }).font(TextStyle::new(11.5, 500.0)).color(p.muted)));
     }
-    let label = if fa { "ورود با پاستا" } else { "Sign in with Paasta" };
     let ready = crate::view::regions::paasta_usage_auth_ready(s);
+    #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+    let pipe_dead = crate::paasta_panel::is_disconnected(s);
+    #[cfg(not(all(feature = "paasta-native-brand", not(target_arch = "wasm32"))))]
+    let pipe_dead = false;
+    if !ready && pipe_dead {
+        let retry_label = if fa { "تلاش مجدد برای اتصال" } else { "Retry connection" };
+        return frame.child(opencode_ui::widgets::button(retry_label, rune_kit::ButtonVariant::Neutral)
+            .on_press(|s: &mut App, tx: &mut Tx| {
+                #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+                crate::paasta_panel::retry_connection(s, tx);
+                #[cfg(not(all(feature = "paasta-native-brand", not(target_arch = "wasm32"))))]
+                let _ = (s, tx);
+            })
+            .build(&crate::palette::kit(p)).key("paasta-account-retry").w_full());
+    }
+    let label = if fa { "ورود با پاستا" } else { "Sign in with Paasta" };
     frame.child(opencode_ui::widgets::button(label, rune_kit::ButtonVariant::Neutral)
         .disabled(!ready).on_press(paasta_footer_login)
         .build(&crate::palette::kit(p)).key("paasta-account-sign-in").w_full())

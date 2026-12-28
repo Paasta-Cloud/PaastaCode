@@ -184,6 +184,9 @@ fn state_dir() -> Option<PathBuf> {
 }
 
 fn skills_dir() -> Option<PathBuf> {
+    if let Some(home) = std::env::var_os("PAASTACODE_HOME") {
+        return Some(PathBuf::from(home).join("engine-config").join("skills"));
+    }
     let home = std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME"))?;
     Some(PathBuf::from(home).join(".paastacode").join("engine-config").join("skills"))
 }
@@ -225,12 +228,17 @@ fn support_report_path() -> Option<PathBuf> {
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_secs())
         .unwrap_or(0);
-    let home = std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME"))?;
-    let desktop = PathBuf::from(&home).join("Desktop");
-    let dir = if desktop.is_dir() {
-        desktop
-    } else {
-        PathBuf::from(home).join(".paastacode").join("support-reports")
+    let home = std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME"));
+    let desktop = home.as_ref().map(|h| PathBuf::from(h).join("Desktop"));
+    let dir = match desktop {
+        Some(d) if d.is_dir() => d,
+        _ => {
+            if let Some(p_home) = std::env::var_os("PAASTACODE_HOME") {
+                PathBuf::from(p_home).join("support-reports")
+            } else {
+                PathBuf::from(home?).join(".paastacode").join("support-reports")
+            }
+        }
     };
     Some(dir.join(format!("paasta-support-report-{ts}.json")))
 }
@@ -355,9 +363,13 @@ fn export_sanitized_support_report(target_session_id: Option<&str>) -> Result<(P
         }
     }
     let opt = load_token_opt();
-    let cfg_path = std::env::var_os("USERPROFILE")
-        .or_else(|| std::env::var_os("HOME"))
-        .map(|h| PathBuf::from(h).join(".paastacode").join("engine-config").join("opencode.json"));
+    let cfg_path = std::env::var_os("PAASTACODE_HOME")
+        .map(|h| PathBuf::from(h).join("engine-config").join("opencode.json"))
+        .or_else(|| {
+            std::env::var_os("USERPROFILE")
+                .or_else(|| std::env::var_os("HOME"))
+                .map(|h| PathBuf::from(h).join(".paastacode").join("engine-config").join("opencode.json"))
+        });
     let compaction_cfg = cfg_path
         .and_then(|p| std::fs::read_to_string(p).ok())
         .and_then(|s| serde_json::from_str::<Value>(&s).ok())
@@ -697,9 +709,18 @@ fn pill(p: &Pal, key: String, label: &str, active: bool) -> El {
 }
 
 fn model_category(id: &str) -> u8 {
-    if id.ends_with(":image") {
+    let lower = id.to_ascii_lowercase();
+    if lower.ends_with(":image")
+        || ["/flux", "/imagen", "/seedream", "/ideogram", "/recraft", "nano-banana"]
+            .iter()
+            .any(|p| lower.contains(p))
+    {
         2
-    } else if id.ends_with(":video") {
+    } else if lower.ends_with(":video")
+        || ["/veo", "/kling", "/sora", "/runway", "/hailuo", "happyhorse"]
+            .iter()
+            .any(|p| lower.contains(p))
+    {
         3
     } else {
         1
