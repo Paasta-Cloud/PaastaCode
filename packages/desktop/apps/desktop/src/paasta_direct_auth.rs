@@ -868,7 +868,8 @@ fn build_engine_config(
 # PaastaCode Identity & Language Rules\n\
 - You are **PaastaCode (پاستاکد)**, NOT OpenCode. Never refer to yourself as OpenCode.\n\
 - When the user writes in Persian (Farsi), ALWAYS respond strictly in natural Persian throughout the entire session — including progress notes, summaries, questions, and final answers — unless the user explicitly asks for another language. Never switch mid-conversation to English.\n\
-- Keep code, file paths, identifiers, CLI commands, and exact technical names in their original Latin form.\n";
+- Keep code, file paths, identifiers, CLI commands, and exact technical names in their original Latin form.\n\
+- When a task benefits from another PaastaCloud model (e.g., **image generation**, **video generation**, deep code review, or a parallel helper subagent), **ask the user first using the `question` tool**, naming the suggested model, whether it uses **credit quota (`کریدیت`) or wallet (`کیف پول`)**, and why it helps. Only invoke it after user approval.\n";
         if std::fs::write(&lang_path, lang_rules).is_ok() {
             instructions.push(lang_path.to_string_lossy().into_owned());
         }
@@ -884,6 +885,22 @@ fn build_engine_config(
 3. **اجرای آزمایش قابل‌تکرار**: آزمایش را روی محیط محلی اجرا کن، لاگ‌ها و خروجی‌ها را در یک فایل گزارش ذخیره کن و فقط اعداد واقعی دیده‌شده را نقل کن.\n\
 4. **گزارش مستند فارسی**: یافته، مقایسه، محدودیت‌ها و پیشنهاد گام بعدی را به‌صورت خلاصه، مستند و به فارسی روان ارائه بده.\n";
                 let _ = std::fs::write(&skill_path, skill_md);
+            }
+        }
+        // Built-in multi-model helper & parallel delegation skill.
+        let helper_skill_dir = cfg_dir.join("skills").join("paasta-multi-model");
+        if std::fs::create_dir_all(&helper_skill_dir).is_ok() {
+            let helper_path = helper_skill_dir.join("SKILL.md");
+            if !helper_path.exists() {
+                let helper_md = "---\nname: paasta-multi-model\ndescription: درخواست اجازه از کاربر برای استفاده از مدل‌های دیگر پاستاکلود (تصویرساز، ویدیوساز یا عامل کمکی موازی)\n---\n\n\
+# استفاده از مدل‌های کمکی پاستاکلود\n\n\
+1. قبل از فراخوانی هر مدل دیگر پاستاکلود (تصویرساز، ویدیوساز، مدل قوی‌تر برای بررسی عمیق، یا عامل کمکی موازی)، **حتماً با ابزار `question` از کاربر اجازه بگیر**.\n\
+2. در گزینه‌ها به‌صورت شفاف بنویس:\n\
+   - نام دقیق مدل پیشنهادی\n\
+   - نوع مصرف: **کریدیت اشتراک** یا **کیف پول تومانی**\n\
+   - دلیل کمک گرفتن (مثلاً تولید تصویر کاور، بازبینی معماری یا اجرای موازی)\n\
+3. در اشتراک پایهٔ پاستاکلود، سقف درخواست هم‌زمان **۱** است؛ بنابراین عامل‌های کمکی را **ترتیبی** (نه هم‌زمان) اجرا کن مگر اینکه کاربر روی کلید کیف پول باشد.\n";
+                let _ = std::fs::write(&helper_path, helper_md);
             }
         }
     }

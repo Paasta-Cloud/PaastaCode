@@ -10,7 +10,7 @@ on:
         description: Existing prerelease tag to attach APK to
         required: false
         type: string
-        default: 'v0.3.4-beta.3'
+        default: 'v0.3.4-beta.4'
 
 permissions:
   contents: write
@@ -20,7 +20,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  RELEASE_TAG: ${{ github.event_name == 'push' && 'v0.3.4-beta.3' || inputs.release_tag }}
+  RELEASE_TAG: ${{ github.event_name == 'push' && 'v0.3.4-beta.4' || inputs.release_tag }}
 
 jobs:
   android-release:

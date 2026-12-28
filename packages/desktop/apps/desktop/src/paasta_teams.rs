@@ -175,6 +175,13 @@ fn save_teams(teams: &[Team]) {
 }
 
 pub(crate) fn server_endpoint() -> Option<(String, String)> {
+    if let Some(s) = crate::servers::sidecar::current() {
+        let base = s.base.trim_end_matches('/').to_owned();
+        let auth = s.auth_header().unwrap_or("").to_owned();
+        if !base.is_empty() {
+            return Some((base, auth));
+        }
+    }
     let args: Vec<String> = std::env::args().collect();
     let idx = args.iter().position(|a| a == "--server")?;
     let url = args.get(idx + 1)?.trim_end_matches('/').to_owned();

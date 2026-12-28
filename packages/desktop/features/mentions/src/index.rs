@@ -581,9 +581,11 @@ fn fa_mention_description(name: &str, raw: String) -> String {
 }
 
 fn tagged_item(prefix: &str, id: &str, kind: Kind, name: &str, description: String) -> Item {
-    let label = ["@", name].concat();
+    let display_name = if name.eq_ignore_ascii_case("opencode") { "paastacode" } else { name };
+    let label = ["@", display_name].concat();
+    let content = ["@", name].concat();
     let description = fa_mention_description(name, description);
-    Item { key: [prefix, id].concat(), kind, content: label.clone(), label, description, recent: false }
+    Item { key: [prefix, id].concat(), kind, content, label, description, recent: false }
 }
 
 fn file_item(path: &str, recent: bool) -> Item {

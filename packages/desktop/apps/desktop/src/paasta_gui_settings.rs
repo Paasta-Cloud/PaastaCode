@@ -98,6 +98,7 @@ pub(crate) struct GuiSettingsState {
     // Token optimization & support report
     pub token_opt: TokenOptConfig,
     pub support_status: Option<String>,
+    pub support_last_path: Option<String>,
     // MCPs GUI
     pub mcps: Vec<CustomMcp>,
     pub mcp_modal_open: bool,
@@ -133,6 +134,7 @@ impl Default for GuiSettingsState {
             api_key_status: None,
             token_opt: load_token_opt(),
             support_status: None,
+            support_last_path: None,
             mcps: Vec::new(),
             mcp_modal_open: false,
             mcp_editing: None,
@@ -233,9 +235,33 @@ fn support_report_path() -> Option<PathBuf> {
     Some(dir.join(format!("paasta-support-report-{ts}.json")))
 }
 
+fn open_local_path(target: &std::path::Path, reveal_parent: bool) {
+    let path = if reveal_parent {
+        target.parent().unwrap_or(target)
+    } else {
+        target
+    };
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        let _ = std::process::Command::new("explorer")
+            .arg(path)
+            .creation_flags(0x0800_0000)
+            .spawn();
+    }
+    #[cfg(target_os = "macos")]
+    {
+        let _ = std::process::Command::new("open").arg(path).spawn();
+    }
+    #[cfg(all(unix, not(target_os = "macos")))]
+    {
+        let _ = std::process::Command::new("xdg-open").arg(path).spawn();
+    }
+}
+
 /// Builds a 100%-sanitized structural JSON report for PaastaCloud support tickets.
 /// Never includes API keys, auth headers, raw user messages, or tool arguments/outputs.
-fn export_sanitized_support_report() -> Result<(PathBuf, String), String> {
+fn export_sanitized_support_report(target_session_id: Option<&str>) -> Result<(PathBuf, String), String> {
     use serde_json::{Value, json};
     let agent: ureq::Agent = ureq::Agent::config_builder()
         .timeout_global(Some(std::time::Duration::from_secs(8)))
@@ -243,74 +269,89 @@ fn export_sanitized_support_report() -> Result<(PathBuf, String), String> {
         .into();
     let mut incidents: Vec<Value> = Vec::new();
     let mut sessions_checked = 0usize;
-    if let Some((base, auth)) = crate::paasta_teams::server_endpoint() {
-        if let Ok(mut resp) = agent.get(&format!("{base}/api/session"))
-            .header("Authorization", &auth)
-            .call()
-        {
-            if let Ok(body) = resp.body_mut().read_to_string() {
-                if let Ok(val) = serde_json::from_str::<Value>(&body) {
-                    let list = val.as_array()
-                        .or_else(|| val.get("data").and_then(Value::as_array))
-                        .cloned()
-                        .unwrap_or_default();
-                    for sess in list.iter().take(5) {
-                        let Some(sid) = sess.get("id").and_then(Value::as_str) else { continue };
-                        sessions_checked += 1;
-                        let url = format!("{base}/api/session/{sid}/message?limit=40&order=desc");
-                        let Ok(mut mresp) = agent.get(&url).header("Authorization", &auth).call() else { continue };
-                        let Ok(mbody) = mresp.body_mut().read_to_string() else { continue };
-                        let Ok(mval) = serde_json::from_str::<Value>(&mbody) else { continue };
-                        let msgs = mval.as_array()
-                            .or_else(|| mval.get("data").and_then(Value::as_array))
-                            .cloned()
-                            .unwrap_or_default();
-                        for msg in msgs {
-                            let info = msg.get("info").unwrap_or(&msg);
-                            let Some(err) = info.get("error").filter(|v| !v.is_null()) else { continue };
-                            let parts_summary: Vec<Value> = msg.get("parts")
-                                .and_then(Value::as_array)
-                                .map(|arr| {
-                                    arr.iter().map(|pt| {
-                                        let kind = pt.get("type").and_then(Value::as_str).unwrap_or("unknown");
-                                        match kind {
-                                            "tool" => json!({
-                                                "type": "tool",
-                                                "tool": pt.get("tool").or_else(|| pt.get("name")),
-                                                "status": pt.pointer("/state/status"),
-                                                "hasAttachments": pt.pointer("/state/attachments").is_some_and(|v| !v.is_null()),
-                                            }),
-                                            "file" => json!({
-                                                "type": "file",
-                                                "mime": pt.get("mime"),
-                                            }),
-                                            "text" | "reasoning" => json!({
-                                                "type": kind,
-                                                "length": pt.get("text").and_then(Value::as_str).map(str::len).unwrap_or(0),
-                                            }),
-                                            _ => json!({ "type": kind }),
-                                        }
-                                    }).collect()
-                                })
-                                .unwrap_or_default();
-                            let err_body = err.pointer("/response/body")
-                                .and_then(Value::as_str)
-                                .and_then(|s| serde_json::from_str::<Value>(s).ok());
-                            incidents.push(json!({
-                                "sessionId": sid,
-                                "model": info.get("model"),
-                                "errorType": err.get("type"),
-                                "httpStatus": err.get("status"),
-                                "errorBody": err_body,
-                                "tokens": info.get("tokens"),
-                                "finish": info.get("finish"),
-                                "time": info.get("time"),
-                                "parts": parts_summary,
-                            }));
-                        }
+    let Some((base, auth)) = crate::paasta_teams::server_endpoint() else {
+        return Err(loc("سرویس داخلی پاستاکد در دسترس نیست.", "Local PaastaCode service is unavailable.").to_owned());
+    };
+    let mut session_ids: Vec<String> = Vec::new();
+    if let Some(sid) = target_session_id {
+        session_ids.push(sid.to_owned());
+    } else if let Ok(mut resp) = {
+        let mut req = agent.get(&format!("{base}/api/session"));
+        if !auth.is_empty() {
+            req = req.header("Authorization", &auth);
+        }
+        req.call()
+    } {
+        if let Ok(body) = resp.body_mut().read_to_string() {
+            if let Ok(val) = serde_json::from_str::<Value>(&body) {
+                let list = val.as_array()
+                    .or_else(|| val.get("data").and_then(Value::as_array))
+                    .cloned()
+                    .unwrap_or_default();
+                for sess in list.iter().take(6) {
+                    if let Some(sid) = sess.get("id").and_then(Value::as_str) {
+                        session_ids.push(sid.to_owned());
                     }
                 }
             }
+        }
+    }
+    for sid in session_ids {
+        sessions_checked += 1;
+        let url = format!("{base}/api/session/{sid}/message?limit=40&order=desc");
+        let mut req = agent.get(&url);
+        if !auth.is_empty() {
+            req = req.header("Authorization", &auth);
+        }
+        let Ok(mut mresp) = req.call() else { continue };
+        let Ok(mbody) = mresp.body_mut().read_to_string() else { continue };
+        let Ok(mval) = serde_json::from_str::<Value>(&mbody) else { continue };
+        let msgs = mval.as_array()
+            .or_else(|| mval.get("data").and_then(Value::as_array))
+            .cloned()
+            .unwrap_or_default();
+        for msg in msgs {
+            let info = msg.get("info").unwrap_or(&msg);
+            let Some(err) = info.get("error").filter(|v| !v.is_null()) else { continue };
+            let parts_summary: Vec<Value> = msg.get("parts")
+                .and_then(Value::as_array)
+                .map(|arr| {
+                    arr.iter().map(|pt| {
+                        let kind = pt.get("type").and_then(Value::as_str).unwrap_or("unknown");
+                        match kind {
+                            "tool" => json!({
+                                "type": "tool",
+                                "tool": pt.get("tool").or_else(|| pt.get("name")),
+                                "status": pt.pointer("/state/status"),
+                                "hasAttachments": pt.pointer("/state/attachments").is_some_and(|v| !v.is_null()),
+                            }),
+                            "file" => json!({
+                                "type": "file",
+                                "mime": pt.get("mime"),
+                            }),
+                            "text" | "reasoning" => json!({
+                                "type": kind,
+                                "length": pt.get("text").and_then(Value::as_str).map(str::len).unwrap_or(0),
+                            }),
+                            _ => json!({ "type": kind }),
+                        }
+                    }).collect()
+                })
+                .unwrap_or_default();
+            let err_body = err.pointer("/response/body")
+                .and_then(Value::as_str)
+                .and_then(|s| serde_json::from_str::<Value>(s).ok());
+            incidents.push(json!({
+                "sessionId": sid,
+                "model": info.get("model"),
+                "errorType": err.get("type"),
+                "httpStatus": err.get("status"),
+                "errorBody": err_body,
+                "tokens": info.get("tokens"),
+                "finish": info.get("finish"),
+                "time": info.get("time"),
+                "parts": parts_summary,
+            }));
         }
     }
     let opt = load_token_opt();
@@ -335,10 +376,12 @@ fn export_sanitized_support_report() -> Result<(PathBuf, String), String> {
             "containsToolArgumentsOrOutputs": false,
             "containsProjectFileContents": false,
         },
+        "scope": target_session_id.unwrap_or("recent-sessions"),
         "tokenOptimization": {
             "autoCompact": opt.auto_compact,
             "backgroundCompact": opt.background_compact,
             "ecoContextCap": opt.eco_context_cap,
+            "webSearchAuto": opt.web_search_auto,
             "bufferPct": opt.buffer_pct,
             "keepTokens": opt.keep_tokens,
             "appliedCompaction": compaction_cfg,
@@ -1018,12 +1061,25 @@ pub(crate) fn providers_body(s: &App, p: &Pal, connected: bool) -> Option<El> {
             .child(control)
     };
     let toggle_btn = |key: String, on: bool| -> El {
-        widgets::button(
-            if on { loc("روشن", "On") } else { loc("خاموش", "Off") },
-            ButtonVariant::Neutral,
+        let track = row()
+            .key(key)
+            .role("switch")
+            .checked(on)
+            .dir(Direction::Ltr)
+            .w(40.0)
+            .h(22.0)
+            .px(3.0)
+            .radius(999.0)
+            .center_y()
+            .fill(if on { p.accent } else { p.layer3 })
+            .border(1.0, if on { p.accent } else { p.border_muted });
+        let track = if on { track.justify_end() } else { track.justify_start() };
+        track.child(
+            rune::el()
+                .size(16.0, 16.0)
+                .radius(999.0)
+                .fill(if on { p.bg_base } else { p.muted }),
         )
-        .build(&kit(p))
-        .key(key)
     };
     let divider = || rune::el().w_full().h(1.0).fill(p.border_muted);
     let opt_card = card(
@@ -1090,37 +1146,131 @@ pub(crate) fn providers_body(s: &App, p: &Pal, connected: bool) -> Option<El> {
             )),
     );
 
+    let session_rows: Vec<El> = s.sessions
+        .iter()
+        .take(5)
+        .map(|sess| {
+            let sid = sess.id.to_string();
+            let title = if sess.title.trim().is_empty() {
+                loc("جلسهٔ بدون عنوان", "Untitled session").to_owned()
+            } else {
+                sess.title.to_string()
+            };
+            row()
+                .key(format!("gui-sup-sess-{sid}"))
+                .dir(d)
+                .w_full()
+                .justify_between()
+                .center_y()
+                .gap(8.0)
+                .py(6.0)
+                .child(
+                    text(title)
+                        .dir(Direction::Auto)
+                        .grow(1.0)
+                        .min_w(0.0)
+                        .truncate()
+                        .font(TextStyle::new(12.5, 460.0))
+                        .color(p.text),
+                )
+                .child(
+                    widgets::button(loc("گزارش JSON", "Export JSON"), ButtonVariant::Neutral)
+                        .on_press(move |app: &mut App, tx: &mut Tx| {
+                            let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
+                            match export_sanitized_support_report(Some(&sid)) {
+                                Ok((path, summary)) => {
+                                    tx.copy(summary);
+                                    let ps = path.to_string_lossy().into_owned();
+                                    st.support_status = Some(format!("{} {ps}", loc("ذخیره شد و خلاصه کپی شد:", "Saved & copied:")));
+                                    st.support_last_path = Some(ps);
+                                }
+                                Err(e) => {
+                                    st.support_status = Some(format!("{} {e}", loc("خطا:", "Error:")));
+                                }
+                            }
+                            tx.instant();
+                        })
+                        .build(&kit(p))
+                        .key(format!("gui-sup-btn-{}", sess.id)),
+                )
+        })
+        .collect();
+
+    let last_actions = st.support_last_path.clone().map(|path_str| {
+        let p_copy = path_str.clone();
+        let p_open = path_str.clone();
+        let p_dir = path_str.clone();
+        row()
+            .dir(d)
+            .gap(6.0)
+            .wrap()
+            .pt(4.0)
+            .child(
+                widgets::button(loc("کپی مسیر", "Copy path"), ButtonVariant::Neutral)
+                    .on_press(move |_app: &mut App, tx: &mut Tx| {
+                        tx.copy(p_copy.clone());
+                        tx.instant();
+                    })
+                    .build(&kit(p))
+                    .key("gui-sup-copy-path"),
+            )
+            .child(
+                widgets::button(loc("باز کردن فایل", "Open file"), ButtonVariant::Neutral)
+                    .on_press(move |_app: &mut App, tx: &mut Tx| {
+                        open_local_path(std::path::Path::new(&p_open), false);
+                        tx.instant();
+                    })
+                    .build(&kit(p))
+                    .key("gui-sup-open-file"),
+            )
+            .child(
+                widgets::button(loc("باز کردن پوشه", "Open folder"), ButtonVariant::Neutral)
+                    .on_press(move |_app: &mut App, tx: &mut Tx| {
+                        open_local_path(std::path::Path::new(&p_dir), true);
+                        tx.instant();
+                    })
+                    .build(&kit(p))
+                    .key("gui-sup-open-dir"),
+            )
+    });
+
     let support_card = card(
         p,
         col()
             .w_full()
             .gap(6.0)
             .child(setting_row(
-                loc("گزارش پشتیبانی", "Support report"),
-                loc("خروجی JSON ساختاری از خطاها (بدون کلید یا متن پروژه).", "Sanitized JSON error report with no keys or project text."),
-                widgets::button(loc("ساخت گزارش JSON", "Export JSON"), ButtonVariant::Neutral)
+                loc("گزارش پشتیبانی (JSON)", "Support report (JSON)"),
+                loc("برای هر جلسه جداگانه یا همه جلسات (بدون کلید یا متن پروژه).", "Per-session or combined sanitized JSON (no keys or code)."),
+                widgets::button(loc("همه جلسات", "All sessions"), ButtonVariant::Neutral)
                     .on_press(|app: &mut App, tx: &mut Tx| {
-                        let msg = match export_sanitized_support_report() {
+                        let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
+                        match export_sanitized_support_report(None) {
                             Ok((path, summary)) => {
                                 tx.copy(summary);
-                                format!("{} {}", loc("ذخیره شد و خلاصه کپی شد:", "Saved & summary copied:"), path.display())
+                                let ps = path.to_string_lossy().into_owned();
+                                st.support_status = Some(format!("{} {ps}", loc("ذخیره شد و خلاصه کپی شد:", "Saved & copied:")));
+                                st.support_last_path = Some(ps);
                             }
-                            Err(e) => format!("{} {e}", loc("خطا در ساخت گزارش:", "Export failed:")),
-                        };
-                        app.kernel.slots.get_mut(&GUI_SETTINGS).support_status = Some(msg);
+                            Err(e) => {
+                                st.support_status = Some(format!("{} {e}", loc("خطا:", "Error:")));
+                            }
+                        }
                         tx.instant();
                     })
                     .build(&kit(p))
                     .key("gui-support-export"),
             ))
+            .children((!session_rows.is_empty()).then(|| col().w_full().gap(2.0).child(divider()).children(session_rows)))
             .children(st.support_status.as_ref().map(|msg| {
                 text(msg.clone())
-                    .dir(d)
+                    .dir(Direction::Auto)
                     .w_full()
                     .wrap()
                     .font(TextStyle::new(11.5, 480.0))
                     .color(p.muted)
-            })),
+            }))
+            .children(last_actions),
     );
 
     Some(
