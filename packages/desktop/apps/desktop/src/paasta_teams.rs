@@ -174,7 +174,7 @@ fn save_teams(teams: &[Team]) {
     }
 }
 
-fn server_endpoint() -> Option<(String, String)> {
+pub(crate) fn server_endpoint() -> Option<(String, String)> {
     let args: Vec<String> = std::env::args().collect();
     let idx = args.iter().position(|a| a == "--server")?;
     let url = args.get(idx + 1)?.trim_end_matches('/').to_owned();

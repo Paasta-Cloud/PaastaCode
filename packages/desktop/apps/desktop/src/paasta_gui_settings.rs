@@ -51,6 +51,39 @@ fn default_true() -> bool {
     true
 }
 
+#[derive(Clone, Serialize, Deserialize)]
+pub(crate) struct TokenOptConfig {
+    #[serde(default = "default_true")]
+    pub auto_compact: bool,
+    #[serde(default = "default_true")]
+    pub background_compact: bool,
+    #[serde(default = "default_true")]
+    pub eco_context_cap: bool,
+    #[serde(default = "default_buffer_pct")]
+    pub buffer_pct: u8,
+    #[serde(default = "default_keep_tokens")]
+    pub keep_tokens: u32,
+}
+
+fn default_buffer_pct() -> u8 {
+    25
+}
+fn default_keep_tokens() -> u32 {
+    12_000
+}
+
+impl Default for TokenOptConfig {
+    fn default() -> Self {
+        Self {
+            auto_compact: true,
+            background_compact: true,
+            eco_context_cap: true,
+            buffer_pct: 25,
+            keep_tokens: 12_000,
+        }
+    }
+}
+
 pub(crate) struct GuiSettingsState {
     loaded: bool,
     // Models filter
@@ -59,6 +92,9 @@ pub(crate) struct GuiSettingsState {
     // Providers API key
     pub api_key_input: TextEdit,
     pub api_key_status: Option<String>,
+    // Token optimization & support report
+    pub token_opt: TokenOptConfig,
+    pub support_status: Option<String>,
     // MCPs GUI
     pub mcps: Vec<CustomMcp>,
     pub mcp_modal_open: bool,
@@ -92,6 +128,8 @@ impl Default for GuiSettingsState {
             models_search: TextEdit::new(""),
             api_key_input: TextEdit::new(""),
             api_key_status: None,
+            token_opt: load_token_opt(),
+            support_status: None,
             mcps: Vec::new(),
             mcp_modal_open: false,
             mcp_editing: None,
@@ -153,6 +191,172 @@ fn mcps_path() -> Option<PathBuf> {
 }
 fn plugins_path() -> Option<PathBuf> {
     state_dir().map(|d| d.join("custom-plugins.json"))
+}
+fn token_opt_path() -> Option<PathBuf> {
+    state_dir().map(|d| d.join("token-opt.json"))
+}
+
+pub(crate) fn load_token_opt() -> TokenOptConfig {
+    token_opt_path()
+        .and_then(|p| std::fs::read_to_string(p).ok())
+        .and_then(|s| serde_json::from_str(&s).ok())
+        .unwrap_or_default()
+}
+
+fn save_token_opt(cfg: &TokenOptConfig) -> Result<(), String> {
+    let path = token_opt_path().ok_or_else(|| "مسیر ذخیره پیدا نشد".to_owned())?;
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    }
+    let json = serde_json::to_string_pretty(cfg).map_err(|e| e.to_string())?;
+    std::fs::write(path, json).map_err(|e| e.to_string())?;
+    #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+    crate::paasta_direct_auth::notify_config_changed();
+    Ok(())
+}
+
+fn support_report_path() -> Option<PathBuf> {
+    let ts = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    let home = std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME"))?;
+    let desktop = PathBuf::from(&home).join("Desktop");
+    let dir = if desktop.is_dir() {
+        desktop
+    } else {
+        PathBuf::from(home).join(".paastacode").join("support-reports")
+    };
+    Some(dir.join(format!("paasta-support-report-{ts}.json")))
+}
+
+/// Builds a 100%-sanitized structural JSON report for PaastaCloud support tickets.
+/// Never includes API keys, auth headers, raw user messages, or tool arguments/outputs.
+fn export_sanitized_support_report() -> Result<(PathBuf, String), String> {
+    use serde_json::{Value, json};
+    let agent: ureq::Agent = ureq::Agent::config_builder()
+        .timeout_global(Some(std::time::Duration::from_secs(8)))
+        .build()
+        .into();
+    let mut incidents: Vec<Value> = Vec::new();
+    let mut sessions_checked = 0usize;
+    if let Some((base, auth)) = crate::paasta_teams::server_endpoint() {
+        if let Ok(mut resp) = agent.get(&format!("{base}/api/session"))
+            .header("Authorization", &auth)
+            .call()
+        {
+            if let Ok(body) = resp.body_mut().read_to_string() {
+                if let Ok(val) = serde_json::from_str::<Value>(&body) {
+                    let list = val.as_array()
+                        .or_else(|| val.get("data").and_then(Value::as_array))
+                        .cloned()
+                        .unwrap_or_default();
+                    for sess in list.iter().take(5) {
+                        let Some(sid) = sess.get("id").and_then(Value::as_str) else { continue };
+                        sessions_checked += 1;
+                        let url = format!("{base}/api/session/{sid}/message?limit=40&order=desc");
+                        let Ok(mut mresp) = agent.get(&url).header("Authorization", &auth).call() else { continue };
+                        let Ok(mbody) = mresp.body_mut().read_to_string() else { continue };
+                        let Ok(mval) = serde_json::from_str::<Value>(&mbody) else { continue };
+                        let msgs = mval.as_array()
+                            .or_else(|| mval.get("data").and_then(Value::as_array))
+                            .cloned()
+                            .unwrap_or_default();
+                        for msg in msgs {
+                            let info = msg.get("info").unwrap_or(&msg);
+                            let Some(err) = info.get("error").filter(|v| !v.is_null()) else { continue };
+                            let parts_summary: Vec<Value> = msg.get("parts")
+                                .and_then(Value::as_array)
+                                .map(|arr| {
+                                    arr.iter().map(|pt| {
+                                        let kind = pt.get("type").and_then(Value::as_str).unwrap_or("unknown");
+                                        match kind {
+                                            "tool" => json!({
+                                                "type": "tool",
+                                                "tool": pt.get("tool").or_else(|| pt.get("name")),
+                                                "status": pt.pointer("/state/status"),
+                                                "hasAttachments": pt.pointer("/state/attachments").is_some_and(|v| !v.is_null()),
+                                            }),
+                                            "file" => json!({
+                                                "type": "file",
+                                                "mime": pt.get("mime"),
+                                            }),
+                                            "text" | "reasoning" => json!({
+                                                "type": kind,
+                                                "length": pt.get("text").and_then(Value::as_str).map(str::len).unwrap_or(0),
+                                            }),
+                                            _ => json!({ "type": kind }),
+                                        }
+                                    }).collect()
+                                })
+                                .unwrap_or_default();
+                            let err_body = err.pointer("/response/body")
+                                .and_then(Value::as_str)
+                                .and_then(|s| serde_json::from_str::<Value>(s).ok());
+                            incidents.push(json!({
+                                "sessionId": sid,
+                                "model": info.get("model"),
+                                "errorType": err.get("type"),
+                                "httpStatus": err.get("status"),
+                                "errorBody": err_body,
+                                "tokens": info.get("tokens"),
+                                "finish": info.get("finish"),
+                                "time": info.get("time"),
+                                "parts": parts_summary,
+                            }));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    let opt = load_token_opt();
+    let cfg_path = std::env::var_os("USERPROFILE")
+        .or_else(|| std::env::var_os("HOME"))
+        .map(|h| PathBuf::from(h).join(".paastacode").join("engine-config").join("opencode.json"));
+    let compaction_cfg = cfg_path
+        .and_then(|p| std::fs::read_to_string(p).ok())
+        .and_then(|s| serde_json::from_str::<Value>(&s).ok())
+        .and_then(|d| d.get("compaction").cloned());
+    let report = json!({
+        "schema": "paastacode.support.sanitized_report.v1",
+        "client": {
+            "app": "PaastaCode",
+            "version": env!("CARGO_PKG_VERSION"),
+            "endpoint": "/api/ai/v1/chat/completions",
+            "sdk": "@opencode/ai/providers/openai-compatible",
+        },
+        "privacyGuarantee": {
+            "containsApiKeysOrTokens": false,
+            "containsRawUserMessages": false,
+            "containsToolArgumentsOrOutputs": false,
+            "containsProjectFileContents": false,
+        },
+        "tokenOptimization": {
+            "autoCompact": opt.auto_compact,
+            "backgroundCompact": opt.background_compact,
+            "ecoContextCap": opt.eco_context_cap,
+            "bufferPct": opt.buffer_pct,
+            "keepTokens": opt.keep_tokens,
+            "appliedCompaction": compaction_cfg,
+        },
+        "sessionsChecked": sessions_checked,
+        "incidentCount": incidents.len(),
+        "incidents": incidents,
+    });
+    let out_path = support_report_path().ok_or_else(|| "مسیر ذخیرهٔ گزارش پیدا نشد.".to_owned())?;
+    if let Some(parent) = out_path.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    let pretty = serde_json::to_string_pretty(&report).map_err(|e| e.to_string())?;
+    std::fs::write(&out_path, pretty).map_err(|e| e.to_string())?;
+    let summary = format!(
+        "گزارش پشتیبانی پاک‌سازی‌شده پاستاکد آماده است ({} رخداد در {} جلسه، بدون کلید API یا متن پروژه).\nفایل پیوست: {}",
+        incidents.len(),
+        sessions_checked,
+        out_path.display()
+    );
+    Ok((out_path, summary))
 }
 
 fn read_masked_api_key() -> Option<String> {
@@ -429,7 +633,7 @@ fn field_box(p: &Pal, input: El) -> El {
         .child(input.grow(1.0).min_w(0.0))
 }
 
-fn pill(p: &Pal, key: String, label: &'static str, active: bool) -> El {
+fn pill(p: &Pal, key: String, label: &str, active: bool) -> El {
     row()
         .key(key)
         .role("button")
@@ -439,7 +643,7 @@ fn pill(p: &Pal, key: String, label: &'static str, active: bool) -> El {
         .fill(if active { p.accent.alpha(0.18) } else { p.bg_base })
         .box_shadow(Pal::ring_in(if active { p.accent } else { p.border_muted }))
         .child(
-            text(label)
+            text(label.to_owned())
                 .dir(dir())
                 .font(TextStyle::new(12.0, if active { 600.0 } else { 460.0 }))
                 .color(if active { p.accent } else { p.muted }),
@@ -791,6 +995,162 @@ pub(crate) fn providers_body(s: &App, p: &Pal, connected: bool) -> Option<El> {
             })),
     );
 
+    let opt = st.token_opt.clone();
+    let opt_card = card(
+        p,
+        col()
+            .w_full()
+            .gap(8.0)
+            .child(
+                row()
+                    .dir(d)
+                    .w_full()
+                    .justify_between()
+                    .center_y()
+                    .gap(8.0)
+                    .child(
+                        row()
+                            .dir(d)
+                            .gap(6.0)
+                            .center_y()
+                            .child(icon(&ic::OUTLINE_SLIDERS, 15.0).color(p.accent))
+                            .child(
+                                text(loc("بهینه‌سازی مصرف توکن و فشرده‌سازی خودکار", "Token Optimization & Auto Compaction"))
+                                    .dir(d)
+                                    .font(TextStyle::new(14.0, 600.0))
+                                    .color(p.text),
+                            ),
+                    )
+                    .child(badge(p, if opt.auto_compact { loc("فعال", "On") } else { loc("غیرفعال", "Off") }, opt.auto_compact)),
+            )
+            .child(
+                text(loc(
+                    "فشرده‌سازی خودکار پس‌زمینه (هنگام بیکاری و امن برای سقف هم‌زمانی ۱)، سقف محافظ زمینه (160K برای Qwen و 192K برای سایر مدل‌های اشتراکی جهت جلوگیری از خطای 400 و قفل سهمیه ۵ ساعته) و اجرای خلاصه‌سازی/عنوان با ارزان‌ترین مدل (0.23x).",
+                    "Background auto-compaction (runs on idle, safe for concurrency=1), protective context caps (160K Qwen / 192K coding plan to prevent 400s & 5h burst locks), and cheapest-model routing (0.23x) for titles & summaries.",
+                ))
+                .dir(d)
+                .w_full()
+                .wrap()
+                .font(TextStyle::new(12.0, 430.0))
+                .color(p.muted),
+            )
+            .child(
+                row()
+                    .dir(d)
+                    .gap(8.0)
+                    .wrap()
+                    .child(
+                        pill(p, "gui-opt-auto".into(), loc("فشرده‌سازی خودکار", "Auto compact"), opt.auto_compact)
+                            .on_press(|app: &mut App, tx: &mut Tx| {
+                                let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
+                                st.token_opt.auto_compact = !st.token_opt.auto_compact;
+                                let _ = save_token_opt(&st.token_opt);
+                                tx.instant();
+                            }),
+                    )
+                    .child(
+                        pill(p, "gui-opt-bg".into(), loc("فشرده‌سازی پس‌زمینه", "Background summary"), opt.background_compact)
+                            .on_press(|app: &mut App, tx: &mut Tx| {
+                                let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
+                                st.token_opt.background_compact = !st.token_opt.background_compact;
+                                let _ = save_token_opt(&st.token_opt);
+                                tx.instant();
+                            }),
+                    )
+                    .child(
+                        pill(p, "gui-opt-cap".into(), loc("سقف محافظ زمینه (160K/192K)", "Eco context cap"), opt.eco_context_cap)
+                            .on_press(|app: &mut App, tx: &mut Tx| {
+                                let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
+                                st.token_opt.eco_context_cap = !st.token_opt.eco_context_cap;
+                                let _ = save_token_opt(&st.token_opt);
+                                tx.instant();
+                            }),
+                    ),
+            )
+            .child(
+                row()
+                    .dir(d)
+                    .gap(6.0)
+                    .center_y()
+                    .wrap()
+                    .child(text(loc("آستانهٔ فضای آزاد قبل از فشرده‌سازی:", "Free headroom:")).dir(d).font(TextStyle::new(12.0, 460.0)).color(p.muted))
+                    .children([20u8, 25, 30].into_iter().map(|pct| {
+                        pill(p, format!("gui-opt-buf-{pct}"), &format!("{pct}%"), opt.buffer_pct == pct)
+                            .on_press(move |app: &mut App, tx: &mut Tx| {
+                                let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
+                                st.token_opt.buffer_pct = pct;
+                                let _ = save_token_opt(&st.token_opt);
+                                tx.instant();
+                            })
+                    })),
+            ),
+    );
+
+    let support_card = card(
+        p,
+        col()
+            .w_full()
+            .gap(8.0)
+            .child(
+                row()
+                    .dir(d)
+                    .gap(6.0)
+                    .center_y()
+                    .child(icon(&ic::OUTLINE_CONSOLE, 15.0).color(p.accent))
+                    .child(
+                        text(loc("گزارش پشتیبانی پاک‌سازی‌شده (JSON)", "Sanitized Support Report (JSON)"))
+                            .dir(d)
+                            .font(TextStyle::new(14.0, 600.0))
+                            .color(p.text),
+                    ),
+            )
+            .child(
+                text(loc(
+                    "ساخت فایل JSON ساختاری از آخرین خطاهای مدل‌ها (بدون هیچ کلید API، توکن، متن پیام یا کد پروژه) برای پیوست مستقیم در تیکت پشتیبانی پاستاکلود.",
+                    "Generates a structural JSON report of recent model errors (zero API keys, tokens, messages, or project code) ready to attach to a PaastaCloud support ticket.",
+                ))
+                .dir(d)
+                .w_full()
+                .wrap()
+                .font(TextStyle::new(12.0, 430.0))
+                .color(p.muted),
+            )
+            .child(
+                row()
+                    .dir(d)
+                    .gap(8.0)
+                    .child(
+                        icon_action_btn(
+                            p,
+                            "gui-support-export".into(),
+                            icon(&ic::CHECK, 13.0).color(p.accent),
+                            loc("ساخت و کپی گزارش JSON", "Export & Copy JSON Report"),
+                            true,
+                            d,
+                        )
+                        .on_press(|app: &mut App, tx: &mut Tx| {
+                            let msg = match export_sanitized_support_report() {
+                                Ok((path, summary)) => {
+                                    tx.copy(summary);
+                                    format!("{} {}", loc("ذخیره شد و خلاصه کپی شد:", "Saved & summary copied:"), path.display())
+                                }
+                                Err(e) => format!("{} {e}", loc("خطا در ساخت گزارش:", "Export failed:")),
+                            };
+                            app.kernel.slots.get_mut(&GUI_SETTINGS).support_status = Some(msg);
+                            tx.instant();
+                        }),
+                    ),
+            )
+            .children(st.support_status.as_ref().map(|msg| {
+                text(msg.clone())
+                    .dir(d)
+                    .w_full()
+                    .wrap()
+                    .font(TextStyle::new(11.5, 500.0))
+                    .color(p.accent)
+            })),
+    );
+
     Some(
         col()
             .key("settings-paasta-providers-live")
@@ -799,7 +1159,9 @@ pub(crate) fn providers_body(s: &App, p: &Pal, connected: bool) -> Option<El> {
             .min_w(0.0)
             .gap(12.0)
             .child(primary)
-            .child(key_card),
+            .child(key_card)
+            .child(opt_card)
+            .child(support_card),
     )
 }
 

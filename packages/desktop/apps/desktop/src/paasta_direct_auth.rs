@@ -534,7 +534,19 @@ fn build_chat_model_entry(
         input_mods.insert(0, "text".to_owned());
     }
     let raw_ctx = json_f64(&row["context_length"]).unwrap_or(0.0);
-    let ctx = if raw_ctx > 4096.0 { raw_ctx.floor() as u64 } else { 131_072 };
+    let advertised_ctx = if raw_ctx > 4096.0 { raw_ctx.floor() as u64 } else { 131_072 };
+    let eco_cap = crate::paasta_gui_settings::load_token_opt().eco_context_cap;
+    let ctx = if is_coding_sub && eco_cap {
+        if id == "qwen/qwen4-35b-a3b" {
+            // Live diagnostics: qwen/qwen4-35b-a3b rejects >~201K tokens with HTTP 400 provider_rejected.
+            advertised_ctx.min(160_000)
+        } else {
+            // Prevents 264K+ sessions from blowing up 5h burst credit reservation (HTTP 429 subscription_burst).
+            advertised_ctx.min(192_000)
+        }
+    } else {
+        advertised_ctx
+    };
     let raw_out = json_f64(&row["max_output_tokens"]).unwrap_or(0.0);
     let max_out = ctx.min(if raw_out >= 1024.0 {
         raw_out.floor() as u64
@@ -846,19 +858,38 @@ fn build_engine_config(
         policies.push(json!({ "action": "provider.use", "resource": "paasta-api", "effect": "allow" }));
     }
     let mcp_servers = build_mcp_servers();
+    let token_opt = crate::paasta_gui_settings::load_token_opt();
+    let buffer_str = format!("{}%", token_opt.buffer_pct.clamp(10, 50));
     let mut config = json!({
         "providers": providers,
         "policies": policies,
         "update": "disable",
         "share": "disabled",
+        "compaction": {
+            "auto": token_opt.auto_compact,
+            "background": token_opt.background_compact,
+            "buffer": buffer_str,
+            "keep": {
+                "tokens": token_opt.keep_tokens,
+            }
+        },
     });
     if !mcp_servers.is_empty() {
         config["mcp"] = json!({ "servers": mcp_servers });
     }
     if let Some(def) = default_id {
         let model_ref = format!("paasta/{def}");
-        config["model"] = Value::String(model_ref.clone());
-        config["agents"] = json!({ "title": { "model": model_ref } });
+        let helper_ref = if models.contains_key("qwen/qwen4-35b-a3b") {
+            "paasta/qwen/qwen4-35b-a3b".to_owned()
+        } else {
+            model_ref.clone()
+        };
+        config["model"] = Value::String(model_ref);
+        // Pin title generation & compaction summarization to the cheapest fast model (0.23x).
+        config["agents"] = json!({
+            "title": { "model": helper_ref },
+            "compaction": { "model": helper_ref },
+        });
     }
     Some((config, count))
 }
