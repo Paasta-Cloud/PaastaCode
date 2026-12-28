@@ -860,6 +860,33 @@ fn build_engine_config(
     let mcp_servers = build_mcp_servers();
     let token_opt = crate::paasta_gui_settings::load_token_opt();
     let buffer_str = format!("{}%", token_opt.buffer_pct.clamp(10, 50));
+    let mut instructions: Vec<String> = Vec::new();
+    if let Some(cfg_dir) = engine_config_dir() {
+        let _ = std::fs::create_dir_all(&cfg_dir);
+        let lang_path = cfg_dir.join("paasta-lang-fa.md");
+        let lang_rules = "\
+# PaastaCode Identity & Language Rules\n\
+- You are **PaastaCode (پاستاکد)**, NOT OpenCode. Never refer to yourself as OpenCode.\n\
+- When the user writes in Persian (Farsi), ALWAYS respond strictly in natural Persian throughout the entire session — including progress notes, summaries, questions, and final answers — unless the user explicitly asks for another language. Never switch mid-conversation to English.\n\
+- Keep code, file paths, identifiers, CLI commands, and exact technical names in their original Latin form.\n";
+        if std::fs::write(&lang_path, lang_rules).is_ok() {
+            instructions.push(lang_path.to_string_lossy().into_owned());
+        }
+        // Built-in OpenResearch-inspired literature & experiment workflow skill (MIT).
+        let skill_dir = cfg_dir.join("skills").join("openresearch");
+        if std::fs::create_dir_all(&skill_dir).is_ok() {
+            let skill_path = skill_dir.join("SKILL.md");
+            if !skill_path.exists() {
+                let skill_md = "---\nname: openresearch\ndescription: پژوهش ساختارمند، مرور مقالات، فرضیه‌سازی، اجرای آزمایش محلی و تولید گزارش مستند (الهام‌گرفته از OpenResearch)\n---\n\n\
+# پژوهش علمی و فنی (OpenResearch Workflow)\n\n\
+1. **مرور ادبیات و منابع**: پیش از نتیجه‌گیری، با جست‌وجوی وب یا منابع علمی (alphaXiv / arXiv / PubMed / مستندات رسمی) شواهد معتبر و لینک دقیق جمع‌آوری کن.\n\
+2. **فرضیه‌سازی شفاف**: فرضیه، معیار سنجش موفقیت و متغیرهای کنترل‌شده را کوتاه و قابل‌آزمون بنویس.\n\
+3. **اجرای آزمایش قابل‌تکرار**: آزمایش را روی محیط محلی اجرا کن، لاگ‌ها و خروجی‌ها را در یک فایل گزارش ذخیره کن و فقط اعداد واقعی دیده‌شده را نقل کن.\n\
+4. **گزارش مستند فارسی**: یافته، مقایسه، محدودیت‌ها و پیشنهاد گام بعدی را به‌صورت خلاصه، مستند و به فارسی روان ارائه بده.\n";
+                let _ = std::fs::write(&skill_path, skill_md);
+            }
+        }
+    }
     let mut config = json!({
         "providers": providers,
         "policies": policies,
@@ -874,6 +901,12 @@ fn build_engine_config(
             }
         },
     });
+    if token_opt.web_search_auto {
+        config["websearch"] = json!({ "provider": "random" });
+    }
+    if !instructions.is_empty() {
+        config["instructions"] = json!(instructions);
+    }
     if !mcp_servers.is_empty() {
         config["mcp"] = json!({ "servers": mcp_servers });
     }

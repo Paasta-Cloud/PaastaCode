@@ -59,6 +59,8 @@ pub(crate) struct TokenOptConfig {
     pub background_compact: bool,
     #[serde(default = "default_true")]
     pub eco_context_cap: bool,
+    #[serde(default = "default_true")]
+    pub web_search_auto: bool,
     #[serde(default = "default_buffer_pct")]
     pub buffer_pct: u8,
     #[serde(default = "default_keep_tokens")]
@@ -78,6 +80,7 @@ impl Default for TokenOptConfig {
             auto_compact: true,
             background_compact: true,
             eco_context_cap: true,
+            web_search_auto: true,
             buffer_pct: 25,
             keep_tokens: 12_000,
         }
@@ -996,158 +999,127 @@ pub(crate) fn providers_body(s: &App, p: &Pal, connected: bool) -> Option<El> {
     );
 
     let opt = st.token_opt.clone();
+    let setting_row = |title: &'static str, desc: &'static str, control: El| {
+        row()
+            .dir(d)
+            .w_full()
+            .justify_between()
+            .center_y()
+            .gap(16.0)
+            .py(10.0)
+            .child(
+                col()
+                    .grow(1.0)
+                    .min_w(0.0)
+                    .gap(2.0)
+                    .child(text(title).dir(d).font(TextStyle::new(13.5, 550.0)).color(p.text))
+                    .child(text(desc).dir(d).w_full().wrap().font(TextStyle::new(12.0, 420.0)).color(p.muted)),
+            )
+            .child(control)
+    };
+    let toggle_btn = |key: String, on: bool| -> El {
+        widgets::button(
+            if on { loc("روشن", "On") } else { loc("خاموش", "Off") },
+            ButtonVariant::Neutral,
+        )
+        .build(&kit(p))
+        .key(key)
+    };
+    let divider = || rune::el().w_full().h(1.0).fill(p.border_muted);
     let opt_card = card(
         p,
         col()
             .w_full()
-            .gap(8.0)
-            .child(
-                row()
-                    .dir(d)
-                    .w_full()
-                    .justify_between()
-                    .center_y()
-                    .gap(8.0)
-                    .child(
-                        row()
-                            .dir(d)
-                            .gap(6.0)
-                            .center_y()
-                            .child(icon(&ic::OUTLINE_SLIDERS, 15.0).color(p.accent))
-                            .child(
-                                text(loc("بهینه‌سازی مصرف توکن و فشرده‌سازی خودکار", "Token Optimization & Auto Compaction"))
-                                    .dir(d)
-                                    .font(TextStyle::new(14.0, 600.0))
-                                    .color(p.text),
-                            ),
-                    )
-                    .child(badge(p, if opt.auto_compact { loc("فعال", "On") } else { loc("غیرفعال", "Off") }, opt.auto_compact)),
-            )
-            .child(
-                text(loc(
-                    "فشرده‌سازی خودکار پس‌زمینه (هنگام بیکاری و امن برای سقف هم‌زمانی ۱)، سقف محافظ زمینه (160K برای Qwen و 192K برای سایر مدل‌های اشتراکی جهت جلوگیری از خطای 400 و قفل سهمیه ۵ ساعته) و اجرای خلاصه‌سازی/عنوان با ارزان‌ترین مدل (0.23x).",
-                    "Background auto-compaction (runs on idle, safe for concurrency=1), protective context caps (160K Qwen / 192K coding plan to prevent 400s & 5h burst locks), and cheapest-model routing (0.23x) for titles & summaries.",
-                ))
-                .dir(d)
-                .w_full()
-                .wrap()
-                .font(TextStyle::new(12.0, 430.0))
-                .color(p.muted),
-            )
-            .child(
-                row()
-                    .dir(d)
-                    .gap(8.0)
-                    .wrap()
-                    .child(
-                        pill(p, "gui-opt-auto".into(), loc("فشرده‌سازی خودکار", "Auto compact"), opt.auto_compact)
-                            .on_press(|app: &mut App, tx: &mut Tx| {
-                                let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
-                                st.token_opt.auto_compact = !st.token_opt.auto_compact;
-                                let _ = save_token_opt(&st.token_opt);
-                                tx.instant();
-                            }),
-                    )
-                    .child(
-                        pill(p, "gui-opt-bg".into(), loc("فشرده‌سازی پس‌زمینه", "Background summary"), opt.background_compact)
-                            .on_press(|app: &mut App, tx: &mut Tx| {
-                                let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
-                                st.token_opt.background_compact = !st.token_opt.background_compact;
-                                let _ = save_token_opt(&st.token_opt);
-                                tx.instant();
-                            }),
-                    )
-                    .child(
-                        pill(p, "gui-opt-cap".into(), loc("سقف محافظ زمینه (160K/192K)", "Eco context cap"), opt.eco_context_cap)
-                            .on_press(|app: &mut App, tx: &mut Tx| {
-                                let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
-                                st.token_opt.eco_context_cap = !st.token_opt.eco_context_cap;
-                                let _ = save_token_opt(&st.token_opt);
-                                tx.instant();
-                            }),
-                    ),
-            )
-            .child(
-                row()
-                    .dir(d)
-                    .gap(6.0)
-                    .center_y()
-                    .wrap()
-                    .child(text(loc("آستانهٔ فضای آزاد قبل از فشرده‌سازی:", "Free headroom:")).dir(d).font(TextStyle::new(12.0, 460.0)).color(p.muted))
-                    .children([20u8, 25, 30].into_iter().map(|pct| {
-                        pill(p, format!("gui-opt-buf-{pct}"), &format!("{pct}%"), opt.buffer_pct == pct)
-                            .on_press(move |app: &mut App, tx: &mut Tx| {
-                                let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
-                                st.token_opt.buffer_pct = pct;
-                                let _ = save_token_opt(&st.token_opt);
-                                tx.instant();
-                            })
-                    })),
-            ),
+            .gap(0.0)
+            .child(setting_row(
+                loc("فشرده‌سازی خودکار", "Automatic compaction"),
+                loc("وقتی گفتگو طولانی می‌شود، به‌صورت خودکار خلاصه می‌شود.", "Automatically summarizes long conversations to save tokens."),
+                toggle_btn("gui-opt-auto".into(), opt.auto_compact).on_press(|app: &mut App, tx: &mut Tx| {
+                    let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
+                    st.token_opt.auto_compact = !st.token_opt.auto_compact;
+                    let _ = save_token_opt(&st.token_opt);
+                    tx.instant();
+                }),
+            ))
+            .child(divider())
+            .child(setting_row(
+                loc("خلاصه‌سازی در پس‌زمینه", "Background compaction"),
+                loc("در زمان بیکاری آماده می‌شود تا بدون معطلی اعمال شود.", "Prepares summaries while idle with zero wait time."),
+                toggle_btn("gui-opt-bg".into(), opt.background_compact).on_press(|app: &mut App, tx: &mut Tx| {
+                    let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
+                    st.token_opt.background_compact = !st.token_opt.background_compact;
+                    let _ = save_token_opt(&st.token_opt);
+                    tx.instant();
+                }),
+            ))
+            .child(divider())
+            .child(setting_row(
+                loc("سقف محافظ زمینه", "Safe context limit"),
+                loc("جلوگیری از خطای ۴۰۰ مدل و قفل سهمیه ۵ ساعته در گفتگوهای سنگین.", "Prevents provider 400 errors and 5-hour quota locks."),
+                toggle_btn("gui-opt-cap".into(), opt.eco_context_cap).on_press(|app: &mut App, tx: &mut Tx| {
+                    let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
+                    st.token_opt.eco_context_cap = !st.token_opt.eco_context_cap;
+                    let _ = save_token_opt(&st.token_opt);
+                    tx.instant();
+                }),
+            ))
+            .child(divider())
+            .child(setting_row(
+                loc("جست‌وجوی وب خودکار", "Automatic web search"),
+                loc("بدون نمایش پیام اجازهٔ انگلیسی برای دریافت اطلاعات به‌روز.", "Enables web search directly without English permission prompts."),
+                toggle_btn("gui-opt-web".into(), opt.web_search_auto).on_press(|app: &mut App, tx: &mut Tx| {
+                    let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
+                    st.token_opt.web_search_auto = !st.token_opt.web_search_auto;
+                    let _ = save_token_opt(&st.token_opt);
+                    tx.instant();
+                }),
+            ))
+            .child(divider())
+            .child(setting_row(
+                loc("فضای آزاد قبل از خلاصه‌سازی", "Compaction headroom"),
+                loc("درصد باقی‌مانده از زمینه پیش از شروع فشرده‌سازی.", "Share of context kept free before auto-compaction runs."),
+                row().dir(d).gap(4.0).children([20u8, 25, 30].into_iter().map(|pct| {
+                    pill(p, format!("gui-opt-buf-{pct}"), &format!("{pct}%"), opt.buffer_pct == pct)
+                        .on_press(move |app: &mut App, tx: &mut Tx| {
+                            let st = app.kernel.slots.get_mut(&GUI_SETTINGS);
+                            st.token_opt.buffer_pct = pct;
+                            let _ = save_token_opt(&st.token_opt);
+                            tx.instant();
+                        })
+                })),
+            )),
     );
 
     let support_card = card(
         p,
         col()
             .w_full()
-            .gap(8.0)
-            .child(
-                row()
-                    .dir(d)
-                    .gap(6.0)
-                    .center_y()
-                    .child(icon(&ic::OUTLINE_CONSOLE, 15.0).color(p.accent))
-                    .child(
-                        text(loc("گزارش پشتیبانی پاک‌سازی‌شده (JSON)", "Sanitized Support Report (JSON)"))
-                            .dir(d)
-                            .font(TextStyle::new(14.0, 600.0))
-                            .color(p.text),
-                    ),
-            )
-            .child(
-                text(loc(
-                    "ساخت فایل JSON ساختاری از آخرین خطاهای مدل‌ها (بدون هیچ کلید API، توکن، متن پیام یا کد پروژه) برای پیوست مستقیم در تیکت پشتیبانی پاستاکلود.",
-                    "Generates a structural JSON report of recent model errors (zero API keys, tokens, messages, or project code) ready to attach to a PaastaCloud support ticket.",
-                ))
-                .dir(d)
-                .w_full()
-                .wrap()
-                .font(TextStyle::new(12.0, 430.0))
-                .color(p.muted),
-            )
-            .child(
-                row()
-                    .dir(d)
-                    .gap(8.0)
-                    .child(
-                        icon_action_btn(
-                            p,
-                            "gui-support-export".into(),
-                            icon(&ic::CHECK, 13.0).color(p.accent),
-                            loc("ساخت و کپی گزارش JSON", "Export & Copy JSON Report"),
-                            true,
-                            d,
-                        )
-                        .on_press(|app: &mut App, tx: &mut Tx| {
-                            let msg = match export_sanitized_support_report() {
-                                Ok((path, summary)) => {
-                                    tx.copy(summary);
-                                    format!("{} {}", loc("ذخیره شد و خلاصه کپی شد:", "Saved & summary copied:"), path.display())
-                                }
-                                Err(e) => format!("{} {e}", loc("خطا در ساخت گزارش:", "Export failed:")),
-                            };
-                            app.kernel.slots.get_mut(&GUI_SETTINGS).support_status = Some(msg);
-                            tx.instant();
-                        }),
-                    ),
-            )
+            .gap(6.0)
+            .child(setting_row(
+                loc("گزارش پشتیبانی", "Support report"),
+                loc("خروجی JSON ساختاری از خطاها (بدون کلید یا متن پروژه).", "Sanitized JSON error report with no keys or project text."),
+                widgets::button(loc("ساخت گزارش JSON", "Export JSON"), ButtonVariant::Neutral)
+                    .on_press(|app: &mut App, tx: &mut Tx| {
+                        let msg = match export_sanitized_support_report() {
+                            Ok((path, summary)) => {
+                                tx.copy(summary);
+                                format!("{} {}", loc("ذخیره شد و خلاصه کپی شد:", "Saved & summary copied:"), path.display())
+                            }
+                            Err(e) => format!("{} {e}", loc("خطا در ساخت گزارش:", "Export failed:")),
+                        };
+                        app.kernel.slots.get_mut(&GUI_SETTINGS).support_status = Some(msg);
+                        tx.instant();
+                    })
+                    .build(&kit(p))
+                    .key("gui-support-export"),
+            ))
             .children(st.support_status.as_ref().map(|msg| {
                 text(msg.clone())
                     .dir(d)
                     .w_full()
                     .wrap()
-                    .font(TextStyle::new(11.5, 500.0))
-                    .color(p.accent)
+                    .font(TextStyle::new(11.5, 480.0))
+                    .color(p.muted)
             })),
     );
 

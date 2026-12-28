@@ -49,8 +49,32 @@ pub(super) fn details_scroll(tab: usize, max: Option<f32>, outer: El, inner: El)
     }
 }
 
+fn localize_question_text(raw: &str) -> String {
+    if opencode_i18n::locale().id() != "fa" {
+        return raw.to_owned();
+    }
+    match raw.trim() {
+        "Allow OpenCode to search the web for up-to-date information?" => {
+            "آیا اجازه می‌دهید پاستاکد برای دریافت اطلاعات به‌روز در وب جست‌وجو کند؟".to_owned()
+        }
+        "Allow search via Exa, Firecrawl, Parallel, Tavily, TinyFish" => {
+            "اجازهٔ جست‌وجو با Exa، Firecrawl، Parallel، Tavily و TinyFish".to_owned()
+        }
+        "Choose another provider" => "انتخاب ارائه‌دهندهٔ دیگر".to_owned(),
+        "Disable web search" => "غیرفعال کردن جست‌وجوی وب".to_owned(),
+        "Web search" => "جست‌وجوی وب".to_owned(),
+        "Choose a web search provider" => "یک ارائه‌دهندهٔ جست‌وجوی وب انتخاب کنید".to_owned(),
+        _ => raw.replace("OpenCode", "پاستاکد"),
+    }
+}
+
 pub(super) fn prompt_text(p: &Pal, prompt: &str, max_lines: Option<usize>) -> El {
-    let q = text(prompt.to_owned()).key("q-text").font(QUESTION).color(p.text).wrap_anywhere();
+    let q = text(localize_question_text(prompt))
+        .key("q-text")
+        .dir(rune::Direction::Auto)
+        .font(QUESTION)
+        .color(p.text)
+        .wrap_anywhere();
     readable(p, match max_lines { Some(n) => q.max_lines(n), None => q })
 }
 
@@ -268,15 +292,17 @@ pub(super) struct OptionContent<'a> {
 }
 
 pub(super) fn attach_option_content(base: El, p: &Pal, opt: OptionContent<'_>) -> El {
+    let lbl = localize_question_text(opt.label);
+    let dsc = localize_question_text(opt.desc);
     let main = col()
         .key("main").grow(1.0).shrink().gap(opt.gap)
-        .child(text(opt.label.to_owned()).key("label").dir(rune::Direction::Auto).font(LABEL).color(p.text).wrap_anywhere())
-        .children((!opt.desc.is_empty()).then(|| text(opt.desc.to_owned()).key("description").dir(rune::Direction::Auto).font(DESC).color(p.muted).wrap_anywhere()));
+        .child(text(lbl.clone()).key("label").dir(rune::Direction::Auto).font(LABEL).color(p.text).wrap_anywhere())
+        .children((!dsc.is_empty()).then(|| text(dsc.clone()).key("description").dir(rune::Direction::Auto).font(DESC).color(p.muted).wrap_anywhere()));
     let base = base.key(format!("q-opt-{}", opt.idx))
         .role(opt.role)
-        .label(opt.label.to_owned())
+        .label(lbl)
         .checked(opt.picked);
-    let base = if opt.desc.is_empty() { base } else { base.description(opt.desc.to_owned()) };
+    let base = if dsc.is_empty() { base } else { base.description(dsc) };
     base
         .no_focus_ring()
         .children(opt.multi.then(|| mark(p, opt.picked, opt.instant, opt.unpicked)))
