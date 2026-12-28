@@ -135,6 +135,15 @@ fn control(s: &mut App, _: regions::PaastaUsageAction, tx: &mut Tx) {
     }
 }
 
+static USAGE_REFRESH_DUE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static LAST_AUTO_REFRESH_AT: std::sync::Mutex<Option<Instant>> = std::sync::Mutex::new(None);
+const AUTO_REFRESH_INTERVAL: Duration = Duration::from_secs(300);
+const TURN_REFRESH_MIN_GAP: Duration = Duration::from_secs(10);
+
+pub(crate) fn mark_usage_refresh_due() {
+    USAGE_REFRESH_DUE.store(true, std::sync::atomic::Ordering::Release);
+}
+
 pub(crate) fn poll(s: &mut App, tx: &mut Tx) -> bool {
     let mut changed = crate::paasta_teams::poll(s, tx);
     let Some(p) = s.kernel.slots.try_get_mut(&PANEL).and_then(Option::as_mut) else { return changed };
@@ -145,8 +154,26 @@ pub(crate) fn poll(s: &mut App, tx: &mut Tx) -> bool {
     if !p.activated && p.pipe.ready() {
         p.activated = true;
         changed = true;
+        if let Ok(mut g) = LAST_AUTO_REFRESH_AT.lock() { *g = Some(now); }
         // A pre-existing verified account may already be available; never write or spend.
         send(p, Action::RefreshAccount, now);
+    } else if p.activated
+        && p.pipe.ready()
+        && p.reply_by.is_none()
+        && matches!(p.phase, 2 | 4 | 5 | SUBSCRIPTION_CONNECTED)
+    {
+        let due_flag = USAGE_REFRESH_DUE.load(std::sync::atomic::Ordering::Acquire);
+        let elapsed = LAST_AUTO_REFRESH_AT
+            .lock()
+            .ok()
+            .and_then(|g| *g)
+            .map_or(AUTO_REFRESH_INTERVAL, |t| now.saturating_duration_since(t));
+        if elapsed >= AUTO_REFRESH_INTERVAL || (due_flag && elapsed >= TURN_REFRESH_MIN_GAP) {
+            USAGE_REFRESH_DUE.store(false, std::sync::atomic::Ordering::Release);
+            if let Ok(mut g) = LAST_AUTO_REFRESH_AT.lock() { *g = Some(now); }
+            send(p, Action::RefreshAccount, now);
+            changed = true;
+        }
     }
     while let Ok(reply) = p.pipe.replies.try_recv() {
         p.reply_by = None;
@@ -278,6 +305,15 @@ pub(crate) fn poll(s: &mut App, tx: &mut Tx) -> bool {
     p.controller = ready;
     for at in [p.reply_by, p.poll_at, p.login_by, p.offer_until].into_iter().flatten() {
         if !dead { tx.wake_after(at.saturating_duration_since(now)); }
+    }
+    if !dead && p.activated && matches!(p.phase, 2 | 4 | 5 | SUBSCRIPTION_CONNECTED) {
+        let next_auto = LAST_AUTO_REFRESH_AT
+            .lock()
+            .ok()
+            .and_then(|g| *g)
+            .map(|t| t + AUTO_REFRESH_INTERVAL)
+            .unwrap_or(now + AUTO_REFRESH_INTERVAL);
+        tx.wake_after(next_auto.saturating_duration_since(now));
     }
     if let Some(ready) = bind {
         regions::set_paasta_usage_controller(s, if ready { Some(control) } else { None });

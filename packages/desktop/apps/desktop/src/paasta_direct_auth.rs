@@ -538,8 +538,8 @@ fn build_chat_model_entry(
     let eco_cap = crate::paasta_gui_settings::load_token_opt().eco_context_cap;
     let ctx = if is_coding_sub && eco_cap {
         if id == "qwen/qwen4-35b-a3b" {
-            // Live diagnostics: qwen/qwen4-35b-a3b rejects >~201K tokens with HTTP 400 provider_rejected.
-            advertised_ctx.min(160_000)
+            // Live diagnostics: qwen/qwen4-35b-a3b rejects >111K-201K tokens after tool results with HTTP 400.
+            advertised_ctx.min(112_000)
         } else {
             // Prevents 264K+ sessions from blowing up 5h burst credit reservation (HTTP 429 subscription_burst).
             advertised_ctx.min(192_000)
@@ -865,11 +865,16 @@ fn build_engine_config(
         let _ = std::fs::create_dir_all(&cfg_dir);
         let lang_path = cfg_dir.join("paasta-lang-fa.md");
         let lang_rules = "\
-# PaastaCode Identity & Language Rules\n\
+# PaastaCode Identity, Language & Memory Rules\n\
 - You are **PaastaCode (پاستاکد)**, NOT OpenCode. Never refer to yourself as OpenCode.\n\
 - When the user writes in Persian (Farsi), ALWAYS respond strictly in natural Persian throughout the entire session — including progress notes, summaries, questions, and final answers — unless the user explicitly asks for another language. Never switch mid-conversation to English.\n\
 - Keep code, file paths, identifiers, CLI commands, and exact technical names in their original Latin form.\n\
-- When a task benefits from another PaastaCloud model (e.g., **image generation**, **video generation**, deep code review, or a parallel helper subagent), **ask the user first using the `question` tool**, naming the suggested model, whether it uses **credit quota (`کریدیت`) or wallet (`کیف پول`)**, and why it helps. Only invoke it after user approval.\n";
+- When a task benefits from another PaastaCloud model (e.g., **image generation**, **video generation**, deep code review, or a parallel helper subagent), **ask the user first using the `question` tool**, naming the suggested model, whether it uses **credit quota (`کریدیت`) or wallet (`کیف پول`)**, and why it helps. Only invoke it after user approval.\n\
+- When **compacting/summarizing** a session, produce a dense, high-signal engineering checkpoint (inspired by Claude Code / Aider / Cline best practices) with these exact sections — omit raw logs and filler to minimize tokens without losing fidelity:\n\
+  1. **Active Goal & Constraints**: exact user ask, language, safety rules.\n\
+  2. **Completed Changes**: bullet list of `path:line` edits & verified outcomes.\n\
+  3. **Errors & Root Causes**: exact error codes, proven causes, what NOT to retry.\n\
+  4. **Decisions & Next Step**: single clear next action and open questions.\n";
         if std::fs::write(&lang_path, lang_rules).is_ok() {
             instructions.push(lang_path.to_string_lossy().into_owned());
         }
@@ -929,16 +934,24 @@ fn build_engine_config(
     }
     if let Some(def) = default_id {
         let model_ref = format!("paasta/{def}");
-        let helper_ref = if models.contains_key("qwen/qwen4-35b-a3b") {
+        let title_ref = if models.contains_key("qwen/qwen3.8-flash") {
+            "paasta/qwen/qwen3.8-flash".to_owned()
+        } else if models.contains_key("qwen/qwen4-35b-a3b") {
             "paasta/qwen/qwen4-35b-a3b".to_owned()
         } else {
             model_ref.clone()
         };
+        // NEVER pin compaction to `qwen/qwen4-35b-a3b` — it rejects large tool-heavy histories
+        // with HTTP 400 `provider_rejected`, causing "فشرده‌سازی نشست ناموفق بود".
+        let compaction_ref = ["minimax/minimax-m3.1-flash", "z-ai/glm-5.3-flashx", "minimax/minimax-m3", "qwen/qwen3.8-flash"]
+            .into_iter()
+            .find(|id| models.contains_key(*id))
+            .map(|id| format!("paasta/{id}"))
+            .unwrap_or_else(|| model_ref.clone());
         config["model"] = Value::String(model_ref);
-        // Pin title generation & compaction summarization to the cheapest fast model (0.23x).
         config["agents"] = json!({
-            "title": { "model": helper_ref },
-            "compaction": { "model": helper_ref },
+            "title": { "model": title_ref },
+            "compaction": { "model": compaction_ref },
         });
     }
     Some((config, count))

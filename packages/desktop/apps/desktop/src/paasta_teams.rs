@@ -509,6 +509,7 @@ fn team_icon(idx: u8) -> &'static rune::Icon {
     }
 }
 
+#[allow(dead_code)]
 fn team_tint(p: &Pal, idx: u8) -> rune::Color {
     match idx % 4 {
         1 => p.warning,
@@ -611,10 +612,9 @@ pub(crate) fn view(s: &App, p: &Pal, size: [f32; 2]) -> El {
     let Some(st) = st else {
         return col().w_full().h_full().fill(p.bg_base);
     };
-    let avatar = |idx: u8, cidx: u8, sz: f32| {
-        let tint = team_tint(p, cidx);
-        row().size(sz, sz).radius(sz / 2.0).fill(tint.alpha(0.18)).border(1.5, tint).center()
-            .child(icon(team_icon(idx), sz * 0.48).color(tint))
+    let avatar = |idx: u8, _cidx: u8, sz: f32| {
+        row().size(sz, sz).radius(8.0).fill(p.layer2).border(1.0, p.border_muted).center()
+            .child(icon(team_icon(idx), sz * 0.46).color(p.icon_muted))
     };
 
     match st.screen {
@@ -640,17 +640,17 @@ pub(crate) fn view(s: &App, p: &Pal, size: [f32; 2]) -> El {
                 let open_name = t.name.clone();
                 let del_id = t.id.clone();
                 let count = t.members.len() + 1;
-                col().key(format!("tcard-{}", t.id)).w_full().max_w(360.0).min_w(240.0).grow(1.0).padding(16.0).gap(10.0).radius(12.0)
-                    .fill(p.standard.surface).border(1.0, p.hover)
+                col().key(format!("tcard-{}", t.id)).w_full().max_w(360.0).min_w(240.0).grow(1.0).padding(14.0).gap(10.0).radius(10.0)
+                    .fill(p.standard.surface).border(1.0, p.border_muted)
                     .child(row().dir(d).w_full().justify_between().center_y().gap(10.0)
-                        .child(row().dir(d).gap(10.0).center_y()
-                            .child(avatar(t.icon_idx, t.color_idx, 38.0))
-                            .child(col().gap(2.0)
-                                .child(text(t.name.clone()).dir(d).font(TextStyle::new(14.5, 620.0)).color(p.text).truncate())
+                        .child(row().dir(d).gap(10.0).center_y().grow(1.0).min_w(0.0)
+                            .child(avatar(t.icon_idx, t.color_idx, 34.0))
+                            .child(col().gap(2.0).grow(1.0).min_w(0.0)
+                                .child(text(t.name.clone()).dir(d).font(TextStyle::new(13.5, 600.0)).color(p.text).truncate())
                                 .child(text(format!("{} {} · {} {}", count, local("عضو", "members"), local("رهبر:", "Leader:"), t.leader.name))
-                                    .dir(d).font(TextStyle::new(11.5, 440.0)).color(p.faint).truncate())))
-                        .child(row().px(8.0).py(2.0).radius(999.0).fill(p.accent.alpha(0.14))
-                            .child(text(short_model(&t.leader.model_id)).dir(Direction::Ltr).font(TextStyle::new(10.5, 560.0)).color(p.accent))))
+                                    .dir(d).font(TextStyle::new(11.5, 430.0)).color(p.muted).truncate())))
+                        .child(row().px(7.0).py(2.0).radius(6.0).fill(p.layer2).border(1.0, p.border_muted)
+                            .child(text(short_model(&t.leader.model_id)).dir(Direction::Ltr).font(TextStyle::new(10.5, 500.0)).color(p.muted))))
                     .child(text(t.summary.clone()).dir(d).align(Align::Start).w_full().wrap().font(TextStyle::new(12.5, 430.0)).color(p.muted))
                     .child(row().dir(d).w_full().justify_between().gap(8.0)
                         .child(opencode_ui::widgets::button(local("باز کردن تیم", "Open team"), rune_kit::ButtonVariant::Neutral)
@@ -678,11 +678,11 @@ pub(crate) fn view(s: &App, p: &Pal, size: [f32; 2]) -> El {
             }).collect();
 
             let empty = st.teams.is_empty().then(|| {
-                col().w_full().max_w(480.0).py(48.0).px(24.0).gap(12.0).radius(14.0).items_center()
-                    .fill(p.standard.surface).border(1.0, p.hover)
-                    .child(avatar(0, 0, 52.0))
-                    .child(text(local("هنوز تیمی نساخته‌اید", "No teams yet")).dir(d).font(TextStyle::new(16.0, 620.0)).color(p.text))
-                    .child(text(local("مثلاً بنویسید: «یه تیم ۵ نفره برای دیکد بساز» یا «یه تیم ۲ نفره برای پاستاکلود» تا مدل کل تیم را برایتان طراحی کند.", "Click + New team and describe the team you want — the AI model designs the leader and specialists.")).dir(d).align(Align::Center).wrap().font(TextStyle::new(13.0, 430.0)).color(p.muted))
+                col().w_full().max_w(460.0).py(40.0).px(24.0).gap(10.0).radius(10.0).items_center()
+                    .fill(p.standard.surface).border(1.0, p.border_muted)
+                    .child(avatar(0, 0, 44.0))
+                    .child(text(local("هنوز تیمی نساخته‌اید", "No teams yet")).dir(d).font(TextStyle::new(15.0, 600.0)).color(p.text))
+                    .child(text(local("با یک پیام تیم دلخواهتان را طراحی کنید و مستقیماً با «تیم لیدر» چت کنید.", "Describe the team you want and chat directly with the Team Leader.")).dir(d).align(Align::Center).wrap().font(TextStyle::new(12.5, 430.0)).color(p.muted))
                     .child(opencode_ui::widgets::button(local("+ ساخت اولین تیم", "+ Create first team"), rune_kit::ButtonVariant::Neutral)
                         .on_press(|app: &mut App, tx: &mut Tx| {
                             let st = app.kernel.slots.get_mut(&TEAMS_STATE);
@@ -751,26 +751,26 @@ pub(crate) fn view(s: &App, p: &Pal, size: [f32; 2]) -> El {
                 .on_submit(submit_builder);
 
             let preview = st.builder_preview.as_ref().map(|t| {
-                col().key("tb-preview").w_full().max_w(680.0).padding(18.0).gap(12.0).radius(12.0)
-                    .fill(p.standard.surface).border(1.5, p.accent.alpha(0.5))
+                col().key("tb-preview").w_full().max_w(680.0).padding(16.0).gap(10.0).radius(10.0)
+                    .fill(p.standard.surface).border(1.0, p.border_muted)
                     .child(row().dir(d).w_full().justify_between().center_y()
                         .child(row().dir(d).gap(10.0).center_y()
-                            .child(avatar(t.icon_idx, t.color_idx, 38.0))
+                            .child(avatar(t.icon_idx, t.color_idx, 34.0))
                             .child(col().gap(2.0)
-                                .child(text(t.name.clone()).dir(d).font(TextStyle::new(16.0, 650.0)).color(p.text))
-                                .child(text(t.summary.clone()).dir(d).font(TextStyle::new(12.5, 430.0)).color(p.muted))))
+                                .child(text(t.name.clone()).dir(d).font(TextStyle::new(14.5, 600.0)).color(p.text))
+                                .child(text(t.summary.clone()).dir(d).font(TextStyle::new(12.0, 430.0)).color(p.muted))))
                         .child(opencode_ui::widgets::button(local("تأیید و ساخت تیم", "Confirm & create team"), rune_kit::ButtonVariant::Neutral)
                             .on_press(confirm_built_team)
                             .build(&crate::palette::kit(p)).key("tb-confirm")))
-                    .child(el().w_full().h(1.0).fill(p.hover))
+                    .child(el().w_full().h(1.0).fill(p.border_muted))
                     .child(row().dir(d).gap(8.0).center_y()
-                        .child(row().px(7.0).py(2.0).radius(999.0).fill(p.accent.alpha(0.18))
-                            .child(text(local("تیم لیدر", "Leader")).dir(d).font(TextStyle::new(10.5, 620.0)).color(p.accent)))
-                        .child(text(format!("{} — {}", t.leader.name, t.leader.role)).dir(d).font(TextStyle::new(13.0, 600.0)).color(p.text)))
+                        .child(row().px(7.0).py(2.0).radius(5.0).fill(p.layer2).border(1.0, p.border_muted)
+                            .child(text(local("تیم لیدر", "Leader")).dir(d).font(TextStyle::new(10.5, 560.0)).color(p.text)))
+                        .child(text(format!("{} — {}", t.leader.name, t.leader.role)).dir(d).font(TextStyle::new(12.5, 580.0)).color(p.text)))
                     .children(t.members.iter().map(|m| {
-                        row().dir(d).w_full().px(10.0).py(6.0).radius(8.0).fill(p.bg_base).gap(8.0).center_y()
-                            .child(icon(&ic::OUTLINE_BRAIN, 13.0).color(p.muted))
-                            .child(text(format!("{} — {}", m.name, m.role)).dir(d).font(TextStyle::new(12.5, 500.0)).color(p.text))
+                        row().dir(d).w_full().px(10.0).py(6.0).radius(6.0).fill(p.bg_base).border(1.0, p.border_muted).gap(8.0).center_y()
+                            .child(icon(&ic::OUTLINE_SLIDERS, 12.0).color(p.muted))
+                            .child(text(format!("{} — {}", m.name, m.role)).dir(d).font(TextStyle::new(12.0, 480.0)).color(p.text))
                     }))
             });
 

@@ -555,7 +555,7 @@ pub fn launchers(app: &App, ctx: &PanelSessionCtx) -> Vec<PanelLauncherDesc> {
     let Some((i, plug)) = rune::Tracked::untracked(&app.plugins).running().find(|(_, p)| p.manifest.id == ctx.plugin) else { return asleep_launchers(app, ctx) };
     let is_launcher = |q: &Contrib<PanelSpec>| q.f("list").is_none() && q.spec.launcher != Some(false);
     let make = |spec: &PanelSpec| PanelLauncherDesc::new(intern(&spec.id), spec.title.clone(), icon_of(ctx.plugin, spec.icon.as_deref()), spec.order.unwrap_or(0) as i32)
-        .description(spec.description.clone().or_else(|| plug.manifest.description.clone()))
+        .description(super::view::localized_description(&plug.manifest.id, spec.description.as_deref().or(plug.manifest.description.as_deref())))
         .opened(ctx.open_ids.contains(&spec.id));
     let mut out = Vec::new();
     let snap = {
@@ -591,7 +591,7 @@ fn asleep_launchers(app: &App, ctx: &PanelSessionCtx) -> Vec<PanelLauncherDesc> 
         .iter()
         .filter(|q| !fns(q.key, "list") && q.spec.launcher != Some(false) && if fns(q.key, "enabled") { bundled && command_flags::evaluate_panel(app, id, q.key) == Some(true) } else { q.spec.enabled != Some(false) })
         .map(|q| {
-            let description = q.spec.description.clone().or_else(|| p.manifest.description.clone());
+            let description = super::view::localized_description(id, q.spec.description.as_deref().or(p.manifest.description.as_deref()));
             PanelLauncherDesc::new(intern(&q.spec.id), q.spec.title.clone(), icon_of(id, q.spec.icon.as_deref()), q.spec.order.unwrap_or(0) as i32).description(description).opened(ctx.open_ids.contains(&q.spec.id))
         })
         .collect();

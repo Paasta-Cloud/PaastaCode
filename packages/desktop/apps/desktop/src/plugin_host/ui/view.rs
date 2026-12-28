@@ -144,6 +144,38 @@ pub fn settings_section(s: &App, p: &Pal) -> Option<El> {
     Some(root.children(own))
 }
 
+pub(crate) fn localized_description(id: &str, raw: Option<&str>) -> Option<String> {
+    if opencode_i18n::locale().id() == "fa" {
+        let fa = match id {
+            "browser" => Some("مرورگر داخلی برای باز کردن، بررسی و آزمایش صفحات وب."),
+            "btw" => Some("پرسش سریع کناری بدون ایجاد اختلال در گفتگوی اصلی."),
+            "context" => Some("نمایش تفکیک مصرف زمینه (توکن‌ها، مهارت‌ها، ابزارها و کش)."),
+            "debug" => Some("ابزارهای اشکال‌زدایی و بررسی وضعیت داخلی برنامه."),
+            "details" => Some("نمایش جزئیات فنی، توکن‌ها و زمان اجرای هر پیام."),
+            "file" => Some("مرورگر و پیش‌نمایش فایل‌های پروژه در پنل کناری."),
+            "goal" => Some("اجرای خودکار و پیوسته تا رسیدن کامل به هدف تعیین‌شده."),
+            "media" => Some("نمایش و مدیریت تصاویر و ویدیوهای تولیدشده یا پیوست‌شده."),
+            "microsoft-office" => Some("مشاهده و کار با اسناد آفیس (Word، Excel و PowerPoint)."),
+            "paasta-cloud" => Some("اتصال حساب، کیف پول، سهمیهٔ کریدیت و سرویس‌های پاستاکلود."),
+            "paasta-tools" => Some("ابزارها و پیش‌تنظیم‌های اختصاصی فارسی و پاستاکد."),
+            "pairing" => Some("جفت‌سازی و اتصال امن دستگاه‌های دیگر یا موبایل."),
+            "review" => Some("بازبینی تغییرات کد، diffها و بررسی پیش از ثبت (commit)."),
+            "rune-ui" => Some("ابزارها و اجزای بومی رابط کاربری پاستاکد."),
+            "sources" => Some("نمایش منابع، پیوندها و ارجاعات استفاده‌شده در پاسخ‌ها."),
+            "ssh" => Some("اتصال و کار روی سرورها و پروژه‌های راه‌دور با SSH."),
+            "terminal" => Some("ترمینال یکپارچه برای اجرای دستورات داخل برنامه."),
+            "updater" => Some("بررسی و دریافت به‌روزرسانی‌های جدید پاستاکد."),
+            "usage" => Some("گزارش مصرف توکن، هزینه و سهمیهٔ مدل‌ها."),
+            "wsl" => Some("اتصال و کار با محیط لینوکس WSL در ویندوز."),
+            _ => None,
+        };
+        if let Some(text) = fa {
+            return Some(text.to_owned());
+        }
+    }
+    raw.filter(|d| !d.is_empty()).map(|d| d.replace("OpenCode", "پاستاکد"))
+}
+
 fn status(lp: &Plugin, dev: bool) -> String {
     let source = match lp.half.provenance.borrow().as_deref().filter(|s| !s.is_empty()) {
         Some(prov) => format!("{} ({prov})", lp.tier.label()),
@@ -162,7 +194,7 @@ fn status(lp: &Plugin, dev: bool) -> String {
         }
     }
     let mut parts = vec![meta];
-    parts.extend(lp.manifest.description.clone().filter(|d| !d.is_empty()));
+    parts.extend(localized_description(&lp.manifest.id, lp.manifest.description.as_deref()));
     if !opencode_plugin_runtime::capabilities::is_privileged_tier(lp.tier) {
         let declared = opencode_plugin_runtime::capabilities::CapabilitySet::declared(&lp.manifest);
         if declared.is_empty() {

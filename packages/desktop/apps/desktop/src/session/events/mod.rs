@@ -526,6 +526,8 @@ impl App {
                     });
                 }
                 // The server's own idle mark, like Desktop's re-read after a run ends.
+                #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+                crate::paasta_panel::mark_usage_refresh_due();
                 if let Source::Live { requests: Some(r), .. } = &*self.source { r.send(Request::Info(sid.to_owned())).ok(); }
                 // Reconcile pending requests when a run ends: interrupting a tool waiting on
                 // permission drops it in `Effect.ensuring` without emitting `permission.replied`

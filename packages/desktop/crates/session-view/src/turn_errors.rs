@@ -460,6 +460,17 @@ pub(crate) fn step_error_impl<S: TimelineHost>(s: &S, p: &Pal, failure: Option<&
         return status_line::<S>(p, words, action.into_iter().collect());
     }
     let message = unwrap_error(failure.map_or(fallback, |f| f.message.as_str()));
+    let is_rejected = failure.is_some_and(|f| {
+        f.kind == "provider.invalid-request" || f.status == Some(400) || message.contains("پذیرفته نشد")
+    });
+    if is_rejected && s.can_switch_model() {
+        let label = if opencode_i18n::locale().id() == "fa" {
+            "ادامه با مدل دیگر"
+        } else {
+            "Switch model"
+        };
+        return status_line::<S>(p, message, vec![InlineAction::SwitchModel(label.to_owned())]);
+    }
     row().key("error").w_full().gap(8.0).role("alert").label(message.clone()).child(mark(p)).child(titled(p, &message))
 }
 
