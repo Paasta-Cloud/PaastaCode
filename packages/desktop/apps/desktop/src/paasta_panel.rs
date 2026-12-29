@@ -72,7 +72,7 @@ pub(crate) fn phase(s: &App) -> u8 {
 
 fn send(p: &mut State, action: Action, now: Instant) -> bool {
     if p.reply_by.is_some() || !p.pipe.enqueue(action) { return false; }
-    p.reply_by = Some(now + Duration::from_secs(30));
+    p.reply_by = Some(now + Duration::from_secs(60));
     true
 }
 
@@ -217,7 +217,9 @@ pub(crate) fn poll(s: &mut App, tx: &mut Tx) -> bool {
                 p.offer_until = None;
                 if matches!(reply.status.as_str(), "account-changed" | "account-not-ready" | "account-unavailable" | "closed") {
                     footer = Some(None);
-                    p.phase = 3;
+                    // Only surface "Sign-in did not complete" (phase 3) after an actual sign-in failure;
+                    // passive unauthenticated startup checks stay idle (phase 0).
+                    if p.phase != 3 { p.phase = 0; }
                 }
             }
             Action::RefreshUsage => {
@@ -284,7 +286,7 @@ pub(crate) fn poll(s: &mut App, tx: &mut Tx) -> bool {
                 p.offer_until = None;
                 p.enable_attempted = false;
                 p.enable_ack_awaited = false;
-                p.phase = 3;
+                p.phase = 0;
                 footer = Some(None);
                 credit = Some(None);
             }

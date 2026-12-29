@@ -358,27 +358,51 @@ pub(crate) fn open_external_url(url: String) {
         #[cfg(windows)]
         {
             use std::os::windows::process::CommandExt;
+            const NO_WINDOW: u32 = 0x0800_0000;
             let system = std::env::var_os("SystemRoot").unwrap_or_else(|| "C:\\Windows".into());
-            let rundll = std::path::PathBuf::from(system).join("System32").join("rundll32.exe");
-            let ok = Command::new(rundll)
-                .args(["url.dll,FileProtocolHandler", &url])
-                .creation_flags(0x0800_0000)
-                .spawn()
-                .is_ok();
-            if !ok {
-                let _ = Command::new("cmd")
-                    .args(["/C", "start", "", &url])
-                    .creation_flags(0x0800_0000)
-                    .spawn();
-            }
+            let rundll = std::path::PathBuf::from(&system).join("System32").join("rundll32.exe");
+            let launched = |mut cmd: Command| -> bool {
+                cmd.creation_flags(NO_WINDOW).status().is_ok_and(|s| s.success())
+            };
+            let mut c1 = Command::new(rundll);
+            c1.args(["url.dll,FileProtocolHandler", &url]);
+            if launched(c1) { return; }
+            let mut c2 = Command::new(std::path::PathBuf::from(&system).join("explorer.exe"));
+            c2.arg(&url);
+            if launched(c2) { return; }
+            let mut c3 = Command::new("cmd");
+            c3.args(["/C", "start", "", &url]);
+            if launched(c3) { return; }
+            let escaped = url.replace('\'', "''");
+            let ps_script = format!("Start-Process -FilePath '{escaped}'");
+            let mut c4 = Command::new("powershell.exe");
+            c4.args(["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", &ps_script]);
+            let _ = launched(c4);
         }
         #[cfg(target_os = "macos")]
         {
-            let _ = Command::new("open").arg(&url).spawn();
+            let _ = Command::new("open").arg(&url).status();
         }
         #[cfg(all(unix, not(target_os = "macos")))]
         {
-            let _ = Command::new("xdg-open").arg(&url).spawn();
+            for (bin, prefix) in [
+                ("xdg-open", None),
+                ("gio", Some("open")),
+                ("sensible-browser", None),
+                ("x-www-browser", None),
+                ("google-chrome", None),
+                ("chromium", None),
+                ("firefox", None),
+            ] {
+                let mut cmd = Command::new(bin);
+                if let Some(sub) = prefix {
+                    cmd.arg(sub);
+                }
+                cmd.arg(&url);
+                if cmd.spawn().is_ok() {
+                    return;
+                }
+            }
         }
     });
 }

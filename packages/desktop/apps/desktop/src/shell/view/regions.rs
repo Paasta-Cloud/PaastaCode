@@ -141,7 +141,7 @@ pub(crate) fn paasta_usage_auth_ready(s: &App) -> bool {
         && s.kernel.slots.try_get(&PAASTA_USAGE_CONTROLLER).is_some_and(Option::is_some)
 }
 pub(crate) fn start_usage_authentication(s: &mut App, tx: &mut Tx) {
-    if !matches!(paasta_page(s), PaastaPage::Usage | PaastaPage::Cloud) { return; }
+    if !paasta_usage_auth_ready(s) { return; }
     let controller = *s.kernel.slots.get(&PAASTA_USAGE_CONTROLLER);
     if let Some(dispatch) = controller {
         dispatch(s, PaastaUsageAction::StartAuthentication, tx);
@@ -242,6 +242,50 @@ pub(in crate::shell::view) fn paasta_utility_or_automations(s: &App, p: &Pal, si
                     })
                     .build(&crate::palette::kit(p))
                     .key("paasta-usage-retry-connection");
+            }
+            if panel_phase == 1 {
+                let mut wait_row = row().dir(direction).gap(8.0).wrap();
+                wait_row = wait_row.child(
+                    opencode_ui::widgets::button(
+                        if fa { "باز کردن دوبارهٔ مرورگر" } else { "Reopen browser" },
+                        rune_kit::ButtonVariant::Neutral,
+                    )
+                    .on_press(|_s: &mut App, _tx: &mut Tx| {
+                        #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+                        crate::paasta_direct_auth::reopen_last_verify_url();
+                    })
+                    .build(&crate::palette::kit(p))
+                    .key("paasta-usage-reopen-browser"),
+                );
+                wait_row = wait_row.child(
+                    opencode_ui::widgets::button(
+                        if fa { "کپی لینک ورود" } else { "Copy sign-in link" },
+                        rune_kit::ButtonVariant::Neutral,
+                    )
+                    .on_press(|s: &mut App, tx: &mut Tx| {
+                        #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+                        if let Some(url) = crate::paasta_direct_auth::last_verify_url() {
+                            tx.copy(url);
+                            let fa = opencode_i18n::locale().id() == "fa";
+                            crate::status_toast::say(
+                                s,
+                                if fa { "لینک ورود کپی شد" } else { "Sign-in link copied" },
+                                if fa { "در مرورگر دلخواه باز کنید." } else { "Open it in any browser to finish signing in." },
+                            );
+                        }
+                        #[cfg(not(all(feature = "paasta-native-brand", not(target_arch = "wasm32"))))]
+                        let _ = (s, tx);
+                    })
+                    .build(&crate::palette::kit(p))
+                    .key("paasta-usage-copy-login-url"),
+                );
+                return col().w_full().gap(8.0)
+                    .child(opencode_ui::widgets::button(
+                        if fa { "در انتظار تأیید ورود در مرورگر..." } else { "Waiting for browser sign-in..." },
+                        rune_kit::ButtonVariant::Neutral,
+                    ).disabled(true).build(&crate::palette::kit(p)).key("paasta-usage-start-authentication"))
+                    .child(wait_row)
+                    .key("paasta-usage-waiting-box");
             }
             let caption = match (fa, panel_phase, auth_ready) {
                 (true, 1, _) => "در انتظار تأیید ورود در مرورگر...",

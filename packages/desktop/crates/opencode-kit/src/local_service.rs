@@ -79,9 +79,22 @@ pub fn registration_filename(var: impl Fn(&str) -> Option<OsString>) -> &'static
     SERVICE_FILE
 }
 
+#[cfg(not(target_arch = "wasm32"))]
+static ISOLATED_STATE_DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+
+/// Pins local service discovery strictly to `<dir>/opencode/<service-file>` and disables
+/// fallback to system `XDG_STATE_HOME` / `OPENCODE_CONFIG_DIR` / `127.0.0.1:4096`.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn isolate_state_dir(dir: PathBuf) {
+    let _ = ISOLATED_STATE_DIR.set(dir);
+}
+
 /// The files to try, in order, from an environment lookup (see the module docs).
 #[cfg(not(target_arch = "wasm32"))]
 fn candidate_paths(var: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf> {
+    if let Some(dir) = ISOLATED_STATE_DIR.get() {
+        return vec![dir.join("opencode").join(registration_filename(&var))];
+    }
     let set = |k: &str| var(k).filter(|v| !v.is_empty()).map(PathBuf::from);
     let home = rune_core::dirs::home_from(&var);
     let xdg = |k: &str, fallback: &[&str]| set(k).or_else(|| Some(fallback.iter().fold(home.clone()?, |p, part| p.join(part))));
@@ -208,6 +221,12 @@ fn discover_with_service(default: &Server, explicit_env_url: bool, svc: Option<L
         && answers(candidate)
     {
         return (candidate.clone(), Some(true));
+    }
+    if ISOLATED_STATE_DIR.get().is_some() {
+        return match reg {
+            Some(candidate) => (candidate, Some(reg_up)),
+            None => (default.clone(), Some(false)),
+        };
     }
     let mut fallback = Server::new(DEFAULT_SERVER);
     if default.media_refs {

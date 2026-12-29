@@ -50,8 +50,10 @@ pub(super) fn probe_native(
 ) -> NativeProbeOutcome {
     let (mut sidecar_gen, mut notice_gen) = sidecar::probe_tokens();
     let managed = discover_sidecar && sidecar::managed();
-    let unversioned_idle =
-        managed && sidecar::bundled_probe_version().is_none() && !sidecar::is_starting();
+    let unversioned_idle = !crate::paasta_brand::enabled()
+        && managed
+        && sidecar::bundled_probe_version().is_none()
+        && !sidecar::is_starting();
     let (mut server, mut accepted) = if managed {
         managed_sidecar_candidate(sidecar_gen, unversioned_idle)
             .map_or_else(|| (server, false), |c| (c, true))

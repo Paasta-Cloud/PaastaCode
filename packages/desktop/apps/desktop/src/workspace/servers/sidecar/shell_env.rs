@@ -190,6 +190,10 @@ pub(super) fn saved_service_env(
     registration: &Path,
     base_env: &BTreeMap<String, String>,
 ) -> Option<BTreeMap<String, String>> {
+    // Never inherit external OpenCode saved env (e.g. XDG_DATA/CONFIG/CACHE_HOME or OPENCODE_CONFIG_DIR).
+    if crate::paasta_brand::enabled() {
+        return None;
+    }
     let name = registration.file_name()?;
     let config_dir = config_dir_with(|key| lookup_env(Some(base_env), key))?;
     let text = std::fs::read_to_string(config_dir.join(name)).ok()?;

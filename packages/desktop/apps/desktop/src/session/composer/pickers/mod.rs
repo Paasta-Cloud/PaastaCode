@@ -272,8 +272,22 @@ impl PickerHost for App {
     fn picker_open_unpaid(&mut self, tx: &mut Tx) -> bool {
         if crate::paasta_brand::enabled() {
             if !self.composer_ext.pickers.catalog.models.is_empty() { return false; }
-            self.picker_model_opening(tx);
+            let signed_in = self.kernel.slots
+                .try_get(&crate::view::sidebar::PAASTA_SIDEBAR_ACCOUNT)
+                .and_then(Option::as_ref)
+                .is_some();
             let fa = opencode_i18n::locale().id() == "fa";
+            if !signed_in {
+                let title = if fa { "ابتدا وارد حساب پاستاکلود شوید" } else { "Sign in to PaastaCloud first" };
+                let detail = if fa {
+                    "برای مشاهده و استفاده از مدل‌ها، از نوار کناری یا صفحهٔ اشتراک وارد شوید."
+                } else {
+                    "Sign in from the sidebar or Subscription page to load your PaastaCloud models."
+                };
+                crate::status_toast::say(self, title, detail);
+                return true;
+            }
+            self.picker_model_opening(tx);
             let title = if fa { "در حال دریافت مدل‌های پاستاکلود..." } else { "Loading PaastaCloud models..." };
             let detail = if fa {
                 "فهرست مدل‌ها تا چند لحظه دیگر آماده می‌شود؛ دوباره کلیک کنید."

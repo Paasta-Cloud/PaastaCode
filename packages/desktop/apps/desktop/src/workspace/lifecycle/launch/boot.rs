@@ -249,12 +249,24 @@ const fn slice_ic09<const N: usize>(icns: &[u8], start: usize) -> [u8; N] { let 
 /// Initial server target: `--server` if passed, otherwise `:4096` (plus `service.json` discovery
 /// immediately when `on_ready` won't run, such as `--live --snap`).
 pub fn initial_server() -> Server {
+    if crate::paasta_brand::enabled() {
+        if let Some(home) = std::env::var_os("PAASTACODE_HOME")
+            .map(std::path::PathBuf::from)
+            .or_else(|| {
+                std::env::var_os("USERPROFILE")
+                    .or_else(|| std::env::var_os("HOME"))
+                    .map(|h| std::path::PathBuf::from(h).join(".paastacode"))
+            })
+        {
+            opencode_kit::local_service::isolate_state_dir(home.join("engine-xdg").join("state"));
+        }
+    }
     let explicit = crate::arg("--server");
     // This connection is also cloned by restore, prefetch and reconnect. Negotiating media
     // references can initialize a server location and count it as a project visit. A shared
     // reader must therefore take ordinary message payloads, including for the initial page.
     let server = Server::new(&explicit.unwrap_or_else(opencode_kit::client::default_server));
-    if !crate::servers::has_explicit_server() && !crate::servers::local_server_disabled() && !deferred() {
+    if !crate::paasta_brand::enabled() && !crate::servers::has_explicit_server() && !crate::servers::local_server_disabled() && !deferred() {
         opencode_kit::local_service::discover_local_server(&server)
     } else {
         server
@@ -440,7 +452,8 @@ static HEAD: std::sync::Mutex<Option<Head>> = std::sync::Mutex::new(None);
 #[cfg(not(target_arch = "wasm32"))]
 pub fn head_start() {
     // As `App::load` decides a live window, and `spawn_probe_waking` that it discovers its server.
-    if crate::servers::has_explicit_server()
+    if crate::paasta_brand::enabled()
+        || crate::servers::has_explicit_server()
         || crate::servers::local_server_disabled()
         || crate::arg("--fixture").is_some()
         || crate::demo::requested()
@@ -623,7 +636,7 @@ pub(super) fn spawn_probe_waking(s: &App, beta_tabs: bool, fallback_fixture: boo
             let (actual, reached, start_err) = match sidecar_result {
                 Some(Ok(actual)) => (actual, true, None),
                 Some(Err(err)) => {
-                    if crate::servers::sidecar::bundled_probe_version().is_none() {
+                    if !crate::paasta_brand::enabled() && crate::servers::sidecar::bundled_probe_version().is_none() {
                         let mut plain = Server::anonymous(opencode_kit::client::DEFAULT_SERVER);
                         if let Some(pw) = std::env::var_os("OPENCODE_SERVER_PASSWORD")
                             .and_then(|v| v.into_string().ok())

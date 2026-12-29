@@ -23,11 +23,29 @@ const DEFAULT_ORIGIN: &str = "https://console.paasta.cloud";
 const CLIENT_ID: &str = "paastacode";
 const CLIENT_NAME: &str = "PaastaCode";
 const MAX_SAFE_INT: u64 = 9_007_199_254_740_991;
-const HTTP_TIMEOUT_SECS: u64 = 15;
+const HTTP_TIMEOUT_SECS: u64 = 20;
 const MODELS_TIMEOUT_SECS: u64 = 10;
 const MODELS_CACHE_TTL_SECS: u64 = 2 * 60;
-const POLL_INTERVAL_MS: u64 = 3_000;
+const POLL_INTERVAL_MS: u64 = 1_500;
 const OFFER_TTL_MS: u64 = 40_000;
+
+static LAST_VERIFY_URL: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
+
+pub(crate) fn last_verify_url() -> Option<String> {
+    LAST_VERIFY_URL.lock().ok().and_then(|g| g.clone())
+}
+
+pub(crate) fn reopen_last_verify_url() {
+    if let Some(url) = last_verify_url() {
+        crate::paasta_cloud_cli::open_external_url(url);
+    }
+}
+
+fn set_last_verify_url(url: Option<String>) {
+    if let Ok(mut g) = LAST_VERIFY_URL.lock() {
+        *g = url;
+    }
+}
 
 #[derive(Clone, Serialize, Deserialize)]
 struct Credentials {
@@ -1010,22 +1028,40 @@ pub(crate) fn prepare_engine_env(env: &mut BTreeMap<String, String>) {
     let creds = effective_credentials(&expected_origin);
     let ai_key = creds.as_ref().and_then(|c| c.ai_key.as_deref()).filter(|k| !k.is_empty());
     let Some(ai_key) = ai_key else {
-        for k in [
-            "PAASTA_AI_KEY",
-            "PAASTA_API_KEY",
-            "OPENCODE_CONFIG",
-            "OPENCODE_CONFIG_DIR",
-            "OPENCODE_CONFIG_CONTENT",
-            "OPENCODE_DISABLE_MODELS_FETCH",
-        ] {
-            env.remove(k);
+        env.remove("PAASTA_AI_KEY");
+        env.remove("PAASTA_API_KEY");
+        env.remove("OPENCODE_CONFIG_CONTENT");
+        // Write a locked-down engine config even before sign-in so OpenCode's default free
+        // catalog (`Big Pickle`, etc.) never leaks into PaastaCode.
+        if let Some(path) = engine_config_path()
+            && let Some(dir) = path.parent()
+        {
+            let _ = std::fs::create_dir_all(dir);
+            let locked = json!({
+                "providers": {},
+                "policies": [
+                    { "effect": "deny", "resource": "provider.use", "pattern": "*" }
+                ],
+                "update": "disable",
+                "share": "disabled",
+            });
+            if save_engine_config(&locked) {
+                env.insert("OPENCODE_CONFIG".into(), path.to_string_lossy().into_owned());
+                env.insert("OPENCODE_CONFIG_DIR".into(), dir.to_string_lossy().into_owned());
+            }
         }
+        env.insert("OPENCODE_DISABLE_MODELS_FETCH".into(), "true".into());
+        env.insert("OPENCODE_DISABLE_AUTOUPDATE".into(), "true".into());
+        env.insert("OPENCODE_DISABLE_CLAUDE_CODE".into(), "true".into());
         return;
     };
     let Some(path) = engine_config_path() else { return };
     let Some(dir) = path.parent() else { return };
     let mut refreshed = false;
-    if config_is_stale(&path) {
+    let missing_paasta = std::fs::read_to_string(&path)
+        .map(|s| !s.contains("\"paasta\""))
+        .unwrap_or(true);
+    if missing_paasta || config_is_stale(&path) {
         let agent = make_agent_with_timeout(MODELS_TIMEOUT_SECS);
         if let Some(c) = creds.as_ref() {
             refreshed = refresh_engine_config(&agent, c, None, true).is_some();
@@ -1149,7 +1185,7 @@ fn make_agent() -> ureq::Agent {
 fn make_agent_with_timeout(secs: u64) -> ureq::Agent {
     let config = net_trust::agent_config()
         .timeout_global(Some(Duration::from_secs(secs)))
-        .max_redirects(0)
+        .max_redirects(3)
         .http_status_as_error(false)
         .build();
     net_trust::build_agent(config)
@@ -1377,20 +1413,39 @@ fn handle_start_auth(state: &mut WorkerState, agent: &ureq::Agent) -> Reply {
         "clientId": CLIENT_ID,
         "clientName": CLIENT_NAME,
     });
-    let HttpResult::Ok(200, result) = request_json(agent, "POST", &url, None, Some(&body)) else {
+    let mut result = None;
+    for (attempt, delay_ms) in [0u64, 400, 1000].into_iter().enumerate() {
+        if attempt > 0 {
+            std::thread::sleep(Duration::from_millis(delay_ms));
+        }
+        match request_json(agent, "POST", &url, None, Some(&body)) {
+            HttpResult::Ok(200, val) => {
+                result = Some(val);
+                break;
+            }
+            HttpResult::Ok(400 | 401 | 403 | 404, _) => break,
+            HttpResult::Ok(_, _) | HttpResult::NetworkError => continue,
+        }
+    }
+    let Some(result) = result else {
+        set_last_verify_url(None);
         return reply_simple(Action::StartAuthentication, "auth-unavailable");
     };
     if result["clientId"].as_str() != Some(CLIENT_ID) {
+        set_last_verify_url(None);
         return reply_simple(Action::StartAuthentication, "auth-unavailable");
     }
     let Some(device_code) = result["deviceCode"].as_str().filter(|s| !s.is_empty()) else {
+        set_last_verify_url(None);
         return reply_simple(Action::StartAuthentication, "auth-unavailable");
     };
     let Some(verify_uri) = result["verificationUriComplete"].as_str() else {
+        set_last_verify_url(None);
         return reply_simple(Action::StartAuthentication, "auth-unavailable");
     };
     let expected_prefix = format!("{}/cli/authorize", state.origin);
     if !verify_uri.starts_with(&expected_prefix) {
+        set_last_verify_url(None);
         return reply_simple(Action::StartAuthentication, "auth-unavailable");
     }
     let expires_in = result["expiresIn"].as_u64().unwrap_or(300).clamp(30, 900);
@@ -1400,6 +1455,7 @@ fn handle_start_auth(state: &mut WorkerState, agent: &ureq::Agent) -> Reply {
         expires_at: now + Duration::from_secs(expires_in),
         next_poll: now + Duration::from_millis(POLL_INTERVAL_MS),
     });
+    set_last_verify_url(Some(verify_uri.to_owned()));
     crate::paasta_cloud_cli::open_external_url(verify_uri.to_owned());
     Reply {
         action: Action::StartAuthentication,
@@ -1417,6 +1473,7 @@ fn handle_poll(state: &mut WorkerState, agent: &ureq::Agent) -> Reply {
         (d.expires_at > now).then(|| (d.code.clone(), d.next_poll))
     }) else {
         state.device = None;
+        set_last_verify_url(None);
         return reply_simple(Action::Poll, "auth-expired");
     };
     if device_code.1 > now {
@@ -1424,7 +1481,7 @@ fn handle_poll(state: &mut WorkerState, agent: &ureq::Agent) -> Reply {
         return Reply {
             action: Action::Poll,
             status: "waiting".to_owned(),
-            poll_after_ms: Some(wait_ms.clamp(500, 5_000)),
+            poll_after_ms: Some(wait_ms.clamp(400, 3_000)),
             account: None,
             usage: None,
             activation_offer_expires_ms: None,
@@ -1436,19 +1493,36 @@ fn handle_poll(state: &mut WorkerState, agent: &ureq::Agent) -> Reply {
     let url = format!("{}/api/cli/device/token", state.origin);
     let body = serde_json::json!({ "deviceCode": device_code.0 });
     match request_json(agent, "POST", &url, None, Some(&body)) {
-        HttpResult::Ok(_, result) => {
-            if result["error"].as_str() == Some("authorization_pending") {
+        HttpResult::Ok(status, result) => {
+            let err = result["error"].as_str();
+            // Keep polling on authorization_pending AND transient CDN/gateway/rate-limit errors
+            // until expires_at passes so a single blip never aborts browser login.
+            if err == Some("authorization_pending")
+                || err == Some("slow_down")
+                || matches!(status, 408 | 425 | 429 | 500..=599)
+                || (status != 200 && err.is_none())
+            {
+                let delay = if status == 429 || err == Some("slow_down") { 3_000 } else { POLL_INTERVAL_MS };
+                if let Some(d) = state.device.as_mut() {
+                    d.next_poll = now + Duration::from_millis(delay);
+                }
                 return Reply {
                     action: Action::Poll,
                     status: "waiting".to_owned(),
-                    poll_after_ms: Some(POLL_INTERVAL_MS),
+                    poll_after_ms: Some(delay),
                     account: None,
                     usage: None,
                     activation_offer_expires_ms: None,
                 };
             }
+            if matches!(err, Some("expired_token" | "access_denied" | "invalid_grant")) {
+                state.device = None;
+                set_last_verify_url(None);
+                return reply_simple(Action::Poll, if err == Some("expired_token") { "auth-expired" } else { "auth-failed" });
+            }
             let Some(token) = result["token"].as_str().filter(|t| is_valid_token(t)) else {
                 state.device = None;
+                set_last_verify_url(None);
                 return reply_simple(Action::Poll, "auth-failed");
             };
             let creds = Credentials {
@@ -1461,6 +1535,7 @@ fn handle_poll(state: &mut WorkerState, agent: &ureq::Agent) -> Reply {
             state.credentials = Some(creds);
             state.loaded_from_disk = true;
             state.device = None;
+            set_last_verify_url(None);
             state.cached_usage = None;
             let status_reply = check_connection(state, agent, Action::Poll);
             if matches!(status_reply.status.as_str(), "subscription-configured" | "subscription-enable-required") {
