@@ -1419,7 +1419,7 @@ fn handle_start_auth(state: &mut WorkerState, agent: &ureq::Agent) -> Reply {
             std::thread::sleep(Duration::from_millis(delay_ms));
         }
         match request_json(agent, "POST", &url, None, Some(&body)) {
-            HttpResult::Ok(200, val) => {
+            HttpResult::Ok(200..=299, val) => {
                 result = Some(val);
                 break;
             }
@@ -1449,18 +1449,22 @@ fn handle_start_auth(state: &mut WorkerState, agent: &ureq::Agent) -> Reply {
         return reply_simple(Action::StartAuthentication, "auth-unavailable");
     }
     let expires_in = result["expiresIn"].as_u64().unwrap_or(300).clamp(30, 900);
+    let poll_ms = result["interval"]
+        .as_u64()
+        .map(|s| (s.saturating_mul(1_000)).clamp(1_000, 3_000))
+        .unwrap_or(POLL_INTERVAL_MS);
     let now = Instant::now();
     state.device = Some(DeviceFlow {
         code: device_code.to_owned(),
         expires_at: now + Duration::from_secs(expires_in),
-        next_poll: now + Duration::from_millis(POLL_INTERVAL_MS),
+        next_poll: now + Duration::from_millis(poll_ms),
     });
     set_last_verify_url(Some(verify_uri.to_owned()));
     crate::paasta_cloud_cli::open_external_url(verify_uri.to_owned());
     Reply {
         action: Action::StartAuthentication,
         status: "waiting".to_owned(),
-        poll_after_ms: Some(POLL_INTERVAL_MS),
+        poll_after_ms: Some(poll_ms),
         account: None,
         usage: None,
         activation_offer_expires_ms: None,
@@ -1593,7 +1597,7 @@ fn handle_enable_subscription(state: &mut WorkerState, agent: &ureq::Agent) -> R
     let url = format!("{}/api/paastacode/connection", state.origin);
     let empty = serde_json::json!({});
     match request_json(agent, "POST", &url, Some(&creds.token), Some(&empty)) {
-        HttpResult::Ok(200, result) => {
+        HttpResult::Ok(200 | 201, result) => {
             if let Some(key) = result["key"].as_str().filter(|k| !k.is_empty()) {
                 let updated = Credentials {
                     origin: creds.origin,

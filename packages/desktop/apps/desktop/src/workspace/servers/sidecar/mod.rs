@@ -821,6 +821,22 @@ fn ensure_service(mode: ConnectMode, policy: VersionPolicy, disposed: &AtomicBoo
         command.push("0.0.0.0".into());
         command.push("--port".into());
         command.push(0x0c0c_u16.to_string());
+    } else if crate::paasta_brand::enabled() && !reuse {
+        // `opencode-cli serve --service` defaults to port 28894, which collides with a
+        // system-installed OpenCode engine. Bind a dedicated PaastaCode loopback port instead.
+        let chosen_port = (38894_u16..=38920)
+            .find_map(|p| std::net::TcpListener::bind(("127.0.0.1", p)).ok().map(|l| (p, l)))
+            .or_else(|| {
+                std::net::TcpListener::bind(("127.0.0.1", 0))
+                    .ok()
+                    .and_then(|l| l.local_addr().ok().map(|a| (a.port(), l)))
+            })
+            .map(|(p, _)| p)
+            .unwrap_or(38894);
+        command.push("--hostname".into());
+        command.push("127.0.0.1".into());
+        command.push("--port".into());
+        command.push(chosen_port.to_string());
     }
 
     let run = |req_version: Option<&str>| {
