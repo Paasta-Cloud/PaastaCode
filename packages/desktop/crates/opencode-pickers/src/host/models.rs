@@ -70,6 +70,9 @@ pub(crate) fn is_paid_wallet_model(m: &Model) -> bool {
 }
 
 pub(crate) fn model_matches_tab(m: &Model, tab: u8) -> bool {
+    if crate::parse_stream::is_blocked_provider(m.provider()) {
+        return false;
+    }
     match tab {
         3 => is_paid_wallet_model(m),
         4 => is_credit_model(m),
@@ -250,7 +253,7 @@ pub(crate) fn model_items(pk: &Pickers, current: &str) -> Vec<Item> {
     let tab = MODEL_TAB.load(Ordering::Relaxed);
     let sort = MODEL_SORT.load(Ordering::Relaxed);
     let brand = MODEL_BRAND.load(Ordering::Relaxed);
-    let matches_provider = |m: &Model| provider_filter.is_none_or(|p| m.provider() == p) && model_matches_tab(m, tab) && matches_brand(m, brand);
+    let matches_provider = |m: &Model| !crate::parse_stream::is_blocked_provider(m.provider()) && provider_filter.is_none_or(|p| m.provider() == p) && model_matches_tab(m, tab) && matches_brand(m, brand);
     let searching = !pk.search.text.trim().is_empty();
     let (favorites, recent, raw_groups) = if searching {
         let query = search::Query::new(&pk.search.text);

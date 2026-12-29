@@ -1040,7 +1040,7 @@ pub(crate) fn prepare_engine_env(env: &mut BTreeMap<String, String>) {
             let locked = json!({
                 "providers": {},
                 "policies": [
-                    { "effect": "deny", "resource": "provider.use", "pattern": "*" }
+                    { "action": "provider.use", "resource": "*", "effect": "deny" }
                 ],
                 "update": "disable",
                 "share": "disabled",
@@ -1541,7 +1541,15 @@ fn handle_poll(state: &mut WorkerState, agent: &ureq::Agent) -> Reply {
             state.device = None;
             set_last_verify_url(None);
             state.cached_usage = None;
-            let status_reply = check_connection(state, agent, Action::Poll);
+            let mut status_reply = check_connection(state, agent, Action::Poll);
+            if status_reply.status == "subscription-enable-required" {
+                // Auto-provision the PaastaCloud AI key immediately after OAuth sign-in so
+                // live PaastaCloud models load right away without requiring an extra click.
+                let enabled = handle_enable_subscription(state, agent);
+                if enabled.status == "subscription-configured" {
+                    status_reply = reply_simple(Action::Poll, "subscription-configured");
+                }
+            }
             if matches!(status_reply.status.as_str(), "subscription-configured" | "subscription-enable-required") {
                 status_reply
             } else {
@@ -1572,7 +1580,7 @@ fn check_connection(state: &mut WorkerState, agent: &ureq::Agent, action: Action
             if mode == "subscription" && has_ai_key {
                 return reply_simple(action, "subscription-configured");
             }
-            if mode == "subscription" || mode == "paused" {
+            if mode == "subscription" || mode == "paused" || !has_ai_key {
                 return Reply {
                     action,
                     status: "subscription-enable-required".to_owned(),

@@ -415,11 +415,23 @@ fn modal_cards<S: PickerHost>(s: &S, p: &Pal, items: &[Item]) -> El {
         let has_pdf = cat_model.is_some_and(|m| m.inputs.supports_pdf());
         let has_reasoning = cat_model.is_some_and(|m| !m.variants.is_empty());
         let has_tools = cat_model.is_some_and(|m| m.tools());
-        let stripped = key.strip_prefix("paasta-api/").or_else(|| key.strip_prefix("paasta/")).unwrap_or(&key);
+        let stripped = key
+            .strip_prefix("paasta-api/")
+            .or_else(|| key.strip_prefix("paasta/"))
+            .or_else(|| key.strip_prefix("paasta-api:"))
+            .or_else(|| key.strip_prefix("paasta:"))
+            .or_else(|| key.split_once(':').map(|(_, rest)| rest))
+            .unwrap_or(&key);
         let maker = stripped.split('/').next().unwrap_or("");
         let mark_icon = opencode_ui::provider_mark::icon_for(maker, Some(stripped), Some(stripped))
             .or_else(|| opencode_ui::provider_mark::icon_for("openrouter", None, Some(stripped)))
-            .unwrap_or_else(|| opencode_ui::provider_mark::mark(stripped));
+            .unwrap_or_else(|| {
+                if super::parse_stream::hide_opencode_providers() {
+                    &opencode_ui::brand::MARK
+                } else {
+                    opencode_ui::provider_mark::mark(stripped)
+                }
+            });
         let cap_pill = |lbl: &'static str| {
             row().px(5.5).py(1.5).radius(4.0).fill(p.layer2).center_y()
                 .child(text(lbl).dir(d).font(rune::TextStyle::new(10.0, 500.0)).color(p.muted))

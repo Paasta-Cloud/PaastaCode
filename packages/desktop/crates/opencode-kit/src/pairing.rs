@@ -61,7 +61,7 @@ pub async fn redeem(link: &Link) -> Result<String, String> {
     match resp.status().as_u16() {
         200 => {}
         300..=399 => return Err(format!("{} redirected unexpectedly ({})", link.server, resp.status().as_u16())),
-        401 => return Err("That link has expired or was already used. Make a new one with `opencode pair`.".into()),
+        401 => return Err("That link has expired or was already used. Make a new one with `paastacode pair`.".into()),
         n => return Err(format!("{} answered {n}", link.server)),
     }
     let content_type = resp.headers().get("content-type").and_then(|v| v.to_str().ok()).unwrap_or("");

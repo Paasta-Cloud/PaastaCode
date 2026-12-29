@@ -7,6 +7,23 @@
 use std::collections::HashMap;
 use std::fmt;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+
+static HIDE_OPENCODE_PROVIDERS: AtomicBool = AtomicBool::new(false);
+
+/// When enabled by a branded host (PaastaCode), hides all `opencode` / `opencode-*`
+/// providers and models at ingestion so they never appear in pickers or saved catalogs.
+pub fn set_hide_opencode_providers(hide: bool) {
+    HIDE_OPENCODE_PROVIDERS.store(hide, Ordering::Relaxed);
+}
+
+pub(crate) fn hide_opencode_providers() -> bool {
+    HIDE_OPENCODE_PROVIDERS.load(Ordering::Relaxed)
+}
+
+pub(crate) fn is_blocked_provider(id: &str) -> bool {
+    hide_opencode_providers() && (id == "opencode" || id.starts_with("opencode-"))
+}
 
 use opencode_kit::json::lenient::{
     Atom, KeyStr, StrictIgnored, lenient_arms, map_visitor, seq_visitor, strict_drain_map,
@@ -117,6 +134,7 @@ impl<'de> Visitor<'de> for ProvidersVisitor {
         let mut order = Vec::with_capacity(seq.size_hint().unwrap_or(0));
         while let Some(p) = seq.next_element::<WireProvider>()? {
             let Some(id) = p.id else { continue };
+            if is_blocked_provider(&id) { continue; }
             if let Some(name) = p.name && !name.is_empty() && name != id { names.insert(id.clone(), name); }
             if let Some(integration) = p.integration_id && !integration.is_empty() {
                 integrations.insert(id.clone(), integration);
@@ -634,6 +652,9 @@ impl<'de> Visitor<'de> for ModelsVisitor<'_> {
                     if !entry.disabled && !entry.deprecated {
                         let id = entry.id.as_deref().unwrap_or("");
                         let provider = entry.provider_id.as_deref().unwrap_or("");
+                        if is_blocked_provider(provider) {
+                            continue;
+                        }
                         let raw_name = entry.name.as_deref().unwrap_or("");
                         let latest = raw_name.contains("(latest)");
                         let name: Box<str> = if latest { raw_name.replace("(latest)", "").trim().into() } else { raw_name.trim().into() };
@@ -642,7 +663,7 @@ impl<'de> Visitor<'de> for ModelsVisitor<'_> {
                         let model = Model::new(provider, id, group, name)
                             .with_variants(variants)
                             .with_default_variant(entry.default_variant.as_deref())
-                            .with_free(provider == "opencode" && entry.cost.array_input_free)
+                            .with_free(!hide_opencode_providers() && provider == "opencode" && entry.cost.array_input_free)
                             .with_latest(latest)
                             .with_released(entry.released.map_or(0, |r| r as i64))
                             .with_inputs(entry.capabilities.inputs)

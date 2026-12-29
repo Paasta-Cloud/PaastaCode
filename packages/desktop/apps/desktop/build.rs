@@ -117,13 +117,21 @@ fn main() {
         println!("cargo:rustc-link-arg-bin=opencode-desktop=/STACK:8388608");
     }
     // The exe's icon (Explorer, the taskbar, Alt+Tab, a pinned shortcut), version and manifest.
-    let title = env("OPENCODE_RUNE_WINDOW_TITLE").unwrap_or_else(|| win_install::default_name(env("OPENCODE_RUNE_BUILD_CHANNEL").as_deref()).into());
+    let branded = env("CARGO_FEATURE_PAASTA_NATIVE_BRAND").is_some();
+    let title = env("OPENCODE_RUNE_WINDOW_TITLE").unwrap_or_else(|| {
+        if branded {
+            "PaastaCode".into()
+        } else {
+            win_install::default_name(env("OPENCODE_RUNE_BUILD_CHANNEL").as_deref()).into()
+        }
+    });
+    let publisher = if branded { "PaastaCloud" } else { win_install::PUBLISHER };
     let version = env("OPENCODE_RUNE_VERSION").or_else(|| env("CARGO_PKG_VERSION")).unwrap_or_default();
     let dir = std::path::PathBuf::from(env("CARGO_MANIFEST_DIR").unwrap_or_default());
     println!("cargo:rerun-if-changed=assets/paasta-brand/icon.ico");
-    let icon = dir.join(if env("CARGO_FEATURE_PAASTA_NATIVE_BRAND").is_some() { "assets/paasta-brand/icon.ico" } else if env("OPENCODE_RUNE_BUILD_CHANNEL").as_deref() == Some("stable") { "assets/icon-prod/icon.ico" } else { "assets/icon-dev/icon.ico" });
+    let icon = dir.join(if branded { "assets/paasta-brand/icon.ico" } else if env("OPENCODE_RUNE_BUILD_CHANNEL").as_deref() == Some("stable") { "assets/icon-prod/icon.ico" } else { "assets/icon-dev/icon.ico" });
     let manifest = dir.join("assets/windows/app.manifest");
-    let resources = win_install::resources::Resources::new(&icon, &manifest, win_install::EXE, &version).names(&title, &title, win_install::PUBLISHER);
+    let resources = win_install::resources::Resources::new(&icon, &manifest, win_install::EXE, &version).names(&title, &title, publisher);
     if let Err(e) = win_install::resources::embed(&resources) {
         panic!("{e}");
     }

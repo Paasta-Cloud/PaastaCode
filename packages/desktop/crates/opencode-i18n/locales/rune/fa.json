@@ -456,5 +456,13 @@
   "rune.settings.server.stopped.title": "{{server}} متوقف است",
   "rune.settings.server.stopped.description": "برای مشاهده و تغییر تنظیمات، {{server}} را اجرا کنید.",
   "rune.settings.server.starting.title": "در حال اتصال به {{server}}…",
-  "rune.settings.server.starting.description": "{{server}} در حال راه‌اندازی است. پس از آماده‌شدن، تنظیمات آن نمایش داده می‌شود."
+  "rune.settings.server.starting.description": "{{server}} در حال راه‌اندازی است. پس از آماده‌شدن، تنظیمات آن نمایش داده می‌شود.",
+  "desktop.cli.installed.message": "ابزار خط فرمان در {{path}} نصب شد.\n\nبرای استفاده از دستور 'paastacode' ترمینال را دوباره باز کنید.",
+  "server.connect.link.expired": "این پیوند اتصال منقضی شده یا قبلاً استفاده شده است. برای پیوند جدید از دستور paastacode pair استفاده کنید.",
+  "server.connect.link.invalid": "پیوند کامل اتصال را از دستور paastacode pair یا از تنظیمات ← جفت‌سازی در رایانهٔ سرور جای‌گذاری کنید.",
+  "server.connect.password.hint": "برای دیدن رمز، دستور paastacode service get password را در رایانهٔ سرور اجرا کنید.",
+  "server.connect.scan.description": "دوربین را به سمت کد QR نمایش‌داده‌شده توسط paastacode pair بگیرید.",
+  "settings.extensions.manageConfig": "مدیریت در پیکربندی",
+  "provider.connect.opencode.name": "پاستاکلود",
+  "provider.connect.opencode.freeName": "پاستاکلود"
 }

@@ -29,6 +29,7 @@ pub use opencode_ui::provider_mark as mark;
 pub mod menu;
 mod order;
 mod parse_stream;
+pub use parse_stream::set_hide_opencode_providers;
 pub mod prefs;
 pub mod presets;
 pub mod provider_box;

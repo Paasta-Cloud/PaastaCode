@@ -244,7 +244,8 @@ pub(crate) fn restore(s: &mut App) {
         return;
     };
     #[cfg(not(target_arch = "wasm32"))]
-    if let Some((catalog, config)) = take_prewarmed(&server.base)
+    if !crate::paasta_brand::enabled()
+        && let Some((catalog, config)) = take_prewarmed(&server.base)
         && !s.composer_ext.pickers.models_loaded()
         && !s.composer_ext.pickers.catalog_untracked().has_inactive_lru()
     {

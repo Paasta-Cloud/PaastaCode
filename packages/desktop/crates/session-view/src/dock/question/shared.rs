@@ -54,7 +54,7 @@ fn localize_question_text(raw: &str) -> String {
         return raw.to_owned();
     }
     match raw.trim() {
-        "Allow OpenCode to search the web for up-to-date information?" => {
+        "Allow PaastaCode to search the web for up-to-date information?" => {
             "آیا اجازه می‌دهید پاستاکد برای دریافت اطلاعات به‌روز در وب جست‌وجو کند؟".to_owned()
         }
         "Allow search via Exa, Firecrawl, Parallel, Tavily, TinyFish" => {

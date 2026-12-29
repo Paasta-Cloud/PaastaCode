@@ -173,7 +173,13 @@ pub(crate) fn localized_description(id: &str, raw: Option<&str>) -> Option<Strin
             return Some(text.to_owned());
         }
     }
-    raw.filter(|d| !d.is_empty()).map(|d| d.replace("OpenCode", "پاستاکد"))
+    raw.filter(|d| !d.is_empty()).map(|d| {
+        if opencode_i18n::locale().id() == "fa" {
+            d.replace("OpenCode", "پاستاکد")
+        } else {
+            d.replace("OpenCode", "PaastaCode")
+        }
+    })
 }
 
 fn status(lp: &Plugin, dev: bool) -> String {

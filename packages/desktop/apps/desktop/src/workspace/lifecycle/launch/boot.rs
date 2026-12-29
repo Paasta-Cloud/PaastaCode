@@ -250,6 +250,7 @@ const fn slice_ic09<const N: usize>(icns: &[u8], start: usize) -> [u8; N] { let 
 /// immediately when `on_ready` won't run, such as `--live --snap`).
 pub fn initial_server() -> Server {
     if crate::paasta_brand::enabled() {
+        opencode_pickers::set_hide_opencode_providers(true);
         if let Some(home) = std::env::var_os("PAASTACODE_HOME")
             .map(std::path::PathBuf::from)
             .or_else(|| {

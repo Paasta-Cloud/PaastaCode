@@ -133,9 +133,18 @@ fn provider_inner(s: &dyn provider_ops::ProviderOps, p: &Pal, items: &[Item], se
     let first = &items[0];
     let fold = first.group.clone();
     let open = searching || !s.pickers().collapsed_providers.contains(&fold);
-    let mark_id = if first.group == FREE { "opencode" } else { first.group.as_str() };
+    let hide_oc = super::parse_stream::hide_opencode_providers();
+    let mark_id = if first.group == FREE {
+        if hide_oc { "paasta" } else { "opencode" }
+    } else {
+        first.group.as_str()
+    };
     let name = if first.group == FREE {
-        opencode_i18n::t!("provider.connect.opencode.freeName").to_owned()
+        if hide_oc {
+            "PaastaCloud".to_owned()
+        } else {
+            opencode_i18n::t!("provider.connect.opencode.freeName").to_owned()
+        }
     } else if first.heading.is_empty() {
         first.group.clone()
     } else {
