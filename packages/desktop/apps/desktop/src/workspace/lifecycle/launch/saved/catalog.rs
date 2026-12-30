@@ -274,6 +274,11 @@ pub(crate) fn save(s: &App) {
     let own = crate::servers::runtime::active(s);
     let pickers = &s.composer_ext.pickers;
     let catalog = &*pickers.catalog;
+    if crate::paasta_brand::enabled()
+        && !catalog.models.iter().any(|m| matches!(m.provider(), "paasta" | "paasta-api"))
+    {
+        return;
+    }
     if !s.persists() || !own.is_sidecar() || s.launch.lists_saved(own.as_str()) || !matches!(s.launch.phase(own.as_str()), Some(super::super::Phase::Connected)) || catalog.models.is_empty() {
         return;
     }

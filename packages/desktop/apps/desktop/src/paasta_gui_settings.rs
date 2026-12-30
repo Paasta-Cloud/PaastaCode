@@ -779,6 +779,21 @@ pub(crate) fn models_body(s: &App, p: &Pal) -> Option<El> {
                     app.kernel.slots.get_mut(&GUI_SETTINGS).models_cat = 3;
                     tx.instant();
                 }),
+        )
+        .child(
+            opencode_ui::widgets::button(loc("به‌روزرسانی مدل‌ها", "Refresh models"), rune_kit::ButtonVariant::Neutral)
+                .on_press(|app: &mut App, tx: &mut Tx| {
+                    #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+                    crate::paasta_direct_auth::notify_config_changed();
+                    crate::status_toast::say(
+                        app,
+                        loc("در حال دریافت مدل‌های پاستاکلود...", "Refreshing PaastaCloud models..."),
+                        loc("فهرست مدل‌های کریدیتی و کیف پول به‌روزرسانی می‌شود.", "Syncing live credit & wallet models from PaastaCloud."),
+                    );
+                    tx.instant();
+                })
+                .build(&crate::palette::kit(p))
+                .key("pm-refresh-models"),
         );
 
     let search = field_box(
@@ -879,13 +894,23 @@ pub(crate) fn models_body(s: &App, p: &Pal) -> Option<El> {
     }
 
     let list_el = if rows.is_empty() {
-        col().w_full().py(16.0).child(
-            text(if models.is_empty() {
-                loc("مدلی بارگذاری نشده است. مطمئن شوید حساب پاستاکلود متصل است.", "No models loaded yet. Make sure your PaastaCloud account is connected.")
+        let empty_msg = if models.is_empty() {
+            #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+            let detail = crate::paasta_direct_auth::last_sync_status().unwrap_or_default();
+            #[cfg(not(all(feature = "paasta-native-brand", not(target_arch = "wasm32"))))]
+            let detail = String::new();
+            if detail.is_empty() {
+                loc("مدلی بارگذاری نشده است. دکمهٔ «به‌روزرسانی مدل‌ها» را بزنید یا اتصال حساب را بررسی کنید.", "No models loaded yet. Click Refresh models or check your PaastaCloud connection.").to_owned()
             } else {
-                loc("مدلی با این جستجو پیدا نشد.", "No models match your filter.")
-            })
+                format!("{} ({detail})", loc("مدلی بارگذاری نشده است.", "No models loaded yet."))
+            }
+        } else {
+            loc("مدلی با این جستجو پیدا نشد.", "No models match your filter.").to_owned()
+        };
+        col().w_full().py(16.0).child(
+            text(empty_msg)
             .dir(d)
+            .wrap()
             .font(TextStyle::new(12.5, 440.0))
             .color(p.muted),
         )

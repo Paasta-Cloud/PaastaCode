@@ -117,6 +117,33 @@ impl Selections {
         self.0.remove(scope);
     }
 
+    /// Replaces any stale `opencode` / `opencode-*` / `big-pickle` model selection with `fallback`
+    /// (or clears it when no PaastaCloud model is available yet).
+    pub fn purge_opencode_models(&mut self, fallback: Option<(&str, &str)>) -> bool {
+        let mut changed = false;
+        for entry in self.0.values_mut() {
+            let p = entry.pick.model.provider.as_str();
+            let id = entry.pick.model.id.as_str();
+            if p == "opencode" || p.starts_with("opencode-") || id == "big-pickle" {
+                let mut next = (*entry.pick).clone();
+                if let Some((fp, fid)) = fallback {
+                    next.model.provider = fp.to_owned();
+                    next.model.id = fid.to_owned();
+                    next.model.variant.clear();
+                } else {
+                    next.model.provider.clear();
+                    next.model.id.clear();
+                    next.model.variant.clear();
+                }
+                entry.pick = Arc::new(next);
+                entry.awaiting = None;
+                entry.ignored = None;
+                changed = true;
+            }
+        }
+        changed
+    }
+
     pub(crate) fn estimated_bytes(&self) -> usize {
         fn target_bytes(t: &CommitTarget) -> usize {
             t.agent

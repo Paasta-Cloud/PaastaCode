@@ -72,6 +72,22 @@ struct WorkerState {
 }
 
 static STARTUP_SYNC_DONE: AtomicBool = AtomicBool::new(false);
+static CATALOG_SYNC_GEN: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+static LAST_SYNC_STATUS: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
+
+pub(crate) fn catalog_sync_gen() -> u64 {
+    CATALOG_SYNC_GEN.load(Ordering::Acquire)
+}
+
+pub(crate) fn last_sync_status() -> Option<String> {
+    LAST_SYNC_STATUS.lock().ok().and_then(|g| g.clone())
+}
+
+fn set_sync_status(msg: impl Into<String>) {
+    if let Ok(mut g) = LAST_SYNC_STATUS.lock() {
+        *g = Some(msg.into());
+    }
+}
 
 pub(crate) fn startup_sync_done() -> bool {
     STARTUP_SYNC_DONE.load(Ordering::Acquire)
@@ -382,10 +398,39 @@ pub(crate) fn notify_config_changed() {
     std::thread::Builder::new()
         .name("paasta-config-refresh".into())
         .spawn(move || {
-            if let Some(creds) = effective_credentials(&origin) {
-                let agent = make_agent_with_timeout(MODELS_TIMEOUT_SECS);
-                let _ = refresh_engine_config(&agent, &creds, None, true);
+            let agent = make_agent_with_timeout(MODELS_TIMEOUT_SECS);
+            let mut creds = effective_credentials(&origin);
+            // If signed in with OAuth token but missing `ai_key`, provision it automatically.
+            if let Some(c) = creds.clone()
+                && c.ai_key.as_deref().is_none_or(str::is_empty)
+                && !c.token.is_empty()
+            {
+                let url = format!("{}/api/paastacode/connection", c.origin.trim_end_matches('/'));
+                let empty = json!({});
+                match request_json(&agent, "POST", &url, Some(&c.token), Some(&empty)) {
+                    HttpResult::Ok(200 | 201, result) => {
+                        if let Some(key) = result["key"].as_str().filter(|k| !k.is_empty()) {
+                            let updated = Credentials {
+                                origin: c.origin,
+                                token: c.token,
+                                ai_key: Some(key.to_owned()),
+                                daily_limit_toman: result.get("dailyLimitToman").cloned(),
+                            };
+                            let _ = save_credentials(&updated);
+                            creds = Some(updated);
+                        } else {
+                            set_sync_status("connection response missing AI key");
+                        }
+                    }
+                    HttpResult::Ok(status, _) => set_sync_status(format!("connection HTTP {status}")),
+                    HttpResult::NetworkError => set_sync_status("connection network error"),
+                }
+            }
+            if let Some(c) = creds {
+                let _ = refresh_engine_config(&agent, &c, None, true);
                 crate::servers::sidecar::restart_for_paasta();
+            } else {
+                set_sync_status("not signed in (no credentials)");
             }
         })
         .ok();
@@ -834,8 +879,13 @@ fn build_engine_config(
     }
 
     if count == 0 {
+        set_sync_status("PaastaCloud API returned 0 available models");
         return None;
     }
+    set_sync_status(format!(
+        "Synced {count} PaastaCloud models (coding={from_coding_sub}, wallet_api={})",
+        api_models.len()
+    ));
 
     let default_id = ["qwen/qwen4-35b-a3b", "minimax/minimax-m3.1-flash", "deepseek/deepseek-v4.1-flash-1214"]
         .into_iter()
@@ -998,9 +1048,31 @@ fn save_engine_config(config: &Value) -> bool {
         use std::os::unix::fs::PermissionsExt;
         let _ = std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o600));
     }
-    let ok = std::fs::rename(&tmp, &path).is_ok();
-    if !ok {
-        let _ = std::fs::remove_file(&tmp);
+    let ok = match std::fs::rename(&tmp, &path) {
+        Ok(()) => true,
+        Err(_) => {
+            // Windows can reject rename over an existing file while the CLI or AV holds a read handle.
+            let wrote = std::fs::write(&path, &bytes).is_ok();
+            let _ = std::fs::remove_file(&tmp);
+            wrote
+        }
+    };
+    if ok {
+        let has_paasta_models = config
+            .get("providers")
+            .and_then(Value::as_object)
+            .is_some_and(|provs| {
+                ["paasta", "paasta-api"].iter().any(|id| {
+                    provs
+                        .get(*id)
+                        .and_then(|p| p.get("models"))
+                        .and_then(Value::as_object)
+                        .is_some_and(|m| !m.is_empty())
+                })
+            });
+        if has_paasta_models {
+            CATALOG_SYNC_GEN.fetch_add(1, Ordering::Release);
+        }
     }
     ok
 }
@@ -1163,10 +1235,15 @@ fn save_credentials(creds: &Credentials) -> bool {
         use std::os::unix::fs::PermissionsExt;
         let _ = std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o600));
     }
-    let ok = std::fs::rename(&tmp, &path).is_ok();
-    if !ok {
-        let _ = std::fs::remove_file(&tmp);
-    }
+    let ok = match std::fs::rename(&tmp, &path) {
+        Ok(()) => true,
+        Err(_) => {
+            // Windows can reject rename over an existing file while AV or a reader holds a handle.
+            let wrote = std::fs::write(&path, &bytes).is_ok();
+            let _ = std::fs::remove_file(&tmp);
+            wrote
+        }
+    };
     ok
 }
 
@@ -1315,7 +1392,15 @@ fn handle_refresh_account(state: &mut WorkerState, agent: &ureq::Agent) -> Reply
     match request_json(agent, "GET", &sub_url, Some(&token), None) {
         HttpResult::Ok(200, sub) => {
             state.cached_usage = parse_usage_from_subscription(&sub);
-            if let Some(creds) = state.credentials.clone() {
+            if let Some(mut creds) = state.credentials.clone() {
+                if creds.ai_key.as_deref().is_none_or(str::is_empty) {
+                    // Auto-provision AI key for already-signed-in users (subscription or wallet/PAYG)
+                    // so live PaastaCloud models never stay stuck at 0 after upgrading or signing in.
+                    let _ = handle_enable_subscription(state, agent);
+                    if let Some(updated) = state.credentials.clone() {
+                        creds = updated;
+                    }
+                }
                 if creds.ai_key.as_deref().is_some_and(|k| !k.is_empty()) {
                     let cfg_path = engine_config_path();
                     let prev_cfg = cfg_path.as_deref().and_then(|p| std::fs::read(p).ok());
@@ -1331,6 +1416,8 @@ fn handle_refresh_account(state: &mut WorkerState, agent: &ureq::Agent) -> Reply
                             crate::servers::sidecar::restart_for_paasta();
                         }
                     }
+                } else {
+                    set_sync_status("No AI key available on account yet");
                 }
             }
             if let Some(name) = sanitize_name(sub["account"]["name"].as_str()) {

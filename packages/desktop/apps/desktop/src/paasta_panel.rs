@@ -375,37 +375,70 @@ pub(crate) fn poll(s: &mut App, tx: &mut Tx) -> bool {
     changed
 }
 
+fn purge_opencode_selections(s: &mut App, fallback: Option<(String, String)>) -> bool {
+    let fb = fallback.as_ref().map(|(p, id)| (p.as_str(), id.as_str()));
+    s.composer_ext.pickers.selections.purge_opencode_models(fb)
+}
+
 fn ensure_cached_paasta_models(s: &mut App) -> bool {
-    let has_paasta = s
-        .composer_ext
-        .pickers
-        .catalog_untracked()
-        .models
-        .iter()
-        .any(|m| m.provider() == "paasta");
-    if has_paasta {
-        return false;
+    static LAST_APPLIED_GEN: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    static LAST_REFRESH_MS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    static LAST_LIVE_POLL_MS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+    let (has_paasta, has_opencode, first_paasta) = {
+        let models = &s.composer_ext.pickers.catalog_untracked().models;
+        let has_paasta = models.iter().any(|m| matches!(m.provider(), "paasta" | "paasta-api"));
+        let has_opencode = models.iter().any(|m| m.provider() == "opencode" || m.provider().starts_with("opencode-"));
+        let first_paasta = models
+            .iter()
+            .find(|m| matches!(m.provider(), "paasta" | "paasta-api"))
+            .map(|m| (m.provider().to_owned(), m.id().to_owned()));
+        (has_paasta, has_opencode, first_paasta)
+    };
+    let mut changed = purge_opencode_selections(s, first_paasta);
+
+    let sync_gen = crate::paasta_direct_auth::catalog_sync_gen();
+    let applied_gen = LAST_APPLIED_GEN.load(std::sync::atomic::Ordering::Acquire);
+    let need_seed = !has_paasta || has_opencode || sync_gen != applied_gen;
+    if !need_seed {
+        return changed;
     }
+
+    let now_ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_millis() as u64);
+
+    // Always prefer immediately loading freshly-synced PaastaCloud models from engine-config/opencode.json
+    // rather than letting an empty `[]` sidecar response permanently lock the picker at 0 models.
+    if let Some((providers_json, models_json)) = crate::paasta_direct_auth::cached_models_payload() {
+        LAST_APPLIED_GEN.store(sync_gen, std::sync::atomic::Ordering::Release);
+        s.composer_ext.pickers.load_providers_str(&providers_json);
+        s.composer_ext.pickers.load_models_str(&models_json);
+        s.composer_ext.pickers.clear_items_cache();
+        let first_after = s
+            .composer_ext
+            .pickers
+            .catalog_untracked()
+            .models
+            .iter()
+            .find(|m| matches!(m.provider(), "paasta" | "paasta-api"))
+            .map(|m| (m.provider().to_owned(), m.id().to_owned()));
+        purge_opencode_selections(s, first_after);
+        let count = s.composer_ext.pickers.catalog_untracked().models.len();
+        eprintln!("paastacode: loaded {count} PaastaCloud models into picker catalog (gen={sync_gen})");
+        changed = true;
+    }
+
     let ready = s
         .kernel
         .slots
         .try_get(&regions::PAASTA_CLOUD_SNAPSHOT)
         .is_some_and(|snap| snap.access == regions::PaastaCloudAccess::Ready);
-    if !ready {
-        return false;
-    }
-    static LAST_TRY_MS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
-    let now_ms = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| d.as_millis() as u64);
-    let prev = LAST_TRY_MS.load(std::sync::atomic::Ordering::Relaxed);
-    if s.composer_ext.pickers.models_loaded() {
-        // The live server already answered without any `paasta` models (e.g. during the brief
-        // sidecar boot window before policies/providers finish loading, or after a config sync).
-        // Never overwrite an authoritative live catalog with disk-cached JSON — stale retired
-        // model IDs would fail with `Model unavailable` on submit. Poll the live server instead.
-        if s.live() && (prev == 0 || now_ms.saturating_sub(prev) >= 2_000) {
-            LAST_TRY_MS.store(now_ms, std::sync::atomic::Ordering::Relaxed);
+
+    if ready {
+        let prev_live = LAST_LIVE_POLL_MS.load(std::sync::atomic::Ordering::Relaxed);
+        if s.live() && (prev_live == 0 || now_ms.saturating_sub(prev_live) >= 4_000) {
+            LAST_LIVE_POLL_MS.store(now_ms, std::sync::atomic::Ordering::Relaxed);
             crate::connect::picker_reads::refresh_if_stale(
                 s,
                 &[
@@ -413,22 +446,15 @@ fn ensure_cached_paasta_models(s: &mut App) -> bool {
                     crate::connect::PickerList::Config,
                     crate::connect::PickerList::Models,
                 ],
-                Duration::from_secs(2),
+                Duration::from_secs(4),
             );
         }
-        return false;
+        // If no PaastaCloud models are on disk yet, self-heal by triggering a background API sync.
+        let prev_ref = LAST_REFRESH_MS.load(std::sync::atomic::Ordering::Relaxed);
+        if !has_paasta && (prev_ref == 0 || now_ms.saturating_sub(prev_ref) >= 15_000) {
+            LAST_REFRESH_MS.store(now_ms, std::sync::atomic::Ordering::Relaxed);
+            crate::paasta_direct_auth::notify_config_changed();
+        }
     }
-    if prev != 0 && now_ms.saturating_sub(prev) < 1_000 {
-        return false;
-    }
-    LAST_TRY_MS.store(now_ms, std::sync::atomic::Ordering::Relaxed);
-    let Some((providers_json, models_json)) = crate::paasta_direct_auth::cached_models_payload() else {
-        return false;
-    };
-    s.composer_ext.pickers.load_providers_str(&providers_json);
-    s.composer_ext.pickers.load_models_str(&models_json);
-    s.composer_ext.pickers.clear_items_cache();
-    let count = s.composer_ext.pickers.catalog_untracked().models.len();
-    eprintln!("paastacode: seeded {count} cached PaastaCloud models into picker catalog");
-    count > 0
+    changed
 }

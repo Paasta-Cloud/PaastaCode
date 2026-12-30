@@ -306,8 +306,8 @@ pub(super) fn paasta_access_page<H: crate::host::SettingsHost + 'static>(
             "No Paasta account is connected. No fallback provider will be enabled."),
         Pending => t("ورود پاستا را در مرورگر کامل کنید.", "Finish signing in to Paasta in your browser."),
         Verified => if models {
-            t("حساب پاستا تأیید شده است. ۱۰۳ مدل فعال در دسترس‌اند (چت و کدنویسی، تصویرساز و ویدیوساز).",
-              "Paasta account verified. 103 live models available across chat, image, and video.")
+            t("حساب پاستاکلود متصل است. فقط مدل‌های زندهٔ پاستاکلود (کریدیتی و کیف پول) بارگذاری می‌شوند.",
+              "PaastaCloud account connected. Only live PaastaCloud models (credit & wallet) are loaded.")
         } else {
             t("ارائه‌دهندهٔ اصلی: پاستاکلود (متصل از طریق اشتراک حساب). امکان تعریف کلید API جداگانه (کیف پول یا حساب دیگر) نیز فراهم است.",
               "Primary provider: PaastaCloud (connected via account subscription). You can also add a separate API key for wallet/media models or another account.")
