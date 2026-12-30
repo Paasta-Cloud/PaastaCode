@@ -1239,7 +1239,7 @@ fn save_credentials(creds: &Credentials) -> bool {
         Ok(()) => true,
         Err(_) => {
             // Windows can reject rename over an existing file while AV or a reader holds a handle.
-            let wrote = std::fs::write(&path, &bytes).is_ok();
+            let wrote = std::fs::write(&path, &stored_bytes).is_ok();
             let _ = std::fs::remove_file(&tmp);
             wrote
         }
