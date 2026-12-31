@@ -294,6 +294,12 @@ internal class ResonanceFieldProbe(
 fun ResonanceFieldView(scene: ResonanceFieldScene, input: ResonanceFieldInput, modifier: Modifier = Modifier) {
     val reduceMotion = rememberReduceMotion()
     val isDark = OpenCodeTheme.colors.isDark
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val logoBitmap = remember(context) {
+        runCatching {
+            android.graphics.BitmapFactory.decodeResource(context.resources, ai.opencode.core.R.drawable.paasta_app_icon)
+        }.getOrNull()
+    }
     val renderer = remember { ResonanceFieldRenderer() }
     val currentScene by rememberUpdatedState(scene)
     val currentDark by rememberUpdatedState(isDark)
@@ -343,6 +349,7 @@ fun ResonanceFieldView(scene: ResonanceFieldScene, input: ResonanceFieldInput, m
                         size.width,
                         size.height,
                         density,
+                        logoBitmap,
                     )
                 }
             },

@@ -71,42 +71,17 @@ half4 main(float2 fragCoord) {
     float2 p = fragCoord / k;
     float uu = mu * (1.0 + 0.03 * wc * exp(-tc * 6.0) * sin(tc * 15.0));
     float2 q = p - mc - float2(we * 3.0 * exp(-te * 7.0) * sin(te * 36.0), 0.0);
-    // PaastaCloud soft cloud SDF (replaces OpenCode block mark).
-    float od = min(
-        sdBox(q - float2(0.0, 0.45 * uu), float2(2.0 * uu, 0.85 * uu)) - 0.55 * uu,
-        min(
-            length(q - float2(-0.35 * uu, -0.55 * uu)) - 1.45 * uu,
-            length(q - float2(1.15 * uu, -0.10 * uu)) - 1.05 * uu
-        )
-    );
-    float hd = 1e4;
-    float fd = od;
-    float bd = length(q - float2(-0.1 * uu, 0.1 * uu)) - 0.9 * uu;
+    // Soft radial halo behind the official PaastaCloud app icon bitmap drawn by ResonanceFieldRenderer.
+    float od = length(q) - 2.25 * uu;
     float away = max(od, 0.0);
 
     float4 layer = float4(0.0);
     float flash = exp(-tc * 1.4);
-    float bloom = wc * (0.085 + 0.2 * flash) * exp(-away / (1.5 * uu));
-    layer = over(layer, mix(float3(1.0), float3(0.92, 0.93, 1.0), dark), sat(bloom) * vis);
-    layer = over(layer, ember, we * 0.12 * exp(-away / (1.3 * uu)) * vis);
-    layer = over(layer, float3(1.0, 1.0, 1.0), 0.05 * exp(-away / 7.0) * dark * vis);
-
-    float ty = sat(q.y / (5.0 * uu) + 0.5);
-    float3 frame = mix(mix(float3(0.118, 0.118, 0.129), float3(0.067, 0.067, 0.075), ty),
-                       mix(float3(0.972, 0.972, 0.98), float3(0.875, 0.875, 0.9), ty), dark);
-    float hair = sat(0.5 - (q.y + 2.5 * uu - 0.5) * k);
-    frame = mix(frame, mix(float3(0.30, 0.30, 0.33), float3(1.0), dark), hair);
-    frame = mix(frame, mix(float3(0.26, 0.26, 0.28), float3(0.70, 0.70, 0.73), dark), wc * 0.6);
-
-    float3 rest = mix(float3(0.80, 0.80, 0.81), float3(0.30, 0.30, 0.315), dark) * (1.0 + 0.05 * sin(breath));
-    float3 silver = mix(float3(0.42, 0.42, 0.44), float3(0.72, 0.72, 0.75), dark);
-    float pbreath = 0.48 + 0.42 * (0.5 + 0.5 * sin(phase * 1.1));
-    float3 lit = mix(float3(0.067, 0.067, 0.075), float3(1.0), dark);
-    float3 block = mix(rest, silver, wp * pbreath);
-    block = mix(block, lit, wc);
-    block = mix(block, ember * (0.94 + 0.06 * sin(breath * 1.6)), we);
-    layer = over(layer, block, sat(0.5 - bd * k) * vis);
-    layer = over(layer, frame, sat(0.5 - fd * k) * vis);
+    float bloom = wc * (0.12 + 0.24 * flash) * exp(-away / (1.8 * uu));
+    float idle = (0.08 + 0.04 * sin(breath)) * exp(-away / (1.6 * uu));
+    layer = over(layer, float3(0.08, 0.35, 0.94), sat(idle + wp * 0.16 * (0.5 + 0.5 * sin(phase * 1.1)) * exp(-away / (1.8 * uu))) * vis);
+    layer = over(layer, mix(float3(1.0), float3(0.92, 0.95, 1.0), dark), sat(bloom) * vis);
+    layer = over(layer, ember, we * 0.16 * exp(-away / (1.5 * uu)) * vis);
 
     float3 dither = float3((ign(fragCoord) + ign(fragCoord + float2(47.0, 17.0)) - 1.0) / 255.0);
     layer.rgb = clamp(layer.rgb + dither * layer.a, 0.0, layer.a);

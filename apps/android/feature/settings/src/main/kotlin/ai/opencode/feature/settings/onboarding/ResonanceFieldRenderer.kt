@@ -375,6 +375,7 @@ internal class ResonanceFieldRenderer {
         width: Float,
         height: Float,
         density: Float,
+        logoBitmap: android.graphics.Bitmap? = null,
     ) {
         if (density <= 0f || width <= density || height <= density) return
         advance(scene, now)
@@ -405,7 +406,7 @@ internal class ResonanceFieldRenderer {
             }
         }
         val frame = shown
-        if (frame.hasContent) drawFrame(canvas, frame, ground, mark, width, height)
+        if (frame.hasContent) drawFrame(canvas, frame, ground, mark, width, height, logoBitmap)
     }
 
     /** Stops the worker thread. */
@@ -414,7 +415,18 @@ internal class ResonanceFieldRenderer {
         worker = null
     }
 
-    private fun drawFrame(canvas: Canvas, frame: ResonanceFieldFrame, ground: RuntimeShader, mark: RuntimeShader, width: Float, height: Float) {
+    private val logoPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG or android.graphics.Paint.FILTER_BITMAP_FLAG)
+    private val logoDst = android.graphics.RectF()
+
+    private fun drawFrame(
+        canvas: Canvas,
+        frame: ResonanceFieldFrame,
+        ground: RuntimeShader,
+        mark: RuntimeShader,
+        width: Float,
+        height: Float,
+        logoBitmap: android.graphics.Bitmap?,
+    ) {
         val c = frame.cells
         val k = frame.density
         val dark = frame.dark
@@ -473,6 +485,14 @@ internal class ResonanceFieldRenderer {
             val reachX = (2f * MU.toFloat() + MARK_GLOW) * k
             val reachY = (2.5f * MU.toFloat() + MARK_GLOW) * k
             canvas.drawRect(cx - reachX, cy - reachY, cx + reachX, cy + reachY, markPaint)
+            if (logoBitmap != null && !logoBitmap.isRecycled) {
+                val shake = we * 3f * kotlin.math.exp((-c.sinceError * 7f).toDouble()).toFloat() * kotlin.math.sin((c.sinceError * 36f).toDouble()).toFloat() * k
+                val pulse = 1f + 0.04f * wc * kotlin.math.exp((-c.sinceConnected * 6f).toDouble()).toFloat() * kotlin.math.sin((c.sinceConnected * 15f).toDouble()).toFloat()
+                val half = 2.45f * MU.toFloat() * k * pulse
+                logoDst.set(cx + shake - half, cy - half, cx + shake + half, cy + half)
+                logoPaint.alpha = (markAlpha * 255f).toInt().coerceIn(0, 255)
+                canvas.drawBitmap(logoBitmap, null, logoDst, logoPaint)
+            }
         }
     }
 

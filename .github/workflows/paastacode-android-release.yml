@@ -8,20 +8,20 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Release version without leading v (e.g. 0.3.5-beta.2)
+        description: Release version without leading v (e.g. 0.3.5-beta.3)
         required: false
         type: string
-        default: '0.3.5-beta.2'
+        default: '0.3.5-beta.3'
       version_code:
         description: Monotonic Android versionCode
         required: false
         type: string
-        default: '30502'
+        default: '30503'
       release_tag:
         description: Existing prerelease tag to attach APK to
         required: false
         type: string
-        default: 'v0.3.5-beta.2'
+        default: 'v0.3.5-beta.3'
 
 permissions:
   contents: write
@@ -31,10 +31,10 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  APP_VERSION: ${{ inputs.version || '0.3.5-beta.2' }}
-  OC_VERSION_NAME: ${{ inputs.version || '0.3.5-beta.2' }}
-  OC_VERSION_CODE: ${{ inputs.version_code || '30502' }}
-  RELEASE_TAG: ${{ github.event_name == 'push' && 'v0.3.5-beta.2' || inputs.release_tag }}
+  APP_VERSION: ${{ inputs.version || '0.3.5-beta.3' }}
+  OC_VERSION_NAME: ${{ inputs.version || '0.3.5-beta.3' }}
+  OC_VERSION_CODE: ${{ inputs.version_code || '30503' }}
+  RELEASE_TAG: ${{ github.event_name == 'push' && 'v0.3.5-beta.3' || inputs.release_tag }}
 
 jobs:
   android-release:
