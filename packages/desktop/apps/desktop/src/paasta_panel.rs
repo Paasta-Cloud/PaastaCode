@@ -372,6 +372,12 @@ pub(crate) fn poll(s: &mut App, tx: &mut Tx) -> bool {
     if cloud_ver != LAST_CLOUD_VER.swap(cloud_ver, std::sync::atomic::Ordering::AcqRel) {
         changed = true;
     }
+    crate::paasta_updater::maybe_check_on_startup();
+    static LAST_UPD_VER: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let upd_ver = crate::paasta_updater::version();
+    if upd_ver != LAST_UPD_VER.swap(upd_ver, std::sync::atomic::Ordering::AcqRel) {
+        changed = true;
+    }
     changed
 }
 

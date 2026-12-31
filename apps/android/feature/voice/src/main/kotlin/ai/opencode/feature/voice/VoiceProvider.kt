@@ -179,7 +179,7 @@ data class VoiceProviderOption(
     val title: String
         get() = when (brand) {
             Brand.openAI -> "OpenAI"
-            Brand.openCode -> "OpenCode"
+            Brand.openCode -> "PaastaCode"
             Brand.gemini -> "Gemini Live"
             Brand.openAIAccount -> localized(R.string.voice_provider_brand_openai_account)
             null -> placeName
@@ -348,7 +348,7 @@ enum class VoiceCallFix {
 
     companion object {
         /** Where Update OpenCode sends the person. */
-        const val downloadURL = "https://opencode.ai/download"
+        const val downloadURL = "https://paasta.cloud/ai-coding"
     }
 }
 

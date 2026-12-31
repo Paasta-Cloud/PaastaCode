@@ -261,6 +261,7 @@ pub fn app(s: &App, cx: &mut Cx<App>) -> El {
     #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
     {
         inner = inner.children(crate::paasta_onboarding::view(s, p));
+        inner = inner.children(crate::paasta_updater::view(s, p));
     }
     // Every `view::app()` window is opaque (transparent aux windows use their own view in
     // `plugin_host/aux_windows/host.rs`), so filling `zoom` (`app_root()`) with opaque `p.bg_deep`

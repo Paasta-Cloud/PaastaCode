@@ -212,6 +212,7 @@ fun AppView(store: StoreOf<AppFeature.State, AppFeature.Action>) {
             // The onboarding draws its own scanner, pairing prompt and pairing errors.
             if (isScanning && !showsResonance) PairingScannerPresenter(store)
             AppAlerts(store, showsResonance)
+            ai.opencode.app.paasta.PaastaUpdateDialogHost()
         }
         }
     }
@@ -334,7 +335,7 @@ private fun ConnectionView(store: StoreOf<AppFeature.State, AppFeature.Action>) 
                         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                             Image(
                                 painter = painterResource(R.drawable.opencode_wordmark),
-                                contentDescription = "OpenCode",
+                                contentDescription = "PaastaCode",
                                 modifier = Modifier.size(width = 200.dp, height = 36.dp),
                                 alignment = Alignment.CenterStart,
                             )
@@ -388,6 +389,27 @@ private fun PairingActionsButtons(store: StoreOf<AppFeature.State, AppFeature.Ac
         } else {
             Text(stringResource(SettingsR.string.settings_servers_add_server), style = PairingActionLabel, textAlign = TextAlign.Center)
         }
+    }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val fa = java.util.Locale.getDefault().language == "fa"
+    PairingActionButton(
+        onClick = {
+            ctx.startActivity(
+                android.content.Intent("cloud.paasta.code.STANDALONE")
+                    .setPackage(ctx.packageName)
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        },
+        enabled = true,
+        container = colors.canvas,
+        content = colors.text,
+        border = BorderStroke(1.dp, colors.border),
+    ) {
+        Text(
+            if (fa) "استفاده بدون رایانه (پاستاکلود)" else "Use without PC (PaastaCloud)",
+            style = PairingActionLabel,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 

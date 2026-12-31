@@ -35,7 +35,7 @@ object ShareConversation {
      * where to go. `SystemAction.fromUrl` doesn't know the host, so it routes nowhere and only
      * the share is delivered.
      */
-    const val CONTINUE_URL = "opencode://share"
+    const val CONTINUE_URL = "paastacode://share"
 
     fun isContinueURL(url: String): Boolean {
         val uri = runCatching { java.net.URI(url) }.getOrNull() ?: return false

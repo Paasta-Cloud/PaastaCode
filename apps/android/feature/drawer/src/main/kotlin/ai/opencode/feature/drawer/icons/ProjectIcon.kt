@@ -33,10 +33,9 @@ val ProjectMark.openCodeFaviconSVG: ByteArray
     get() = OPEN_CODE_FAVICON_SVG
 
 private val OPEN_CODE_FAVICON_SVG: ByteArray = """
-<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
-<rect width="512" height="512" fill="#131010"/>
-<path d="M320 224V352H192V224H320Z" fill="#5A5858"/>
-<path fill-rule="evenodd" clip-rule="evenodd" d="M384 416H128V96H384V416ZM320 160H192V352H320V160Z" fill="white"/>
+<svg width="512" height="512" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="24" height="24" rx="5" fill="#0F172A"/>
+<path d="M6.5,18h11.25c2.35,0 4.25,-1.9 4.25,-4.25c0,-2.08 -1.49,-3.81 -3.46,-4.18C18.02,6.43 15.29,4 12,4C8.97,4 6.42,6.05 5.66,8.84C3.58,9.24 2,11.07 2,13.25C2,15.87 4.02,18 6.5,18z" transform="translate(2.4,2.4) scale(0.8)" fill="#3B82F6"/>
 </svg>
 """.trimIndent().toByteArray(Charsets.UTF_8)
 

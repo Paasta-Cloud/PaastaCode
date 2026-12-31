@@ -71,10 +71,17 @@ half4 main(float2 fragCoord) {
     float2 p = fragCoord / k;
     float uu = mu * (1.0 + 0.03 * wc * exp(-tc * 6.0) * sin(tc * 15.0));
     float2 q = p - mc - float2(we * 3.0 * exp(-te * 7.0) * sin(te * 36.0), 0.0);
-    float od = sdBox(q, float2(2.0 * uu, 2.5 * uu));
-    float hd = sdBox(q, float2(uu, 1.5 * uu));
-    float fd = max(od, -hd);
-    float bd = sdBox(q - float2(0.0, 0.5 * uu), float2(uu));
+    // PaastaCloud soft cloud SDF (replaces OpenCode block mark).
+    float od = min(
+        sdBox(q - float2(0.0, 0.45 * uu), float2(2.0 * uu, 0.85 * uu)) - 0.55 * uu,
+        min(
+            length(q - float2(-0.35 * uu, -0.55 * uu)) - 1.45 * uu,
+            length(q - float2(1.15 * uu, -0.10 * uu)) - 1.05 * uu
+        )
+    );
+    float hd = 1e4;
+    float fd = od;
+    float bd = length(q - float2(-0.1 * uu, 0.1 * uu)) - 0.9 * uu;
     float away = max(od, 0.0);
 
     float4 layer = float4(0.0);

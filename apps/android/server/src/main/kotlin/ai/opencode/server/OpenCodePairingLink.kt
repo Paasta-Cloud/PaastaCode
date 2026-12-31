@@ -35,7 +35,7 @@ data class OpenCodePairingLink(
     val deepLinkURL: String
         get() {
             val items = listOf("code" to code) + candidateOrigins.map { "url" to it } + listOfNotNull(name?.let { "name" to it })
-            return "opencode-ios://pair?" + items.joinToString("&") {
+            return "paastacode-ios://pair?" + items.joinToString("&") {
                 percentEncodeQueryComponent(it.first) + "=" + percentEncodeQueryComponent(it.second)
             }
         }

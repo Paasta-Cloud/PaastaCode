@@ -323,12 +323,27 @@ private fun ResonanceOnboardingPage(
     onTextTop: (Float) -> Unit,
 ) {
     val actions: @Composable () -> Unit = {
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        val fa = java.util.Locale.getDefault().language == "fa"
         ResonanceActions {
             ResonancePrimaryButton(
                 stringResource(R.string.settings_resonance_scan_code),
                 palette,
                 onClick = { send(ResonanceFeature.Action.ScanTapped) },
                 symbol = SFSymbol.QrcodeViewfinder,
+            )
+            ResonanceQuietButton(
+                if (fa) "استفاده بدون رایانه (پاستاکلود)" else "Use without PC (PaastaCloud)",
+                palette,
+                onClick = {
+                    runCatching {
+                        ctx.startActivity(
+                            android.content.Intent("cloud.paasta.code.STANDALONE")
+                                .setPackage(ctx.packageName)
+                                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                        )
+                    }
+                },
             )
             ResonanceQuietButton(stringResource(R.string.settings_resonance_add_manually), palette, onClick = { send(ResonanceFeature.Action.AddManuallyTapped) })
         }
@@ -357,11 +372,26 @@ private fun ResonanceOnboardingPage(
             reservesMark = true,
             top = { if (screen.canDismiss) ResonancePillButton(cancel, palette, onClick = onDismiss) },
             actions = {
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                val fa = java.util.Locale.getDefault().language == "fa"
                 ResonancePrimaryButton(
                     stringResource(R.string.settings_resonance_scan_code),
                     palette,
                     onClick = { send(ResonanceFeature.Action.ScanTapped) },
                     symbol = SFSymbol.QrcodeViewfinder,
+                )
+                ResonanceQuietButton(
+                    if (fa) "استفاده بدون رایانه (پاستاکلود)" else "Use without PC (PaastaCloud)",
+                    palette,
+                    onClick = {
+                        runCatching {
+                            ctx.startActivity(
+                                android.content.Intent("cloud.paasta.code.STANDALONE")
+                                    .setPackage(ctx.packageName)
+                                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                            )
+                        }
+                    },
                 )
                 ResonanceQuietButton(stringResource(R.string.settings_resonance_add_manually), palette, onClick = { send(ResonanceFeature.Action.AddManuallyTapped) })
             },

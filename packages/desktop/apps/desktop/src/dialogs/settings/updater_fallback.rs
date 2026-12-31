@@ -23,34 +23,42 @@ use crate::palette::Pal;
 /// logging one deduplicated diagnostic line naming every gating state.
 pub(super) fn maybe_push(app: &App, p: &Pal, sections: &mut Vec<El>) {
     if crate::updater::product_updates_disabled() {
-        let fa = opencode_i18n::locale().id() == "fa";
-        let (title, _) = crate::updater::unavailable_copy();
-        let ver = option_env!("OPENCODE_RUNE_VERSION").unwrap_or("0.2.0-beta.27");
-        let desc = if fa {
-            format!("نسخهٔ فعلی: {ver} · بررسی و دریافت نسخه‌های جدید از صفحهٔ رسمی Releases در گیت‌هاب پاستاکلود.")
-        } else {
-            format!("Current version: {ver} · Check and download the latest build from PaastaCode GitHub Releases.")
-        };
-        let check_btn = opencode_ui::widgets::button(
-            if fa { "بررسی به‌روزرسانی در گیت‌هاب" } else { "Check GitHub Releases" },
-            rune_kit::ButtonVariant::Neutral,
-        )
-        .on_press(|_s: &mut App, _tx: &mut Tx| {
-            crate::paasta_cloud_cli::open_external_url(
-                "https://github.com/Paasta-Cloud/PaastaCode/releases".to_owned(),
-            );
-        })
-        .build(&crate::palette::kit(p))
-        .key("settings-paasta-check-updates");
-        let body = rune::col()
-            .w_full()
-            .gap(10.0)
-            .child(rune::text(desc).role("status").wrap().w_full().color(p.muted))
-            .child(check_btn);
-        sections.push(crate::settings::pages::section(
-            p, "settings-paasta-updates", Some(title), body,
-        ));
-        return;
+        #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+        {
+            sections.push(crate::paasta_updater::settings_section(p));
+            return;
+        }
+        #[cfg(not(all(feature = "paasta-native-brand", not(target_arch = "wasm32"))))]
+        {
+            let fa = opencode_i18n::locale().id() == "fa";
+            let (title, _) = crate::updater::unavailable_copy();
+            let ver = option_env!("OPENCODE_RUNE_VERSION").unwrap_or("0.3.5-beta.2");
+            let desc = if fa {
+                format!("نسخهٔ فعلی: {ver} · بررسی و دریافت نسخه‌های جدید از صفحهٔ رسمی Releases در گیت‌هاب پاستاکلود.")
+            } else {
+                format!("Current version: {ver} · Check and download the latest build from PaastaCode GitHub Releases.")
+            };
+            let check_btn = opencode_ui::widgets::button(
+                if fa { "بررسی به‌روزرسانی در گیت‌هاب" } else { "Check GitHub Releases" },
+                rune_kit::ButtonVariant::Neutral,
+            )
+            .on_press(|_s: &mut App, _tx: &mut Tx| {
+                crate::paasta_cloud_cli::open_external_url(
+                    "https://github.com/Paasta-Cloud/PaastaCode/releases".to_owned(),
+                );
+            })
+            .build(&crate::palette::kit(p))
+            .key("settings-paasta-check-updates");
+            let body = rune::col()
+                .w_full()
+                .gap(10.0)
+                .child(rune::text(desc).role("status").wrap().w_full().color(p.muted))
+                .child(check_btn);
+            sections.push(crate::settings::pages::section(
+                p, "settings-paasta-updates", Some(title), body,
+            ));
+            return;
+        }
     }
     if crate::plugin_host::has_live_settings_section(app, "updater", "general") {
         return;

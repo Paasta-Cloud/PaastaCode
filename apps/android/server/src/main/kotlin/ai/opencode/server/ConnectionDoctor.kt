@@ -259,7 +259,7 @@ class ConnectionDoctor(
 
 object ConnectionDoctorEngine {
     /** `opencode pair --remote`: a link that works from any network. */
-    const val PAIR_REMOTE_COMMAND = "opencode pair --remote"
+    const val PAIR_REMOTE_COMMAND = "paastacode pair --remote"
     const val INSTALL_COMMAND = "curl -fsSL https://paasta.cloud/ai-coding | bash"
 
     private const val TCP_TIMEOUT_MS = 2500

@@ -57,7 +57,7 @@ object ProjectMark {
         "4b0ea68d7af9a6031a7ffda7ad66e0cb83315750",
     )
 
-    const val OPEN_CODE_FAVICON_URL = "https://opencode.ai/favicon.svg"
+    const val OPEN_CODE_FAVICON_URL = "https://paasta.cloud/favicon.ico"
 
     fun avatarSource(projectID: String? = null, icon: OpenCodeProjectIcon?): String? {
         icon?.override?.takeIf { it.isNotEmpty() }?.let { return it }

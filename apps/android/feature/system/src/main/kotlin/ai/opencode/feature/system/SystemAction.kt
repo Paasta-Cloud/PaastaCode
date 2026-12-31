@@ -43,7 +43,7 @@ data class SystemAction(
     }
 
     companion object {
-        const val URL_SCHEME = "opencode"
+        const val URL_SCHEME = "paastacode"
 
         /**
          * `opencode://session/<id>?server=<key>`, `opencode://last-session?server=<key>` and

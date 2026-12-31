@@ -329,6 +329,8 @@ mod paasta_panel;
 mod paasta_panel_stdio;
 #[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
 mod paasta_teams;
+#[cfg(all(feature = "paasta-native-brand", not(target_arch = "wasm32")))]
+mod paasta_updater;
 
 macro_rules! define_fonts {
     (
