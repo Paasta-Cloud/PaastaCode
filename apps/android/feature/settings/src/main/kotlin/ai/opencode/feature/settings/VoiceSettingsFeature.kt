@@ -32,10 +32,10 @@ import ai.opencode.feature.voice.VoiceServerChoice
 import ai.opencode.feature.voice.VoiceSharedKeys
 import ai.opencode.feature.voice.voiceFailureDisplayText
 import ai.opencode.server.CachedHomeSnapshot
-import ai.opencode.server.PaastaCodeClient
-import ai.opencode.server.PaastaCodeServer
+import ai.opencode.server.OpenCodeClient
+import ai.opencode.server.OpenCodeServer
 import ai.opencode.server.ServerSharedKeys
-import ai.opencode.server.model.PaastaCodeSession
+import ai.opencode.server.model.OpenCodeSession
 import kotlinx.coroutines.CancellationException
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -45,9 +45,9 @@ import kotlin.time.Duration.Companion.milliseconds
 class VoiceSettingsFeature : Reducer<VoiceSettingsFeature.State, VoiceSettingsFeature.Action> {
     data class State(
         /** The server calls start from; the last one used when null. */
-        val server: PaastaCodeServer? = null,
+        val server: OpenCodeServer? = null,
         /** The connected server's sessions, for the Delegator page's pick (Home's, else its own load). */
-        val sessions: List<PaastaCodeSession> = emptyList(),
+        val sessions: List<OpenCodeSession> = emptyList(),
         val isEditingKey: Boolean = false,
         val revealsKey: Boolean = false,
         val isCheckingKey: Boolean = false,
@@ -56,8 +56,8 @@ class VoiceSettingsFeature : Reducer<VoiceSettingsFeature.State, VoiceSettingsFe
         val previewError: String? = null,
     ) {
         val serverVoiceSupportByServer: Map<String, ServerVoiceSupport> get() = shared(VoiceSharedKeys.serverVoiceSupportByServer).value
-        val savedServer: PaastaCodeServer? get() = shared(ServerSharedKeys.savedServer).value
-        val savedServers: List<PaastaCodeServer> get() = shared(ServerSharedKeys.savedServers).value
+        val savedServer: OpenCodeServer? get() = shared(ServerSharedKeys.savedServer).value
+        val savedServers: List<OpenCodeServer> get() = shared(ServerSharedKeys.savedServers).value
         val cachedHomeSnapshots: Map<String, CachedHomeSnapshot> get() = shared(ServerSharedKeys.cachedHomeSnapshots).value
         val voiceSessionDelegatorExperiment: Boolean get() = shared(ExperimentalFeature.voiceSessionDelegator.key).value
         val voiceDelegatorChoice: VoiceDelegatorChoice get() = shared(VoiceSharedKeys.voiceDelegatorChoice).value
@@ -105,7 +105,7 @@ class VoiceSettingsFeature : Reducer<VoiceSettingsFeature.State, VoiceSettingsFe
             get() {
                 when (val source = keySource) {
                     is VoiceKeySource.Server -> return VoiceKeyStatus.OnServer(source.providerName)
-                    VoiceKeySource.PaastaCode -> return VoiceKeyStatus.OnServer("PaastaCode")
+                    VoiceKeySource.OpenCode -> return VoiceKeyStatus.OnServer("PaastaCode")
                     is VoiceKeySource.Phone -> Unit
                 }
                 if (activeAPIKey.isEmpty()) return VoiceKeyStatus.Missing
@@ -142,7 +142,7 @@ class VoiceSettingsFeature : Reducer<VoiceSettingsFeature.State, VoiceSettingsFe
         data class VoiceModelsLoaded(val serverID: String, val asked: Int, val answer: ServerVoiceModelsAnswer) : Action
         data class VoiceDelegatorChoiceChanged(val choice: VoiceDelegatorChoice) : Action
         data object DelegatorPageAppeared : Action
-        data class DelegatorSessionsLoaded(val sessions: List<PaastaCodeSession>) : Action
+        data class DelegatorSessionsLoaded(val sessions: List<OpenCodeSession>) : Action
     }
 
     internal sealed interface CancelID {
@@ -156,7 +156,7 @@ class VoiceSettingsFeature : Reducer<VoiceSettingsFeature.State, VoiceSettingsFe
     private val realtimePreflight by Dependency(RealtimePreflightClient)
     private val voicePreview by Dependency(VoicePreviewClient)
     internal val serverVoice by Dependency(ServerVoiceClient)
-    private val openCodeClient by Dependency(PaastaCodeClient)
+    private val openCodeClient by Dependency(OpenCodeClient)
 
     override fun reduce(state: State, action: Action): Reduced<State, Action> = when (action) {
         Action.Task -> {
