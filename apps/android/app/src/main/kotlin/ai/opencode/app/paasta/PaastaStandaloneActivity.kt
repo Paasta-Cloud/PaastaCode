@@ -15,6 +15,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -726,8 +727,9 @@ private fun StandaloneRoot(
                             ) {
                                 item { Spacer(Modifier.height(6.dp)) }
                                 itemsIndexed(messages, key = { idx, _ -> "$activeSessionId:$idx" }) { _, msg ->
-                                    AnimatedVisibility(
-                                        visible = true,
+                                    val visibleState = remember { MutableTransitionState(false).apply { targetState = true } }
+                                    androidx.compose.animation.AnimatedVisibility(
+                                        visibleState = visibleState,
                                         enter = fadeIn(MotionRole.MicroIn.animation(MotionPhase.Enter)) + slideInVertically { it / 6 },
                                     ) {
                                         when (msg.role) {
