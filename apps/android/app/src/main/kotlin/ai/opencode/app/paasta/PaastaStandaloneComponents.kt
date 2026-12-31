@@ -1194,8 +1194,8 @@ fun DesktopSettingsSheet(
                                     if (!account?.email.isNullOrBlank()) {
                                         Text(account?.email.orEmpty(), color = pal.muted, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     }
-                                    if (!account?.planLabel.isNullOrBlank()) {
-                                        CapabilityPill("${s.planLabel}: ${account?.planLabel}", pal.accentSoft, pal.accent)
+                                    if (!account?.planName.isNullOrBlank()) {
+                                        CapabilityPill("${s.planLabel}: ${account?.planName}", pal.accentSoft, pal.accent)
                                     }
                                 }
                             }
