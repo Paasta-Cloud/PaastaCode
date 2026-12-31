@@ -32,7 +32,7 @@ pub(super) fn maybe_push(app: &App, p: &Pal, sections: &mut Vec<El>) {
         {
             let fa = opencode_i18n::locale().id() == "fa";
             let (title, _) = crate::updater::unavailable_copy();
-            let ver = option_env!("OPENCODE_RUNE_VERSION").unwrap_or("0.3.5-beta.2");
+            let ver = option_env!("OPENCODE_RUNE_VERSION").unwrap_or("0.3.6-beta.1");
             let desc = if fa {
                 format!("نسخهٔ فعلی: {ver} · بررسی و دریافت نسخه‌های جدید از صفحهٔ رسمی Releases در گیت‌هاب پاستاکلود.")
             } else {

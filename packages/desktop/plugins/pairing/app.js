@@ -89,9 +89,9 @@ module.exports = plugin.defineApp((ctx) => {
             const args = effect.args;
             task.spawn(async () => {
                 const all = ["service", ...args];
-                // The desktop host resolves bare "opencode" to the bundled/staged CLI and its service
-                // environment, matching Desktop's `ctx.cli` (`packages/gui-plugins/src/pairing/main.ts:76-81`).
-                const out = await Process.RunAsync({ program: "opencode", args: all, timeout: effect.timeout });
+                // The desktop host resolves bare "paastacode" (and legacy "opencode") to the bundled/staged CLI and its service
+                // environment.
+                const out = await Process.RunAsync({ program: "paastacode", args: all, timeout: effect.timeout });
                 if (out.ok) {
                     dispatch({ type: "succeeded", attempt, stdout: (out.stdout || "").trim() });
                     return;

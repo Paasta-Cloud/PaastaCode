@@ -3,6 +3,13 @@ package ai.opencode.app.paasta
 import ai.opencode.app.BuildConfig
 import ai.opencode.core.motion.MotionPhase
 import ai.opencode.core.motion.MotionRole
+import ai.opencode.core.ui.OpenCodeFonts
+import android.annotation.SuppressLint
+import android.content.Intent
+import android.net.Uri
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -21,6 +28,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -33,6 +41,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -48,8 +58,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -67,13 +80,19 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import kotlinx.coroutines.launch
+import org.json.JSONTokener
 import java.util.Locale
 import java.util.UUID
 
@@ -151,190 +170,508 @@ fun MiniIcon(
     Canvas(modifier = modifier.size(size)) {
         val w = this.size.width
         val h = this.size.height
-        val sw = w * 0.095f
+        val sw = w * 0.079f
         val stroke = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val thinStroke = Stroke(width = sw * 0.88f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        fun px(x: Float) = x / 24f * w
+        fun py(y: Float) = y / 24f * h
         when (name) {
             "menu" -> {
-                drawLine(tint, Offset(w * 0.16f, h * 0.28f), Offset(w * 0.84f, h * 0.28f), sw, StrokeCap.Round)
-                drawLine(tint, Offset(w * 0.16f, h * 0.50f), Offset(w * 0.84f, h * 0.50f), sw, StrokeCap.Round)
-                drawLine(tint, Offset(w * 0.16f, h * 0.72f), Offset(w * 0.84f, h * 0.72f), sw, StrokeCap.Round)
+                drawLine(tint, Offset(px(4f), py(6.5f)), Offset(px(20f), py(6.5f)), sw, StrokeCap.Round)
+                drawLine(tint, Offset(px(4f), py(12f)), Offset(px(20f), py(12f)), sw, StrokeCap.Round)
+                drawLine(tint, Offset(px(4f), py(17.5f)), Offset(px(20f), py(17.5f)), sw, StrokeCap.Round)
             }
             "plus" -> {
-                drawLine(tint, Offset(w * 0.5f, h * 0.2f), Offset(w * 0.5f, h * 0.8f), sw, StrokeCap.Round)
-                drawLine(tint, Offset(w * 0.2f, h * 0.5f), Offset(w * 0.8f, h * 0.5f), sw, StrokeCap.Round)
+                drawLine(tint, Offset(px(12f), py(5f)), Offset(px(12f), py(19f)), sw, StrokeCap.Round)
+                drawLine(tint, Offset(px(5f), py(12f)), Offset(px(19f), py(12f)), sw, StrokeCap.Round)
             }
             "search" -> {
-                drawCircle(tint, radius = w * 0.27f, center = Offset(w * 0.43f, h * 0.43f), style = stroke)
-                drawLine(tint, Offset(w * 0.63f, h * 0.63f), Offset(w * 0.84f, h * 0.84f), sw, StrokeCap.Round)
+                drawCircle(tint, radius = px(6.8f), center = Offset(px(10.8f), py(10.8f)), style = stroke)
+                drawLine(tint, Offset(px(16f), py(16f)), Offset(px(20.5f), py(20.5f)), sw, StrokeCap.Round)
             }
             "send" -> {
                 val p = Path().apply {
-                    moveTo(w * 0.5f, h * 0.8f)
-                    lineTo(w * 0.5f, h * 0.22f)
-                    moveTo(w * 0.25f, h * 0.45f)
-                    lineTo(w * 0.5f, h * 0.2f)
-                    lineTo(w * 0.75f, h * 0.45f)
+                    moveTo(px(12f), py(19f))
+                    lineTo(px(12f), py(5.5f))
+                    moveTo(px(6f), py(11f))
+                    lineTo(px(12f), py(5f))
+                    lineTo(px(18f), py(11f))
                 }
                 drawPath(p, tint, style = stroke)
             }
             "stop" -> {
-                drawRoundRect(tint, topLeft = Offset(w * 0.28f, h * 0.28f), size = Size(w * 0.44f, h * 0.44f), cornerRadius = CornerRadius(w * 0.08f))
+                drawRoundRect(
+                    tint,
+                    topLeft = Offset(px(6.5f), py(6.5f)),
+                    size = Size(px(11f), py(11f)),
+                    cornerRadius = CornerRadius(px(2.4f)),
+                )
             }
             "close" -> {
-                drawLine(tint, Offset(w * 0.24f, h * 0.24f), Offset(w * 0.76f, h * 0.76f), sw, StrokeCap.Round)
-                drawLine(tint, Offset(w * 0.76f, h * 0.24f), Offset(w * 0.24f, h * 0.76f), sw, StrokeCap.Round)
+                drawLine(tint, Offset(px(6f), py(6f)), Offset(px(18f), py(18f)), sw, StrokeCap.Round)
+                drawLine(tint, Offset(px(18f), py(6f)), Offset(px(6f), py(18f)), sw, StrokeCap.Round)
             }
             "folder" -> {
                 val p = Path().apply {
-                    moveTo(w * 0.14f, h * 0.28f)
-                    lineTo(w * 0.42f, h * 0.28f)
-                    lineTo(w * 0.52f, h * 0.39f)
-                    lineTo(w * 0.86f, h * 0.39f)
-                    lineTo(w * 0.86f, h * 0.76f)
-                    lineTo(w * 0.14f, h * 0.76f)
+                    moveTo(px(3f), py(7f))
+                    cubicTo(px(3f), py(5.9f), px(3.9f), py(5f), px(5f), py(5f))
+                    lineTo(px(9.2f), py(5f))
+                    lineTo(px(11.3f), py(7.6f))
+                    lineTo(px(19f), py(7.6f))
+                    cubicTo(px(20.1f), py(7.6f), px(21f), py(8.5f), px(21f), py(9.6f))
+                    lineTo(px(21f), py(17f))
+                    cubicTo(px(21f), py(18.1f), px(20.1f), py(19f), px(19f), py(19f))
+                    lineTo(px(5f), py(19f))
+                    cubicTo(px(3.9f), py(19f), px(3f), py(18.1f), px(3f), py(17f))
                     close()
                 }
                 drawPath(p, tint, style = stroke)
             }
             "settings" -> {
-                drawCircle(tint, radius = w * 0.16f, center = Offset(w * 0.5f, h * 0.5f), style = stroke)
-                drawCircle(tint, radius = w * 0.33f, center = Offset(w * 0.5f, h * 0.5f), style = stroke)
-                for (i in 0 until 4) {
-                    val a = i * Math.PI / 2.0
-                    val x1 = (0.5f + 0.33f * kotlin.math.cos(a)).toFloat() * w
-                    val y1 = (0.5f + 0.33f * kotlin.math.sin(a)).toFloat() * h
-                    val x2 = (0.5f + 0.44f * kotlin.math.cos(a)).toFloat() * w
-                    val y2 = (0.5f + 0.44f * kotlin.math.sin(a)).toFloat() * h
-                    drawLine(tint, Offset(x1, y1), Offset(x2, y2), sw, StrokeCap.Round)
+                // Crisp 8-tooth Lucide-style gear with rounded teeth and central bore
+                val teeth = 8
+                val rInner = 6.95f
+                val rOuter = 9.75f
+                val p = Path()
+                for (i in 0 until teeth) {
+                    val base = i * (2.0 * Math.PI / teeth) - Math.PI / 2.0
+                    val pts = arrayOf(
+                        (base - 0.235) to rInner,
+                        (base - 0.135) to rOuter,
+                        (base + 0.135) to rOuter,
+                        (base + 0.235) to rInner,
+                    )
+                    pts.forEachIndexed { idx, (ang, rad) ->
+                        val x = px(12f + (rad * kotlin.math.cos(ang)).toFloat())
+                        val y = py(12f + (rad * kotlin.math.sin(ang)).toFloat())
+                        if (i == 0 && idx == 0) p.moveTo(x, y) else p.lineTo(x, y)
+                    }
                 }
+                p.close()
+                drawPath(p, tint, style = stroke)
+                drawCircle(tint, radius = px(3.05f), center = Offset(px(12f), py(12f)), style = stroke)
+            }
+            "sliders" -> {
+                drawLine(tint, Offset(px(4f), py(6.5f)), Offset(px(12.5f), py(6.5f)), sw, StrokeCap.Round)
+                drawLine(tint, Offset(px(17.5f), py(6.5f)), Offset(px(20f), py(6.5f)), sw, StrokeCap.Round)
+                drawCircle(tint, radius = px(2.2f), center = Offset(px(15f), py(6.5f)), style = stroke)
+                drawLine(tint, Offset(px(4f), py(12f)), Offset(px(6.5f), py(12f)), sw, StrokeCap.Round)
+                drawLine(tint, Offset(px(11.5f), py(12f)), Offset(px(20f), py(12f)), sw, StrokeCap.Round)
+                drawCircle(tint, radius = px(2.2f), center = Offset(px(9f), py(12f)), style = stroke)
+                drawLine(tint, Offset(px(4f), py(17.5f)), Offset(px(13.5f), py(17.5f)), sw, StrokeCap.Round)
+                drawLine(tint, Offset(px(18.5f), py(17.5f)), Offset(px(20f), py(17.5f)), sw, StrokeCap.Round)
+                drawCircle(tint, radius = px(2.2f), center = Offset(px(16f), py(17.5f)), style = stroke)
+            }
+            "palette" -> {
+                val p = Path().apply {
+                    moveTo(px(12f), py(3.2f))
+                    cubicTo(px(6.9f), py(3.2f), px(3f), py(7f), px(3f), py(12f))
+                    cubicTo(px(3f), py(16.9f), px(7f), py(20.8f), px(11.8f), py(20.8f))
+                    cubicTo(px(13.3f), py(20.8f), px(14.3f), py(19.7f), px(14.3f), py(18.5f))
+                    cubicTo(px(14.3f), py(17.3f), px(15.2f), py(16.4f), px(16.4f), py(16.4f))
+                    lineTo(px(18f), py(16.4f))
+                    cubicTo(px(19.8f), py(16.4f), px(21f), py(14.8f), px(21f), py(12.6f))
+                    cubicTo(px(21f), py(7.4f), px(17.1f), py(3.2f), px(12f), py(3.2f))
+                    close()
+                }
+                drawPath(p, tint, style = stroke)
+                drawCircle(tint, radius = px(1.05f), center = Offset(px(8.2f), py(10.6f)))
+                drawCircle(tint, radius = px(1.05f), center = Offset(px(11.6f), py(7.8f)))
+                drawCircle(tint, radius = px(1.05f), center = Offset(px(15.6f), py(9.2f)))
+            }
+            "user" -> {
+                drawCircle(tint, radius = px(3.8f), center = Offset(px(12f), py(8f)), style = stroke)
+                val p = Path().apply {
+                    moveTo(px(4.8f), py(19.6f))
+                    cubicTo(px(4.8f), py(16.2f), px(8f), py(14f), px(12f), py(14f))
+                    cubicTo(px(16f), py(14f), px(19.2f), py(16.2f), px(19.2f), py(19.6f))
+                }
+                drawPath(p, tint, style = stroke)
+            }
+            "info" -> {
+                drawCircle(tint, radius = px(8.8f), center = Offset(px(12f), py(12f)), style = stroke)
+                drawLine(tint, Offset(px(12f), py(11.3f)), Offset(px(12f), py(16.4f)), sw, StrokeCap.Round)
+                drawCircle(tint, radius = px(0.95f), center = Offset(px(12f), py(7.8f)))
             }
             "plug" -> {
-                drawLine(tint, Offset(w * 0.35f, h * 0.18f), Offset(w * 0.35f, h * 0.38f), sw, StrokeCap.Round)
-                drawLine(tint, Offset(w * 0.65f, h * 0.18f), Offset(w * 0.65f, h * 0.38f), sw, StrokeCap.Round)
-                drawRoundRect(tint, Offset(w * 0.24f, h * 0.38f), Size(w * 0.52f, h * 0.26f), CornerRadius(w * 0.12f), style = stroke)
-                drawLine(tint, Offset(w * 0.5f, h * 0.64f), Offset(w * 0.5f, h * 0.85f), sw, StrokeCap.Round)
+                drawLine(tint, Offset(px(9f), py(3.5f)), Offset(px(9f), py(8f)), sw, StrokeCap.Round)
+                drawLine(tint, Offset(px(15f), py(3.5f)), Offset(px(15f), py(8f)), sw, StrokeCap.Round)
+                val p = Path().apply {
+                    moveTo(px(6.2f), py(8f))
+                    lineTo(px(17.8f), py(8f))
+                    lineTo(px(17.8f), py(11.4f))
+                    cubicTo(px(17.8f), py(14.5f), px(15.2f), py(16.8f), px(12f), py(16.8f))
+                    cubicTo(px(8.8f), py(16.8f), px(6.2f), py(14.5f), px(6.2f), py(11.4f))
+                    close()
+                }
+                drawPath(p, tint, style = stroke)
+                drawLine(tint, Offset(px(12f), py(16.8f)), Offset(px(12f), py(20.8f)), sw, StrokeCap.Round)
             }
             "spark" -> {
                 val p = Path().apply {
-                    moveTo(w * 0.5f, h * 0.14f)
-                    lineTo(w * 0.59f, h * 0.41f)
-                    lineTo(w * 0.86f, h * 0.5f)
-                    lineTo(w * 0.59f, h * 0.59f)
-                    lineTo(w * 0.5f, h * 0.86f)
-                    lineTo(w * 0.41f, h * 0.59f)
-                    lineTo(w * 0.14f, h * 0.5f)
-                    lineTo(w * 0.41f, h * 0.41f)
+                    moveTo(px(12f), py(2.8f))
+                    quadraticTo(px(13.6f), py(10.4f), px(21.2f), py(12f))
+                    quadraticTo(px(13.6f), py(13.6f), px(12f), py(21.2f))
+                    quadraticTo(px(10.4f), py(13.6f), px(2.8f), py(12f))
+                    quadraticTo(px(10.4f), py(10.4f), px(12f), py(2.8f))
                     close()
                 }
                 drawPath(p, tint, style = stroke)
             }
             "brain" -> {
-                drawCircle(tint, radius = w * 0.21f, center = Offset(w * 0.37f, h * 0.43f), style = stroke)
-                drawCircle(tint, radius = w * 0.21f, center = Offset(w * 0.63f, h * 0.43f), style = stroke)
-                drawLine(tint, Offset(w * 0.5f, h * 0.26f), Offset(w * 0.5f, h * 0.74f), sw, StrokeCap.Round)
-                drawLine(tint, Offset(w * 0.30f, h * 0.66f), Offset(w * 0.70f, h * 0.66f), sw, StrokeCap.Round)
-            }
-            "wrench" -> {
-                drawLine(tint, Offset(w * 0.24f, h * 0.76f), Offset(w * 0.68f, h * 0.32f), sw * 1.15f, StrokeCap.Round)
-                drawCircle(tint, radius = w * 0.16f, center = Offset(w * 0.72f, h * 0.28f), style = stroke)
-            }
-            "compass" -> {
-                drawCircle(tint, radius = w * 0.34f, center = Offset(w * 0.5f, h * 0.5f), style = stroke)
+                // Smooth two-hemisphere reasoning icon matching Desktop ic::BRAIN
                 val p = Path().apply {
-                    moveTo(w * 0.63f, h * 0.37f)
-                    lineTo(w * 0.55f, h * 0.55f)
-                    lineTo(w * 0.37f, h * 0.63f)
-                    lineTo(w * 0.45f, h * 0.45f)
-                    close()
+                    // Left hemisphere
+                    moveTo(px(12f), py(6.2f))
+                    cubicTo(px(11.4f), py(4.1f), px(8.8f), py(3.6f), px(7.6f), py(5.3f))
+                    cubicTo(px(5.4f), py(5.4f), px(4.1f), py(7.2f), px(4.7f), py(9.2f))
+                    cubicTo(px(3.2f), py(10.5f), px(3.2f), py(13.4f), px(4.9f), py(14.7f))
+                    cubicTo(px(4.5f), py(17f), px(6.1f), py(19.1f), px(8.4f), py(19f))
+                    cubicTo(px(9.4f), py(20.6f), px(11.5f), py(20.3f), px(12f), py(18.5f))
+                    // Right hemisphere
+                    cubicTo(px(12.5f), py(20.3f), px(14.6f), py(20.6f), px(15.6f), py(19f))
+                    cubicTo(px(17.9f), py(19.1f), px(19.5f), py(17f), px(19.1f), py(14.7f))
+                    cubicTo(px(20.8f), py(13.4f), px(20.8f), py(10.5f), px(19.3f), py(9.2f))
+                    cubicTo(px(19.9f), py(7.2f), px(18.6f), py(5.4f), px(16.4f), py(5.3f))
+                    cubicTo(px(15.2f), py(3.6f), px(12.6f), py(4.1f), px(12f), py(6.2f))
+                }
+                drawPath(p, tint, style = thinStroke)
+                drawLine(tint, Offset(px(12f), py(6.2f)), Offset(px(12f), py(18.5f)), sw * 0.85f, StrokeCap.Round)
+                drawArc(
+                    tint,
+                    startAngle = 200f,
+                    sweepAngle = 140f,
+                    useCenter = false,
+                    topLeft = Offset(px(6.6f), py(9.8f)),
+                    size = Size(px(3.8f), py(3.6f)),
+                    style = thinStroke,
+                )
+                drawArc(
+                    tint,
+                    startAngle = 200f,
+                    sweepAngle = 140f,
+                    useCenter = false,
+                    topLeft = Offset(px(13.6f), py(9.8f)),
+                    size = Size(px(3.8f), py(3.6f)),
+                    style = thinStroke,
+                )
+            }
+            "build" -> {
+                // Crisp terminal prompt icon (>_) distinct from thinking & plan
+                drawRoundRect(
+                    tint,
+                    topLeft = Offset(px(3f), py(4.5f)),
+                    size = Size(px(18f), py(15f)),
+                    cornerRadius = CornerRadius(px(3f)),
+                    style = stroke,
+                )
+                val p = Path().apply {
+                    moveTo(px(7.2f), py(9.2f))
+                    lineTo(px(10.6f), py(12f))
+                    lineTo(px(7.2f), py(14.8f))
                 }
                 drawPath(p, tint, style = stroke)
+                drawLine(tint, Offset(px(12.5f), py(14.8f)), Offset(px(16.8f), py(14.8f)), sw, StrokeCap.Round)
+            }
+            "plan" -> {
+                // Crisp roadmap checklist icon distinct from build & thinking
+                val c1 = Path().apply {
+                    moveTo(px(4f), py(7.2f))
+                    lineTo(px(5.6f), py(8.8f))
+                    lineTo(px(8.4f), py(5.8f))
+                }
+                drawPath(c1, tint, style = thinStroke)
+                drawLine(tint, Offset(px(11.5f), py(7.2f)), Offset(px(20f), py(7.2f)), sw, StrokeCap.Round)
+                drawCircle(tint, radius = px(1.5f), center = Offset(px(6f), py(12.5f)), style = thinStroke)
+                drawLine(tint, Offset(px(11.5f), py(12.5f)), Offset(px(20f), py(12.5f)), sw, StrokeCap.Round)
+                drawCircle(tint, radius = px(1.5f), center = Offset(px(6f), py(17.8f)), style = thinStroke)
+                drawLine(tint, Offset(px(11.5f), py(17.8f)), Offset(px(17.5f), py(17.8f)), sw, StrokeCap.Round)
+            }
+            "wrench" -> {
+                val p = Path().apply {
+                    moveTo(px(14.7f), py(6.3f))
+                    cubicTo(px(14.5f), py(6.5f), px(14.5f), py(6.8f), px(14.7f), py(7f))
+                    lineTo(px(17f), py(9.3f))
+                    cubicTo(px(17.2f), py(9.5f), px(17.5f), py(9.5f), px(17.7f), py(9.3f))
+                    lineTo(px(20.6f), py(6.4f))
+                    cubicTo(px(21.4f), py(8.7f), px(20.7f), py(11.3f), px(18.7f), py(12.7f))
+                    cubicTo(px(17.1f), py(13.8f), px(15.1f), py(13.9f), px(13.4f), py(13.1f))
+                    lineTo(px(6.8f), py(19.7f))
+                    cubicTo(px(5.9f), py(20.6f), px(4.3f), py(20.6f), px(3.4f), py(19.7f))
+                    cubicTo(px(2.5f), py(18.8f), px(2.5f), py(17.2f), px(3.4f), py(16.3f))
+                    lineTo(px(10f), py(9.7f))
+                    cubicTo(px(9.2f), py(8f), px(9.3f), py(6f), px(10.4f), py(4.4f))
+                    cubicTo(px(11.8f), py(2.4f), px(14.4f), py(1.7f), px(16.7f), py(2.5f))
+                    lineTo(px(14.7f), py(6.3f))
+                    close()
+                }
+                drawPath(p, tint, style = thinStroke)
+            }
+            "compass" -> {
+                drawCircle(tint, radius = px(8.8f), center = Offset(px(12f), py(12f)), style = stroke)
+                val p = Path().apply {
+                    moveTo(px(15.8f), py(8.2f))
+                    lineTo(px(13.6f), py(13.6f))
+                    lineTo(px(8.2f), py(15.8f))
+                    lineTo(px(10.4f), py(10.4f))
+                    close()
+                }
+                drawPath(p, tint, style = thinStroke)
             }
             "wallet" -> {
-                drawRoundRect(tint, Offset(w * 0.14f, h * 0.26f), Size(w * 0.72f, h * 0.5f), CornerRadius(w * 0.1f), style = stroke)
-                drawCircle(tint, radius = w * 0.06f, center = Offset(w * 0.68f, h * 0.51f))
+                drawRoundRect(
+                    tint,
+                    topLeft = Offset(px(3f), py(5.8f)),
+                    size = Size(px(18f), py(13f)),
+                    cornerRadius = CornerRadius(px(2.6f)),
+                    style = stroke,
+                )
+                drawLine(tint, Offset(px(3.5f), py(9.2f)), Offset(px(20.5f), py(9.2f)), sw * 0.85f, StrokeCap.Round)
+                drawCircle(tint, radius = px(1.3f), center = Offset(px(16.6f), py(13.6f)))
             }
             "refresh" -> {
-                drawArc(tint, startAngle = 25f, sweepAngle = 290f, useCenter = false, topLeft = Offset(w * 0.2f, h * 0.2f), size = Size(w * 0.6f, h * 0.6f), style = stroke)
-                drawLine(tint, Offset(w * 0.78f, h * 0.18f), Offset(w * 0.78f, h * 0.38f), sw, StrokeCap.Round)
-                drawLine(tint, Offset(w * 0.60f, h * 0.38f), Offset(w * 0.78f, h * 0.38f), sw, StrokeCap.Round)
+                drawArc(
+                    tint,
+                    startAngle = -55f,
+                    sweepAngle = 290f,
+                    useCenter = false,
+                    topLeft = Offset(px(4.5f), py(4.5f)),
+                    size = Size(px(15f), py(15f)),
+                    style = stroke,
+                )
+                val head = Path().apply {
+                    moveTo(px(19.3f), py(4.5f))
+                    lineTo(px(19.3f), py(9.1f))
+                    lineTo(px(14.7f), py(9.1f))
+                }
+                drawPath(head, tint, style = stroke)
             }
             "check" -> {
                 val p = Path().apply {
-                    moveTo(w * 0.2f, h * 0.52f)
-                    lineTo(w * 0.42f, h * 0.74f)
-                    lineTo(w * 0.82f, h * 0.28f)
+                    moveTo(px(4.8f), py(12.5f))
+                    lineTo(px(9.6f), py(17.3f))
+                    lineTo(px(19.2f), py(7.2f))
                 }
                 drawPath(p, tint, style = stroke)
             }
             "chevron" -> {
                 val p = Path().apply {
-                    moveTo(w * 0.26f, h * 0.38f)
-                    lineTo(w * 0.5f, h * 0.62f)
-                    lineTo(w * 0.74f, h * 0.38f)
+                    moveTo(px(6f), py(9.5f))
+                    lineTo(px(12f), py(15.5f))
+                    lineTo(px(18f), py(9.5f))
                 }
                 drawPath(p, tint, style = stroke)
+            }
+            "chevron-right" -> {
+                val p = Path().apply {
+                    moveTo(px(9.5f), py(6f))
+                    lineTo(px(15.5f), py(12f))
+                    lineTo(px(9.5f), py(18f))
+                }
+                drawPath(p, tint, style = stroke)
+            }
+            "back" -> {
+                val p = Path().apply {
+                    moveTo(px(15f), py(6f))
+                    lineTo(px(9f), py(12f))
+                    lineTo(px(15f), py(18f))
+                }
+                drawPath(p, tint, style = stroke)
+            }
+            "forward" -> {
+                val p = Path().apply {
+                    moveTo(px(9f), py(6f))
+                    lineTo(px(15f), py(12f))
+                    lineTo(px(9f), py(18f))
+                }
+                drawPath(p, tint, style = stroke)
+            }
+            "external" -> {
+                val p = Path().apply {
+                    moveTo(px(14f), py(4.5f))
+                    lineTo(px(19.5f), py(4.5f))
+                    lineTo(px(19.5f), py(10f))
+                    moveTo(px(10.5f), py(13.5f))
+                    lineTo(px(19.5f), py(4.5f))
+                    moveTo(px(18f), py(13.2f))
+                    lineTo(px(18f), py(18f))
+                    cubicTo(px(18f), py(19.1f), px(17.1f), py(20f), px(16f), py(20f))
+                    lineTo(px(6f), py(20f))
+                    cubicTo(px(4.9f), py(20f), px(4f), py(19.1f), px(4f), py(18f))
+                    lineTo(px(4f), py(8f))
+                    cubicTo(px(4f), py(6.9f), px(4.9f), py(6f), px(6f), py(6f))
+                    lineTo(px(10.8f), py(6f))
+                }
+                drawPath(p, tint, style = stroke)
+            }
+            "code" -> {
+                val left = Path().apply {
+                    moveTo(px(8.5f), py(7.5f))
+                    lineTo(px(3.8f), py(12f))
+                    lineTo(px(8.5f), py(16.5f))
+                }
+                val right = Path().apply {
+                    moveTo(px(15.5f), py(7.5f))
+                    lineTo(px(20.2f), py(12f))
+                    lineTo(px(15.5f), py(16.5f))
+                }
+                drawPath(left, tint, style = stroke)
+                drawPath(right, tint, style = stroke)
+                drawLine(tint, Offset(px(13.4f), py(6f)), Offset(px(10.6f), py(18f)), sw * 0.9f, StrokeCap.Round)
+            }
+            "attach" -> {
+                val p = Path().apply {
+                    moveTo(px(18.8f), py(11.3f))
+                    lineTo(px(11.1f), py(19f))
+                    cubicTo(px(8.8f), py(21.3f), px(5.1f), py(21.3f), px(2.9f), py(19f))
+                    cubicTo(px(0.6f), py(16.8f), px(0.6f), py(13.1f), px(2.9f), py(10.8f))
+                    lineTo(px(11.8f), py(1.9f))
+                    cubicTo(px(13.3f), py(0.4f), px(15.8f), py(0.4f), px(17.3f), py(1.9f))
+                    cubicTo(px(18.8f), py(3.4f), px(18.8f), py(5.9f), px(17.3f), py(7.4f))
+                    lineTo(px(8.4f), py(16.3f))
+                    cubicTo(px(7.6f), py(17.1f), px(6.4f), py(17.1f), px(5.6f), py(16.3f))
+                    cubicTo(px(4.8f), py(15.5f), px(4.8f), py(14.3f), px(5.6f), py(13.5f))
+                    lineTo(px(12.8f), py(6.3f))
+                }
+                drawPath(p, tint, style = thinStroke)
             }
             "link" -> {
-                drawRoundRect(tint, Offset(w * 0.16f, h * 0.36f), Size(w * 0.38f, h * 0.28f), CornerRadius(w * 0.14f), style = stroke)
-                drawRoundRect(tint, Offset(w * 0.46f, h * 0.36f), Size(w * 0.38f, h * 0.28f), CornerRadius(w * 0.14f), style = stroke)
+                val left = Path().apply {
+                    moveTo(px(9.8f), py(13.8f))
+                    cubicTo(px(11.2f), py(15.2f), px(13.5f), py(15.2f), px(14.9f), py(13.8f))
+                    lineTo(px(17.6f), py(11.1f))
+                    cubicTo(px(19.1f), py(9.6f), px(19.1f), py(7.2f), px(17.6f), py(5.7f))
+                    cubicTo(px(16.1f), py(4.2f), px(13.7f), py(4.2f), px(12.2f), py(5.7f))
+                    lineTo(px(10.9f), py(7f))
+                }
+                val right = Path().apply {
+                    moveTo(px(14.2f), py(10.2f))
+                    cubicTo(px(12.8f), py(8.8f), px(10.5f), py(8.8f), px(9.1f), py(10.2f))
+                    lineTo(px(6.4f), py(12.9f))
+                    cubicTo(px(4.9f), py(14.4f), px(4.9f), py(16.8f), px(6.4f), py(18.3f))
+                    cubicTo(px(7.9f), py(19.8f), px(10.3f), py(19.8f), px(11.8f), py(18.3f))
+                    lineTo(px(13.1f), py(17f))
+                }
+                drawPath(left, tint, style = stroke)
+                drawPath(right, tint, style = stroke)
             }
-            "globe" -> {
-                drawCircle(tint, radius = w * 0.34f, center = Offset(w * 0.5f, h * 0.5f), style = stroke)
-                drawLine(tint, Offset(w * 0.16f, h * 0.5f), Offset(w * 0.84f, h * 0.5f), sw * 0.8f, StrokeCap.Round)
-                drawOval(tint, Offset(w * 0.34f, h * 0.16f), Size(w * 0.32f, h * 0.68f), style = stroke)
+            "browser", "globe" -> {
+                drawCircle(tint, radius = px(8.8f), center = Offset(px(12f), py(12f)), style = stroke)
+                drawLine(tint, Offset(px(3.4f), py(12f)), Offset(px(20.6f), py(12f)), sw * 0.85f, StrokeCap.Round)
+                drawOval(tint, Offset(px(8.2f), py(3.2f)), Size(px(7.6f), py(17.6f)), style = thinStroke)
             }
             "trash" -> {
-                drawLine(tint, Offset(w * 0.2f, h * 0.28f), Offset(w * 0.8f, h * 0.28f), sw, StrokeCap.Round)
-                drawRoundRect(tint, Offset(w * 0.28f, h * 0.28f), Size(w * 0.44f, h * 0.52f), CornerRadius(w * 0.08f), style = stroke)
-                drawLine(tint, Offset(w * 0.4f, h * 0.2f), Offset(w * 0.6f, h * 0.2f), sw, StrokeCap.Round)
+                drawLine(tint, Offset(px(4f), py(6.8f)), Offset(px(20f), py(6.8f)), sw, StrokeCap.Round)
+                val top = Path().apply {
+                    moveTo(px(9f), py(6.8f))
+                    lineTo(px(9f), py(4.8f))
+                    cubicTo(px(9f), py(4f), px(9.7f), py(3.4f), px(10.5f), py(3.4f))
+                    lineTo(px(13.5f), py(3.4f))
+                    cubicTo(px(14.3f), py(3.4f), px(15f), py(4f), px(15f), py(4.8f))
+                    lineTo(px(15f), py(6.8f))
+                }
+                drawPath(top, tint, style = stroke)
+                val body = Path().apply {
+                    moveTo(px(6.2f), py(6.8f))
+                    lineTo(px(7f), py(18.4f))
+                    cubicTo(px(7.1f), py(19.6f), px(8.1f), py(20.5f), px(9.2f), py(20.5f))
+                    lineTo(px(14.8f), py(20.5f))
+                    cubicTo(px(15.9f), py(20.5f), px(16.9f), py(19.6f), px(17f), py(18.4f))
+                    lineTo(px(17.8f), py(6.8f))
+                }
+                drawPath(body, tint, style = stroke)
+                drawLine(tint, Offset(px(10.2f), py(11f)), Offset(px(10.2f), py(16.2f)), sw * 0.8f, StrokeCap.Round)
+                drawLine(tint, Offset(px(13.8f), py(11f)), Offset(px(13.8f), py(16.2f)), sw * 0.8f, StrokeCap.Round)
             }
             "logout" -> {
-                val p = Path().apply {
-                    moveTo(w * 0.48f, h * 0.2f)
-                    lineTo(w * 0.22f, h * 0.2f)
-                    lineTo(w * 0.22f, h * 0.8f)
-                    lineTo(w * 0.48f, h * 0.8f)
+                val door = Path().apply {
+                    moveTo(px(9.5f), py(20f))
+                    lineTo(px(6f), py(20f))
+                    cubicTo(px(4.9f), py(20f), px(4f), py(19.1f), px(4f), py(18f))
+                    lineTo(px(4f), py(6f))
+                    cubicTo(px(4f), py(4.9f), px(4.9f), py(4f), px(6f), py(4f))
+                    lineTo(px(9.5f), py(4f))
                 }
-                drawPath(p, tint, style = stroke)
-                drawLine(tint, Offset(w * 0.42f, h * 0.5f), Offset(w * 0.82f, h * 0.5f), sw, StrokeCap.Round)
-                drawLine(tint, Offset(w * 0.67f, h * 0.34f), Offset(w * 0.82f, h * 0.5f), sw, StrokeCap.Round)
-                drawLine(tint, Offset(w * 0.67f, h * 0.66f), Offset(w * 0.82f, h * 0.5f), sw, StrokeCap.Round)
+                drawPath(door, tint, style = stroke)
+                drawLine(tint, Offset(px(9.5f), py(12f)), Offset(px(20f), py(12f)), sw, StrokeCap.Round)
+                val arrow = Path().apply {
+                    moveTo(px(15.8f), py(8f))
+                    lineTo(px(20f), py(12f))
+                    lineTo(px(15.8f), py(16f))
+                }
+                drawPath(arrow, tint, style = stroke)
             }
             "home" -> {
                 val p = Path().apply {
-                    moveTo(w * 0.16f, h * 0.48f)
-                    lineTo(w * 0.5f, h * 0.2f)
-                    lineTo(w * 0.84f, h * 0.48f)
-                    moveTo(w * 0.26f, h * 0.46f)
-                    lineTo(w * 0.26f, h * 0.8f)
-                    lineTo(w * 0.74f, h * 0.8f)
-                    lineTo(w * 0.74f, h * 0.46f)
+                    moveTo(px(3.5f), py(10.5f))
+                    lineTo(px(12f), py(3.5f))
+                    lineTo(px(20.5f), py(10.5f))
+                    moveTo(px(5.5f), py(9.2f))
+                    lineTo(px(5.5f), py(18.5f))
+                    cubicTo(px(5.5f), py(19.6f), px(6.4f), py(20.5f), px(7.5f), py(20.5f))
+                    lineTo(px(16.5f), py(20.5f))
+                    cubicTo(px(17.6f), py(20.5f), px(18.5f), py(19.6f), px(18.5f), py(18.5f))
+                    lineTo(px(18.5f), py(9.2f))
                 }
                 drawPath(p, tint, style = stroke)
             }
             "chat" -> {
-                drawRoundRect(tint, Offset(w * 0.16f, h * 0.22f), Size(w * 0.68f, h * 0.48f), CornerRadius(w * 0.12f), style = stroke)
-                drawLine(tint, Offset(w * 0.32f, h * 0.7f), Offset(w * 0.26f, h * 0.84f), sw, StrokeCap.Round)
+                val p = Path().apply {
+                    moveTo(px(4f), py(19.8f))
+                    lineTo(px(4f), py(6.8f))
+                    cubicTo(px(4f), py(5.3f), px(5.3f), py(4f), px(6.8f), py(4f))
+                    lineTo(px(17.2f), py(4f))
+                    cubicTo(px(18.7f), py(4f), px(20f), py(5.3f), px(20f), py(6.8f))
+                    lineTo(px(20f), py(14.4f))
+                    cubicTo(px(20f), py(15.9f), px(18.7f), py(17.2f), px(17.2f), py(17.2f))
+                    lineTo(px(8.2f), py(17.2f))
+                    close()
+                }
+                drawPath(p, tint, style = stroke)
             }
             "copy" -> {
-                drawRoundRect(tint, Offset(w * 0.32f, h * 0.32f), Size(w * 0.48f, h * 0.48f), CornerRadius(w * 0.08f), style = stroke)
-                drawLine(tint, Offset(w * 0.2f, h * 0.64f), Offset(w * 0.2f, h * 0.2f), sw, StrokeCap.Round)
-                drawLine(tint, Offset(w * 0.2f, h * 0.2f), Offset(w * 0.64f, h * 0.2f), sw, StrokeCap.Round)
+                drawRoundRect(
+                    tint,
+                    topLeft = Offset(px(8.2f), py(8.2f)),
+                    size = Size(px(11.8f), py(11.8f)),
+                    cornerRadius = CornerRadius(px(2.4f)),
+                    style = stroke,
+                )
+                val back = Path().apply {
+                    moveTo(px(5.2f), py(15.2f))
+                    cubicTo(px(4.5f), py(15.2f), px(4f), py(14.6f), px(4f), py(13.8f))
+                    lineTo(px(4f), py(6f))
+                    cubicTo(px(4f), py(4.9f), px(4.9f), py(4f), px(6f), py(4f))
+                    lineTo(px(13.8f), py(4f))
+                    cubicTo(px(14.6f), py(4f), px(15.2f), py(4.5f), px(15.2f), py(5.2f))
+                }
+                drawPath(back, tint, style = stroke)
             }
             "sun" -> {
-                drawCircle(tint, radius = w * 0.2f, center = Offset(w * 0.5f, h * 0.5f), style = stroke)
+                drawCircle(tint, radius = px(4.2f), center = Offset(px(12f), py(12f)), style = stroke)
                 for (i in 0 until 8) {
                     val a = i * Math.PI / 4.0
                     drawLine(
                         tint,
-                        Offset((0.5f + 0.3f * kotlin.math.cos(a)).toFloat() * w, (0.5f + 0.3f * kotlin.math.sin(a)).toFloat() * h),
-                        Offset((0.5f + 0.42f * kotlin.math.cos(a)).toFloat() * w, (0.5f + 0.42f * kotlin.math.sin(a)).toFloat() * h),
-                        sw * 0.8f, StrokeCap.Round,
+                        Offset(px(12f + (7.2f * kotlin.math.cos(a)).toFloat()), py(12f + (7.2f * kotlin.math.sin(a)).toFloat())),
+                        Offset(px(12f + (9.6f * kotlin.math.cos(a)).toFloat()), py(12f + (9.6f * kotlin.math.sin(a)).toFloat())),
+                        sw * 0.85f,
+                        StrokeCap.Round,
                     )
                 }
             }
             "moon" -> {
-                drawCircle(tint, radius = w * 0.3f, center = Offset(w * 0.48f, h * 0.5f), style = stroke)
+                val p = Path().apply {
+                    moveTo(px(19.6f), py(14.4f))
+                    cubicTo(px(18.6f), py(14.9f), px(17.4f), py(15.2f), px(16.1f), py(15.2f))
+                    cubicTo(px(11.6f), py(15.2f), px(8f), py(11.6f), px(8f), py(7.1f))
+                    cubicTo(px(8f), py(5.9f), px(8.3f), py(4.8f), px(8.8f), py(3.8f))
+                    cubicTo(px(5.4f), py(5f), px(3.2f), py(8.3f), px(3.2f), py(12.2f))
+                    cubicTo(px(3.2f), py(17.1f), px(7.1f), py(21f), px(12f), py(21f))
+                    cubicTo(px(15.5f), py(21f), px(18.4f), py(18.2f), px(19.6f), py(14.4f))
+                    close()
+                }
+                drawPath(p, tint, style = stroke)
             }
         }
     }
@@ -618,11 +955,11 @@ fun DesktopModelPickerSheet(
                                         when {
                                             m.isFree -> CapabilityPill(s.free, Color(0x2610B981), pal.success)
                                             m.isCreditPlan -> CapabilityPill(
-                                                "${String.format(Locale.US, "%.1f", m.creditWeight)}x · ${s.creditPlan}",
+                                                "${formatCreditWeight(m.creditWeight)} · ${s.billingCredit}",
                                                 pal.accentSoft,
                                                 pal.accent,
                                             )
-                                            else -> CapabilityPill(s.wallet, Color(0x26F59E0B), pal.warning)
+                                            else -> CapabilityPill(s.billingWallet, Color(0x26F59E0B), pal.warning)
                                         }
                                         if (m.hasImage) CapabilityPill(s.capImage, pal.surface, pal.muted)
                                         if (m.hasFile) CapabilityPill(s.capFile, pal.surface, pal.muted)
@@ -642,7 +979,7 @@ fun DesktopModelPickerSheet(
                                         ModelKind.VIDEO -> m.pricePerSecond?.let { formatTomanShort(it) }.orEmpty()
                                     }
                                     val priceUnit = when (m.kind) {
-                                        ModelKind.CHAT -> if (m.isFree) s.free else s.perMillion
+                                        ModelKind.CHAT -> if (m.isFree) s.free else s.perMillionShort
                                         ModelKind.IMAGE -> s.perImage
                                         ModelKind.VIDEO -> s.perSecond
                                     }
@@ -767,29 +1104,32 @@ fun DesktopSettingsSheet(
             }
             Spacer(Modifier.height(10.dp))
 
-            // Horizontal section tabs matching Desktop Settings nav
+            // Icon-led section rail matching Desktop Settings navigation
             Row(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 listOf(
-                    SettingsTab.APPEARANCE to s.appearance,
-                    SettingsTab.ACCOUNT to s.accountAndProviders,
-                    SettingsTab.MCP to s.mcpServers,
-                    SettingsTab.SKILLS to s.skills,
-                    SettingsTab.FOLDERS to s.projects,
-                    SettingsTab.DEFAULTS to s.defaults,
-                    SettingsTab.ABOUT to s.aboutAndUpdates,
-                ).forEach { (t, label) ->
+                    Triple(SettingsTab.APPEARANCE, "palette", s.appearance),
+                    Triple(SettingsTab.ACCOUNT, "user", s.accountAndProviders),
+                    Triple(SettingsTab.MCP, "plug", s.mcpServers),
+                    Triple(SettingsTab.SKILLS, "spark", s.skills),
+                    Triple(SettingsTab.FOLDERS, "folder", s.projects),
+                    Triple(SettingsTab.DEFAULTS, "sliders", s.defaults),
+                    Triple(SettingsTab.ABOUT, "info", s.aboutAndUpdates),
+                ).forEach { (t, icon, label) ->
                     val active = tab == t
-                    Box(
+                    Row(
                         modifier = Modifier
                             .clip(RoundedCornerShape(9.dp))
                             .background(if (active) pal.accentSoft else pal.surfaceAlt)
                             .border(1.dp, if (active) pal.accent else Color.Transparent, RoundedCornerShape(9.dp))
                             .clickable { tab = t }
                             .padding(horizontal = 11.dp, vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
+                        MiniIcon(icon, if (active) pal.accent else pal.muted, 14.dp)
                         Text(label, color = if (active) pal.accent else pal.muted, fontSize = 12.sp, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal)
                     }
                 }
@@ -830,12 +1170,71 @@ fun DesktopSettingsSheet(
 
                     SettingsTab.ACCOUNT -> {
                         SettingsCard(pal) {
-                            Text(s.accountAndProviders, color = pal.text, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                            Text(
-                                account?.name?.ifBlank { account.email } ?: s.connected,
-                                color = pal.muted,
-                                fontSize = 13.sp,
-                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(11.dp),
+                            ) {
+                                Box(
+                                    modifier = Modifier.size(42.dp).clip(CircleShape).background(pal.accent),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    val init = (account?.name?.ifBlank { account.email }?.take(1) ?: "P").uppercase()
+                                    Text(init, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                                }
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        account?.name?.ifBlank { account.email.ifBlank { s.connected } } ?: s.connected,
+                                        color = pal.text,
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontSize = 14.5.sp,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    if (!account?.email.isNullOrBlank()) {
+                                        Text(account?.email.orEmpty(), color = pal.muted, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    }
+                                    if (!account?.planLabel.isNullOrBlank()) {
+                                        CapabilityPill("${s.planLabel}: ${account?.planLabel}", pal.accentSoft, pal.accent)
+                                    }
+                                }
+                            }
+                            account?.walletToman?.let { bal ->
+                                HorizontalDivider(color = pal.borderSoft)
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Text(s.walletLabel, color = pal.muted, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                                    Text("${formatTomanFull(bal)} ${s.toman}", color = pal.text, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                            account?.quota5hPct?.let { pct ->
+                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                        Text(s.quota5h, color = pal.muted, fontSize = 11.5.sp, modifier = Modifier.weight(1f))
+                                        Text(account.quota5hText, color = pal.text, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                    }
+                                    LinearProgressIndicator(
+                                        progress = { pct.coerceIn(0f, 1f) },
+                                        modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(4.dp)),
+                                        color = pal.accent,
+                                        trackColor = pal.surfaceAlt,
+                                    )
+                                }
+                            }
+                            account?.quotaWeekPct?.let { pct ->
+                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                        Text(s.weeklyQuotaShort, color = pal.muted, fontSize = 11.5.sp, modifier = Modifier.weight(1f))
+                                        Text(account.quotaWeekText, color = pal.text, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                    }
+                                    LinearProgressIndicator(
+                                        progress = { pct.coerceIn(0f, 1f) },
+                                        modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(4.dp)),
+                                        color = pal.success,
+                                        trackColor = pal.surfaceAlt,
+                                    )
+                                }
+                            }
+                            HorizontalDivider(color = pal.borderSoft)
                             Text(s.modelsReady(modelsCount), color = pal.accent, fontSize = 12.sp)
                             Text(s.signInRulesNote, color = pal.faint, fontSize = 11.sp)
                             OutlinedButton(onClick = onRefreshModels, modifier = Modifier.fillMaxWidth()) {
@@ -1102,6 +1501,219 @@ fun DesktopSettingsSheet(
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+@SuppressLint("SetJavaScriptEnabled")
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PaastaBrowserSheet(
+    s: PaastaUiStrings,
+    pal: DesktopPal,
+    onAttachContext: (title: String, url: String, snippet: String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val ctx = LocalContext.current
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var currentUrl by remember { mutableStateOf("https://paasta.cloud/docs") }
+    var urlInput by remember { mutableStateOf("https://paasta.cloud/docs") }
+    var pageTitle by remember { mutableStateOf(s.browser) }
+    var progress by remember { mutableIntStateOf(0) }
+    var canBack by remember { mutableStateOf(false) }
+    var canFwd by remember { mutableStateOf(false) }
+    var webViewRef by remember { mutableStateOf<WebView?>(null) }
+
+    fun normalizeAndLoad(raw: String) {
+        val trimmed = raw.trim()
+        if (trimmed.isEmpty()) return
+        val target = when {
+            trimmed.startsWith("http://") || trimmed.startsWith("https://") -> trimmed
+            !trimmed.contains(" ") && trimmed.contains(".") -> "https://$trimmed"
+            else -> "https://duckduckgo.com/?q=${Uri.encode(trimmed)}"
+        }
+        urlInput = target
+        webViewRef?.loadUrl(target)
+    }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = pal.surface,
+        dragHandle = null,
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().fillMaxHeight(0.95f)) {
+            // Browser toolbar
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(pal.surface)
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                Box(
+                    modifier = Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = onDismiss),
+                    contentAlignment = Alignment.Center,
+                ) { MiniIcon("close", pal.muted, 15.dp) }
+                Box(
+                    modifier = Modifier
+                        .size(30.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(enabled = canBack) { webViewRef?.goBack() },
+                    contentAlignment = Alignment.Center,
+                ) { MiniIcon("back", if (canBack) pal.text else pal.faint, 15.dp) }
+                Box(
+                    modifier = Modifier
+                        .size(30.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(enabled = canFwd) { webViewRef?.goForward() },
+                    contentAlignment = Alignment.Center,
+                ) { MiniIcon("forward", if (canFwd) pal.text else pal.faint, 15.dp) }
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(9.dp))
+                        .background(pal.surfaceAlt)
+                        .border(1.dp, pal.borderSoft, RoundedCornerShape(9.dp))
+                        .padding(horizontal = 10.dp, vertical = 7.dp),
+                ) {
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        if (urlInput.isEmpty()) Text(s.browserUrlHint, color = pal.faint, fontSize = 12.sp, maxLines = 1)
+                        BasicTextField(
+                            value = urlInput,
+                            onValueChange = { urlInput = it },
+                            singleLine = true,
+                            textStyle = TextStyle(
+                                color = pal.text,
+                                fontSize = 12.sp,
+                                fontFamily = OpenCodeFonts.vazirmatn,
+                                textDirection = TextDirection.Ltr,
+                            ),
+                            cursorBrush = SolidColor(pal.accent),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
+                            keyboardActions = KeyboardActions(onGo = { normalizeAndLoad(urlInput) }),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+                Box(
+                    modifier = Modifier
+                        .size(30.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable { webViewRef?.reload() },
+                    contentAlignment = Alignment.Center,
+                ) { MiniIcon("refresh", pal.text, 15.dp) }
+                Box(
+                    modifier = Modifier
+                        .size(30.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable {
+                            runCatching {
+                                ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(currentUrl)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                            }
+                        },
+                    contentAlignment = Alignment.Center,
+                ) { MiniIcon("external", pal.text, 15.dp) }
+            }
+
+            // Quick bookmarks & attach-page action
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(pal.accentSoft)
+                        .border(1.dp, pal.accent.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
+                        .clickable {
+                            val wv = webViewRef ?: return@clickable
+                            wv.evaluateJavascript("(function(){return (document.body&&document.body.innerText?document.body.innerText:'').slice(0,2500);})()") { raw ->
+                                val decoded = runCatching {
+                                    if (raw == null || raw == "null") "" else JSONTokener(raw).nextValue()?.toString().orEmpty()
+                                }.getOrDefault("")
+                                onAttachContext(pageTitle.ifBlank { currentUrl }, currentUrl, decoded)
+                            }
+                        }
+                        .padding(horizontal = 10.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                    MiniIcon("attach", pal.accent, 13.dp)
+                    Text(s.attachPage, color = pal.accent, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
+                }
+                listOf(
+                    "Docs" to "https://paasta.cloud/docs",
+                    "Console" to "https://console.paasta.cloud",
+                    "GitHub" to "https://github.com/Paasta-Cloud/PaastaCode",
+                    "Search" to "https://duckduckgo.com",
+                ).forEach { (label, url) ->
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(pal.surfaceAlt)
+                            .clickable { normalizeAndLoad(url) }
+                            .padding(horizontal = 10.dp, vertical = 5.dp),
+                    ) { Text(label, color = pal.muted, fontSize = 11.5.sp) }
+                }
+            }
+
+            if (progress in 1..99) {
+                LinearProgressIndicator(
+                    progress = { progress / 100f },
+                    modifier = Modifier.fillMaxWidth().height(2.5.dp),
+                    color = pal.accent,
+                    trackColor = pal.surfaceAlt,
+                )
+            } else {
+                HorizontalDivider(color = pal.borderSoft)
+            }
+
+            AndroidView(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                factory = { context ->
+                    WebView(context).apply {
+                        settings.javaScriptEnabled = true
+                        settings.domStorageEnabled = true
+                        settings.loadWithOverviewMode = true
+                        settings.useWideViewPort = true
+                        settings.builtInZoomControls = true
+                        settings.displayZoomControls = false
+                        webChromeClient = object : WebChromeClient() {
+                            override fun onProgressChanged(view: WebView?, newProgress: Int) {
+                                progress = newProgress
+                            }
+                            override fun onReceivedTitle(view: WebView?, title: String?) {
+                                if (!title.isNullOrBlank()) pageTitle = title
+                            }
+                        }
+                        webViewClient = object : WebViewClient() {
+                            override fun onPageFinished(view: WebView?, url: String?) {
+                                if (!url.isNullOrBlank()) {
+                                    currentUrl = url
+                                    urlInput = url
+                                }
+                                canBack = view?.canGoBack() == true
+                                canFwd = view?.canGoForward() == true
+                            }
+                        }
+                        loadUrl(currentUrl)
+                        webViewRef = this
+                    }
+                },
+            )
+            DisposableEffect(Unit) {
+                onDispose {
+                    webViewRef?.stopLoading()
+                    webViewRef?.destroy()
+                    webViewRef = null
                 }
             }
         }

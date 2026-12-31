@@ -12,8 +12,8 @@ import kotlinx.serialization.builtins.serializer
 import java.util.Base64
 
 /**
- * A one-time `opencode pair` code: JSON `{"code","urls","name"?}`, the `https://console.paasta.cloud/pair#…` page,
- * an `opencode(-ios)://pair?code=…&url=…` deep link, or one `…/auth/connect/<code>` link. Never log
+ * A one-time `paastacode pair` code: JSON `{"code","urls","name"?}`, the `https://console.paasta.cloud/pair#…` page,
+ * a `paastacode(-ios)://pair?code=…&url=…` deep link, or one `…/auth/connect/<code>` link. Never log
  * [code].
  */
 data class OpenCodePairingLink(
@@ -30,7 +30,7 @@ data class OpenCodePairingLink(
 
     /**
      * A custom-scheme deep link that opens the app without a web preview fetching (and
-     * spending) the code: `opencode-ios://pair?code=…&url=…`.
+     * spending) the code: `paastacode-ios://pair?code=…&url=…`.
      */
     val deepLinkURL: String
         get() {

@@ -3,6 +3,8 @@ package ai.opencode.app.paasta
 import ai.opencode.app.MainActivity
 import ai.opencode.core.motion.MotionPhase
 import ai.opencode.core.motion.MotionRole
+import ai.opencode.core.ui.OpenCodeFonts
+import ai.opencode.core.ui.OpenCodeTypography
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -60,6 +62,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
@@ -133,7 +136,7 @@ class PaastaStandaloneActivity : ComponentActivity() {
                 lightColorScheme(primary = pal.accent, background = pal.bg, surface = pal.surface, onBackground = pal.text, onSurface = pal.text)
             }
             CompositionLocalProvider(LocalLayoutDirection provides if (isFa) LayoutDirection.Rtl else LayoutDirection.Ltr) {
-                MaterialTheme(colorScheme = scheme) {
+                MaterialTheme(colorScheme = scheme, typography = OpenCodeTypography) {
                     Surface(modifier = Modifier.fillMaxSize(), color = pal.bg) {
                         StandaloneRoot(
                             s = s,
@@ -293,6 +296,8 @@ private fun StandaloneRoot(
         var sidebarSearch by remember { mutableStateOf("") }
         var showModelPicker by remember { mutableStateOf(false) }
         var showUsageSheet by remember { mutableStateOf(false) }
+    var showBrowserSheet by remember { mutableStateOf(false) }
+    var expandQuota by remember { mutableStateOf(false) }
         var settingsTab by remember { mutableStateOf<String?>(null) }
 
         var draft by remember { mutableStateOf("") }
@@ -451,6 +456,10 @@ private fun StandaloneRoot(
                             scope.launch { drawerState.close() }
                             showUsageSheet = true
                         }
+                        SidebarItem(s.browser, "browser", pal, active = false) {
+                            scope.launch { drawerState.close() }
+                            showBrowserSheet = true
+                        }
                         SidebarItem(s.mcpAndSkills, "plug", pal, active = false) {
                             scope.launch { drawerState.close() }
                             settingsTab = "mcp"
@@ -475,11 +484,11 @@ private fun StandaloneRoot(
                             Spacer(Modifier.width(7.dp))
                             Box(Modifier.weight(1f)) {
                                 if (sidebarSearch.isEmpty()) Text(s.searchSessions, color = pal.faint, fontSize = 12.sp)
-                                BasicTextField(
+                                    BasicTextField(
                                     value = sidebarSearch,
                                     onValueChange = { sidebarSearch = it },
                                     singleLine = true,
-                                    textStyle = TextStyle(color = pal.text, fontSize = 12.sp),
+                                    textStyle = TextStyle(color = pal.text, fontSize = 12.sp, fontFamily = OpenCodeFonts.vazirmatn),
                                     cursorBrush = SolidColor(pal.accent),
                                     modifier = Modifier.fillMaxWidth(),
                                 )
@@ -545,42 +554,95 @@ private fun StandaloneRoot(
 
                         HorizontalDivider(color = pal.borderSoft)
 
-                        // Account footer
-                        Row(
-                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(pal.surfaceAlt).padding(10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
+                        // Desktop-parity Account & Quota footer
+                        val curAccount = account
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(11.dp))
+                                .background(pal.surfaceAlt)
+                                .border(1.dp, pal.borderSoft, RoundedCornerShape(11.dp))
+                                .padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(7.dp),
                         ) {
-                            Box(
-                                modifier = Modifier.size(32.dp).clip(CircleShape).background(pal.accent),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                val initials = (account?.name?.take(1) ?: "P").uppercase()
-                                Text(initials, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            curAccount?.quota5hPct?.let { pct ->
+                                Column(
+                                    modifier = Modifier.fillMaxWidth().clickable { expandQuota = !expandQuota },
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                        Text(
+                                            s.quota5h,
+                                            color = pal.muted,
+                                            fontSize = 10.5.sp,
+                                            fontWeight = FontWeight.Medium,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                        Text(curAccount.quota5hText, color = pal.text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                                    }
+                                    LinearProgressIndicator(
+                                        progress = { pct.coerceIn(0f, 1f) },
+                                        modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(3.dp)),
+                                        color = pal.accent,
+                                        trackColor = pal.bg,
+                                    )
+                                }
+                                val wkPct = curAccount.quotaWeekPct
+                                if (expandQuota && wkPct != null) {
+                                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                            Text(s.weeklyQuotaShort, color = pal.muted, fontSize = 10.sp, modifier = Modifier.weight(1f))
+                                            Text(curAccount.quotaWeekText, color = pal.muted, fontSize = 9.5.sp)
+                                        }
+                                        LinearProgressIndicator(
+                                            progress = { wkPct.coerceIn(0f, 1f) },
+                                            modifier = Modifier.fillMaxWidth().height(3.5.dp).clip(RoundedCornerShape(3.dp)),
+                                            color = pal.success,
+                                            trackColor = pal.bg,
+                                        )
+                                    }
+                                }
                             }
-                            Spacer(Modifier.width(9.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    account?.name?.ifBlank { account?.email ?: s.connected } ?: s.connected,
-                                    color = pal.text,
-                                    fontSize = 12.5.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                Text(
-                                    account?.walletToman?.let { "${formatTomanFull(it)} ${s.toman}" } ?: s.modelsReady(models.size),
-                                    color = pal.muted,
-                                    fontSize = 11.sp,
-                                )
-                            }
-                            Box(
-                                modifier = Modifier.size(30.dp).clip(RoundedCornerShape(7.dp)).clickable {
-                                    oauthToken = ""; apiKey = ""; models = emptyList(); account = null
-                                    prefs.edit().remove(KEY_TOKEN).remove(KEY_API).apply()
-                                },
-                                contentAlignment = Alignment.Center,
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                MiniIcon("logout", pal.danger, 15.dp)
+                                Box(
+                                    modifier = Modifier.size(32.dp).clip(CircleShape).background(pal.accent),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    val initials = (curAccount?.name?.ifBlank { curAccount.email }?.take(1) ?: "P").uppercase()
+                                    Text(initials, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                }
+                                Spacer(Modifier.width(9.dp))
+                                Column(Modifier.weight(1f).clickable { showUsageSheet = true }) {
+                                    Text(
+                                        curAccount?.name?.ifBlank { curAccount.email.ifBlank { s.connected } } ?: s.connected,
+                                        color = pal.text,
+                                        fontSize = 12.5.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(
+                                        curAccount?.walletToman?.let { "${s.walletLabel}: ${formatTomanFull(it)} ${s.toman}" } ?: s.modelsReady(models.size),
+                                        color = pal.muted,
+                                        fontSize = 10.5.sp,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                                Box(
+                                    modifier = Modifier.size(30.dp).clip(RoundedCornerShape(7.dp)).clickable {
+                                        oauthToken = ""; apiKey = ""; models = emptyList(); account = null
+                                        prefs.edit().remove(KEY_TOKEN).remove(KEY_API).apply()
+                                    },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    MiniIcon("logout", pal.danger, 15.dp)
+                                }
                             }
                         }
                     }
@@ -629,6 +691,11 @@ private fun StandaloneRoot(
                         }
                         Spacer(Modifier.width(6.dp))
                     }
+                    Box(
+                        modifier = Modifier.size(34.dp).clip(RoundedCornerShape(9.dp)).background(pal.surfaceAlt).clickable { showBrowserSheet = true },
+                        contentAlignment = Alignment.Center,
+                    ) { MiniIcon("browser", pal.text, 16.dp) }
+                    Spacer(Modifier.width(6.dp))
                     Box(
                         modifier = Modifier.size(34.dp).clip(RoundedCornerShape(9.dp)).background(pal.surfaceAlt).clickable { settingsTab = "appearance" },
                         contentAlignment = Alignment.Center,
@@ -745,25 +812,45 @@ private fun StandaloneRoot(
                                                     Text(msg.text, color = pal.text, fontSize = 13.5.sp, lineHeight = 20.sp)
                                                 }
                                             }
-                                            "tool" -> Row(
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .clip(RoundedCornerShape(9.dp))
-                                                    .background(pal.surfaceAlt)
-                                                    .border(1.dp, pal.borderSoft, RoundedCornerShape(9.dp))
-                                                    .padding(horizontal = 10.dp, vertical = 6.dp),
-                                                verticalAlignment = Alignment.CenterVertically,
-                                            ) {
-                                                MiniIcon("wrench", pal.accent, 13.dp)
-                                                Spacer(Modifier.width(7.dp))
-                                                Text(
-                                                    "${msg.toolName}: ${msg.text.take(90).replace('\n', ' ')}",
-                                                    color = pal.muted,
-                                                    fontSize = 11.sp,
-                                                    fontFamily = FontFamily.Monospace,
-                                                    maxLines = 2,
-                                                    overflow = TextOverflow.Ellipsis,
-                                                )
+                                            "tool" -> {
+                                                var expanded by remember { mutableStateOf(false) }
+                                                Column(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .clip(RoundedCornerShape(10.dp))
+                                                        .background(pal.surfaceAlt)
+                                                        .border(1.dp, pal.borderSoft, RoundedCornerShape(10.dp))
+                                                        .clickable { expanded = !expanded }
+                                                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                                                    verticalArrangement = Arrangement.spacedBy(5.dp),
+                                                ) {
+                                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                                        MiniIcon("wrench", pal.accent, 13.dp)
+                                                        Spacer(Modifier.width(7.dp))
+                                                        Text(
+                                                            msg.toolName.ifBlank { s.toolOutputLabel },
+                                                            color = pal.text,
+                                                            fontSize = 11.5.sp,
+                                                            fontWeight = FontWeight.SemiBold,
+                                                            fontFamily = OpenCodeFonts.monospace,
+                                                            modifier = Modifier.weight(1f),
+                                                        )
+                                                        Text(
+                                                            if (expanded) s.hideDetails else s.tapToExpand,
+                                                            color = pal.faint,
+                                                            fontSize = 10.sp,
+                                                        )
+                                                    }
+                                                    Text(
+                                                        if (expanded) msg.text else msg.text.take(120).replace('\n', ' '),
+                                                        color = pal.muted,
+                                                        fontSize = 11.sp,
+                                                        fontFamily = OpenCodeFonts.monospace,
+                                                        maxLines = if (expanded) 40 else 2,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                        style = TextStyle(textDirection = TextDirection.Ltr),
+                                                    )
+                                                }
                                             }
                                             else -> AssistantMessageBubble(msg, pal, s) { txt ->
                                                 copyToClipboard(ctx, txt)
@@ -868,7 +955,7 @@ private fun StandaloneRoot(
                         BasicTextField(
                             value = draft,
                             onValueChange = { draft = it },
-                            textStyle = TextStyle(color = pal.text, fontSize = 13.5.sp, lineHeight = 20.sp),
+                            textStyle = TextStyle(color = pal.text, fontSize = 13.5.sp, lineHeight = 20.sp, fontFamily = OpenCodeFonts.vazirmatn),
                             cursorBrush = SolidColor(pal.accent),
                             maxLines = 5,
                             modifier = Modifier.fillMaxWidth(),
@@ -900,9 +987,9 @@ private fun StandaloneRoot(
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                     MiniIcon(
-                                        if (agentMode == AgentMode.PLAN) "compass" else "wrench",
+                                        if (agentMode == AgentMode.PLAN) "plan" else "build",
                                         if (agentMode == AgentMode.PLAN) pal.warning else pal.text,
-                                        12.dp,
+                                        13.dp,
                                     )
                                     Text(
                                         if (agentMode == AgentMode.PLAN) s.modePlan else s.modeBuild,
@@ -1022,6 +1109,19 @@ private fun StandaloneRoot(
                     if (oauthToken.isNotBlank()) scope.launch { fetchAccountSummary(oauthToken)?.let { account = it } }
                 },
                 onDismiss = { showUsageSheet = false },
+            )
+        }
+
+        if (showBrowserSheet) {
+            PaastaBrowserSheet(
+                s = s,
+                pal = pal,
+                onAttachContext = { title, url, snippet ->
+                    val block = "[Web: $title ($url)]\n${snippet.take(2500)}"
+                    draft = if (draft.isBlank()) block else "$draft\n\n$block"
+                    showBrowserSheet = false
+                },
+                onDismiss = { showBrowserSheet = false },
             )
         }
 
@@ -1168,7 +1268,7 @@ private fun AssistantMessageBubble(msg: ChatMsg, pal: DesktopPal, s: PaastaUiStr
                             modifier = Modifier.fillMaxWidth().background(Color(0xFF18181B)).padding(horizontal = 10.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(lang.ifBlank { "code" }, color = Color(0xFFA1A1AA), fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+                            Text(lang.ifBlank { "code" }, color = Color(0xFFA1A1AA), fontSize = 11.sp, fontFamily = OpenCodeFonts.monospace)
                             Spacer(Modifier.weight(1f))
                             Row(
                                 modifier = Modifier.clickable { onCopy(content) }.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -1176,14 +1276,14 @@ private fun AssistantMessageBubble(msg: ChatMsg, pal: DesktopPal, s: PaastaUiStr
                                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
                                 MiniIcon("copy", Color(0xFFA1A1AA), 12.dp)
-                                Text(s.copy, color = Color(0xFFA1A1AA), fontSize = 11.sp)
+                                Text(s.copyCode, color = Color(0xFFA1A1AA), fontSize = 11.sp)
                             }
                         }
                         Text(
                             content.trimEnd(),
                             color = Color(0xFFF4F4F5),
                             fontSize = 12.sp,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = OpenCodeFonts.monospace,
                             lineHeight = 18.sp,
                             style = TextStyle(textDirection = TextDirection.Ltr),
                             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(10.dp),

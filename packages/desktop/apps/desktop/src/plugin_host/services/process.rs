@@ -237,11 +237,14 @@ fn read_scoop_shim_target(exe: &std::path::Path) -> Option<std::path::PathBuf> {
 fn is_bare_opencode(program: &str) -> bool {
     #[cfg(windows)]
     {
-        program.eq_ignore_ascii_case("opencode") || program.eq_ignore_ascii_case("opencode.exe")
+        program.eq_ignore_ascii_case("opencode")
+            || program.eq_ignore_ascii_case("opencode.exe")
+            || program.eq_ignore_ascii_case("paastacode")
+            || program.eq_ignore_ascii_case("paastacode.exe")
     }
     #[cfg(not(windows))]
     {
-        program == "opencode"
+        program == "opencode" || program == "paastacode"
     }
 }
 

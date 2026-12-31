@@ -13,31 +13,31 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 
 /**
- * Inter (variable) for UI text and OpenMono for code, as the desktop. Both OFL-1.1; the APK
- * carries the licence texts (`assets/licenses/`).
+ * Vazirmatn (variable) for UI text (Persian & Latin) and OpenMono for code. Both OFL-1.1.
  */
 object OpenCodeFonts {
     /**
-     * Inter at the desktop's weights: Normal → 440 (`--font-weight-regular`), Medium → 530
-     * (`--font-weight-medium`), SemiBold → 600, Bold → 670 (`--font-weight-bold`).
+     * Vazirmatn variable font (`wght` 100..900) for crisp Persian and Latin UI text across the entire app.
      */
     @OptIn(ExperimentalTextApi::class)
-    val system: FontFamily = FontFamily(
+    val vazirmatn: FontFamily = FontFamily(
         listOf(
-            FontWeight.Light to 340,
-            FontWeight.Normal to 440,
-            FontWeight.Medium to 530,
+            FontWeight.Light to 300,
+            FontWeight.Normal to 400,
+            FontWeight.Medium to 500,
             FontWeight.SemiBold to 600,
-            FontWeight.Bold to 670,
-            FontWeight.ExtraBold to 760,
+            FontWeight.Bold to 700,
+            FontWeight.ExtraBold to 800,
         ).map { (weight, axis) ->
             Font(
-                R.font.inter,
+                R.font.vazirmatn,
                 weight = weight,
                 variationSettings = FontVariation.Settings(FontVariation.weight(axis)),
             )
         },
     )
+
+    val system: FontFamily = vazirmatn
 
     /**
      * OpenMono for code, tool output and paths (desktop `--font-family-mono`). It has two weights:

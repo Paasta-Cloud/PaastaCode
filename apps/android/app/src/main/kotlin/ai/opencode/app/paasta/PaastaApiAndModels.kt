@@ -263,6 +263,33 @@ val BUILTIN_ANDROID_SKILLS = listOf(
         prompt = "Write crisp, accurate documentation preserving code identifiers, paths, and commands verbatim while explaining clearly in Persian or the user's language.",
         builtIn = true,
     ),
+    PaastaSkill(
+        id = "builtin-article",
+        name = "Article Writer",
+        trigger = "article",
+        descFa = "نگارش مقالهٔ ساختارمند، تحلیلی و مستند",
+        descEn = "Structured, research-grade article writing with clear headings",
+        prompt = "Write a well-structured, insightful, publication-ready article with a strong headline, concise intro, logical H2/H3 sections, concrete examples, and a sharp conclusion. Never invent citations; flag unverified claims clearly.",
+        builtIn = true,
+    ),
+    PaastaSkill(
+        id = "builtin-content",
+        name = "Content & Copy",
+        trigger = "content",
+        descFa = "تولید محتوای شبکه‌های اجتماعی، کپشن، سناریو و کپی‌رایتینگ",
+        descEn = "Engaging social content, captions, scripts, and marketing copy",
+        prompt = "Produce compelling, natural, audience-focused content (hook, core message, clear CTA). Avoid clichés and adapt tone cleanly for Persian or English readers.",
+        builtIn = true,
+    ),
+    PaastaSkill(
+        id = "builtin-edit",
+        name = "Translate & Edit",
+        trigger = "edit",
+        descFa = "ترجمهٔ طبیعی و ویراستاری ادبی و فنی متن",
+        descEn = "Natural translation and crisp proofreading/editing",
+        prompt = "Translate or proofread preserving exact technical terms, names, and intent while making prose fluent, natural, and error-free. Briefly note meaningful edits when helpful.",
+        builtIn = true,
+    ),
 )
 
 // Exact 18 Desktop brand filters matching crates/opencode-pickers/src/host/models.rs
@@ -350,12 +377,29 @@ fun pickDefaultModelId(models: List<PaastaModel>): String {
 }
 
 fun formatTomanShort(value: Double): String {
-    val v = value.toLong()
+    val v = value.coerceAtLeast(0.0)
     return when {
-        v >= 1_000_000 -> String.format(Locale.US, "%.1fM", v / 1_000_000.0)
-        v >= 10_000 -> "${v / 1_000}K"
-        else -> String.format(Locale.US, "%,d", v)
+        v >= 1_000_000.0 -> {
+            val s = String.format(Locale.US, "%.2f", v / 1_000_000.0).trimEnd('0').trimEnd('.')
+            "${s}M"
+        }
+        v >= 100_000.0 -> "${String.format(Locale.US, "%.0f", v / 1_000.0)}K"
+        v >= 1_000.0 -> {
+            val s = String.format(Locale.US, "%.1f", v / 1_000.0).trimEnd('0').trimEnd('.')
+            "${s}K"
+        }
+        else -> String.format(Locale.US, "%,d", kotlin.math.round(v).toLong())
     }
+}
+
+fun formatCreditWeight(weight: Double): String {
+    val rounded = kotlin.math.round(weight * 100.0) / 100.0
+    val s = if (rounded % 1.0 == 0.0) {
+        rounded.toInt().toString()
+    } else {
+        String.format(Locale.US, "%.2f", rounded).trimEnd('0').trimEnd('.')
+    }
+    return "${s}×"
 }
 
 fun formatTomanFull(value: Long): String = String.format(Locale.US, "%,d", value)
@@ -762,7 +806,9 @@ suspend fun fetchPaastaCatalog(oauthToken: String, aiKey: String): List<PaastaMo
                 val obj = paastaJson.parseToJsonElement(resp.body?.string() ?: return@use).jsonObject
                 obj["creditWeights"]?.let { el ->
                     runCatching {
-                        el.jsonObject.forEach { (k, v) ->
+                        val root = el.jsonObject
+                        val mapObj = root["weights"]?.let { runCatching { it.jsonObject }.getOrNull() } ?: root
+                        mapObj.forEach { (k, v) ->
                             v.jsonPrimitive.doubleOrNull?.let { creditWeights[k] = it }
                         }
                     }
@@ -874,6 +920,32 @@ suspend fun fetchAccountSummary(oauthToken: String): AccountSummary? = withConte
     )
     var merged = AccountSummary()
     var anyOk = false
+
+    fun readLongLoose(o: JsonObject?, vararg keys: String): Long? {
+        if (o == null) return null
+        for (k in keys) {
+            val prim = runCatching { o[k]?.jsonPrimitive }.getOrNull() ?: continue
+            prim.longOrNull?.let { return it }
+            prim.doubleOrNull?.let { return it.toLong() }
+            prim.contentOrNull?.filter { it.isDigit() }?.toLongOrNull()?.let { return it }
+        }
+        return null
+    }
+
+    fun readQuota(o: JsonObject?): Pair<Float?, String> {
+        if (o == null) return null to ""
+        val rem = o.dbl("remaining")
+        val tot = o.dbl("total", "limit")
+        if (rem != null && tot != null && tot > 0.0) {
+            val remL = kotlin.math.round(rem).toLong()
+            val totL = kotlin.math.round(tot).toLong()
+            val pct = (rem / tot).toFloat().coerceIn(0f, 1f)
+            return pct to "${formatTomanFull(remL)} / ${formatTomanFull(totL)} (${(pct * 100f).toInt()}%)"
+        }
+        val pctRaw = o.dbl("percent", "usedPercent", "used_percent")?.toFloat()?.div(100f)?.coerceIn(0f, 1f)
+        return pctRaw to ""
+    }
+
     for (url in endpoints) {
         runCatching {
             val req = Request.Builder()
@@ -885,39 +957,45 @@ suspend fun fetchAccountSummary(oauthToken: String): AccountSummary? = withConte
                 if (resp.code !in 200..299) return@use
                 val obj = paastaJson.parseToJsonElement(resp.body?.string() ?: return@use).jsonObject
                 anyOk = true
-                val user = obj["user"]?.let { runCatching { it.jsonObject }.getOrNull() } ?: obj
-                val name = user.str("name", "fullName", "displayName") ?: merged.name
-                val email = user.str("email") ?: merged.email
-                val wallet = obj["walletBalance"]?.jsonPrimitive?.longOrNull
-                    ?: user["walletBalance"]?.jsonPrimitive?.longOrNull
-                    ?: obj["balance"]?.jsonPrimitive?.longOrNull
-                    ?: obj["wallet_toman"]?.jsonPrimitive?.longOrNull
-                    ?: merged.walletToman
-                val sub = obj["subscription"]?.let { runCatching { it.jsonObject }.getOrNull() }
-                    ?: obj["usage"]?.let { runCatching { it.jsonObject }.getOrNull() }
+                // Desktop `paasta_direct_auth.rs`: `/subscription` uses `account.{name, balanceToman}`,
+                // `current.credits.{burst, week}.{remaining, total}`, `current.plan.{name, title, burstSeconds}`;
+                // `/identity` returns top-level `{name, email, balanceToman}`.
+                val account = obj["account"]?.let { runCatching { it.jsonObject }.getOrNull() }
+                    ?: obj["user"]?.let { runCatching { it.jsonObject }.getOrNull() }
                     ?: obj
-                val planName = sub.str("planName", "plan", "tier") ?: merged.planName
-                val q5 = sub["fiveHour"]?.let { runCatching { it.jsonObject }.getOrNull() }
-                    ?: sub["shortWindow"]?.let { runCatching { it.jsonObject }.getOrNull() }
-                    ?: sub["window5h"]?.let { runCatching { it.jsonObject }.getOrNull() }
-                val qw = sub["weekly"]?.let { runCatching { it.jsonObject }.getOrNull() }
-                    ?: sub["window7d"]?.let { runCatching { it.jsonObject }.getOrNull() }
+                val name = account.str("name", "fullName", "displayName")
+                    ?: obj.str("name", "fullName", "displayName")
+                    ?: merged.name.ifBlank { account.str("email") ?: obj.str("email").orEmpty() }
+                val email = account.str("email") ?: obj.str("email") ?: merged.email
+                val wallet = readLongLoose(account, "balanceToman", "balance_toman", "walletBalance", "balance")
+                    ?: readLongLoose(obj, "balanceToman", "balance_toman", "walletBalance", "balance", "wallet_toman")
+                    ?: merged.walletToman
 
-                fun pct(o: JsonObject?): Float? = o?.dbl("percent", "usedPercent", "used_percent")?.toFloat()?.div(100f)
-                fun txt(o: JsonObject?): String {
-                    if (o == null) return ""
-                    val rem = o.str("remaining")
-                    val lim = o.str("limit")
-                    return if (rem != null && lim != null) "$rem / $lim" else ""
-                }
+                val current = obj["current"]?.let { runCatching { it.jsonObject }.getOrNull() }
+                val credits = current?.get("credits")?.let { runCatching { it.jsonObject }.getOrNull() }
+                val planObj = current?.get("plan")?.let { runCatching { it.jsonObject }.getOrNull() }
+                    ?: obj["subscription"]?.let { runCatching { it.jsonObject }.getOrNull() }
+                val planName = planObj?.str("name", "title", "label", "planName", "plan", "tier", "id")
+                    ?: merged.planName
+
+                val burst = credits?.get("burst")?.let { runCatching { it.jsonObject }.getOrNull() }
+                    ?: planObj?.get("fiveHour")?.let { runCatching { it.jsonObject }.getOrNull() }
+                    ?: obj["fiveHour"]?.let { runCatching { it.jsonObject }.getOrNull() }
+                val week = credits?.get("week")?.let { runCatching { it.jsonObject }.getOrNull() }
+                    ?: planObj?.get("weekly")?.let { runCatching { it.jsonObject }.getOrNull() }
+                    ?: obj["weekly"]?.let { runCatching { it.jsonObject }.getOrNull() }
+
+                val (q5Pct, q5Txt) = readQuota(burst)
+                val (qwPct, qwTxt) = readQuota(week)
+
                 merged = AccountSummary(
-                    name = name,
-                    email = email,
+                    name = name.ifBlank { merged.name },
+                    email = email.ifBlank { merged.email },
                     walletToman = wallet,
-                    quota5hPct = pct(q5) ?: merged.quota5hPct,
-                    quota5hText = txt(q5).ifEmpty { merged.quota5hText },
-                    quotaWeekPct = pct(qw) ?: merged.quotaWeekPct,
-                    quotaWeekText = txt(qw).ifEmpty { merged.quotaWeekText },
+                    quota5hPct = q5Pct ?: merged.quota5hPct,
+                    quota5hText = q5Txt.ifEmpty { merged.quota5hText },
+                    quotaWeekPct = qwPct ?: merged.quotaWeekPct,
+                    quotaWeekText = qwTxt.ifEmpty { merged.quotaWeekText },
                     planName = planName,
                 )
             }
