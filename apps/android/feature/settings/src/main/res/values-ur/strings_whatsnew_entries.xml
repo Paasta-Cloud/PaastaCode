@@ -25,9 +25,9 @@
 
     <!-- 2026-10-08-03-pair-from-anywhere -->
     <string name="settings_whatsnew_entry_pair_from_anywhere_title">کہیں سے بھی جوڑیں</string>
-    <string name="settings_whatsnew_entry_pair_from_anywhere_summary">مشترکہ Wi-Fi یا Tailscale کے بغیر کسی بھی نیٹ ورک سے منسلک ہونے کے لیے اپنے کمپیوٹر پر opencode pair --remote چلائیں۔</string>
+    <string name="settings_whatsnew_entry_pair_from_anywhere_summary">مشترکہ Wi-Fi یا Tailscale کے بغیر کسی بھی نیٹ ورک سے منسلک ہونے کے لیے اپنے کمپیوٹر پر paastacode pair --remote چلائیں۔</string>
     <string name="settings_whatsnew_entry_pair_from_anywhere_detail_1">جو کوڈ نظر آئے اسے اسکین کریں، یا جو لنک پرنٹ ہو اسے چسپاں کریں۔</string>
-    <string name="settings_whatsnew_entry_pair_from_anywhere_example">opencode pair --remote چلائیں، پھر اپنے %1$s پر سرور شامل کریں</string>
+    <string name="settings_whatsnew_entry_pair_from_anywhere_example">paastacode pair --remote چلائیں، پھر اپنے %1$s پر سرور شامل کریں</string>
 
     <!-- 2026-10-08-04-drawer-peek -->
     <string name="settings_whatsnew_entry_drawer_peek_title">سیشنز کب فعال تھے</string>
@@ -47,7 +47,7 @@
     <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_title">ایپ ایکشنز اور شارٹ کٹس</string>
     <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_summary">Google Assistant کے ایپ ایکشنز، ایپ شارٹ کٹس، یا فوری ترتیبات سے کال یا سیشن شروع کریں، یا پیغام بھیجیں۔</string>
     <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_detail_1">اپنے حالیہ سیشنز کے لیے ایپ آئیکن کو دبا کر رکھیں۔</string>
-    <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_example">کہیں “Hey Google، OpenCode میں وائس کال شروع کریں”</string>
+    <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_example">کہیں “Hey Google، PaastaCode میں وائس کال شروع کریں”</string>
 
     <!-- 2026-10-09-01-working-orb -->
     <string name="settings_whatsnew_entry_working_orb_title">حالت کا دائرہ</string>
@@ -165,12 +165,12 @@
 
     <!-- 2026-10-12-07-share-sheet-sends -->
     <string name="settings_whatsnew_entry_share_sheet_sends_title">شیئر شیٹ سے بھیجیں</string>
-    <string name="settings_whatsnew_entry_share_sheet_sends_summary">OpenCode پر کچھ بھی شیئر کریں، سیشن منتخب کریں، پیغام شامل کریں، اور ایپ کھولے بغیر بھیج دیں۔</string>
+    <string name="settings_whatsnew_entry_share_sheet_sends_summary">PaastaCode پر کچھ بھی شیئر کریں، سیشن منتخب کریں، پیغام شامل کریں، اور ایپ کھولے بغیر بھیج دیں۔</string>
     <string name="settings_whatsnew_entry_share_sheet_sends_detail_1">آپ کے حالیہ سیشنز شیئر شیٹ کی اوپری قطار میں نظر آتے ہیں۔</string>
     <string name="settings_whatsnew_entry_share_sheet_sends_detail_2">JSON فائلیں اور برآمدات اپنے اصل ناموں کے ساتھ بطور فائلیں منسلک ہوتی ہیں۔</string>
-    <string name="settings_whatsnew_entry_share_sheet_sends_detail_3">OpenCode میں جاری رکھیں وہ سیشن کھولتا ہے جس کے پیغام کے خانے میں آپ کی شیئر کردہ چیز موجود ہوتی ہے۔</string>
+    <string name="settings_whatsnew_entry_share_sheet_sends_detail_3">PaastaCode میں جاری رکھیں وہ سیشن کھولتا ہے جس کے پیغام کے خانے میں آپ کی شیئر کردہ چیز موجود ہوتی ہے۔</string>
     <string name="settings_whatsnew_entry_share_sheet_sends_detail_4">اگر یہ نہ جا سکے، تو بعد میں بھیجیں اسے اگلی بار ایپ کھولنے پر بھیج دیتا ہے۔</string>
-    <string name="settings_whatsnew_entry_share_sheet_sends_example">OpenCode پر اسکرین شاٹ شیئر کریں، سوال ٹائپ کریں، اور بھیجیں پر ٹیپ کریں</string>
+    <string name="settings_whatsnew_entry_share_sheet_sends_example">PaastaCode پر اسکرین شاٹ شیئر کریں، سوال ٹائپ کریں، اور بھیجیں پر ٹیپ کریں</string>
 
     <!-- 2026-10-12-09-drawer-keeps-keyboard -->
     <string name="settings_whatsnew_entry_drawer_keeps_keyboard_title">کی بورڈ ڈراور کے ساتھ سرکتا ہے</string>
@@ -267,7 +267,7 @@
     <string name="settings_whatsnew_entry_control_center_sessions_detail_2">“کال شروع کریں” آپ کے منتخب کردہ یا کسی نئے سیشن میں کال کر سکتا ہے۔ جب تک آپ اسے تبدیل نہ کریں، یہ آخری بار دیکھے گئے سیشن میں کال کرتا ہے۔</string>
     <string name="settings_whatsnew_entry_control_center_sessions_detail_3">اپنے پن شدہ اور حالیہ سیشنز میں سے انتخاب کریں؛ ٹائل پر سیشن کا موجودہ عنوان نظر آتا ہے۔</string>
     <string name="settings_whatsnew_entry_control_center_sessions_detail_4">ٹائلز صرف ایپ کھولتی ہیں: جب تک آپ بولیں یا ٹائپ نہ کریں، کچھ نہیں بھیجا جاتا۔</string>
-    <string name="settings_whatsnew_entry_control_center_sessions_example">فوری ترتیبات کھولیں، ترمیم کریں پر ٹیپ کریں، اور OpenCode کی سیشن کھولیں ٹائل کو اپنی جگہ پر کھینچ کر رکھیں</string>
+    <string name="settings_whatsnew_entry_control_center_sessions_example">فوری ترتیبات کھولیں، ترمیم کریں پر ٹیپ کریں، اور PaastaCode کی سیشن کھولیں ٹائل کو اپنی جگہ پر کھینچ کر رکھیں</string>
 
     <!-- 2026-10-15-01-settings-keyboard-down -->
     <string name="settings_whatsnew_entry_settings_keyboard_down_title">ترتیبات کے اوپر کی بورڈ نہیں</string>
@@ -364,7 +364,7 @@
 
     <!-- 2026-10-18-04-launch-bloom -->
     <string name="settings_whatsnew_entry_launch_bloom_title">لانچ بلوم</string>
-    <string name="settings_whatsnew_entry_launch_bloom_summary">ایپ کو نئے سرے سے کھولنے پر OpenCode کا نشان اندر سمٹ کر آپ کے سیشن میں کھِل اٹھتا ہے۔</string>
+    <string name="settings_whatsnew_entry_launch_bloom_summary">ایپ کو نئے سرے سے کھولنے پر PaastaCode کا نشان اندر سمٹ کر آپ کے سیشن میں کھِل اٹھتا ہے۔</string>
 
     <!-- 2026-10-18-05-drag-to-pin -->
     <string name="settings_whatsnew_entry_drag_to_pin_title">پن کرنے کے لیے سیشن کھینچیں</string>
@@ -411,7 +411,7 @@
     <!-- 2026-10-19-09-team-scrawl-feedback -->
     <string name="settings_whatsnew_entry_team_scrawl_feedback_title">ٹیم Scrawl فیڈبیک</string>
     <string name="settings_whatsnew_entry_team_scrawl_feedback_summary">اپنے ذاتی لنک سے ٹیم فیڈبیک میں شامل ہوں تاکہ تین انگلیوں والی Scrawl ریکارڈنگز اور حساس معلومات کے بغیر تشخیصی ڈیٹا مسائل کے بورڈ کی مشترکہ قطار میں بھیج سکیں۔</string>
-    <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_1">اپنا opencode://team/join لنک کھولیں تاکہ جائزہ لے سکیں کہ کیا جمع کیا جاتا ہے اور اسے قبول کریں۔</string>
+    <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_1">اپنا paastacode://team/join لنک کھولیں تاکہ جائزہ لے سکیں کہ کیا جمع کیا جاتا ہے اور اسے قبول کریں۔</string>
     <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_2">تین مراحل پر مشتمل انٹرایکٹو ٹیوٹوریل آپ کو تین انگلیاں دبا کر رکھنے، بولنے اور ڈرائنگ کرنے، اور ٹیسٹ لین میں مشقی کلپ بھیجنے کا طریقہ سکھاتا ہے۔</string>
     <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_3">ہر ریکارڈنگ کے ساتھ حساس معلومات کے بغیر وہی ٹائم لائن، ایپ لاگ اور Motion Watch تشخیصی ڈیٹا منسلک ہوتا ہے جو «مسئلہ رپورٹ کریں» میں ہوتا ہے۔</string>
     <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_4">ترتیبات › ڈویلپر میں جا کر کسی بھی وقت ٹیوٹوریل دوبارہ دیکھیں یا ٹیم فیڈبیک چھوڑ دیں۔</string>
@@ -530,8 +530,8 @@
     <string name="settings_whatsnew_entry_first_run_pairing_fixes_summary">اگر کلپ بورڈ خالی ہو تو چسپاں کرنے پر \"چسپاں کریں\" کے ساتھ یہ بات لکھی نظر آتی ہے، اور سیٹ اپ اب آدھے منٹ میں ریموٹ رسائی کا وعدہ نہیں کرتا۔</string>
 
     <!-- 2026-10-21-07-welcome-pairing-copy -->
-    <string name="settings_whatsnew_entry_welcome_pairing_copy_title">OpenCode ایپ سے جوڑیں</string>
-    <string name="settings_whatsnew_entry_welcome_pairing_copy_summary">خوش آمدید اسکرین آپ کو آپ کے کمپیوٹر پر OpenCode میں ترتیبات ← جوڑنا، یا ٹرمینل میں /pair کی طرف رہنمائی کرتی ہے، اور جن کے پاس ابھی OpenCode نہیں ہے ان کے لیے انسٹال کمانڈ بھی شامل ہے۔</string>
+    <string name="settings_whatsnew_entry_welcome_pairing_copy_title">PaastaCode ایپ سے جوڑیں</string>
+    <string name="settings_whatsnew_entry_welcome_pairing_copy_summary">خوش آمدید اسکرین آپ کو آپ کے کمپیوٹر پر PaastaCode میں ترتیبات ← جوڑنا، یا ٹرمینل میں /pair کی طرف رہنمائی کرتی ہے، اور جن کے پاس ابھی PaastaCode نہیں ہے ان کے لیے انسٹال کمانڈ بھی شامل ہے۔</string>
 
     <!-- 2026-10-21-08-session-id-links -->
     <string name="settings_whatsnew_entry_session_id_links_title">سیشن لنکس</string>
@@ -540,7 +540,7 @@
     <string name="settings_whatsnew_entry_session_id_links_detail_2">اس کی ID کاپی کرنے کے لیے اسے دبا کر رکھیں۔</string>
     <string name="settings_whatsnew_entry_session_id_links_detail_3">جس ID کو یہ سرور نہیں جانتا وہ مختصر ہو کر دکھائی دیتی ہے۔</string>
     <string name="settings_whatsnew_entry_session_id_links_example">ایجنٹ سے کسی دوسرے سیشن کا نام اس کی ID کے ساتھ بتانے کو کہیں، پھر عنوان پر ٹیپ کریں۔</string>
-    <string name="settings_whatsnew_entry_session_id_links_prompt">میرے پانچ حالیہ OpenCode سیشنز کی فہرست ان کی سیشن IDs کے ساتھ بنائیں۔</string>
+    <string name="settings_whatsnew_entry_session_id_links_prompt">میرے پانچ حالیہ PaastaCode سیشنز کی فہرست ان کی سیشن IDs کے ساتھ بنائیں۔</string>
 
     <!-- 2026-10-21-10-ipad-multiple-windows -->
     <string name="settings_whatsnew_entry_ipad_multiple_windows_title">ٹیبلیٹس پر متعدد ونڈوز</string>
@@ -553,7 +553,7 @@
 
     <!-- 2026-10-21-11-plain-launch -->
     <string name="settings_whatsnew_entry_plain_launch_title">سادہ آغاز</string>
-    <string name="settings_whatsnew_entry_plain_launch_summary">OpenCode ایک سادہ اسکرین پر کھلتا ہے اور بغیر کسی لوڈنگ اینیمیشن کے تیار ہوتے ہی سیدھا آپ کے سیشن پر چلا جاتا ہے۔</string>
+    <string name="settings_whatsnew_entry_plain_launch_summary">PaastaCode ایک سادہ اسکرین پر کھلتا ہے اور بغیر کسی لوڈنگ اینیمیشن کے تیار ہوتے ہی سیدھا آپ کے سیشن پر چلا جاتا ہے۔</string>
 
     <!-- 2026-10-21-12-breath-ping-call-sounds -->
     <string name="settings_whatsnew_entry_breath_ping_call_sounds_title">کال کی نرم آوازیں</string>
@@ -585,7 +585,7 @@
 
     <!-- 2026-10-23-02-gpt-live-own-key -->
     <string name="settings_whatsnew_entry_gpt_live_own_key_title">GPT-Live کلیدیں</string>
-    <string name="settings_whatsnew_entry_gpt_live_own_key_summary">GPT-Live کالز آپ کی اپنی OpenAI کلید، آپ کے سرور کی OpenAI کلید، یا اس کے OpenCode Console کنکشن کو استعمال کر سکتی ہیں۔</string>
+    <string name="settings_whatsnew_entry_gpt_live_own_key_summary">GPT-Live کالز آپ کی اپنی OpenAI کلید، آپ کے سرور کی OpenAI کلید، یا اس کے PaastaCloud Console کنکشن کو استعمال کر سکتی ہیں۔</string>
 
     <!-- 2026-10-23-03-pair-opens-drawer -->
     <string name="settings_whatsnew_entry_pair_opens_drawer_title">جہاں چھوڑا تھا وہیں سے شروع کریں</string>
@@ -630,7 +630,7 @@
 
     <!-- 2026-10-24-08-sign-in-failed-edit-server -->
     <string name="settings_whatsnew_entry_sign_in_failed_edit_server_title">مسترد شدہ سائن ان ٹھیک کریں</string>
-    <string name="settings_whatsnew_entry_sign_in_failed_edit_server_summary">جب سرور آپ کا پاس ورڈ مسترد کر دے، تو سائیڈ بار کا سرور مینو دوبارہ کوشش کریں کے بجائے سرور میں ترمیم کریں… دکھاتا ہے۔ خوش آمدید اسکرین اب ٹرمینل میں opencode pair --remote کی رہنمائی کرتی ہے۔</string>
+    <string name="settings_whatsnew_entry_sign_in_failed_edit_server_summary">جب سرور آپ کا پاس ورڈ مسترد کر دے، تو سائیڈ بار کا سرور مینو دوبارہ کوشش کریں کے بجائے سرور میں ترمیم کریں… دکھاتا ہے۔ خوش آمدید اسکرین اب ٹرمینل میں paastacode pair --remote کی رہنمائی کرتی ہے۔</string>
 
     <!-- 2026-10-25-01-voice-app-screenshot -->
     <string name="settings_whatsnew_entry_voice_app_screenshot_title">وائس اسکرین شاٹس</string>
@@ -840,14 +840,14 @@
 
     <!-- 2026-11-06-02-server-addresses -->
     <string name="settings_whatsnew_entry_server_addresses_title">زیادہ مستحکم سرور کنکشنز</string>
-    <string name="settings_whatsnew_entry_server_addresses_summary">OpenCode سرور کے تمام پتوں پر ایک ساتھ کوشش کرتا ہے اور جو پہلے جواب دے اسے استعمال کرتا ہے، اس لیے گھر سے نکلتے وقت VPN بند اور آن کیے بغیر دوبارہ منسلک ہو جاتا ہے۔</string>
+    <string name="settings_whatsnew_entry_server_addresses_summary">PaastaCode سرور کے تمام پتوں پر ایک ساتھ کوشش کرتا ہے اور جو پہلے جواب دے اسے استعمال کرتا ہے، اس لیے گھر سے نکلتے وقت VPN بند اور آن کیے بغیر دوبارہ منسلک ہو جاتا ہے۔</string>
     <string name="settings_whatsnew_entry_server_addresses_detail_1">جو پتہ آپ کے گھر کے نیٹ ورک پر کام کرتا تھا، اب ہر دوسری جگہ سب سے پہلے اسی پر کوشش نہیں کی جاتی۔</string>
     <string name="settings_whatsnew_entry_server_addresses_detail_2">مختصر انقطاع، آپ کے %1$s کو ان لاک کرنے یا فوری ترتیبات نیچے کھینچنے پر اب بینر نہیں جھلکتا۔ “دوبارہ منسلک ہو رہا ہے” چند سیکنڈ بعد دکھائی دیتا ہے، اور “آف لائن” تقریباً 12 سیکنڈ بعد، یا جب آپ کے %1$s میں نیٹ ورک نہ ہو تو 4 سیکنڈ بعد۔</string>
     <string name="settings_whatsnew_entry_server_addresses_example">Tailscale سے جڑے سرور پر سیشن کھلا رکھ کر Wi-Fi بند کریں اور کام جاری رکھیں</string>
 
     <!-- 2026-11-07-01-server-voice -->
     <string name="settings_whatsnew_entry_server_voice_title">آپ کے سرور کی کلیدوں پر کالز</string>
-    <string name="settings_whatsnew_entry_server_voice_summary">سرور وائس اب سب کے لیے بغیر کسی سوئچ کے آن ہے۔ کالز آپ کے OpenCode سرور کی کلیدیں استعمال کر سکتی ہیں، اس لیے اس %1$s کو اپنی OpenAI کلید کی ضرورت نہیں رہتی۔</string>
+    <string name="settings_whatsnew_entry_server_voice_summary">سرور وائس اب سب کے لیے بغیر کسی سوئچ کے آن ہے۔ کالز آپ کے PaastaCode سرور کی کلیدیں استعمال کر سکتی ہیں، اس لیے اس %1$s کو اپنی OpenAI کلید کی ضرورت نہیں رہتی۔</string>
     <string name="settings_whatsnew_entry_server_voice_detail_1">“خودکار منتخب کریں” آن ہونے پر، کالز پہلے آپ کے موجودہ سرور کو، پھر اس %1$s پر موجود آپ کی OpenAI کلید کو، اور پھر کسی دوسرے تیار محفوظ شدہ سرور کو استعمال کرتی ہیں۔</string>
     <string name="settings_whatsnew_entry_server_voice_detail_2">اگر اس %1$s اور آپ کے سرور دونوں میں OpenAI کلید موجود ہو، تو اب کالز سرور کی کلید استعمال کرتی ہیں۔ اپنی کلید استعمال کرتے رہنے کے لیے “وائس فراہم کنندہ” میں “آپ کا OpenAI اکاؤنٹ” کھولیں اور “کالز کے لیے استعمال کریں” پر ٹیپ کریں۔</string>
     <string name="settings_whatsnew_entry_server_voice_detail_3">جن سرورز میں Gemini کی کلید موجود ہو، وہاں اب Gemini Live بھی ایک فراہم کنندہ ہے۔</string>
@@ -870,7 +870,7 @@
 
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">نئے سیشنز آپ کا طے شدہ ماڈل استعمال کرتے ہیں</string>
-    <string name="settings_whatsnew_entry_default_model_summary">نئے سیشنز پچھلے سیشن کے ماڈل کے بجائے OpenCode میں آپ کے طے شدہ ماڈل پر، اسی سوچ کی سطح کے ساتھ شروع ہوتے ہیں جو آپ نے اس کے لیے آخری بار منتخب کی تھی۔</string>
+    <string name="settings_whatsnew_entry_default_model_summary">نئے سیشنز پچھلے سیشن کے ماڈل کے بجائے PaastaCode میں آپ کے طے شدہ ماڈل پر، اسی سوچ کی سطح کے ساتھ شروع ہوتے ہیں جو آپ نے اس کے لیے آخری بار منتخب کی تھی۔</string>
 
     <!-- 2026-11-11-01-streamed-reply-prefix -->
     <string name="settings_whatsnew_entry_streamed_reply_prefix_title">جاری جواب درمیان میں کھولیں</string>
@@ -889,8 +889,8 @@
     <string name="settings_whatsnew_entry_fullscreen_viewer_example">ڈیمو کو اس اسکرین پر روکیں جس میں تبدیلی درکار ہے، تفصیل کے گرد دائرہ بنائیں، اور اسے اپنے ڈرافٹ میں شامل کریں۔</string>
 
     <!-- 2026-11-15-01-pairing-link-name -->
-    <string name="settings_whatsnew_entry_pairing_link_name_title">OpenCode Console سے نام والے سرورز</string>
-    <string name="settings_whatsnew_entry_pairing_link_name_summary">جو سرور آپ OpenCode Console سے جوڑتے ہیں وہ اپنے نام کے ساتھ آتا ہے، جیسے “Anomaly Box”۔</string>
+    <string name="settings_whatsnew_entry_pairing_link_name_title">PaastaCloud Console سے نام والے سرورز</string>
+    <string name="settings_whatsnew_entry_pairing_link_name_summary">جو سرور آپ PaastaCloud Console سے جوڑتے ہیں وہ اپنے نام کے ساتھ آتا ہے، جیسے “Anomaly Box”۔</string>
 
     <!-- 2026-11-17-01-session-media -->
     <string name="settings_whatsnew_entry_session_media_title">سیشن میڈیا</string>
@@ -916,9 +916,9 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">فراہم کرنے والے منسلک کریں</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">ترتیبات › کنکشنز کے ذریعے آپ اپنے %1$s سے اپنے OpenCode سرور پر ماڈل فراہم کرنے والوں کو منسلک کر سکتے ہیں، اور کمپوزر میں /connect اسے کھولتا ہے۔</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">ترتیبات › کنکشنز کے ذریعے آپ اپنے %1$s سے اپنے PaastaCode سرور پر ماڈل فراہم کرنے والوں کو منسلک کر سکتے ہیں، اور کمپوزر میں /connect اسے کھولتا ہے۔</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">قابلِ تلاش فہرست سے ایک ایک مرحلے میں فراہم کنندہ شامل کریں۔</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_2">اپنے براؤزر میں سائن ان کریں، API کلید محفوظ کریں، یا وہ لاگ ان استعمال کریں جو پہلے سے آپ کے OpenCode سرور پر موجود ہے۔</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_2">اپنے براؤزر میں سائن ان کریں، API کلید محفوظ کریں، یا وہ لاگ ان استعمال کریں جو پہلے سے آپ کے PaastaCode سرور پر موجود ہے۔</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">منسلک کرنے کے فوراً بعد نئے ماڈلز میں سے ایک منتخب کرنے کے لیے /connect سے شروع کریں۔ کسی بھی وقت اکاؤنٹس بدلیں، ان کا نام تبدیل کریں یا انہیں ہٹائیں۔</string>
     <string name="settings_whatsnew_entry_connect_providers_example">کمپوزر میں /connect ٹائپ کریں اور ایک فراہم کنندہ منتخب کریں</string>
 

@@ -25,9 +25,9 @@
 
     <!-- 2026-10-08-03-pair-from-anywhere -->
     <string name="settings_whatsnew_entry_pair_from_anywhere_title">צימוד מכל מקום</string>
-    <string name="settings_whatsnew_entry_pair_from_anywhere_summary">הרץ opencode pair --remote במחשב שלך כדי להתחבר מכל רשת, בלי Wi-Fi משותף או Tailscale.</string>
+    <string name="settings_whatsnew_entry_pair_from_anywhere_summary">הרץ paastacode pair --remote במחשב שלך כדי להתחבר מכל רשת, בלי Wi-Fi משותף או Tailscale.</string>
     <string name="settings_whatsnew_entry_pair_from_anywhere_detail_1">סרוק את הקוד שמוצג, או הדבק את הקישור שמודפס.</string>
-    <string name="settings_whatsnew_entry_pair_from_anywhere_example">הרץ opencode pair --remote, ואז הוסף את השרת ב-%1$s שלך</string>
+    <string name="settings_whatsnew_entry_pair_from_anywhere_example">הרץ paastacode pair --remote, ואז הוסף את השרת ב-%1$s שלך</string>
 
     <!-- 2026-10-08-04-drawer-peek -->
     <string name="settings_whatsnew_entry_drawer_peek_title">מתי הפעלות היו פעילות</string>
@@ -47,7 +47,7 @@
     <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_title">App Actions וקיצורי דרך</string>
     <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_summary">התחל שיחה או הפעלה, או שלח הודעה, דרך App Actions של Google Assistant, קיצורי הדרך של האפליקציה או ההגדרות המהירות.</string>
     <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_detail_1">לחץ ארוכות על סמל האפליקציה כדי לראות את ההפעלות האחרונות שלך.</string>
-    <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_example">אמור \"Hey Google, התחל שיחה קולית ב-OpenCode\"</string>
+    <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_example">אמור \"Hey Google, התחל שיחה קולית ב-PaastaCode\"</string>
 
     <!-- 2026-10-09-01-working-orb -->
     <string name="settings_whatsnew_entry_working_orb_title">כדור מצב</string>
@@ -165,12 +165,12 @@
 
     <!-- 2026-10-12-07-share-sheet-sends -->
     <string name="settings_whatsnew_entry_share_sheet_sends_title">שלח מגיליון השיתוף</string>
-    <string name="settings_whatsnew_entry_share_sheet_sends_summary">שתף כל דבר אל OpenCode, בחר הפעלה, הוסף הודעה ושלח בלי לפתוח את האפליקציה.</string>
+    <string name="settings_whatsnew_entry_share_sheet_sends_summary">שתף כל דבר אל PaastaCode, בחר הפעלה, הוסף הודעה ושלח בלי לפתוח את האפליקציה.</string>
     <string name="settings_whatsnew_entry_share_sheet_sends_detail_1">ההפעלות האחרונות שלך מופיעות בשורה העליונה של גיליון השיתוף.</string>
     <string name="settings_whatsnew_entry_share_sheet_sends_detail_2">קובצי JSON וייצואים מצורפים כקבצים עם השמות המקוריים שלהם.</string>
-    <string name="settings_whatsnew_entry_share_sheet_sends_detail_3">\"המשך ב-OpenCode\" פותח את ההפעלה כשהתוכן ששיתפת כבר בתיבת ההודעה.</string>
+    <string name="settings_whatsnew_entry_share_sheet_sends_detail_3">\"המשך ב-PaastaCode\" פותח את ההפעלה כשהתוכן ששיתפת כבר בתיבת ההודעה.</string>
     <string name="settings_whatsnew_entry_share_sheet_sends_detail_4">אם אי אפשר לשלוח כרגע, \"שלח מאוחר יותר\" שולח בפעם הבאה שתפתח את האפליקציה.</string>
-    <string name="settings_whatsnew_entry_share_sheet_sends_example">שתף צילום מסך אל OpenCode, הקלד שאלה והקש על \"שלח\"</string>
+    <string name="settings_whatsnew_entry_share_sheet_sends_example">שתף צילום מסך אל PaastaCode, הקלד שאלה והקש על \"שלח\"</string>
 
     <!-- 2026-10-12-09-drawer-keeps-keyboard -->
     <string name="settings_whatsnew_entry_drawer_keeps_keyboard_title">המקלדת מחליקה עם המגירה</string>
@@ -267,7 +267,7 @@
     <string name="settings_whatsnew_entry_control_center_sessions_detail_2">\"התחל שיחה\" יכול להתקשר להפעלה שתבחר, או להפעלה חדשה. אם לא תשנה זאת, הוא יתקשר להפעלה האחרונה שצפית בה.</string>
     <string name="settings_whatsnew_entry_control_center_sessions_detail_3">בחר מההפעלות המוצמדות והאחרונות שלך; האריח מציג את הכותרת הנוכחית של ההפעלה.</string>
     <string name="settings_whatsnew_entry_control_center_sessions_detail_4">האריחים רק פותחים את האפליקציה: שום דבר לא נשלח עד שתדבר או תקליד.</string>
-    <string name="settings_whatsnew_entry_control_center_sessions_example">פתח את ההגדרות המהירות, הקש על \"ערוך\" וגרור למקומו את אריח \"פתח הפעלה\" של OpenCode</string>
+    <string name="settings_whatsnew_entry_control_center_sessions_example">פתח את ההגדרות המהירות, הקש על \"ערוך\" וגרור למקומו את אריח \"פתח הפעלה\" של PaastaCode</string>
 
     <!-- 2026-10-15-01-settings-keyboard-down -->
     <string name="settings_whatsnew_entry_settings_keyboard_down_title">בלי מקלדת מעל ההגדרות</string>
@@ -364,7 +364,7 @@
 
     <!-- 2026-10-18-04-launch-bloom -->
     <string name="settings_whatsnew_entry_launch_bloom_title">התרחבות בפתיחה</string>
-    <string name="settings_whatsnew_entry_launch_bloom_summary">פתיחת האפליקציה מהתחלה מכווצת פנימה את סמל OpenCode ומרחיבה אותו אל תוך ההפעלה שלך.</string>
+    <string name="settings_whatsnew_entry_launch_bloom_summary">פתיחת האפליקציה מהתחלה מכווצת פנימה את סמל PaastaCode ומרחיבה אותו אל תוך ההפעלה שלך.</string>
 
     <!-- 2026-10-18-05-drag-to-pin -->
     <string name="settings_whatsnew_entry_drag_to_pin_title">גרור הפעלה כדי להצמיד</string>
@@ -411,7 +411,7 @@
     <!-- 2026-10-19-09-team-scrawl-feedback -->
     <string name="settings_whatsnew_entry_team_scrawl_feedback_title">משוב צוות ב-Scrawl</string>
     <string name="settings_whatsnew_entry_team_scrawl_feedback_summary">הצטרף ל״משוב צוות״ עם הקישור האישי שלך כדי לשלוח הקלטות Scrawl בשלוש אצבעות ונתוני אבחון מושחרים לתור המשותף בלוח הבעיות.</string>
-    <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_1">פתח את הקישור opencode://team/join שלך כדי לבדוק מה נאסף ולאשר.</string>
+    <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_1">פתח את הקישור paastacode://team/join שלך כדי לבדוק מה נאסף ולאשר.</string>
     <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_2">מדריך אינטראקטיבי בן שלושה שלבים מדגים לחיצה ממושכת בשלוש אצבעות, דיבור וציור, ושליחת קטע תרגול למסלול הבדיקה.</string>
     <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_3">לכל הקלטה מצורפים אותם ציר זמן, יומן אפליקציה ונתוני אבחון של Motion Watch, מושחרים כמו ב״דווח על בעיה״.</string>
     <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_4">אפשר להפעיל שוב את המדריך או לעזוב את ״משוב צוות״ בכל עת בהגדרות › פיתוח.</string>
@@ -530,8 +530,8 @@
     <string name="settings_whatsnew_entry_first_run_pairing_fixes_summary">הדבקה כשהלוח ריק מציינת זאת ליד ״הדבק״, וההגדרה כבר לא מבטיחה גישה מרחוק תוך חצי דקה.</string>
 
     <!-- 2026-10-21-07-welcome-pairing-copy -->
-    <string name="settings_whatsnew_entry_welcome_pairing_copy_title">צימוד מאפליקציית OpenCode</string>
-    <string name="settings_whatsnew_entry_welcome_pairing_copy_summary">מסך הפתיחה מפנה אל הגדרות ← צימוד ב-OpenCode במחשב, או אל /pair במסוף, יחד עם פקודת ההתקנה למי שעדיין אין לו OpenCode.</string>
+    <string name="settings_whatsnew_entry_welcome_pairing_copy_title">צימוד מאפליקציית PaastaCode</string>
+    <string name="settings_whatsnew_entry_welcome_pairing_copy_summary">מסך הפתיחה מפנה אל הגדרות ← צימוד ב-PaastaCode במחשב, או אל /pair במסוף, יחד עם פקודת ההתקנה למי שעדיין אין לו PaastaCode.</string>
 
     <!-- 2026-10-21-08-session-id-links -->
     <string name="settings_whatsnew_entry_session_id_links_title">קישורי הפעלות</string>
@@ -540,7 +540,7 @@
     <string name="settings_whatsnew_entry_session_id_links_detail_2">לחץ ארוכות על קישור כדי להעתיק את המזהה שלו.</string>
     <string name="settings_whatsnew_entry_session_id_links_detail_3">מזהה שהשרת הזה לא מכיר מוצג בקיצור.</string>
     <string name="settings_whatsnew_entry_session_id_links_example">בקש מהסוכן לציין הפעלה אחרת לפי המזהה שלה, ואז הקש על הכותרת.</string>
-    <string name="settings_whatsnew_entry_session_id_links_prompt">רשום את חמש הפעלות ה-OpenCode האחרונות שלי עם מזהי ההפעלה שלהן.</string>
+    <string name="settings_whatsnew_entry_session_id_links_prompt">רשום את חמש הפעלות ה-PaastaCode האחרונות שלי עם מזהי ההפעלה שלהן.</string>
 
     <!-- 2026-10-21-10-ipad-multiple-windows -->
     <string name="settings_whatsnew_entry_ipad_multiple_windows_title">חלונות מרובים בטאבלטים</string>
@@ -553,7 +553,7 @@
 
     <!-- 2026-10-21-11-plain-launch -->
     <string name="settings_whatsnew_entry_plain_launch_title">פתיחה פשוטה</string>
-    <string name="settings_whatsnew_entry_plain_launch_summary">OpenCode נפתחת במסך נקי ועוברת ישירות להפעלה שלך ברגע שהיא מוכנה, בלי אנימציית טעינה.</string>
+    <string name="settings_whatsnew_entry_plain_launch_summary">PaastaCode נפתחת במסך נקי ועוברת ישירות להפעלה שלך ברגע שהיא מוכנה, בלי אנימציית טעינה.</string>
 
     <!-- 2026-10-21-12-breath-ping-call-sounds -->
     <string name="settings_whatsnew_entry_breath_ping_call_sounds_title">צלילי שיחה רכים יותר</string>
@@ -585,7 +585,7 @@
 
     <!-- 2026-10-23-02-gpt-live-own-key -->
     <string name="settings_whatsnew_entry_gpt_live_own_key_title">מפתחות GPT-Live</string>
-    <string name="settings_whatsnew_entry_gpt_live_own_key_summary">שיחות GPT-Live יכולות להשתמש במפתח OpenAI שלך, במפתח OpenAI של השרת שלך, או בחיבור שלו ל-OpenCode Console.</string>
+    <string name="settings_whatsnew_entry_gpt_live_own_key_summary">שיחות GPT-Live יכולות להשתמש במפתח OpenAI שלך, במפתח OpenAI של השרת שלך, או בחיבור שלו ל-PaastaCloud Console.</string>
 
     <!-- 2026-10-23-03-pair-opens-drawer -->
     <string name="settings_whatsnew_entry_pair_opens_drawer_title">המשך מאיפה שהפסקת</string>
@@ -630,7 +630,7 @@
 
     <!-- 2026-10-24-08-sign-in-failed-edit-server -->
     <string name="settings_whatsnew_entry_sign_in_failed_edit_server_title">תיקון התחברות שנדחתה</string>
-    <string name="settings_whatsnew_entry_sign_in_failed_edit_server_summary">כאשר שרת דוחה את הסיסמה שלך, תפריט השרת בסרגל הצד מציע ערוך שרת… במקום נסה שוב שלא יכול לעזור. מסך הפתיחה מפנה כעת אל opencode pair --remote במסוף.</string>
+    <string name="settings_whatsnew_entry_sign_in_failed_edit_server_summary">כאשר שרת דוחה את הסיסמה שלך, תפריט השרת בסרגל הצד מציע ערוך שרת… במקום נסה שוב שלא יכול לעזור. מסך הפתיחה מפנה כעת אל paastacode pair --remote במסוף.</string>
 
     <!-- 2026-10-25-01-voice-app-screenshot -->
     <string name="settings_whatsnew_entry_voice_app_screenshot_title">צילומי מסך בקול</string>
@@ -840,14 +840,14 @@
 
     <!-- 2026-11-06-02-server-addresses -->
     <string name="settings_whatsnew_entry_server_addresses_title">חיבורים יציבים יותר לשרת</string>
-    <string name="settings_whatsnew_entry_server_addresses_summary">OpenCode מנסה את כל הכתובות של השרת במקביל ומשתמש בזו שעונה ראשונה, כך שהוא מתחבר מחדש כשאתה יוצא מהבית בלי שתצטרך לכבות ולהדליק את ה-VPN.</string>
+    <string name="settings_whatsnew_entry_server_addresses_summary">PaastaCode מנסה את כל הכתובות של השרת במקביל ומשתמש בזו שעונה ראשונה, כך שהוא מתחבר מחדש כשאתה יוצא מהבית בלי שתצטרך לכבות ולהדליק את ה-VPN.</string>
     <string name="settings_whatsnew_entry_server_addresses_detail_1">כתובת שעבדה ברשת הביתית שלך כבר לא מנוסה ראשונה בכל מקום אחר.</string>
     <string name="settings_whatsnew_entry_server_addresses_detail_2">ניתוק קצר, ביטול נעילת ה-%1$s שלך או פתיחת ההגדרות המהירות כבר לא מהבהבים באנר. \"מתחבר מחדש\" מופיע אחרי כמה שניות, ו\"לא מקוון\" אחרי כ-12 שניות, או 4 כשאין רשת ב-%1$s שלך.</string>
     <string name="settings_whatsnew_entry_server_addresses_example">כשהפעלה פתוחה בשרת המוצמד עם Tailscale, כבה את ה-Wi-Fi והמשך לעבוד</string>
 
     <!-- 2026-11-07-01-server-voice -->
     <string name="settings_whatsnew_entry_server_voice_title">שיחות עם מפתחות השרת שלך</string>
-    <string name="settings_whatsnew_entry_server_voice_summary">\"קול מהשרת\" פועל עכשיו אצל כולם, בלי מתג. שיחות יכולות להשתמש במפתחות של שרת ה-OpenCode שלך, כך שה-%1$s הזה לא צריך מפתח OpenAI משלו.</string>
+    <string name="settings_whatsnew_entry_server_voice_summary">\"קול מהשרת\" פועל עכשיו אצל כולם, בלי מתג. שיחות יכולות להשתמש במפתחות של שרת ה-PaastaCode שלך, כך שה-%1$s הזה לא צריך מפתח OpenAI משלו.</string>
     <string name="settings_whatsnew_entry_server_voice_detail_1">כש\"בחירה אוטומטית\" פעילה, שיחות משתמשות בשרת שבו אתה נמצא, אחר כך במפתח ה-OpenAI שלך ב-%1$s הזה, ואחר כך בשרת שמור אחר שמוכן.</string>
     <string name="settings_whatsnew_entry_server_voice_detail_2">אם גם ב-%1$s הזה וגם בשרת שלך יש מפתח OpenAI, שיחות משתמשות עכשיו במפתח של השרת. כדי להמשיך להשתמש בשלך, פתח את \"חשבון ה-OpenAI שלך\" תחת \"ספק קול\" והקש על \"השתמש לשיחות\".</string>
     <string name="settings_whatsnew_entry_server_voice_detail_3">גם Gemini Live זמין עכשיו כספק, בשרתים עם מפתח ל-Gemini.</string>
@@ -870,7 +870,7 @@
 
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">הפעלות חדשות משתמשות במודל ברירת המחדל</string>
-    <string name="settings_whatsnew_entry_default_model_summary">הפעלות חדשות נפתחות במודל שמוגדר כברירת המחדל שלך ב-OpenCode, ברמת החשיבה האחרונה שבחרת עבורו, במקום במודל של ההפעלה הקודמת.</string>
+    <string name="settings_whatsnew_entry_default_model_summary">הפעלות חדשות נפתחות במודל שמוגדר כברירת המחדל שלך ב-PaastaCode, ברמת החשיבה האחרונה שבחרת עבורו, במקום במודל של ההפעלה הקודמת.</string>
 
     <!-- 2026-11-11-01-streamed-reply-prefix -->
     <string name="settings_whatsnew_entry_streamed_reply_prefix_title">פתיחת תשובה באמצע הזרמה</string>
@@ -889,8 +889,8 @@
     <string name="settings_whatsnew_entry_fullscreen_viewer_example">השהה הדגמה במסך שצריך שינוי, הקף בעיגול את הפרט והוסף אותו לטיוטה.</string>
 
     <!-- 2026-11-15-01-pairing-link-name -->
-    <string name="settings_whatsnew_entry_pairing_link_name_title">שרתים עם שם מ-OpenCode Console</string>
-    <string name="settings_whatsnew_entry_pairing_link_name_summary">שרת שצימדת מ-OpenCode Console מגיע עם השם שלו, למשל “Anomaly Box”.</string>
+    <string name="settings_whatsnew_entry_pairing_link_name_title">שרתים עם שם מ-PaastaCloud Console</string>
+    <string name="settings_whatsnew_entry_pairing_link_name_summary">שרת שצימדת מ-PaastaCloud Console מגיע עם השם שלו, למשל “Anomaly Box”.</string>
 
     <!-- 2026-11-17-01-session-media -->
     <string name="settings_whatsnew_entry_session_media_title">מדיית ההפעלה</string>
@@ -916,9 +916,9 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">חיבור ספקים</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">ב\"הגדרות › חיבורים\" אפשר לחבר ספקי מודלים בשרת OpenCode שלך מה-%1$s שלך, ו-/connect בתיבת הכתיבה פותח את המסך הזה.</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">ב\"הגדרות › חיבורים\" אפשר לחבר ספקי מודלים בשרת PaastaCode שלך מה-%1$s שלך, ו-/connect בתיבת הכתיבה פותח את המסך הזה.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">הוסף ספק מרשימה עם חיפוש, שלב אחרי שלב.</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_2">התחבר בדפדפן, שמור מפתח API או השתמש בהתחברות שכבר קיימת בשרת OpenCode שלך.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_2">התחבר בדפדפן, שמור מפתח API או השתמש בהתחברות שכבר קיימת בשרת PaastaCode שלך.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">התחל מ-/connect כדי לבחור אחד מהמודלים החדשים מיד אחרי החיבור. תוכל להחליף, לשנות שם או להסיר חשבונות בכל עת.</string>
     <string name="settings_whatsnew_entry_connect_providers_example">הקלד /connect בתיבת הכתיבה ובחר ספק</string>
 

@@ -261,7 +261,7 @@ sealed class ServerVoiceError(message: String) : Exception(message) {
     override fun fillInStackTrace(): Throwable = this
 
     companion object {
-        const val unsupportedServerNotice = "This server needs a newer OpenCode for voice calls"
+        const val unsupportedServerNotice = "This server needs a newer PaastaCode for voice calls"
 
         /** A call's broker listed its voice models without a key for the call. */
         const val missingKeyNotice = "This server doesn’t have a key for voice calls"

@@ -102,7 +102,7 @@
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">آخرین استفاده</string>
-    <string name="app_server_form_hint_new">برای جفت‌سازی، پیوندی را که `paastacode pair --remote` نمایش می‌دهد بچسبانید، یا از آدرس و رمز عبوری که سرور پاستاکد شما با آن اجرا می‌شود استفاده کنید. نام کاربری معمولاً opencode است.</string>
+    <string name="app_server_form_hint_new">برای جفت‌سازی، پیوندی را که `paastacode pair --remote` نمایش می‌دهد بچسبانید، یا از آدرس و رمز عبوری که سرور پاستاکد شما با آن اجرا می‌شود استفاده کنید. نام کاربری معمولاً paastacode است.</string>
     <string name="app_server_form_hint_edit_paired">تغییرات پس از اتصال این سرور ذخیره می‌شوند. این سرور جفت‌سازی شده است، بنابراین رمز عبور آن یک توکن جلسه است؛ به‌جای تغییر آن، یک کد جفت‌سازی جدید اسکن کنید.</string>
     <string name="app_server_form_hint_edit">تغییرات پس از اتصال این سرور ذخیره می‌شوند.</string>
 </resources>

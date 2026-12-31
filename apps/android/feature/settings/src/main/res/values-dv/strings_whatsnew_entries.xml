@@ -25,9 +25,9 @@
 
     <!-- 2026-10-08-03-pair-from-anywhere -->
     <string name="settings_whatsnew_entry_pair_from_anywhere_title">ކޮންމެ ތަނަކުން ޕެއަރ ކުރުން</string>
-    <string name="settings_whatsnew_entry_pair_from_anywhere_summary">އެއް Wi-Fi އެއް ނުވަތަ Tailscale އަކާ ނުލައި ކޮންމެ ނެޓްވޯކަކުންވެސް ގުޅުވުމަށް ކޮމްޕިއުޓަރުގައި opencode pair --remote ހިންގާ.</string>
+    <string name="settings_whatsnew_entry_pair_from_anywhere_summary">އެއް Wi-Fi އެއް ނުވަތަ Tailscale އަކާ ނުލައި ކޮންމެ ނެޓްވޯކަކުންވެސް ގުޅުވުމަށް ކޮމްޕިއުޓަރުގައި paastacode pair --remote ހިންގާ.</string>
     <string name="settings_whatsnew_entry_pair_from_anywhere_detail_1">އޭގެން ދައްކާ ކޯޑް ސްކޭން ކުރާ، ނުވަތަ ޕްރިންޓްކުރާ ލިންކް ޕޭސްޓް ކުރާ.</string>
-    <string name="settings_whatsnew_entry_pair_from_anywhere_example">opencode pair --remote ހިންގާފައި، ތިބާގެ %1$s ގައި ސަރވަރ އިތުރުކުރާ</string>
+    <string name="settings_whatsnew_entry_pair_from_anywhere_example">paastacode pair --remote ހިންގާފައި، ތިބާގެ %1$s ގައި ސަރވަރ އިތުރުކުރާ</string>
 
     <!-- 2026-10-08-04-drawer-peek -->
     <string name="settings_whatsnew_entry_drawer_peek_title">ސެޝަންތައް އެކްޓިވްވި ވަގުތު</string>
@@ -47,7 +47,7 @@
     <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_title">App Actions އަދި ޝޯޓްކާޓްސް</string>
     <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_summary">Google Assistant ގެ App Actions، އެޕް ޝޯޓްކާޓްސް، ނުވަތަ Quick Settings އިން ކޯލެއް ނުވަތަ ސެޝަނެއް ފަށާ، ނުވަތަ މެސެޖެއް ފޮނުވާ.</string>
     <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_detail_1">ފަހުގެ ސެޝަންތައް ބެލުމަށް އެޕް އައިކޮންއަށް އޮބަހައްޓާ.</string>
-    <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_example">“Hey Google، OpenCode ގައި އަޑު ކޯލެއް ފަށާ” މިހެން ބުނޭ</string>
+    <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_example">“Hey Google، PaastaCode ގައި އަޑު ކޯލެއް ފަށާ” މިހެން ބުނޭ</string>
 
     <!-- 2026-10-09-01-working-orb -->
     <string name="settings_whatsnew_entry_working_orb_title">ސްޓޭޓަސް އޯބް</string>
@@ -165,12 +165,12 @@
 
     <!-- 2026-10-12-07-share-sheet-sends -->
     <string name="settings_whatsnew_entry_share_sheet_sends_title">ޝެއަރ ޝީޓުން ފޮނުވާ</string>
-    <string name="settings_whatsnew_entry_share_sheet_sends_summary">ކޮންމެ އެއްޗެއްވެސް OpenCode އަށް ހިއްސާކޮށް، ސެޝަނެއް ހޮވައި، މެސެޖެއް އިތުރުކޮށްފައި، އެޕް ނުހުޅުވާ ފޮނުވާލާ.</string>
+    <string name="settings_whatsnew_entry_share_sheet_sends_summary">ކޮންމެ އެއްޗެއްވެސް PaastaCode އަށް ހިއްސާކޮށް، ސެޝަނެއް ހޮވައި، މެސެޖެއް އިތުރުކޮށްފައި، އެޕް ނުހުޅުވާ ފޮނުވާލާ.</string>
     <string name="settings_whatsnew_entry_share_sheet_sends_detail_1">ފަހުގެ ސެޝަންތައް ޝެއަރ ޝީޓުގެ އެންމެ މަތީ ބަރީގައި ފެންނާނެ.</string>
     <string name="settings_whatsnew_entry_share_sheet_sends_detail_2">JSON ފައިލްތަކާއި އެކްސްޕޯޓްތައް އޭގެ އަސްލު ނަމާއެކު ފައިލްތަކެއްގެ ގޮތުގައި އެޓޭޗްވާނެ.</string>
-    <string name="settings_whatsnew_entry_share_sheet_sends_detail_3">OpenCode ގައި ކުރިއަށްގެންދިޔުން އިން، ހިއްސާކުރި އެތި މެސެޖް ފޮށީގައި ލައިގެން ސެޝަން ހުޅުވާނެ.</string>
+    <string name="settings_whatsnew_entry_share_sheet_sends_detail_3">PaastaCode ގައި ކުރިއަށްގެންދިޔުން އިން، ހިއްސާކުރި އެތި މެސެޖް ފޮށީގައި ލައިގެން ސެޝަން ހުޅުވާނެ.</string>
     <string name="settings_whatsnew_entry_share_sheet_sends_detail_4">ނުފޮނުވޭނަމަ، ފަހުން ފޮނުވާ އިން ދެން އެޕް ހުޅުވާ ފަހަރަކު އެ ފޮނުވާނެ.</string>
-    <string name="settings_whatsnew_entry_share_sheet_sends_example">ސްކްރީންޝޮޓެއް OpenCode އަށް ހިއްސާކޮށް، ސުވާލެއް ލިޔެފައި، ފޮނުވުން އަށް ފިތާލާ</string>
+    <string name="settings_whatsnew_entry_share_sheet_sends_example">ސްކްރީންޝޮޓެއް PaastaCode އަށް ހިއްސާކޮށް، ސުވާލެއް ލިޔެފައި، ފޮނުވުން އަށް ފިތާލާ</string>
 
     <!-- 2026-10-12-09-drawer-keeps-keyboard -->
     <string name="settings_whatsnew_entry_drawer_keeps_keyboard_title">ޑްރޯވަރއާއެކު ކީބޯޑް ޖެހިލާ</string>
@@ -267,7 +267,7 @@
     <string name="settings_whatsnew_entry_control_center_sessions_detail_2">ކޯލް ފަށާ އިން ތިބާ ހޮވާ ސެޝަނަކަށް ނުވަތަ އައު ސެޝަނަކަށް ގުޅޭނެ. ބަދަލު ނުކުރާހާ ހިނދަކު ގުޅޭނީ އެންމެ ފަހުން ބެލި ސެޝަނަށް.</string>
     <string name="settings_whatsnew_entry_control_center_sessions_detail_3">ޕިންކޮށްފައިވާ އަދި ފަހުގެ ސެޝަންތަކުން ޚިޔާރުކުރޭ؛ ޓައިލްގައި ސެޝަންގެ މިހާރުގެ ސުރުޚީ ދައްކާނެ.</string>
     <string name="settings_whatsnew_entry_control_center_sessions_detail_4">ޓައިލްތަކުން ހުޅުވާނީ ހަމައެކަނި އެޕް: ވާހަކަ ދައްކައި ނުވަތަ ލިޔުމުގެ ކުރިން އެއްވެސް އެއްޗެއް ނުފޮނުވޭނެ.</string>
-    <string name="settings_whatsnew_entry_control_center_sessions_example">ކުއިކް ސެޓިންގްސް ހުޅުވައި، ބަދަލު ގެނައުން އަށް ފިތާލުމަށްފަހު OpenCode ގެ ސެޝަން ހުޅުވާ ޓައިލް ބޭނުންވާ ތަނަކަށް ދަމާލާ</string>
+    <string name="settings_whatsnew_entry_control_center_sessions_example">ކުއިކް ސެޓިންގްސް ހުޅުވައި، ބަދަލު ގެނައުން އަށް ފިތާލުމަށްފަހު PaastaCode ގެ ސެޝަން ހުޅުވާ ޓައިލް ބޭނުންވާ ތަނަކަށް ދަމާލާ</string>
 
     <!-- 2026-10-15-01-settings-keyboard-down -->
     <string name="settings_whatsnew_entry_settings_keyboard_down_title">ސެޓިންގްސް މަތީގައި ކީބޯޑް ނުހުރޭ</string>
@@ -364,7 +364,7 @@
 
     <!-- 2026-10-18-04-launch-bloom -->
     <string name="settings_whatsnew_entry_launch_bloom_title">ލޯންޗް ބްލޫމް</string>
-    <string name="settings_whatsnew_entry_launch_bloom_summary">އެޕް އަލުން ފަށާއިރު OpenCode ގެ ނިޝާން އެތެރެއަށް ދަމާލައިފައި ތިބާގެ ސެޝަނަށް ފޮޅިގެންދާނެ.</string>
+    <string name="settings_whatsnew_entry_launch_bloom_summary">އެޕް އަލުން ފަށާއިރު PaastaCode ގެ ނިޝާން އެތެރެއަށް ދަމާލައިފައި ތިބާގެ ސެޝަނަށް ފޮޅިގެންދާނެ.</string>
 
     <!-- 2026-10-18-05-drag-to-pin -->
     <string name="settings_whatsnew_entry_drag_to_pin_title">ސެޝަނެއް ދަމާލައިގެން ޕިން ކުރާ</string>
@@ -411,7 +411,7 @@
     <!-- 2026-10-19-09-team-scrawl-feedback -->
     <string name="settings_whatsnew_entry_team_scrawl_feedback_title">ޓީމް Scrawl ފީޑްބެކް</string>
     <string name="settings_whatsnew_entry_team_scrawl_feedback_summary">ތިބާގެ އަމިއްލަ ލިންކު މެދުވެރިކޮށް ޓީމް ފީޑްބެކްގައި ބައިވެރިވެ، ތިން އިނގިލިން ނަގާ Scrawl ރެކޯޑިންގްތަކާއި ސިއްރު މަޢުލޫމާތު ފޮރުވާފައިވާ ޑައިގްނޯސްޓިކްސް، މައްސަލަތަކުގެ ބޯޑުގެ ޝެއަރޑް ކިއޫއަށް ފޮނުވާލާށެވެ.</string>
-    <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_1">އެއްކުރެވޭ މަޢުލޫމާތު ރިވިއުކޮށް ޤަބޫލުކުރުމަށް ތިބާގެ opencode://team/join ލިންކް ހުޅުވާލާށެވެ.</string>
+    <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_1">އެއްކުރެވޭ މަޢުލޫމާތު ރިވިއުކޮށް ޤަބޫލުކުރުމަށް ތިބާގެ paastacode://team/join ލިންކް ހުޅުވާލާށެވެ.</string>
     <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_2">ތިން ފިޔަވަޅުގެ އިންޓަރެކްޓިވް ޓިއުޓޯރިއަލްއަކުން ތިން އިނގިލިން ހިފަހައްޓައި، ވާހަކަދައްކައި ކުރެހުމާއި، ޓެސްޓް ލޭނަށް ފަރިތަކުރާ ކްލިޕެއް ފޮނުވާނެ ގޮތް ދަސްކޮށްދެއެވެ.</string>
     <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_3">ކޮންމެ ރެކޯޑިންގްއަކާއެކު މައްސަލައެއް ރިޕޯޓްކުރާއިރު ފޮނުވާ ފަދަ، ސިއްރު މަޢުލޫމާތު ފޮރުވާފައިވާ ޓައިމްލައިން، އެޕް ލޮގް އަދި Motion Watch ޑައިގްނޯސްޓިކްސް އެޓޭޗްކުރެވެއެވެ.</string>
     <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_4">ސެޓިންގްސް › ޑިވެލޮޕަރ އިން ކޮންމެ ވަގުތަކުވެސް ޓިއުޓޯރިއަލް އަލުން ބަލައި ނުވަތަ ޓީމް ފީޑްބެކްއިން ވަކިވެވޭނެއެވެ.</string>
@@ -530,8 +530,8 @@
     <string name="settings_whatsnew_entry_first_run_pairing_fixes_summary">ކްލިޕްބޯޑުގައި އެއްވެސް އެއްޗެއް ނެތި ޕޭސްޓް ކުރަން އުޅޭނަމަ ޕޭސްޓް ކައިރީގައި އެކަން އަންގައިދޭނެއެވެ. އަދި ސެޓަޕްގައި ބައި މިނެޓު ތެރޭގައި ރިމޯޓް އެކްސެސް ލިބޭނެކަމަކަށް ދެން ނުބުނާނެއެވެ.</string>
 
     <!-- 2026-10-21-07-welcome-pairing-copy -->
-    <string name="settings_whatsnew_entry_welcome_pairing_copy_title">OpenCode އެޕުން ޕެއަރ ކުރުން</string>
-    <string name="settings_whatsnew_entry_welcome_pairing_copy_summary">މަރުހަބާ ސްކްރީނުން ކޮމްޕިއުޓަރުގައިވާ OpenCode ގެ ސެޓިންގްސް → ޕެއަރ ކުރުން، ނުވަތަ ޓާމިނަލްގައި /pair ބޭނުންކުރަން މަގުދައްކައިދޭނެއެވެ. އަދި OpenCode އިންސްޓޯލް ނުކުރާ ފަރާތްތަކަށް އިންސްޓޯލް ކޮމާންޑްވެސް ހިމަނާފައިވާނެއެވެ.</string>
+    <string name="settings_whatsnew_entry_welcome_pairing_copy_title">PaastaCode އެޕުން ޕެއަރ ކުރުން</string>
+    <string name="settings_whatsnew_entry_welcome_pairing_copy_summary">މަރުހަބާ ސްކްރީނުން ކޮމްޕިއުޓަރުގައިވާ PaastaCode ގެ ސެޓިންގްސް → ޕެއަރ ކުރުން، ނުވަތަ ޓާމިނަލްގައި /pair ބޭނުންކުރަން މަގުދައްކައިދޭނެއެވެ. އަދި PaastaCode އިންސްޓޯލް ނުކުރާ ފަރާތްތަކަށް އިންސްޓޯލް ކޮމާންޑްވެސް ހިމަނާފައިވާނެއެވެ.</string>
 
     <!-- 2026-10-21-08-session-id-links -->
     <string name="settings_whatsnew_entry_session_id_links_title">ސެޝަން ލިންކްތައް</string>
@@ -540,7 +540,7 @@
     <string name="settings_whatsnew_entry_session_id_links_detail_2">އޭގެ ID ކޮޕީކުރަން އޮބަހައްޓާލާށެވެ.</string>
     <string name="settings_whatsnew_entry_session_id_links_detail_3">މި ސަރވަރަށް ނޭނގޭ ID އެއް ފެންނާނީ ކުރުކޮށްފައެވެ.</string>
     <string name="settings_whatsnew_entry_session_id_links_example">އެހެން ސެޝަނެއްގެ ID ބުނެދޭން އޭޖެންޓު ގާތު އެހުމަށްފަހު، އެ ސުރުޚީގައި ޓެޕްކޮށްލާށެވެ.</string>
-    <string name="settings_whatsnew_entry_session_id_links_prompt">އަހަރެންގެ އެންމެ ފަހުގެ ފަސް OpenCode ސެޝަން، އެ ސެޝަންތަކުގެ ID ތަކާއެކު ލިސްޓުކޮށްދޭށެވެ.</string>
+    <string name="settings_whatsnew_entry_session_id_links_prompt">އަހަރެންގެ އެންމެ ފަހުގެ ފަސް PaastaCode ސެޝަން، އެ ސެޝަންތަކުގެ ID ތަކާއެކު ލިސްޓުކޮށްދޭށެވެ.</string>
 
     <!-- 2026-10-21-10-ipad-multiple-windows -->
     <string name="settings_whatsnew_entry_ipad_multiple_windows_title">ޓެބްލެޓްގައި ގިނަ ވިންޑޯތައް</string>
@@ -553,7 +553,7 @@
 
     <!-- 2026-10-21-11-plain-launch -->
     <string name="settings_whatsnew_entry_plain_launch_title">ސާދާކޮށް ހުޅުވުން</string>
-    <string name="settings_whatsnew_entry_plain_launch_summary">ލޯޑިންގ އެނިމޭޝަނަކާ ނުލައި، OpenCode ސާދާ ސްކްރީނެއްގައި ހުޅުވި، ތައްޔާރުވުމާއެކު ސީދާ ތިބާގެ ސެޝަނަށް ބަދަލުވާނެއެވެ.</string>
+    <string name="settings_whatsnew_entry_plain_launch_summary">ލޯޑިންގ އެނިމޭޝަނަކާ ނުލައި، PaastaCode ސާދާ ސްކްރީނެއްގައި ހުޅުވި، ތައްޔާރުވުމާއެކު ސީދާ ތިބާގެ ސެޝަނަށް ބަދަލުވާނެއެވެ.</string>
 
     <!-- 2026-10-21-12-breath-ping-call-sounds -->
     <string name="settings_whatsnew_entry_breath_ping_call_sounds_title">މަޑު ކޯލް އަޑުތައް</string>
@@ -585,7 +585,7 @@
 
     <!-- 2026-10-23-02-gpt-live-own-key -->
     <string name="settings_whatsnew_entry_gpt_live_own_key_title">GPT-Live ކީތައް</string>
-    <string name="settings_whatsnew_entry_gpt_live_own_key_summary">GPT-Live ކޯލްތަކުގައި ތިބާގެ އަމިއްލަ OpenAI ކީ، ސަރވަރގެ OpenAI ކީ، ނުވަތަ އޭގެ OpenCode Console ގުޅުން ބޭނުންކުރެވޭނެއެވެ.</string>
+    <string name="settings_whatsnew_entry_gpt_live_own_key_summary">GPT-Live ކޯލްތަކުގައި ތިބާގެ އަމިއްލަ OpenAI ކީ، ސަރވަރގެ OpenAI ކީ، ނުވަތަ އޭގެ PaastaCloud Console ގުޅުން ބޭނުންކުރެވޭނެއެވެ.</string>
 
     <!-- 2026-10-23-03-pair-opens-drawer -->
     <string name="settings_whatsnew_entry_pair_opens_drawer_title">ހުއްޓާލި ހިސާބުން ކުރިއަށް</string>
@@ -630,7 +630,7 @@
 
     <!-- 2026-10-24-08-sign-in-failed-edit-server -->
     <string name="settings_whatsnew_entry_sign_in_failed_edit_server_title">ގަބޫލުނުކުރި ސައިން އިން ރަނގަޅުކުރުން</string>
-    <string name="settings_whatsnew_entry_sign_in_failed_edit_server_summary">ސަރވަރއިން ތިބާގެ ޕާސްވޯޑް ގަބޫލުނުކުރާނަމަ، ފައިދާއެއް ނުކުރާ އަލުން ޖައްސަވާ ގެ ބަދަލުގައި ސައިޑްބާރގެ ސަރވަރ މެނޫއިން މިހާރު ފެންނާނީ ސަރވަރ އެޑިޓް ކުރާ… އެވެ. ވެލްކަމް ސްކްރީނުގައި މިހާރު ޓާމިނަލްގައި opencode pair --remote ޖެހުމަށް އިރުޝާދު ދެއެވެ.</string>
+    <string name="settings_whatsnew_entry_sign_in_failed_edit_server_summary">ސަރވަރއިން ތިބާގެ ޕާސްވޯޑް ގަބޫލުނުކުރާނަމަ، ފައިދާއެއް ނުކުރާ އަލުން ޖައްސަވާ ގެ ބަދަލުގައި ސައިޑްބާރގެ ސަރވަރ މެނޫއިން މިހާރު ފެންނާނީ ސަރވަރ އެޑިޓް ކުރާ… އެވެ. ވެލްކަމް ސްކްރީނުގައި މިހާރު ޓާމިނަލްގައި paastacode pair --remote ޖެހުމަށް އިރުޝާދު ދެއެވެ.</string>
 
     <!-- 2026-10-25-01-voice-app-screenshot -->
     <string name="settings_whatsnew_entry_voice_app_screenshot_title">އަޑު ސްކްރީންޝޮޓްތައް</string>
@@ -840,14 +840,14 @@
 
     <!-- 2026-11-06-02-server-addresses -->
     <string name="settings_whatsnew_entry_server_addresses_title">އިތުބާރުހުރި ސަރވަރ ގުޅުންތައް</string>
-    <string name="settings_whatsnew_entry_server_addresses_summary">OpenCode އިން ސަރވަރގެ ހުރިހާ އެޑްރެހެއް އެއްފަހަރާ ޓެސްޓުކޮށް، އެންމެ ފުރަތަމަ ޖަވާބުދޭ އެޑްރެސް ބޭނުންކުރެއެވެ. އެހެންކަމުން ގެއިން ނުކުންނައިރު VPN އޮފްކޮށް އޮން ނުކޮށްވެސް އަލުން ގުޅޭނެއެވެ.</string>
+    <string name="settings_whatsnew_entry_server_addresses_summary">PaastaCode އިން ސަރވަރގެ ހުރިހާ އެޑްރެހެއް އެއްފަހަރާ ޓެސްޓުކޮށް، އެންމެ ފުރަތަމަ ޖަވާބުދޭ އެޑްރެސް ބޭނުންކުރެއެވެ. އެހެންކަމުން ގެއިން ނުކުންނައިރު VPN އޮފްކޮށް އޮން ނުކޮށްވެސް އަލުން ގުޅޭނެއެވެ.</string>
     <string name="settings_whatsnew_entry_server_addresses_detail_1">ގޭގެ ނެޓްވޯކުގައި މަސައްކަތްކުރި އެޑްރެހެއް ދެން އެހެން ހުރިހާ ތަނެއްގައި އެންމެ ފުރަތަމަ ޓެސްޓެއް ނުކުރާނެއެވެ.</string>
     <string name="settings_whatsnew_entry_server_addresses_detail_2">ކުޑަ ވަގުތުކޮޅަކަށް ގުޅުން ކެނޑުމުން، %1$s އަންލޮކްކުރުމުން، ނުވަތަ ކުއިކް ސެޓިންގްސް ތިރިއަށް ދަމާލުމުން ދެން ބެނަރއެއް ނާރާނެއެވެ. “އަލުން ގުޅެމުން” ފެންނާނީ މަދު ސިކުންތުކޮޅަކަށްފަހުއެވެ. އަދި “އޮފްލައިން” ފެންނާނީ ގާތްގަނޑަކަށް 12 ސިކުންތު ފަހުން، ނުވަތަ %1$s ގައި ނެޓްވޯކް ނެތްނަމަ 4 ސިކުންތު ފަހުންނެވެ.</string>
     <string name="settings_whatsnew_entry_server_addresses_example">Tailscale އާ ޕެއަރކޮށްފައިވާ ސަރވަރެއްގައި ސެޝަނެއް ހުޅުވާފައި، Wi-Fi އޮފްކޮށްލާފައި މަސައްކަތް ކުރިއަށްގެންދާށެވެ</string>
 
     <!-- 2026-11-07-01-server-voice -->
     <string name="settings_whatsnew_entry_server_voice_title">ސަރވަރގެ ކީތަކުން ކޯލްކުރުން</string>
-    <string name="settings_whatsnew_entry_server_voice_summary">ސަރވަރ އަޑު މިހާރު ސްވިޗަކާ ނުލައި އެންމެންނަށް އޮން ވެފައިވާނެއެވެ. ކޯލްތަކުގައި OpenCode ސަރވަރގެ ކީތައް ބޭނުންކުރެވޭނެތީ، މި %1$s ގައި ވަކިން OpenAI ކީއެއް ބޭނުމެއް ނުވާނެއެވެ.</string>
+    <string name="settings_whatsnew_entry_server_voice_summary">ސަރވަރ އަޑު މިހާރު ސްވިޗަކާ ނުލައި އެންމެންނަށް އޮން ވެފައިވާނެއެވެ. ކޯލްތަކުގައި PaastaCode ސަރވަރގެ ކީތައް ބޭނުންކުރެވޭނެތީ، މި %1$s ގައި ވަކިން OpenAI ކީއެއް ބޭނުމެއް ނުވާނެއެވެ.</string>
     <string name="settings_whatsnew_entry_server_voice_detail_1">“އޮޓޮމެޓިކުން ހޮވާ” އޮންކޮށްފައި ހުންނައިރު، ކޯލްތަކުގައި ފުރަތަމަ ބޭނުންކުރާނީ މިހާރު ތިބި ސަރވަރެވެ. ދެން މި %1$s ގައިވާ OpenAI ކީ، އަދި އޭގެ ފަހުން ތައްޔާރަށް ހުރި ރައްކާކުރެވިފައިވާ އެހެން ސަރވަރެކެވެ.</string>
     <string name="settings_whatsnew_entry_server_voice_detail_2">މި %1$s ގައާއި ސަރވަރުގައިވެސް OpenAI ކީއެއް ހުރިނަމަ، ކޯލްތަކުގައި މިހާރު ބޭނުންކުރާނީ ސަރވަރގެ ކީއެވެ. ތިބާގެ ކީ ބޭނުންކުރަން، އަޑު ޕްރޮވައިޑަރުން “ތިބާގެ OpenAI އެކައުންޓް” ހުޅުވައި “ކޯލްތަކަށް ބޭނުންކުރާ” އަށް ޓެޕްކޮށްލާށެވެ.</string>
     <string name="settings_whatsnew_entry_server_voice_detail_3">Gemini ކީ ހުރި ސަރވަރތަކުގައި Gemini Live ވެސް މިހާރު ޕްރޮވައިޑަރެއްގެ ގޮތުގައި ލިބޭނެއެވެ.</string>
@@ -870,7 +870,7 @@
 
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">އައު ސެޝަންތަކުގައި ޑީފޯލްޓް މޮޑެލް</string>
-    <string name="settings_whatsnew_entry_default_model_summary">އައު ސެޝަންތައް ފެށޭނީ ކުރީ ސެޝަންގެ މޮޑެލްގެ ބަދަލުގައި، OpenCode ގައި ޑީފޯލްޓްކޮށް ހަމަޖައްސާފައިވާ މޮޑެލްގައާއި، އެ މޮޑެލްއަށް އެންމެ ފަހުން ހޮވި ވިސްނުމުގެ މިންވަރުގައެވެ.</string>
+    <string name="settings_whatsnew_entry_default_model_summary">އައު ސެޝަންތައް ފެށޭނީ ކުރީ ސެޝަންގެ މޮޑެލްގެ ބަދަލުގައި، PaastaCode ގައި ޑީފޯލްޓްކޮށް ހަމަޖައްސާފައިވާ މޮޑެލްގައާއި، އެ މޮޑެލްއަށް އެންމެ ފަހުން ހޮވި ވިސްނުމުގެ މިންވަރުގައެވެ.</string>
 
     <!-- 2026-11-11-01-streamed-reply-prefix -->
     <string name="settings_whatsnew_entry_streamed_reply_prefix_title">ޖަވާބު ލިބެމުންދާއިރު ހުޅުވުން</string>
@@ -889,8 +889,8 @@
     <string name="settings_whatsnew_entry_fullscreen_viewer_example">ބަދަލުކުރަންޖެހޭ ސްކްރީނުގައި ޑެމޯ ޕޯޒްކޮށް، ބޭނުންވާ ތަންކޮޅުގައި ބޮޅެއް އަޅައި، ޑްރާފްޓަށް އިތުރުކުރޭ.</string>
 
     <!-- 2026-11-15-01-pairing-link-name -->
-    <string name="settings_whatsnew_entry_pairing_link_name_title">OpenCode Console އިން ނަންދެވިފައިވާ ސަރވަރތައް</string>
-    <string name="settings_whatsnew_entry_pairing_link_name_summary">OpenCode Console އިން ޕެއަރކުރާ ސަރވަރެއް އަންނާނީ “Anomaly Box” ފަދަ އޭގެ ނަމާ އެކު.</string>
+    <string name="settings_whatsnew_entry_pairing_link_name_title">PaastaCloud Console އިން ނަންދެވިފައިވާ ސަރވަރތައް</string>
+    <string name="settings_whatsnew_entry_pairing_link_name_summary">PaastaCloud Console އިން ޕެއަރކުރާ ސަރވަރެއް އަންނާނީ “Anomaly Box” ފަދަ އޭގެ ނަމާ އެކު.</string>
 
     <!-- 2026-11-17-01-session-media -->
     <string name="settings_whatsnew_entry_session_media_title">ސެޝަން މީޑިއާ</string>
@@ -916,9 +916,9 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">ޕްރޮވައިޑަރުން ގުޅުވުން</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">ސެޓިންގްސް › ގުޅުންތައް މެދުވެރިކޮށް ތިބާގެ %1$s އިން OpenCode ސަރވަރގައި މޮޑެލް ޕްރޮވައިޑަރުން ގުޅުވޭނެ. އަދި ކޮމްޕޯޒަރގައި /connect ޖެހުމުން އެ ބައި ހުޅުވޭނެ.</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">ސެޓިންގްސް › ގުޅުންތައް މެދުވެރިކޮށް ތިބާގެ %1$s އިން PaastaCode ސަރވަރގައި މޮޑެލް ޕްރޮވައިޑަރުން ގުޅުވޭނެ. އަދި ކޮމްޕޯޒަރގައި /connect ޖެހުމުން އެ ބައި ހުޅުވޭނެ.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">ސަރޗްކުރެވޭ ލިސްޓަކުން، ފަހަރަކު ފިޔަވަޅެއް އަޅައިގެން ޕްރޮވައިޑަރެއް އިތުރުކުރޭ.</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_2">ބްރައުޒާއިން ސައިން އިން ވޭ، API ކީއެއް ރައްކާކުރޭ، ނުވަތަ OpenCode ސަރވަރގައި މިހާރު ވެސް ހުރި ލޮގިންއެއް ބޭނުންކުރޭ.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_2">ބްރައުޒާއިން ސައިން އިން ވޭ، API ކީއެއް ރައްކާކުރޭ، ނުވަތަ PaastaCode ސަރވަރގައި މިހާރު ވެސް ހުރި ލޮގިންއެއް ބޭނުންކުރޭ.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">ގުޅުވުމާ އެކު އައު މޮޑެލްތަކުން މޮޑެލެއް ހޮވަން /connect އިން ފަށާ. ކޮންމެ ވަގުތަކު ވެސް އެކައުންޓްތައް ސްވިޗްކޮށް، ނަން ބަދަލުކޮށް ނުވަތަ ނައްތާލެވޭނެ.</string>
     <string name="settings_whatsnew_entry_connect_providers_example">ކޮމްޕޯޒަރގައި /connect ޖަހާފައި ޕްރޮވައިޑަރެއް ހޮވާ</string>
 

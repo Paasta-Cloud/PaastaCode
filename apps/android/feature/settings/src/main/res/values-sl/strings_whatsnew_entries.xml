@@ -25,9 +25,9 @@
 
     <!-- 2026-10-08-03-pair-from-anywhere -->
     <string name="settings_whatsnew_entry_pair_from_anywhere_title">Seznanjanje od kjer koli</string>
-    <string name="settings_whatsnew_entry_pair_from_anywhere_summary">V računalniku zaženi opencode pair --remote za povezavo iz katerega koli omrežja, brez skupnega omrežja Wi-Fi ali Tailscale.</string>
+    <string name="settings_whatsnew_entry_pair_from_anywhere_summary">V računalniku zaženi paastacode pair --remote za povezavo iz katerega koli omrežja, brez skupnega omrežja Wi-Fi ali Tailscale.</string>
     <string name="settings_whatsnew_entry_pair_from_anywhere_detail_1">Skeniraj prikazano kodo ali prilepi izpisano povezavo.</string>
-    <string name="settings_whatsnew_entry_pair_from_anywhere_example">Zaženite opencode pair --remote, nato dodajte strežnik na napravo (%1$s)</string>
+    <string name="settings_whatsnew_entry_pair_from_anywhere_example">Zaženite paastacode pair --remote, nato dodajte strežnik na napravo (%1$s)</string>
 
     <!-- 2026-10-08-04-drawer-peek -->
     <string name="settings_whatsnew_entry_drawer_peek_title">Kdaj so bile seje aktivne</string>
@@ -47,7 +47,7 @@
     <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_title">Dejanja aplikacije in bližnjice</string>
     <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_summary">Začni klic ali sejo oziroma pošlji sporočilo prek dejanj aplikacije v Pomočniku Google, bližnjic aplikacije ali hitrih nastavitev.</string>
     <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_detail_1">Pridrži ikono aplikacije za dostop do nedavnih sej.</string>
-    <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_example">Reci »Hey Google, začni glasovni klic v OpenCode«</string>
+    <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_example">Reci »Hey Google, začni glasovni klic v PaastaCode«</string>
 
     <!-- 2026-10-09-01-working-orb -->
     <string name="settings_whatsnew_entry_working_orb_title">Kroglica stanja</string>
@@ -165,12 +165,12 @@
 
     <!-- 2026-10-12-07-share-sheet-sends -->
     <string name="settings_whatsnew_entry_share_sheet_sends_title">Pošlji iz menija za deljenje</string>
-    <string name="settings_whatsnew_entry_share_sheet_sends_summary">Deli kar koli v OpenCode, izberi sejo, dodaj sporočilo in pošlji, ne da bi odprl aplikacijo.</string>
+    <string name="settings_whatsnew_entry_share_sheet_sends_summary">Deli kar koli v PaastaCode, izberi sejo, dodaj sporočilo in pošlji, ne da bi odprl aplikacijo.</string>
     <string name="settings_whatsnew_entry_share_sheet_sends_detail_1">Nedavne seje so prikazane v zgornji vrstici menija za deljenje.</string>
     <string name="settings_whatsnew_entry_share_sheet_sends_detail_2">Datoteke JSON in izvozi se priložijo kot datoteke z nespremenjenimi imeni.</string>
-    <string name="settings_whatsnew_entry_share_sheet_sends_detail_3">Nadaljuj v OpenCode odpre sejo z deljeno vsebino v polju za sporočilo.</string>
+    <string name="settings_whatsnew_entry_share_sheet_sends_detail_3">Nadaljuj v PaastaCode odpre sejo z deljeno vsebino v polju za sporočilo.</string>
     <string name="settings_whatsnew_entry_share_sheet_sends_detail_4">Če pošiljanje ne uspe, Pošlji pozneje vsebino pošlje ob naslednjem odprtju aplikacije.</string>
-    <string name="settings_whatsnew_entry_share_sheet_sends_example">Deli posnetek zaslona v OpenCode, napiši vprašanje in tapni Pošlji</string>
+    <string name="settings_whatsnew_entry_share_sheet_sends_example">Deli posnetek zaslona v PaastaCode, napiši vprašanje in tapni Pošlji</string>
 
     <!-- 2026-10-12-09-drawer-keeps-keyboard -->
     <string name="settings_whatsnew_entry_drawer_keeps_keyboard_title">Tipkovnica drsi s stranskim predalom</string>
@@ -267,7 +267,7 @@
     <string name="settings_whatsnew_entry_control_center_sessions_detail_2">Ploščica Začni klic začne klic v izbrani ali novi seji. Če nastavitve ne spremeniš, uporabi nazadnje ogledano sejo.</string>
     <string name="settings_whatsnew_entry_control_center_sessions_detail_3">Izberi med pripetimi in nedavnimi sejami; ploščica prikazuje trenutni naslov seje.</string>
     <string name="settings_whatsnew_entry_control_center_sessions_detail_4">Ploščice le odprejo aplikacijo: nič se ne pošlje, dokler ne spregovoriš ali začneš tipkati.</string>
-    <string name="settings_whatsnew_entry_control_center_sessions_example">Odpri hitre nastavitve, tapni Uredi in povleci ploščico Odpri sejo aplikacije OpenCode na želeno mesto</string>
+    <string name="settings_whatsnew_entry_control_center_sessions_example">Odpri hitre nastavitve, tapni Uredi in povleci ploščico Odpri sejo aplikacije PaastaCode na želeno mesto</string>
 
     <!-- 2026-10-15-01-settings-keyboard-down -->
     <string name="settings_whatsnew_entry_settings_keyboard_down_title">Nastavitve brez tipkovnice</string>
@@ -364,7 +364,7 @@
 
     <!-- 2026-10-18-04-launch-bloom -->
     <string name="settings_whatsnew_entry_launch_bloom_title">Razcvet ob zagonu</string>
-    <string name="settings_whatsnew_entry_launch_bloom_summary">Ob svežem zagonu aplikacije se znak OpenCode skrči, nato pa razcveti v tvojo sejo.</string>
+    <string name="settings_whatsnew_entry_launch_bloom_summary">Ob svežem zagonu aplikacije se znak PaastaCode skrči, nato pa razcveti v tvojo sejo.</string>
 
     <!-- 2026-10-18-05-drag-to-pin -->
     <string name="settings_whatsnew_entry_drag_to_pin_title">Povleci sejo, da jo pripneš</string>
@@ -411,7 +411,7 @@
     <!-- 2026-10-19-09-team-scrawl-feedback -->
     <string name="settings_whatsnew_entry_team_scrawl_feedback_title">Povratne informacije ekipe s Scrawl</string>
     <string name="settings_whatsnew_entry_team_scrawl_feedback_summary">S svojo osebno povezavo se pridruži Team Feedback ter pošiljaj posnetke Scrawl, sprožene s tremi prsti, in diagnostiko s prikritimi občutljivimi podatki v skupno čakalno vrsto na plošči Težave.</string>
-    <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_1">Odpri svojo povezavo opencode://team/join, preglej, kateri podatki se zbirajo, in potrdi.</string>
+    <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_1">Odpri svojo povezavo paastacode://team/join, preglej, kateri podatki se zbirajo, in potrdi.</string>
     <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_2">Interaktivni vodič v treh korakih pokaže, kako pridržati tri prste, govoriti in risati ter poslati poskusni posnetek v testni razdelek.</string>
     <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_3">Vsakemu posnetku so priloženi enaki časovnica, dnevnik aplikacije in diagnostika Motion Watch s prikritimi občutljivimi podatki kot pri možnosti Prijavi težavo.</string>
     <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_4">V Nastavitve › Za razvijalce lahko kadar koli ponoviš vodič ali zapustiš Team Feedback.</string>
@@ -530,8 +530,8 @@
     <string name="settings_whatsnew_entry_first_run_pairing_fixes_summary">Če je odložišče prazno, se ob poskusu lepljenja ob možnosti Prilepi prikaže obvestilo. Nastavitev ne obljublja več oddaljenega dostopa v pol minute.</string>
 
     <!-- 2026-10-21-07-welcome-pairing-copy -->
-    <string name="settings_whatsnew_entry_welcome_pairing_copy_title">Seznanjanje iz aplikacije OpenCode</string>
-    <string name="settings_whatsnew_entry_welcome_pairing_copy_summary">Pozdravni zaslon te usmeri v Nastavitve → Seznanjanje v OpenCode na računalniku ali na /pair v terminalu. Če OpenCode še nimaš, je na voljo tudi ukaz za namestitev.</string>
+    <string name="settings_whatsnew_entry_welcome_pairing_copy_title">Seznanjanje iz aplikacije PaastaCode</string>
+    <string name="settings_whatsnew_entry_welcome_pairing_copy_summary">Pozdravni zaslon te usmeri v Nastavitve → Seznanjanje v PaastaCode na računalniku ali na /pair v terminalu. Če PaastaCode še nimaš, je na voljo tudi ukaz za namestitev.</string>
 
     <!-- 2026-10-21-08-session-id-links -->
     <string name="settings_whatsnew_entry_session_id_links_title">Povezave do sej</string>
@@ -540,7 +540,7 @@
     <string name="settings_whatsnew_entry_session_id_links_detail_2">Pridrži povezavo, da kopiraš njen ID.</string>
     <string name="settings_whatsnew_entry_session_id_links_detail_3">ID, ki ga ta strežnik ne pozna, je prikazan skrajšano.</string>
     <string name="settings_whatsnew_entry_session_id_links_example">Prosi agenta, naj navede drugo sejo z njenim ID-jem, nato tapni naslov.</string>
-    <string name="settings_whatsnew_entry_session_id_links_prompt">Naštej mojih pet najnovejših sej OpenCode z njihovimi ID-ji.</string>
+    <string name="settings_whatsnew_entry_session_id_links_prompt">Naštej mojih pet najnovejših sej PaastaCode z njihovimi ID-ji.</string>
 
     <!-- 2026-10-21-10-ipad-multiple-windows -->
     <string name="settings_whatsnew_entry_ipad_multiple_windows_title">Več oken na tablicah</string>
@@ -553,7 +553,7 @@
 
     <!-- 2026-10-21-11-plain-launch -->
     <string name="settings_whatsnew_entry_plain_launch_title">Preprost zagon</string>
-    <string name="settings_whatsnew_entry_plain_launch_summary">OpenCode se odpre s preprostim zaslonom in takoj preklopi na sejo, ko je pripravljena, brez animacije nalaganja.</string>
+    <string name="settings_whatsnew_entry_plain_launch_summary">PaastaCode se odpre s preprostim zaslonom in takoj preklopi na sejo, ko je pripravljena, brez animacije nalaganja.</string>
 
     <!-- 2026-10-21-12-breath-ping-call-sounds -->
     <string name="settings_whatsnew_entry_breath_ping_call_sounds_title">Nežnejši zvoki klicev</string>
@@ -585,7 +585,7 @@
 
     <!-- 2026-10-23-02-gpt-live-own-key -->
     <string name="settings_whatsnew_entry_gpt_live_own_key_title">Ključi za GPT-Live</string>
-    <string name="settings_whatsnew_entry_gpt_live_own_key_summary">Klici GPT-Live lahko uporabljajo tvoj ključ OpenAI, strežnikov ključ OpenAI ali njegovo povezavo z OpenCode Console.</string>
+    <string name="settings_whatsnew_entry_gpt_live_own_key_summary">Klici GPT-Live lahko uporabljajo tvoj ključ OpenAI, strežnikov ključ OpenAI ali njegovo povezavo z PaastaCloud Console.</string>
 
     <!-- 2026-10-23-03-pair-opens-drawer -->
     <string name="settings_whatsnew_entry_pair_opens_drawer_title">Nadaljuj, kjer si končal</string>
@@ -630,7 +630,7 @@
 
     <!-- 2026-10-24-08-sign-in-failed-edit-server -->
     <string name="settings_whatsnew_entry_sign_in_failed_edit_server_title">Odpravi zavrnjeno prijavo</string>
-    <string name="settings_whatsnew_entry_sign_in_failed_edit_server_summary">Ko strežnik zavrne geslo, njegov meni v stranski vrstici ponudi Uredi strežnik… namesto možnosti Poskusi znova, ki ne bi pomagala. Pozdravni zaslon zdaj napoti na ukaz opencode pair --remote v terminalu.</string>
+    <string name="settings_whatsnew_entry_sign_in_failed_edit_server_summary">Ko strežnik zavrne geslo, njegov meni v stranski vrstici ponudi Uredi strežnik… namesto možnosti Poskusi znova, ki ne bi pomagala. Pozdravni zaslon zdaj napoti na ukaz paastacode pair --remote v terminalu.</string>
 
     <!-- 2026-10-25-01-voice-app-screenshot -->
     <string name="settings_whatsnew_entry_voice_app_screenshot_title">Posnetki zaslona z glasom</string>
@@ -840,14 +840,14 @@
 
     <!-- 2026-11-06-02-server-addresses -->
     <string name="settings_whatsnew_entry_server_addresses_title">Zanesljivejše povezave s strežniki</string>
-    <string name="settings_whatsnew_entry_server_addresses_summary">OpenCode preizkusi vse naslove strežnika hkrati in uporabi prvega, ki se odzove. Tako se ob odhodu od doma znova poveže brez izklapljanja in vklapljanja VPN-ja.</string>
+    <string name="settings_whatsnew_entry_server_addresses_summary">PaastaCode preizkusi vse naslove strežnika hkrati in uporabi prvega, ki se odzove. Tako se ob odhodu od doma znova poveže brez izklapljanja in vklapljanja VPN-ja.</string>
     <string name="settings_whatsnew_entry_server_addresses_detail_1">Naslov, ki je deloval v domačem omrežju, se drugje ne preizkuša več prvi.</string>
     <string name="settings_whatsnew_entry_server_addresses_detail_2">Kratek izpad, odklepanje naprave (%1$s) ali poteg hitrih nastavitev navzdol ne prikaže več pasice. Ponovno povezovanje se pojavi po nekaj sekundah, Brez povezave pa po približno 12 sekundah oziroma po 4, ko ta %1$s nima omrežja.</string>
     <string name="settings_whatsnew_entry_server_addresses_example">V odprti seji na strežniku, seznanjenem prek Tailscale, izklopi Wi-Fi in nadaljuj delo</string>
 
     <!-- 2026-11-07-01-server-voice -->
     <string name="settings_whatsnew_entry_server_voice_title">Klici s ključi strežnika</string>
-    <string name="settings_whatsnew_entry_server_voice_summary">Glas prek strežnika je zdaj vklopljen za vse, brez stikala. Klici lahko uporabljajo ključe vašega strežnika OpenCode, zato ta %1$s ne potrebuje svojega ključa OpenAI.</string>
+    <string name="settings_whatsnew_entry_server_voice_summary">Glas prek strežnika je zdaj vklopljen za vse, brez stikala. Klici lahko uporabljajo ključe vašega strežnika PaastaCode, zato ta %1$s ne potrebuje svojega ključa OpenAI.</string>
     <string name="settings_whatsnew_entry_server_voice_detail_1">Ko je možnost Izberi samodejno vklopljena, klici najprej uporabijo trenutni strežnik, nato vaš ključ OpenAI na tej napravi (%1$s), nato pa drug shranjeni strežnik, ki je pripravljen.</string>
     <string name="settings_whatsnew_entry_server_voice_detail_2">Če imata tako ta %1$s kot vaš strežnik ključ OpenAI, klici zdaj uporabijo ključ strežnika. Če želite še naprej uporabljati svoj ključ, v razdelku Ponudnik glasovnih storitev odprite Vaš račun OpenAI in tapnite Uporabi za klice.</string>
     <string name="settings_whatsnew_entry_server_voice_detail_3">Na strežnikih s ključem za Gemini je zdaj med ponudniki tudi Gemini Live.</string>
@@ -870,7 +870,7 @@
 
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Nove seje uporabljajo tvoj privzeti model</string>
-    <string name="settings_whatsnew_entry_default_model_summary">Nove seje se začnejo z modelom, ki je v OpenCode nastavljen kot privzeti, in zanj nazadnje izbrano ravnjo razmišljanja, ne pa z modelom zadnje seje.</string>
+    <string name="settings_whatsnew_entry_default_model_summary">Nove seje se začnejo z modelom, ki je v PaastaCode nastavljen kot privzeti, in zanj nazadnje izbrano ravnjo razmišljanja, ne pa z modelom zadnje seje.</string>
 
     <!-- 2026-11-11-01-streamed-reply-prefix -->
     <string name="settings_whatsnew_entry_streamed_reply_prefix_title">Odpri odgovor med nastajanjem</string>
@@ -889,8 +889,8 @@
     <string name="settings_whatsnew_entry_fullscreen_viewer_example">Začasno ustavite predstavitev na zaslonu, ki ga je treba spremeniti, obkrožite podrobnost in jo dodajte osnutku.</string>
 
     <!-- 2026-11-15-01-pairing-link-name -->
-    <string name="settings_whatsnew_entry_pairing_link_name_title">Poimenovani strežniki iz OpenCode Console</string>
-    <string name="settings_whatsnew_entry_pairing_link_name_summary">Strežnik, ki ga seznanite prek OpenCode Console, se doda s svojim imenom, na primer »Anomaly Box«.</string>
+    <string name="settings_whatsnew_entry_pairing_link_name_title">Poimenovani strežniki iz PaastaCloud Console</string>
+    <string name="settings_whatsnew_entry_pairing_link_name_summary">Strežnik, ki ga seznanite prek PaastaCloud Console, se doda s svojim imenom, na primer »Anomaly Box«.</string>
 
     <!-- 2026-11-17-01-session-media -->
     <string name="settings_whatsnew_entry_session_media_title">Predstavnost seje</string>
@@ -916,9 +916,9 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">Poveži ponudnike</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">V razdelku Nastavitve › Povezave lahko z naprave (%1$s) povežete ponudnike modelov na svojem strežniku OpenCode, odprete pa ga z ukazom /connect v urejevalniku sporočil.</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">V razdelku Nastavitve › Povezave lahko z naprave (%1$s) povežete ponudnike modelov na svojem strežniku PaastaCode, odprete pa ga z ukazom /connect v urejevalniku sporočil.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">Dodajte ponudnika s seznama z iskanjem, korak za korakom.</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_2">Prijavite se v brskalniku, shranite ključ API ali uporabite prijavo, ki je že na vašem strežniku OpenCode.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_2">Prijavite se v brskalniku, shranite ključ API ali uporabite prijavo, ki je že na vašem strežniku PaastaCode.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">Začnite z ukazom /connect in takoj po povezavi izberite enega od novih modelov. Račune lahko kadar koli zamenjate, preimenujete ali odstranite.</string>
     <string name="settings_whatsnew_entry_connect_providers_example">Vnesite /connect v urejevalnik sporočil in izberite ponudnika</string>
 

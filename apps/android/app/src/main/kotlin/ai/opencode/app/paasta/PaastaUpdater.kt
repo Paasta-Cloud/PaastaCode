@@ -132,7 +132,7 @@ suspend fun checkLatestPaastaAndroidUpdate(currentVersion: String): PaastaReleas
     }.getOrNull()
 }
 
-private suspend fun downloadAndLaunchInstaller(
+suspend fun downloadAndLaunchInstaller(
     context: Context,
     update: PaastaReleaseUpdate,
     onProgress: (Float) -> Unit,

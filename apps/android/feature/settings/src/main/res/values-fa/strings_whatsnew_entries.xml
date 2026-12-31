@@ -25,9 +25,9 @@
 
     <!-- 2026-10-08-03-pair-from-anywhere -->
     <string name="settings_whatsnew_entry_pair_from_anywhere_title">جفت‌سازی از همه‌جا</string>
-    <string name="settings_whatsnew_entry_pair_from_anywhere_summary">برای اتصال از هر شبکه‌ای بدون نیاز به وای‌فای مشترک یا Tailscale، دستور opencode pair --remote را در رایانه اجرا کنید.</string>
+    <string name="settings_whatsnew_entry_pair_from_anywhere_summary">برای اتصال از هر شبکه‌ای بدون نیاز به وای‌فای مشترک یا Tailscale، دستور paastacode pair --remote را در رایانه اجرا کنید.</string>
     <string name="settings_whatsnew_entry_pair_from_anywhere_detail_1">کد نمایش‌داده‌شده را اسکن کنید یا پیوند چاپ‌شده را بچسبانید.</string>
-    <string name="settings_whatsnew_entry_pair_from_anywhere_example">دستور opencode pair --remote را اجرا کنید، سپس سرور را در %1$s خود اضافه کنید</string>
+    <string name="settings_whatsnew_entry_pair_from_anywhere_example">دستور paastacode pair --remote را اجرا کنید، سپس سرور را در %1$s خود اضافه کنید</string>
 
     <!-- 2026-10-08-04-drawer-peek -->
     <string name="settings_whatsnew_entry_drawer_peek_title">زمان فعالیت جلسات</string>
@@ -47,7 +47,7 @@
     <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_title">اقدامات و میانبرهای برنامه</string>
     <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_summary">از طریق App Actions در Google Assistant، میانبرهای برنامه یا تنظیمات سریع، تماس یا جلسه‌ای شروع کنید یا پیام بفرستید.</string>
     <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_detail_1">برای دیدن جلسات اخیر، نماد برنامه را نگه دارید.</string>
-    <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_example">بگویید «Hey Google، در OpenCode یک تماس صوتی شروع کن»</string>
+    <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_example">بگویید «Hey Google، در پاستاکد یک تماس صوتی شروع کن»</string>
 
     <!-- 2026-10-09-01-working-orb -->
     <string name="settings_whatsnew_entry_working_orb_title">گوی وضعیت</string>
@@ -165,12 +165,12 @@
 
     <!-- 2026-10-12-07-share-sheet-sends -->
     <string name="settings_whatsnew_entry_share_sheet_sends_title">ارسال از صفحه اشتراک‌گذاری</string>
-    <string name="settings_whatsnew_entry_share_sheet_sends_summary">هر چیزی را با OpenCode به اشتراک بگذارید، جلسه‌ای انتخاب کنید، پیامی اضافه کنید و بدون باز کردن برنامه بفرستید.</string>
+    <string name="settings_whatsnew_entry_share_sheet_sends_summary">هر چیزی را با پاستاکد به اشتراک بگذارید، جلسه‌ای انتخاب کنید، پیامی اضافه کنید و بدون باز کردن برنامه بفرستید.</string>
     <string name="settings_whatsnew_entry_share_sheet_sends_detail_1">جلسات اخیر شما در ردیف بالای صفحه اشتراک‌گذاری نمایش داده می‌شوند.</string>
     <string name="settings_whatsnew_entry_share_sheet_sends_detail_2">فایل‌های JSON و خروجی‌ها به‌صورت فایل و با همان نام اصلی پیوست می‌شوند.</string>
-    <string name="settings_whatsnew_entry_share_sheet_sends_detail_3">«ادامه در OpenCode» جلسه را با مورد اشتراک‌گذاشته‌شده در کادر پیام باز می‌کند.</string>
+    <string name="settings_whatsnew_entry_share_sheet_sends_detail_3">«ادامه در پاستاکد» جلسه را با مورد اشتراک‌گذاشته‌شده در کادر پیام باز می‌کند.</string>
     <string name="settings_whatsnew_entry_share_sheet_sends_detail_4">اگر ارسال نشود، «ارسال بعداً» آن را دفعه بعد که برنامه را باز کنید می‌فرستد.</string>
-    <string name="settings_whatsnew_entry_share_sheet_sends_example">یک اسکرین‌شات را با OpenCode به اشتراک بگذارید، سؤالی تایپ کنید و روی «ارسال» ضربه بزنید</string>
+    <string name="settings_whatsnew_entry_share_sheet_sends_example">یک اسکرین‌شات را با پاستاکد به اشتراک بگذارید، سؤالی تایپ کنید و روی «ارسال» ضربه بزنید</string>
 
     <!-- 2026-10-12-09-drawer-keeps-keyboard -->
     <string name="settings_whatsnew_entry_drawer_keeps_keyboard_title">حرکت صفحه‌کلید همراه منوی کشویی</string>
@@ -267,7 +267,7 @@
     <string name="settings_whatsnew_entry_control_center_sessions_detail_2">«شروع تماس» می‌تواند با جلسه‌ای که انتخاب می‌کنید یا یک جلسه جدید تماس بگیرد. تا وقتی تغییرش ندهید، با آخرین جلسه‌ای که دیده‌اید تماس می‌گیرد.</string>
     <string name="settings_whatsnew_entry_control_center_sessions_detail_3">از میان جلسات سنجاق‌شده و اخیر انتخاب کنید؛ کاشی عنوان فعلی جلسه را نشان می‌دهد.</string>
     <string name="settings_whatsnew_entry_control_center_sessions_detail_4">کاشی‌ها فقط برنامه را باز می‌کنند: تا وقتی صحبت یا تایپ نکنید چیزی ارسال نمی‌شود.</string>
-    <string name="settings_whatsnew_entry_control_center_sessions_example">تنظیمات سریع را باز کنید، روی ویرایش بزنید و کاشی «باز کردن جلسه» OpenCode را به جای دلخواه بکشید</string>
+    <string name="settings_whatsnew_entry_control_center_sessions_example">تنظیمات سریع را باز کنید، روی ویرایش بزنید و کاشی «باز کردن جلسه» پاستاکد را به جای دلخواه بکشید</string>
 
     <!-- 2026-10-15-01-settings-keyboard-down -->
     <string name="settings_whatsnew_entry_settings_keyboard_down_title">بسته شدن صفحه‌کلید روی تنظیمات</string>
@@ -364,7 +364,7 @@
 
     <!-- 2026-10-18-04-launch-bloom -->
     <string name="settings_whatsnew_entry_launch_bloom_title">جلوه شکفتن هنگام اجرا</string>
-    <string name="settings_whatsnew_entry_launch_bloom_summary">هنگام باز کردن برنامه از ابتدا، نشان OpenCode به درون کشیده می‌شود و در جلسه شما می‌شکفد.</string>
+    <string name="settings_whatsnew_entry_launch_bloom_summary">هنگام باز کردن برنامه از ابتدا، نشان پاستاکد به درون کشیده می‌شود و در جلسه شما می‌شکفد.</string>
 
     <!-- 2026-10-18-05-drag-to-pin -->
     <string name="settings_whatsnew_entry_drag_to_pin_title">کشیدن جلسه برای سنجاق کردن</string>
@@ -411,7 +411,7 @@
     <!-- 2026-10-19-09-team-scrawl-feedback -->
     <string name="settings_whatsnew_entry_team_scrawl_feedback_title">بازخورد تیمی Scrawl</string>
     <string name="settings_whatsnew_entry_team_scrawl_feedback_summary">با پیوند شخصی خود به «بازخورد تیمی» بپیوندید تا ضبط‌های سه‌انگشتی Scrawl و اطلاعات عیب‌یابی پاک‌سازی‌شده را به صف مشترک در تابلوی مشکلات بفرستید.</string>
-    <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_1">پیوند opencode://team/join خود را باز کنید تا موارد جمع‌آوری‌شده را ببینید و بپذیرید.</string>
+    <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_1">پیوند paastacode://team/join خود را باز کنید تا موارد جمع‌آوری‌شده را ببینید و بپذیرید.</string>
     <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_2">یک آموزش تعاملی سه‌مرحله‌ای، نگه داشتن سه انگشت، صحبت کردن و کشیدن روی صفحه، و ارسال یک کلیپ تمرینی به مسیر آزمایشی را آموزش می‌دهد.</string>
     <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_3">هر ضبط همان خط زمانی پاک‌سازی‌شده، گزارش برنامه و اطلاعات عیب‌یابی Motion Watch در «گزارش مشکل» را پیوست می‌کند.</string>
     <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_4">هر زمان خواستید می‌توانید آموزش را دوباره ببینید یا در تنظیمات › توسعه‌دهنده از «بازخورد تیمی» خارج شوید.</string>
@@ -530,8 +530,8 @@
     <string name="settings_whatsnew_entry_first_run_pairing_fixes_summary">چسباندن وقتی کلیپ‌بورد خالی است در کنار «چسباندن» اطلاع داده می‌شود، و راه‌اندازی دیگر وعده دسترسی از راه دور در نیم دقیقه را نمی‌دهد.</string>
 
     <!-- 2026-10-21-07-welcome-pairing-copy -->
-    <string name="settings_whatsnew_entry_welcome_pairing_copy_title">جفت‌سازی از برنامه OpenCode</string>
-    <string name="settings_whatsnew_entry_welcome_pairing_copy_summary">صفحه خوش‌آمدگویی شما را به تنظیمات ← جفت‌سازی در OpenCode روی رایانه یا دستور /pair در ترمینال راهنمایی می‌کند و دستور نصب را برای کسانی که هنوز OpenCode را ندارند نمایش می‌دهد.</string>
+    <string name="settings_whatsnew_entry_welcome_pairing_copy_title">جفت‌سازی از برنامه پاستاکد</string>
+    <string name="settings_whatsnew_entry_welcome_pairing_copy_summary">صفحه خوش‌آمدگویی شما را به تنظیمات ← جفت‌سازی در پاستاکد روی رایانه یا دستور /pair در ترمینال راهنمایی می‌کند و دستور نصب را برای کسانی که هنوز پاستاکد را ندارند نمایش می‌دهد.</string>
 
     <!-- 2026-10-21-08-session-id-links -->
     <string name="settings_whatsnew_entry_session_id_links_title">پیوندهای جلسه</string>
@@ -540,7 +540,7 @@
     <string name="settings_whatsnew_entry_session_id_links_detail_2">برای کپی کردن شناسه، آن را نگه دارید.</string>
     <string name="settings_whatsnew_entry_session_id_links_detail_3">شناسه‌ای که این سرور نمی‌شناسد به‌صورت کوتاه نمایش داده می‌شود.</string>
     <string name="settings_whatsnew_entry_session_id_links_example">از عامل بخواهید نام جلسه دیگری را با شناسه‌اش بگوید، سپس روی عنوان آن ضربه بزنید.</string>
-    <string name="settings_whatsnew_entry_session_id_links_prompt">پنج جلسه اخیر OpenCode من را همراه با شناسه جلسه‌شان فهرست کنید.</string>
+    <string name="settings_whatsnew_entry_session_id_links_prompt">پنج جلسه اخیر پاستاکد من را همراه با شناسه جلسه‌شان فهرست کنید.</string>
 
     <!-- 2026-10-21-10-ipad-multiple-windows -->
     <string name="settings_whatsnew_entry_ipad_multiple_windows_title">چند پنجره در تبلت‌ها</string>
@@ -553,7 +553,7 @@
 
     <!-- 2026-10-21-11-plain-launch -->
     <string name="settings_whatsnew_entry_plain_launch_title">اجرای ساده</string>
-    <string name="settings_whatsnew_entry_plain_launch_summary">OpenCode با یک صفحه ساده باز می‌شود و به‌محض آماده شدن، بدون انیمیشن بارگیری مستقیماً به جلسه شما می‌رود.</string>
+    <string name="settings_whatsnew_entry_plain_launch_summary">پاستاکد با یک صفحه ساده باز می‌شود و به‌محض آماده شدن، بدون انیمیشن بارگیری مستقیماً به جلسه شما می‌رود.</string>
 
     <!-- 2026-10-21-12-breath-ping-call-sounds -->
     <string name="settings_whatsnew_entry_breath_ping_call_sounds_title">صداهای ملایم‌تر تماس</string>
@@ -585,7 +585,7 @@
 
     <!-- 2026-10-23-02-gpt-live-own-key -->
     <string name="settings_whatsnew_entry_gpt_live_own_key_title">کلیدهای GPT-Live</string>
-    <string name="settings_whatsnew_entry_gpt_live_own_key_summary">تماس‌های GPT-Live می‌توانند از کلید OpenAI خودتان، کلید OpenAI سرور یا اتصال OpenCode Console آن استفاده کنند.</string>
+    <string name="settings_whatsnew_entry_gpt_live_own_key_summary">تماس‌های GPT-Live می‌توانند از کلید OpenAI خودتان، کلید OpenAI سرور یا اتصال PaastaCloud Console آن استفاده کنند.</string>
 
     <!-- 2026-10-23-03-pair-opens-drawer -->
     <string name="settings_whatsnew_entry_pair_opens_drawer_title">ادامه از همان‌جا که ماندید</string>
@@ -630,7 +630,7 @@
 
     <!-- 2026-10-24-08-sign-in-failed-edit-server -->
     <string name="settings_whatsnew_entry_sign_in_failed_edit_server_title">رفع خطای رد شدن ورود</string>
-    <string name="settings_whatsnew_entry_sign_in_failed_edit_server_summary">وقتی سروری رمز عبورتان را رد می‌کند، منوی سرور در نوار کناری به‌جای «تلاش دوباره» که کمکی نمی‌کرد، گزینه «ویرایش سرور…» را نشان می‌دهد. صفحه خوشامدگویی اکنون به دستور opencode pair --remote در ترمینال اشاره می‌کند.</string>
+    <string name="settings_whatsnew_entry_sign_in_failed_edit_server_summary">وقتی سروری رمز عبورتان را رد می‌کند، منوی سرور در نوار کناری به‌جای «تلاش دوباره» که کمکی نمی‌کرد، گزینه «ویرایش سرور…» را نشان می‌دهد. صفحه خوشامدگویی اکنون به دستور paastacode pair --remote در ترمینال اشاره می‌کند.</string>
 
     <!-- 2026-10-25-01-voice-app-screenshot -->
     <string name="settings_whatsnew_entry_voice_app_screenshot_title">اسکرین‌شات صوتی</string>
@@ -840,14 +840,14 @@
 
     <!-- 2026-11-06-02-server-addresses -->
     <string name="settings_whatsnew_entry_server_addresses_title">اتصال پایدارتر به سرور</string>
-    <string name="settings_whatsnew_entry_server_addresses_summary">OpenCode همه آدرس‌های سرور را هم‌زمان امتحان می‌کند و از اولین آدرسی که پاسخ دهد استفاده می‌کند؛ بنابراین وقتی از خانه بیرون می‌روید بدون نیاز به خاموش و روشن کردن VPN دوباره وصل می‌شود.</string>
+    <string name="settings_whatsnew_entry_server_addresses_summary">پاستاکد همه آدرس‌های سرور را هم‌زمان امتحان می‌کند و از اولین آدرسی که پاسخ دهد استفاده می‌کند؛ بنابراین وقتی از خانه بیرون می‌روید بدون نیاز به خاموش و روشن کردن VPN دوباره وصل می‌شود.</string>
     <string name="settings_whatsnew_entry_server_addresses_detail_1">آدرسی که روی شبکه خانگی کار کرده، دیگر در همه جا در اولویت اول امتحان نمی‌شود.</string>
     <string name="settings_whatsnew_entry_server_addresses_detail_2">قطعی کوتاه، باز کردن قفل %1$s یا پایین کشیدن تنظیمات سریع دیگر نوار هشدار را چشمک‌زن نشان نمی‌دهد. «در حال اتصال دوباره» پس از چند ثانیه و «آفلاین» حدود ۱۲ ثانیه بعد ظاهر می‌شود، یا ۴ ثانیه بعد وقتی %1$s به شبکه وصل نباشد.</string>
     <string name="settings_whatsnew_entry_server_addresses_example">وقتی جلسه‌ای روی سرور جفت‌شده با Tailscale باز است، Wi-Fi را خاموش کنید و به کارتان ادامه دهید</string>
 
     <!-- 2026-11-07-01-server-voice -->
     <string name="settings_whatsnew_entry_server_voice_title">تماس‌ها با کلیدهای سرورتان</string>
-    <string name="settings_whatsnew_entry_server_voice_summary">صدای سرور حالا بدون نیاز به کلید تنظیمات برای همه فعال است. تماس‌ها می‌توانند از کلیدهای سرور OpenCode شما استفاده کنند، پس این %1$s به کلید OpenAI جداگانه نیاز ندارد.</string>
+    <string name="settings_whatsnew_entry_server_voice_summary">صدای سرور حالا بدون نیاز به کلید تنظیمات برای همه فعال است. تماس‌ها می‌توانند از کلیدهای سرور پاستاکد شما استفاده کنند، پس این %1$s به کلید OpenAI جداگانه نیاز ندارد.</string>
     <string name="settings_whatsnew_entry_server_voice_detail_1">وقتی «انتخاب خودکار» روشن است، تماس‌ها ابتدا از سرور فعلی شما، سپس از کلید OpenAI روی این %1$s و بعد از سرور ذخیره‌شده آماده دیگری استفاده می‌کنند.</string>
     <string name="settings_whatsnew_entry_server_voice_detail_2">اگر هم این %1$s و هم سرورتان کلید OpenAI داشته باشند، تماس‌ها حالا از کلید سرور استفاده می‌کنند. برای ادامه استفاده از کلید خودتان، در بخش «ارائه‌دهنده صدا» گزینه «حساب OpenAI شما» را باز کنید و روی «استفاده برای تماس‌ها» بزنید.</string>
     <string name="settings_whatsnew_entry_server_voice_detail_3">Gemini Live نیز حالا روی سرورهایی که کلید Gemini دارند به‌عنوان ارائه‌دهنده در دسترس است.</string>
@@ -870,7 +870,7 @@
 
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">شروع جلسات جدید با مدل پیش‌فرض</string>
-    <string name="settings_whatsnew_entry_default_model_summary">جلسات جدید به جای مدل آخرین جلسه، با مدل پیش‌فرض شما در OpenCode و با آخرین سطح تفکری که برای آن انتخاب کرده‌اید شروع می‌شوند.</string>
+    <string name="settings_whatsnew_entry_default_model_summary">جلسات جدید به جای مدل آخرین جلسه، با مدل پیش‌فرض شما در پاستاکد و با آخرین سطح تفکری که برای آن انتخاب کرده‌اید شروع می‌شوند.</string>
 
     <!-- 2026-11-11-01-streamed-reply-prefix -->
     <string name="settings_whatsnew_entry_streamed_reply_prefix_title">باز کردن پاسخ در حین دریافت</string>
@@ -889,8 +889,8 @@
     <string name="settings_whatsnew_entry_fullscreen_viewer_example">یک دمو را روی صفحه‌ای که باید تغییر کند مکث کنید، دور جزئیات موردنظر خط بکشید و آن را به پیش‌نویس خود اضافه کنید.</string>
 
     <!-- 2026-11-15-01-pairing-link-name -->
-    <string name="settings_whatsnew_entry_pairing_link_name_title">سرورهای نام‌گذاری‌شده از OpenCode Console</string>
-    <string name="settings_whatsnew_entry_pairing_link_name_summary">سروری که از OpenCode Console جفت‌سازی می‌کنید همراه با نامش، مانند «Anomaly Box»، اضافه می‌شود.</string>
+    <string name="settings_whatsnew_entry_pairing_link_name_title">سرورهای نام‌گذاری‌شده از PaastaCloud Console</string>
+    <string name="settings_whatsnew_entry_pairing_link_name_summary">سروری که از PaastaCloud Console جفت‌سازی می‌کنید همراه با نامش، مانند «Anomaly Box»، اضافه می‌شود.</string>
 
     <!-- 2026-11-17-01-session-media -->
     <string name="settings_whatsnew_entry_session_media_title">رسانه‌های جلسه</string>
@@ -916,9 +916,9 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">اتصال ارائه‌دهندگان</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">بخش تنظیمات › اتصال‌ها به شما امکان می‌دهد ارائه‌دهندگان مدل را روی سرور OpenCode از %1$s خود متصل کنید، و دستور /connect در ویرایشگر پیام آن را باز می‌کند.</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">بخش تنظیمات › اتصال‌ها به شما امکان می‌دهد ارائه‌دهندگان مدل را روی سرور پاستاکد از %1$s خود متصل کنید، و دستور /connect در ویرایشگر پیام آن را باز می‌کند.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">یک ارائه‌دهنده را گام‌به‌گام از فهرستی قابل جستجو اضافه کنید.</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_2">در مرورگر خود وارد شوید، یک کلید API ذخیره کنید، یا از حسابی که از قبل روی سرور OpenCode شما وارد شده است استفاده کنید.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_2">در مرورگر خود وارد شوید، یک کلید API ذخیره کنید، یا از حسابی که از قبل روی سرور پاستاکد شما وارد شده است استفاده کنید.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">از /connect شروع کنید تا بلافاصله پس از اتصال، یکی از مدل‌های جدید را انتخاب کنید. هر زمان خواستید حساب‌ها را عوض کنید، تغییر نام دهید یا حذف کنید.</string>
     <string name="settings_whatsnew_entry_connect_providers_example">در ویرایشگر پیام /connect را بنویسید و یک ارائه‌دهنده انتخاب کنید</string>
 

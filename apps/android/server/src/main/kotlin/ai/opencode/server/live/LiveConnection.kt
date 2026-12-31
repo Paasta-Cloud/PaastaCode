@@ -29,7 +29,7 @@ internal suspend fun requestHealth(server: OpenCodeServer) {
         "/api/info", timeout = ServerLinkStore.probeTimeout, retry = RetryPolicy.once,
         followsRedirects = false, isConnectionProbe = true, server = server,
     )
-    if (!info.identifies(server)) throw OpenCodeClientError("A different OpenCode server answered at this address.")
+    if (!info.identifies(server)) throw OpenCodeClientError("A different PaastaCode server answered at this address.")
     OpenCodeReadCache.shared.storeServerVersion(info.version, server.persistenceID)
 }
 

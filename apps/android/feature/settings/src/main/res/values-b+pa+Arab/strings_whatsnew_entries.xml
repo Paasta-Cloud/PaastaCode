@@ -25,9 +25,9 @@
 
     <!-- 2026-10-08-03-pair-from-anywhere -->
     <string name="settings_whatsnew_entry_pair_from_anywhere_title">کتھوں وی پیئر کرو</string>
-    <string name="settings_whatsnew_entry_pair_from_anywhere_summary">سانجھے Wi-Fi یا Tailscale توں بغیر کسے وی نیٹ ورک توں جُڑن لئی اپنے کمپیوٹر تے opencode pair --remote چلاؤ۔</string>
+    <string name="settings_whatsnew_entry_pair_from_anywhere_summary">سانجھے Wi-Fi یا Tailscale توں بغیر کسے وی نیٹ ورک توں جُڑن لئی اپنے کمپیوٹر تے paastacode pair --remote چلاؤ۔</string>
     <string name="settings_whatsnew_entry_pair_from_anywhere_detail_1">جو کوڈ ایہہ وکھاوے اوہنوں اسکین کرو، یا جو لنک پرنٹ کرے اوہنوں چپکاؤ۔</string>
-    <string name="settings_whatsnew_entry_pair_from_anywhere_example">opencode pair --remote چلاؤ، فیر اپنے %1$s تے سرور شامل کرو</string>
+    <string name="settings_whatsnew_entry_pair_from_anywhere_example">paastacode pair --remote چلاؤ، فیر اپنے %1$s تے سرور شامل کرو</string>
 
     <!-- 2026-10-08-04-drawer-peek -->
     <string name="settings_whatsnew_entry_drawer_peek_title">سیشن کدوں فعال سن</string>
@@ -47,7 +47,7 @@
     <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_title">ایپ ایکشنز تے شارٹ کٹ</string>
     <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_summary">Google Assistant دے ایپ ایکشنز، ایپ شارٹ کٹ، یا فوری ترتیبات توں کال یا سیشن شروع کرو، یا سنیہا گھلو۔</string>
     <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_detail_1">اپنے حالیہ سیشن لئی ایپ آئکن نوں دبا کے رکھو۔</string>
-    <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_example">کہو “Hey Google، OpenCode وچ وائس کال شروع کرو”</string>
+    <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_example">کہو “Hey Google، PaastaCode وچ وائس کال شروع کرو”</string>
 
     <!-- 2026-10-09-01-working-orb -->
     <string name="settings_whatsnew_entry_working_orb_title">حالت دا گول نشان</string>
@@ -165,12 +165,12 @@
 
     <!-- 2026-10-12-07-share-sheet-sends -->
     <string name="settings_whatsnew_entry_share_sheet_sends_title">شیئر شیٹ توں گھلو</string>
-    <string name="settings_whatsnew_entry_share_sheet_sends_summary">کجھ وی OpenCode تے سانجھا کرو، سیشن چنو، سنیہا لکھو، تے ایپ کھولے بغیر گھل دیو۔</string>
+    <string name="settings_whatsnew_entry_share_sheet_sends_summary">کجھ وی PaastaCode تے سانجھا کرو، سیشن چنو، سنیہا لکھو، تے ایپ کھولے بغیر گھل دیو۔</string>
     <string name="settings_whatsnew_entry_share_sheet_sends_detail_1">تہاڈے حالیہ سیشن شیئر شیٹ دی سب توں اُتلی قطار وچ نظر آؤندے نیں۔</string>
     <string name="settings_whatsnew_entry_share_sheet_sends_detail_2">JSON فائلاں تے برآمداں اپنے اصل ناں نال فائلاں دے طور تے جُڑ جاندیاں نیں۔</string>
-    <string name="settings_whatsnew_entry_share_sheet_sends_detail_3">OpenCode وچ جاری رکھو سیشن کھول دیندا اے تے تہاڈی سانجھی کیتی شے سنیہے دے بکس وچ ہوندی اے۔</string>
+    <string name="settings_whatsnew_entry_share_sheet_sends_detail_3">PaastaCode وچ جاری رکھو سیشن کھول دیندا اے تے تہاڈی سانجھی کیتی شے سنیہے دے بکس وچ ہوندی اے۔</string>
     <string name="settings_whatsnew_entry_share_sheet_sends_detail_4">جے سنیہا نہ جا سکے تاں پچھوں گھلو اگلی واری ایپ کھولن تے اوہنوں گھل دیندا اے۔</string>
-    <string name="settings_whatsnew_entry_share_sheet_sends_example">کوئی سکرین شاٹ OpenCode تے سانجھا کرو، سوال ٹائپ کرو، تے گھلو تے ٹیپ کرو</string>
+    <string name="settings_whatsnew_entry_share_sheet_sends_example">کوئی سکرین شاٹ PaastaCode تے سانجھا کرو، سوال ٹائپ کرو، تے گھلو تے ٹیپ کرو</string>
 
     <!-- 2026-10-12-09-drawer-keeps-keyboard -->
     <string name="settings_whatsnew_entry_drawer_keeps_keyboard_title">کی بورڈ ڈراور نال ای سرکدا اے</string>
@@ -267,7 +267,7 @@
     <string name="settings_whatsnew_entry_control_center_sessions_detail_2">“کال شروع کرو” تہاڈے چُنے ہوئے یا کسے نویں سیشن چ کال کر سکدی اے۔ جدوں تک تسیں ایہنوں نہ بدلو، ایہہ آخری ویکھے گئے سیشن چ کال کردی اے۔</string>
     <string name="settings_whatsnew_entry_control_center_sessions_detail_3">اپنے پِن کیتے تے حالیہ سیشناں چوں چنو؛ ٹائل تے سیشن دا موجودہ عنوان وکھایا جاندا اے۔</string>
     <string name="settings_whatsnew_entry_control_center_sessions_detail_4">ٹائلاں صرف ایپ کھولدیاں نیں: جدوں تک تسیں بولو یا ٹائپ نہ کرو، کجھ وی نئیں گھلیا جاندا۔</string>
-    <string name="settings_whatsnew_entry_control_center_sessions_example">کوئیک سیٹنگز کھولو، ترمیم کرو تے ٹیپ کرو، تے OpenCode دی “سیشن کھولو” ٹائل نوں گھسیٹ کے تھاں تے رکھو</string>
+    <string name="settings_whatsnew_entry_control_center_sessions_example">کوئیک سیٹنگز کھولو، ترمیم کرو تے ٹیپ کرو، تے PaastaCode دی “سیشن کھولو” ٹائل نوں گھسیٹ کے تھاں تے رکھو</string>
 
     <!-- 2026-10-15-01-settings-keyboard-down -->
     <string name="settings_whatsnew_entry_settings_keyboard_down_title">ترتیبات اتے کی بورڈ نئیں</string>
@@ -364,7 +364,7 @@
 
     <!-- 2026-10-18-04-launch-bloom -->
     <string name="settings_whatsnew_entry_launch_bloom_title">لانچ تے کھِڑنا</string>
-    <string name="settings_whatsnew_entry_launch_bloom_summary">ایپ نوں نویں سرے توں کھولن تے OpenCode دا نشان اندر کھِچ کے تواڈے سیشن چ کھِڑ جاندا اے۔</string>
+    <string name="settings_whatsnew_entry_launch_bloom_summary">ایپ نوں نویں سرے توں کھولن تے PaastaCode دا نشان اندر کھِچ کے تواڈے سیشن چ کھِڑ جاندا اے۔</string>
 
     <!-- 2026-10-18-05-drag-to-pin -->
     <string name="settings_whatsnew_entry_drag_to_pin_title">سیشن گھسیٹ کے پِن کرو</string>
@@ -411,7 +411,7 @@
     <!-- 2026-10-19-09-team-scrawl-feedback -->
     <string name="settings_whatsnew_entry_team_scrawl_feedback_title">ٹیم Scrawl فیڈبیک</string>
     <string name="settings_whatsnew_entry_team_scrawl_feedback_summary">اپنے ذاتی لنک نال ٹیم فیڈبیک وچ شامل ہو کے تن انگلاں والیاں Scrawl ریکارڈنگاں تے حساس معلومات توں پاک ڈائیگنوسٹکس مسائل بورڈ دی سانجھی قطار وچ گھلو۔</string>
-    <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_1">اپنا opencode://team/join لنک کھولو تاں جے ایہدا جائزہ لوو کہ کیہ کجھ اکٹھا کیتا جاندا اے تے قبول کرو۔</string>
+    <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_1">اپنا paastacode://team/join لنک کھولو تاں جے ایہدا جائزہ لوو کہ کیہ کجھ اکٹھا کیتا جاندا اے تے قبول کرو۔</string>
     <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_2">تن قدماں والا انٹرایکٹو ٹیوٹوریل تن انگلاں رکھن، بولن تے ڈرا کرن، تے ٹیسٹ لین وچ مشقی کلپ گھلن دا طریقہ دسدا اے۔</string>
     <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_3">ہر ریکارڈنگ نال اوہی حساس معلومات توں پاک ٹائم لائن، ایپ لاگ تے Motion Watch ڈائیگنوسٹکس نتھی ہوندے نیں جویں مسئلہ رپورٹ کرو وچ ہوندے نیں۔</string>
     <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_4">ترتیبات › ڈویلپر وچ کسے وی ویلے ٹیوٹوریل دوبارہ چلاؤ یا ٹیم فیڈبیک چھڈ دیو۔</string>
@@ -530,8 +530,8 @@
     <string name="settings_whatsnew_entry_first_run_pairing_fixes_summary">کلپ بورڈ خالی ہون تے چپکاؤ دے نال ایہہ دسیا جاندا اے، تے سیٹ اپ ہن ادھے منٹ وچ ریموٹ رسائی دا وعدہ نئیں کردا۔</string>
 
     <!-- 2026-10-21-07-welcome-pairing-copy -->
-    <string name="settings_whatsnew_entry_welcome_pairing_copy_title">OpenCode ایپ توں پیئر کرو</string>
-    <string name="settings_whatsnew_entry_welcome_pairing_copy_summary">خوش آمدید اسکرین تہانوں تہاڈے کمپیوٹر تے OpenCode وچ ترتیبات ← پیئرنگ، یا ٹرمینل وچ /pair ول لے جاندی اے، تے جنہاں کول اجے OpenCode نئیں اوہناں لئی انسٹال کمانڈ وی وکھاندی اے۔</string>
+    <string name="settings_whatsnew_entry_welcome_pairing_copy_title">PaastaCode ایپ توں پیئر کرو</string>
+    <string name="settings_whatsnew_entry_welcome_pairing_copy_summary">خوش آمدید اسکرین تہانوں تہاڈے کمپیوٹر تے PaastaCode وچ ترتیبات ← پیئرنگ، یا ٹرمینل وچ /pair ول لے جاندی اے، تے جنہاں کول اجے PaastaCode نئیں اوہناں لئی انسٹال کمانڈ وی وکھاندی اے۔</string>
 
     <!-- 2026-10-21-08-session-id-links -->
     <string name="settings_whatsnew_entry_session_id_links_title">سیشن لنک</string>
@@ -540,7 +540,7 @@
     <string name="settings_whatsnew_entry_session_id_links_detail_2">ID کاپی کرن لئی ایہنوں دبا کے رکھو۔</string>
     <string name="settings_whatsnew_entry_session_id_links_detail_3">جہڑی ID ایہہ سرور نئیں جاندا اوہ مختصر کر کے وکھائی جاندی اے۔</string>
     <string name="settings_whatsnew_entry_session_id_links_example">ایجنٹ نوں کسے ہور سیشن دا ناں اوہدی ID نال دسن لئی آکھو، فیر عنوان تے ٹیپ کرو۔</string>
-    <string name="settings_whatsnew_entry_session_id_links_prompt">میرے پنج سبھ توں حالیہ OpenCode سیشناں دی فہرست اوہناں دیاں سیشن IDs دے نال وکھاؤ۔</string>
+    <string name="settings_whatsnew_entry_session_id_links_prompt">میرے پنج سبھ توں حالیہ PaastaCode سیشناں دی فہرست اوہناں دیاں سیشن IDs دے نال وکھاؤ۔</string>
 
     <!-- 2026-10-21-10-ipad-multiple-windows -->
     <string name="settings_whatsnew_entry_ipad_multiple_windows_title">ٹیبلٹ تے کئی ونڈوز</string>
@@ -553,7 +553,7 @@
 
     <!-- 2026-10-21-11-plain-launch -->
     <string name="settings_whatsnew_entry_plain_launch_title">سادہ شروعات</string>
-    <string name="settings_whatsnew_entry_plain_launch_summary">OpenCode اک سادہ اسکرین تے کھلدا اے تے تیار ہوندیاں ای بناں کسے لوڈنگ اینیمیشن دے سدھا تہاڈے سیشن تے چلا جاندا اے۔</string>
+    <string name="settings_whatsnew_entry_plain_launch_summary">PaastaCode اک سادہ اسکرین تے کھلدا اے تے تیار ہوندیاں ای بناں کسے لوڈنگ اینیمیشن دے سدھا تہاڈے سیشن تے چلا جاندا اے۔</string>
 
     <!-- 2026-10-21-12-breath-ping-call-sounds -->
     <string name="settings_whatsnew_entry_breath_ping_call_sounds_title">کال دیاں نرم آوازاں</string>
@@ -585,7 +585,7 @@
 
     <!-- 2026-10-23-02-gpt-live-own-key -->
     <string name="settings_whatsnew_entry_gpt_live_own_key_title">GPT-Live کلیداں</string>
-    <string name="settings_whatsnew_entry_gpt_live_own_key_summary">GPT-Live کالاں وچ تسیں اپنی OpenAI کلید، اپنے سرور دی OpenAI کلید، یا اوہدا OpenCode Console کنکشن ورت سکدے او۔</string>
+    <string name="settings_whatsnew_entry_gpt_live_own_key_summary">GPT-Live کالاں وچ تسیں اپنی OpenAI کلید، اپنے سرور دی OpenAI کلید، یا اوہدا PaastaCloud Console کنکشن ورت سکدے او۔</string>
 
     <!-- 2026-10-23-03-pair-opens-drawer -->
     <string name="settings_whatsnew_entry_pair_opens_drawer_title">جتھوں چھڈیا سی اوتھوں شروع کرو</string>
@@ -630,7 +630,7 @@
 
     <!-- 2026-10-24-08-sign-in-failed-edit-server -->
     <string name="settings_whatsnew_entry_sign_in_failed_edit_server_title">رد ہوئے سائن ان نوں ٹھیک کرو</string>
-    <string name="settings_whatsnew_entry_sign_in_failed_edit_server_summary">جدوں کوئی سرور تہاڈا پاس ورڈ رد کردا اے، تاں سائیڈ بار دا سرور مینو بے فائدہ “فیر کوشش کرو” دی بجائے “سرور وچ ترمیم کرو…” وکھاندا اے۔ ویلکم سکرین ہن ٹرمینل وچ opencode pair --remote ول اشارہ کردی اے۔</string>
+    <string name="settings_whatsnew_entry_sign_in_failed_edit_server_summary">جدوں کوئی سرور تہاڈا پاس ورڈ رد کردا اے، تاں سائیڈ بار دا سرور مینو بے فائدہ “فیر کوشش کرو” دی بجائے “سرور وچ ترمیم کرو…” وکھاندا اے۔ ویلکم سکرین ہن ٹرمینل وچ paastacode pair --remote ول اشارہ کردی اے۔</string>
 
     <!-- 2026-10-25-01-voice-app-screenshot -->
     <string name="settings_whatsnew_entry_voice_app_screenshot_title">وائس سکرین شاٹس</string>
@@ -840,14 +840,14 @@
 
     <!-- 2026-11-06-02-server-addresses -->
     <string name="settings_whatsnew_entry_server_addresses_title">زیادہ مستحکم سرور کنکشن</string>
-    <string name="settings_whatsnew_entry_server_addresses_summary">OpenCode سرور دے سارے پتیاں تے اکٹھی کوشش کردا اے تے جہڑا پہلاں جواب دیوے اوہنوں ورتدا اے، تاں جے گھر توں باہر جان تے VPN بند کر کے چلاؤن توں بناں ای فیر جُڑ جاوے۔</string>
+    <string name="settings_whatsnew_entry_server_addresses_summary">PaastaCode سرور دے سارے پتیاں تے اکٹھی کوشش کردا اے تے جہڑا پہلاں جواب دیوے اوہنوں ورتدا اے، تاں جے گھر توں باہر جان تے VPN بند کر کے چلاؤن توں بناں ای فیر جُڑ جاوے۔</string>
     <string name="settings_whatsnew_entry_server_addresses_detail_1">جہڑا پتہ تہاڈے گھر دے نیٹ ورک تے چلیا سی، ہن ہر ہور تھاں تے سبھ توں پہلاں اوہنوں نئیں آزمایا جاندا۔</string>
     <string name="settings_whatsnew_entry_server_addresses_detail_2">تھوڑی دیر لئی کنکشن ٹُٹن، تہاڈے %1$s نوں اَن لاک کرن یا فوری ترتیبات تھلے کھچن تے ہن کوئی بینر نئیں جھپکدا۔ “فیر جُڑ رہیا اے” کجھ سیکنڈ بعد تے “آف لائن” تقریباً 12 سیکنڈ بعد دسدا اے، یا جے تہاڈے %1$s تے نیٹ ورک نہ ہووے تاں 4 سیکنڈ بعد۔</string>
     <string name="settings_whatsnew_entry_server_addresses_example">Tailscale نال پیئر کیتے سرور تے سیشن کھلا رکھ کے Wi-Fi بند کرو تے کم جاری رکھو</string>
 
     <!-- 2026-11-07-01-server-voice -->
     <string name="settings_whatsnew_entry_server_voice_title">تہاڈے سرور دیاں کلیداں تے کالاں</string>
-    <string name="settings_whatsnew_entry_server_voice_summary">سرور آواز ہن بناں کسے سوئچ دے ساریاں لئی چالو اے۔ کالاں تہاڈے OpenCode سرور دیاں کلیداں ورت سکدیاں نیں، ایس لئی ایس %1$s نوں اپنی وکھری OpenAI کلید دی لوڑ نئیں۔</string>
+    <string name="settings_whatsnew_entry_server_voice_summary">سرور آواز ہن بناں کسے سوئچ دے ساریاں لئی چالو اے۔ کالاں تہاڈے PaastaCode سرور دیاں کلیداں ورت سکدیاں نیں، ایس لئی ایس %1$s نوں اپنی وکھری OpenAI کلید دی لوڑ نئیں۔</string>
     <string name="settings_whatsnew_entry_server_voice_detail_1">“آپے چنو” چالو ہون تے کالاں پہلاں تہاڈے موجودہ سرور نوں ورتدیاں نیں، فیر ایس %1$s تے تہاڈی OpenAI کلید نوں، تے فیر کسے ہور محفوظ تے تیار سرور نوں۔</string>
     <string name="settings_whatsnew_entry_server_voice_detail_2">جے ایس %1$s تے تہاڈے سرور دوواں کول OpenAI کلید ہووے تاں ہن کالاں سرور دی کلید ورتدیاں نیں۔ اپنی کلید ورتدے رہن لئی “آواز دا پرووائیڈر” وچ “تہاڈا OpenAI اکاؤنٹ” کھولو تے “کالاں لئی ورتو” تے ٹیپ کرو۔</string>
     <string name="settings_whatsnew_entry_server_voice_detail_3">جہناں سروراں کول Gemini دی کلید ہووے، اوتھے Gemini Live وی ہن اک پرووائیڈر اے۔</string>
@@ -870,7 +870,7 @@
 
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">نویں سیشن تہاڈا طے شدہ ماڈل ورتدے نیں</string>
-    <string name="settings_whatsnew_entry_default_model_summary">نویں سیشن پچھلے سیشن دے ماڈل دی بجائے OpenCode وچ تہاڈے طے شدہ ماڈل نال شروع ہوندے نیں، اوسے سوچ دی سطح تے جہڑی تسیں آخری واری اوہدے لئی چُنی سی۔</string>
+    <string name="settings_whatsnew_entry_default_model_summary">نویں سیشن پچھلے سیشن دے ماڈل دی بجائے PaastaCode وچ تہاڈے طے شدہ ماڈل نال شروع ہوندے نیں، اوسے سوچ دی سطح تے جہڑی تسیں آخری واری اوہدے لئی چُنی سی۔</string>
 
     <!-- 2026-11-11-01-streamed-reply-prefix -->
     <string name="settings_whatsnew_entry_streamed_reply_prefix_title">آؤندے جواب نوں وچکاروں کھولو</string>
@@ -889,8 +889,8 @@
     <string name="settings_whatsnew_entry_fullscreen_viewer_example">ڈیمو نوں اوس سکرین تے روکو جتھے تبدیلی چاہیدی اے، تفصیل دوآلے دائرہ لاؤ، تے اپنے ڈرافٹ وچ شامل کرو۔</string>
 
     <!-- 2026-11-15-01-pairing-link-name -->
-    <string name="settings_whatsnew_entry_pairing_link_name_title">OpenCode Console توں ناں والے سرورز</string>
-    <string name="settings_whatsnew_entry_pairing_link_name_summary">جہڑا سرور تسیں OpenCode Console توں پیئر کردے او، اوہ اپنے ناں نال آؤندا اے، جیویں “Anomaly Box”۔</string>
+    <string name="settings_whatsnew_entry_pairing_link_name_title">PaastaCloud Console توں ناں والے سرورز</string>
+    <string name="settings_whatsnew_entry_pairing_link_name_summary">جہڑا سرور تسیں PaastaCloud Console توں پیئر کردے او، اوہ اپنے ناں نال آؤندا اے، جیویں “Anomaly Box”۔</string>
 
     <!-- 2026-11-17-01-session-media -->
     <string name="settings_whatsnew_entry_session_media_title">سیشن میڈیا</string>
@@ -916,9 +916,9 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">پرووائیڈر جوڑو</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">ترتیبات › کنکشنز راہیں تسیں اپنے %1$s توں اپنے OpenCode سرور تے ماڈل پرووائیڈر جوڑ سکدے او، تے کمپوزر وچ /connect لکھن نال ایہہ کھل جاندا اے۔</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">ترتیبات › کنکشنز راہیں تسیں اپنے %1$s توں اپنے PaastaCode سرور تے ماڈل پرووائیڈر جوڑ سکدے او، تے کمپوزر وچ /connect لکھن نال ایہہ کھل جاندا اے۔</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">لبھن والی فہرست وچوں اک اک قدم کر کے پرووائیڈر شامل کرو۔</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_2">اپنے براؤزر وچ سائن ان کرو، API کلید محفوظ کرو، یا اوہ لاگ ان ورتو جہڑا پہلاں ای تہاڈے OpenCode سرور تے موجود اے۔</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_2">اپنے براؤزر وچ سائن ان کرو، API کلید محفوظ کرو، یا اوہ لاگ ان ورتو جہڑا پہلاں ای تہاڈے PaastaCode سرور تے موجود اے۔</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">جڑن توں فوراً بعد نویں ماڈلاں وچوں کوئی اک چنن لئی /connect توں شروع کرو۔ کسے وی ویلے اکاؤنٹ بدلو، ناں بدلو یا ہٹاؤ۔</string>
     <string name="settings_whatsnew_entry_connect_providers_example">کمپوزر وچ /connect لکھو تے کوئی پرووائیڈر چنو</string>
 

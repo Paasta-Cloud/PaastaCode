@@ -32,7 +32,7 @@ object AskOpenCodeIntent {
 /**
  * Android has no phrase-based shortcut provider; each maps to a door in `res/xml/shortcuts.xml`.
  *
- * - Ask OpenCode → [AskOpenCodeActivity] (App Action `actions.intent.CREATE_MESSAGE`).
+ * - Ask PaastaCode → [AskOpenCodeActivity] (App Action `actions.intent.CREATE_MESSAGE`).
  * - Start Voice Call, Background Call, New Session, Open Session → App Action
  *   `actions.intent.OPEN_APP_FEATURE` into [SystemActionActivity], whose feature name
  *   [feature] reads back; and the Start Call / Open Session / New Session tiles and widgets.
@@ -43,17 +43,17 @@ object OpenCodeShortcuts {
     data class AppShortcut(val shortTitle: String, val symbol: SFSymbol, val phrases: List<String>)
 
     val appShortcuts = listOf(
-        AppShortcut("Ask OpenCode", SFSymbol.TextBubble, listOf("Ask OpenCode", "Send a message to OpenCode", "Tell OpenCode")),
+        AppShortcut("Ask PaastaCode", SFSymbol.TextBubble, listOf("Ask PaastaCode", "Send a message to OpenCode", "Tell OpenCode")),
         AppShortcut(
             "Start Voice Call", SFSymbol.Waveform,
-            listOf("Start a voice call in OpenCode", "Call OpenCode", "Talk to OpenCode", "Call OpenCode about <session>"),
+            listOf("Start a voice call in PaastaCode", "Call PaastaCode", "Talk to OpenCode", "Call PaastaCode about <session>"),
         ),
-        AppShortcut("Background Call", SFSymbol.ButtonProgrammable, listOf("Start a background call in OpenCode")),
+        AppShortcut("Background Call", SFSymbol.ButtonProgrammable, listOf("Start a background call in PaastaCode")),
         AppShortcut(
             "New Session", SFSymbol.SquareAndPencil,
-            listOf("New OpenCode session", "Start a new session in OpenCode", "New OpenCode session in <project>"),
+            listOf("New PaastaCode session", "Start a new session in PaastaCode", "New PaastaCode session in <project>"),
         ),
-        AppShortcut("Open Session", SFSymbol.BubbleLeft, listOf("Open <session> in OpenCode", "Show <session> in OpenCode")),
+        AppShortcut("Open Session", SFSymbol.BubbleLeft, listOf("Open <session> in PaastaCode", "Show <session> in PaastaCode")),
     )
 
     sealed interface Feature {

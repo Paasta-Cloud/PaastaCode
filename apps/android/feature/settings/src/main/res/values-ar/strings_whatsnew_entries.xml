@@ -25,9 +25,9 @@
 
     <!-- 2026-10-08-03-pair-from-anywhere -->
     <string name="settings_whatsnew_entry_pair_from_anywhere_title">الإقران من أي مكان</string>
-    <string name="settings_whatsnew_entry_pair_from_anywhere_summary">شغّل opencode pair --remote على حاسوبك للاتصال من أي شبكة، دون الحاجة لشبكة Wi-Fi مشتركة أو Tailscale.</string>
+    <string name="settings_whatsnew_entry_pair_from_anywhere_summary">شغّل paastacode pair --remote على حاسوبك للاتصال من أي شبكة، دون الحاجة لشبكة Wi-Fi مشتركة أو Tailscale.</string>
     <string name="settings_whatsnew_entry_pair_from_anywhere_detail_1">امسح الرمز الظاهر أو الصق الرابط الذي يطبعه.</string>
-    <string name="settings_whatsnew_entry_pair_from_anywhere_example">شغّل opencode pair --remote، ثم أضف الخادم على %1$s</string>
+    <string name="settings_whatsnew_entry_pair_from_anywhere_example">شغّل paastacode pair --remote، ثم أضف الخادم على %1$s</string>
 
     <!-- 2026-10-08-04-drawer-peek -->
     <string name="settings_whatsnew_entry_drawer_peek_title">آخر نشاط للجلسات</string>
@@ -47,7 +47,7 @@
     <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_title">إجراءات التطبيق والاختصارات</string>
     <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_summary">ابدأ مكالمة أو جلسة أو أرسل رسالة من إجراءات التطبيق في مساعد Google أو اختصارات التطبيق أو الإعدادات السريعة.</string>
     <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_detail_1">اضغط مطولًا على أيقونة التطبيق للوصول إلى جلساتك الأخيرة.</string>
-    <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_example">قل «مرحبًا Google، ابدأ مكالمة صوتية في OpenCode»</string>
+    <string name="settings_whatsnew_entry_siri_shortcuts_spotlight_example">قل «مرحبًا Google، ابدأ مكالمة صوتية في PaastaCode»</string>
 
     <!-- 2026-10-09-01-working-orb -->
     <string name="settings_whatsnew_entry_working_orb_title">كرة الحالة</string>
@@ -165,12 +165,12 @@
 
     <!-- 2026-10-12-07-share-sheet-sends -->
     <string name="settings_whatsnew_entry_share_sheet_sends_title">الإرسال من قائمة المشاركة</string>
-    <string name="settings_whatsnew_entry_share_sheet_sends_summary">شارك أي شيء إلى OpenCode، واختر جلسة، وأضف رسالة، ثم أرسلها دون فتح التطبيق.</string>
+    <string name="settings_whatsnew_entry_share_sheet_sends_summary">شارك أي شيء إلى PaastaCode، واختر جلسة، وأضف رسالة، ثم أرسلها دون فتح التطبيق.</string>
     <string name="settings_whatsnew_entry_share_sheet_sends_detail_1">تظهر جلساتك الأخيرة في الصف العلوي من قائمة المشاركة.</string>
     <string name="settings_whatsnew_entry_share_sheet_sends_detail_2">تُرفق ملفات JSON والتصديرات كملفات مع الاحتفاظ بأسمائها كما هي.</string>
-    <string name="settings_whatsnew_entry_share_sheet_sends_detail_3">يفتح خيار «متابعة في OpenCode» الجلسة مع وجود ما شاركته في مربع الرسائل.</string>
+    <string name="settings_whatsnew_entry_share_sheet_sends_detail_3">يفتح خيار «متابعة في PaastaCode» الجلسة مع وجود ما شاركته في مربع الرسائل.</string>
     <string name="settings_whatsnew_entry_share_sheet_sends_detail_4">إذا تعذّر الإرسال، يرسله خيار «إرسال لاحقًا» في المرة القادمة التي تفتح فيها التطبيق.</string>
-    <string name="settings_whatsnew_entry_share_sheet_sends_example">شارك لقطة شاشة إلى OpenCode، واكتب سؤالًا، ثم اضغط على «إرسال»</string>
+    <string name="settings_whatsnew_entry_share_sheet_sends_example">شارك لقطة شاشة إلى PaastaCode، واكتب سؤالًا، ثم اضغط على «إرسال»</string>
 
     <!-- 2026-10-12-09-drawer-keeps-keyboard -->
     <string name="settings_whatsnew_entry_drawer_keeps_keyboard_title">انزلاق لوحة المفاتيح مع القائمة الجانبية</string>
@@ -267,7 +267,7 @@
     <string name="settings_whatsnew_entry_control_center_sessions_detail_2">يمكن لمربع «بدء مكالمة» الاتصال بجلسة تختارها أو بجلسة جديدة، ويتصل افتراضيًا بآخر جلسة عرضتها ما لم تغيّر ذلك.</string>
     <string name="settings_whatsnew_entry_control_center_sessions_detail_3">اختر من جلساتك المثبّتة والأخيرة؛ ويعرض المربع عنوان الجلسة الحالي.</string>
     <string name="settings_whatsnew_entry_control_center_sessions_detail_4">تفتح المربعات التطبيق فقط؛ لا يُرسل شيء حتى تتحدث أو تكتب.</string>
-    <string name="settings_whatsnew_entry_control_center_sessions_example">افتح الإعدادات السريعة واضغط على تعديل، ثم اسحب مربع «فتح جلسة» الخاص بـ OpenCode إلى مكانه</string>
+    <string name="settings_whatsnew_entry_control_center_sessions_example">افتح الإعدادات السريعة واضغط على تعديل، ثم اسحب مربع «فتح جلسة» الخاص بـ PaastaCode إلى مكانه</string>
 
     <!-- 2026-10-15-01-settings-keyboard-down -->
     <string name="settings_whatsnew_entry_settings_keyboard_down_title">إخفاء لوحة المفاتيح عند فتح الإعدادات</string>
@@ -364,7 +364,7 @@
 
     <!-- 2026-10-18-04-launch-bloom -->
     <string name="settings_whatsnew_entry_launch_bloom_title">تأثير فتح التطبيق</string>
-    <string name="settings_whatsnew_entry_launch_bloom_summary">عند فتح التطبيق من جديد، ينكمش شعار OpenCode بلطف ثم يتفتح مباشرة إلى جلستك.</string>
+    <string name="settings_whatsnew_entry_launch_bloom_summary">عند فتح التطبيق من جديد، ينكمش شعار PaastaCode بلطف ثم يتفتح مباشرة إلى جلستك.</string>
 
     <!-- 2026-10-18-05-drag-to-pin -->
     <string name="settings_whatsnew_entry_drag_to_pin_title">اسحب الجلسة لتثبيتها</string>
@@ -411,7 +411,7 @@
     <!-- 2026-10-19-09-team-scrawl-feedback -->
     <string name="settings_whatsnew_entry_team_scrawl_feedback_title">ملاحظات Scrawl للفريق</string>
     <string name="settings_whatsnew_entry_team_scrawl_feedback_summary">انضم إلى «ملاحظات الفريق» عبر رابطك الشخصي لإرسال تسجيلات Scrawl بثلاثة أصابع والتشخيصات المنقّحة إلى قائمة الانتظار المشتركة في لوحة المشكلات.</string>
-    <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_1">افتح رابط opencode://team/join الخاص بك لمراجعة ما يتم جمعه والموافقة عليه.</string>
+    <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_1">افتح رابط paastacode://team/join الخاص بك لمراجعة ما يتم جمعه والموافقة عليه.</string>
     <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_2">يرشدك شرح تفاعلي من ثلاث خطوات إلى الضغط المطوّل بثلاثة أصابع، والتحدث والرسم، وإرسال مقطع تجريبي إلى مسار الاختبار.</string>
     <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_3">يرفق كل تسجيل المخطط الزمني المنقّح نفسه وسجل التطبيق وتشخيصات Motion Watch كما في «الإبلاغ عن مشكلة».</string>
     <string name="settings_whatsnew_entry_team_scrawl_feedback_detail_4">يمكنك إعادة الشرح أو مغادرة «ملاحظات الفريق» في أي وقت من الإعدادات › المطور.</string>
@@ -530,8 +530,8 @@
     <string name="settings_whatsnew_entry_first_run_pairing_fixes_summary">عند اللصق والحافظة فارغة تظهر رسالة بذلك بجانب «لصق»، ولم يعد الإعداد يَعِد بوصول عن بُعد خلال نصف دقيقة.</string>
 
     <!-- 2026-10-21-07-welcome-pairing-copy -->
-    <string name="settings_whatsnew_entry_welcome_pairing_copy_title">الإقران من تطبيق OpenCode</string>
-    <string name="settings_whatsnew_entry_welcome_pairing_copy_summary">توجّهك شاشة الترحيب إلى الإعدادات ← الإقران في OpenCode على حاسوبك، أو إلى الأمر /pair في المحطة الطرفية، مع أمر التثبيت لمن لم يثبّت OpenCode بعد.</string>
+    <string name="settings_whatsnew_entry_welcome_pairing_copy_title">الإقران من تطبيق PaastaCode</string>
+    <string name="settings_whatsnew_entry_welcome_pairing_copy_summary">توجّهك شاشة الترحيب إلى الإعدادات ← الإقران في PaastaCode على حاسوبك، أو إلى الأمر /pair في المحطة الطرفية، مع أمر التثبيت لمن لم يثبّت PaastaCode بعد.</string>
 
     <!-- 2026-10-21-08-session-id-links -->
     <string name="settings_whatsnew_entry_session_id_links_title">روابط الجلسات</string>
@@ -540,7 +540,7 @@
     <string name="settings_whatsnew_entry_session_id_links_detail_2">اضغط مطوّلًا على أي رابط لنسخ معرّفه.</string>
     <string name="settings_whatsnew_entry_session_id_links_detail_3">يظهر المعرّف الذي لا يعرفه هذا الخادم بشكل مختصر.</string>
     <string name="settings_whatsnew_entry_session_id_links_example">اطلب من الوكيل ذكر جلسة أخرى بمعرّفها، ثم انقر على العنوان.</string>
-    <string name="settings_whatsnew_entry_session_id_links_prompt">اعرض أحدث خمس جلسات OpenCode لدي مع معرّفات الجلسات الخاصة بها.</string>
+    <string name="settings_whatsnew_entry_session_id_links_prompt">اعرض أحدث خمس جلسات PaastaCode لدي مع معرّفات الجلسات الخاصة بها.</string>
 
     <!-- 2026-10-21-10-ipad-multiple-windows -->
     <string name="settings_whatsnew_entry_ipad_multiple_windows_title">نوافذ متعددة على الأجهزة اللوحية</string>
@@ -553,7 +553,7 @@
 
     <!-- 2026-10-21-11-plain-launch -->
     <string name="settings_whatsnew_entry_plain_launch_title">تشغيل بسيط</string>
-    <string name="settings_whatsnew_entry_plain_launch_summary">يفتح OpenCode على شاشة بسيطة وينتقل مباشرة إلى جلستك فور جاهزيتها، من دون حركة تحميل.</string>
+    <string name="settings_whatsnew_entry_plain_launch_summary">يفتح PaastaCode على شاشة بسيطة وينتقل مباشرة إلى جلستك فور جاهزيتها، من دون حركة تحميل.</string>
 
     <!-- 2026-10-21-12-breath-ping-call-sounds -->
     <string name="settings_whatsnew_entry_breath_ping_call_sounds_title">أصوات مكالمات أهدأ</string>
@@ -585,7 +585,7 @@
 
     <!-- 2026-10-23-02-gpt-live-own-key -->
     <string name="settings_whatsnew_entry_gpt_live_own_key_title">مفاتيح GPT-Live</string>
-    <string name="settings_whatsnew_entry_gpt_live_own_key_summary">يمكن لمكالمات GPT-Live استخدام مفتاح OpenAI الخاص بك، أو مفتاح OpenAI الخاص بخادمك، أو اتصاله بـ OpenCode Console.</string>
+    <string name="settings_whatsnew_entry_gpt_live_own_key_summary">يمكن لمكالمات GPT-Live استخدام مفتاح OpenAI الخاص بك، أو مفتاح OpenAI الخاص بخادمك، أو اتصاله بـ PaastaCloud Console.</string>
 
     <!-- 2026-10-23-03-pair-opens-drawer -->
     <string name="settings_whatsnew_entry_pair_opens_drawer_title">تابع من حيث توقفت</string>
@@ -630,7 +630,7 @@
 
     <!-- 2026-10-24-08-sign-in-failed-edit-server -->
     <string name="settings_whatsnew_entry_sign_in_failed_edit_server_title">إصلاح تسجيل الدخول المرفوض</string>
-    <string name="settings_whatsnew_entry_sign_in_failed_edit_server_summary">عندما يرفض الخادم كلمة المرور، تعرض قائمة الخادم في القائمة الجانبية خيار «تعديل الخادم…» بدلًا من «حاول مرة أخرى» الذي لم يكن يجدي نفعًا. كما توجّه شاشة الترحيب الآن إلى تشغيل opencode pair --remote في المحطة الطرفية.</string>
+    <string name="settings_whatsnew_entry_sign_in_failed_edit_server_summary">عندما يرفض الخادم كلمة المرور، تعرض قائمة الخادم في القائمة الجانبية خيار «تعديل الخادم…» بدلًا من «حاول مرة أخرى» الذي لم يكن يجدي نفعًا. كما توجّه شاشة الترحيب الآن إلى تشغيل paastacode pair --remote في المحطة الطرفية.</string>
 
     <!-- 2026-10-25-01-voice-app-screenshot -->
     <string name="settings_whatsnew_entry_voice_app_screenshot_title">لقطات شاشة بالصوت</string>
@@ -840,14 +840,14 @@
 
     <!-- 2026-11-06-02-server-addresses -->
     <string name="settings_whatsnew_entry_server_addresses_title">اتصال أكثر ثباتًا بالخوادم</string>
-    <string name="settings_whatsnew_entry_server_addresses_summary">يجرّب OpenCode جميع عناوين الخادم في وقت واحد ويستخدم أول عنوان يستجيب، فيعيد الاتصال عند مغادرة المنزل دون الحاجة لإيقاف VPN وتشغيله.</string>
+    <string name="settings_whatsnew_entry_server_addresses_summary">يجرّب PaastaCode جميع عناوين الخادم في وقت واحد ويستخدم أول عنوان يستجيب، فيعيد الاتصال عند مغادرة المنزل دون الحاجة لإيقاف VPN وتشغيله.</string>
     <string name="settings_whatsnew_entry_server_addresses_detail_1">لم يعد العنوان الذي عمل على شبكتك المنزلية يُجرَّب أولًا في كل مكان آخر.</string>
     <string name="settings_whatsnew_entry_server_addresses_detail_2">لم يعد الانقطاع العابر أو فتح قفل %1$s أو سحب «الإعدادات السريعة» يُظهر شريط تنبيه فجأة. تظهر حالة «جارٍ إعادة الاتصال» بعد بضع ثوانٍ، وحالة «غير متصل» بعد نحو 12 ثانية، أو 4 ثوانٍ عندما لا يتوفر اتصال بالشبكة على %1$s.</string>
     <string name="settings_whatsnew_entry_server_addresses_example">أثناء فتح جلسة على خادم مقترن عبر Tailscale، أوقف Wi-Fi وواصل العمل</string>
 
     <!-- 2026-11-07-01-server-voice -->
     <string name="settings_whatsnew_entry_server_voice_title">المكالمات بمفاتيح خادمك</string>
-    <string name="settings_whatsnew_entry_server_voice_summary">أصبحت ميزة «صوت الخادم» مفعّلة للجميع دون مفتاح تبديل. يمكن للمكالمات استخدام مفاتيح خادم OpenCode، فلا يحتاج هذا %1$s إلى مفتاح OpenAI خاص به.</string>
+    <string name="settings_whatsnew_entry_server_voice_summary">أصبحت ميزة «صوت الخادم» مفعّلة للجميع دون مفتاح تبديل. يمكن للمكالمات استخدام مفاتيح خادم PaastaCode، فلا يحتاج هذا %1$s إلى مفتاح OpenAI خاص به.</string>
     <string name="settings_whatsnew_entry_server_voice_detail_1">عند تفعيل «الاختيار التلقائي»، تستخدم المكالمات الخادم المتصل به حاليًا، ثم مفتاح OpenAI على هذا %1$s، ثم أي خادم محفوظ آخر جاهز.</string>
     <string name="settings_whatsnew_entry_server_voice_detail_2">إذا كان لدى هذا %1$s وخادمك مفتاح OpenAI، فستستخدم المكالمات مفتاح الخادم. لمواصلة استخدام مفتاحك، افتح «حساب OpenAI الخاص بك» ضمن «موفر الصوت» وانقر على «استخدام للمكالمات».</string>
     <string name="settings_whatsnew_entry_server_voice_detail_3">أصبح Gemini Live موفرًا متاحًا أيضًا على الخوادم التي تملك مفتاحًا لـ Gemini.</string>
@@ -870,7 +870,7 @@
 
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">الجلسات الجديدة تستخدم نموذجك الافتراضي</string>
-    <string name="settings_whatsnew_entry_default_model_summary">تبدأ الجلسات الجديدة بالنموذج المعيّن كافتراضي في OpenCode، وبآخر مستوى تفكير اخترته له، بدلًا من نموذج الجلسة السابقة.</string>
+    <string name="settings_whatsnew_entry_default_model_summary">تبدأ الجلسات الجديدة بالنموذج المعيّن كافتراضي في PaastaCode، وبآخر مستوى تفكير اخترته له، بدلًا من نموذج الجلسة السابقة.</string>
 
     <!-- 2026-11-11-01-streamed-reply-prefix -->
     <string name="settings_whatsnew_entry_streamed_reply_prefix_title">فتح الرد أثناء وصوله</string>
@@ -889,8 +889,8 @@
     <string name="settings_whatsnew_entry_fullscreen_viewer_example">أوقف العرض التوضيحي مؤقتًا عند الشاشة التي تحتاج إلى تعديل، وضع دائرة حول الجزء المطلوب، ثم أضفه إلى مسودتك.</string>
 
     <!-- 2026-11-15-01-pairing-link-name -->
-    <string name="settings_whatsnew_entry_pairing_link_name_title">أسماء الخوادم من OpenCode Console</string>
-    <string name="settings_whatsnew_entry_pairing_link_name_summary">يأتي الخادم الذي تقرنه من OpenCode Console باسمه، مثل «Anomaly Box».</string>
+    <string name="settings_whatsnew_entry_pairing_link_name_title">أسماء الخوادم من PaastaCloud Console</string>
+    <string name="settings_whatsnew_entry_pairing_link_name_summary">يأتي الخادم الذي تقرنه من PaastaCloud Console باسمه، مثل «Anomaly Box».</string>
 
     <!-- 2026-11-17-01-session-media -->
     <string name="settings_whatsnew_entry_session_media_title">وسائط الجلسة</string>
@@ -916,9 +916,9 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">ربط الموفرين</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">تتيح لك «الإعدادات › الاتصالات» ربط موفري النماذج على خادم OpenCode من %1$s، ويفتحها الأمر /connect في المحرّر.</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">تتيح لك «الإعدادات › الاتصالات» ربط موفري النماذج على خادم PaastaCode من %1$s، ويفتحها الأمر /connect في المحرّر.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">أضف موفرًا من قائمة قابلة للبحث، خطوة بخطوة.</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_2">سجّل الدخول في المتصفح، أو احفظ مفتاح API، أو استخدم تسجيل دخول موجودًا بالفعل على خادم OpenCode.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_2">سجّل الدخول في المتصفح، أو احفظ مفتاح API، أو استخدم تسجيل دخول موجودًا بالفعل على خادم PaastaCode.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">ابدأ من /connect لاختيار أحد النماذج الجديدة مباشرةً بعد الربط. ويمكنك تبديل الحسابات أو إعادة تسميتها أو إزالتها في أي وقت.</string>
     <string name="settings_whatsnew_entry_connect_providers_example">اكتب /connect في المحرّر واختر موفرًا</string>
 

@@ -64,7 +64,7 @@ data class OpenCodePairingLink(
     val server: OpenCodeServer
         get() {
             val candidates = redeemOrigins
-            return OpenCodeServer(url = candidates[0], username = "opencode", password = "", alternateURLs = candidates.drop(1), name = name)
+            return OpenCodeServer(url = candidates[0], username = "paastacode", password = "", alternateURLs = candidates.drop(1), name = name)
         }
 
     /** Every saved server entry this pairing link would replace. */
@@ -143,8 +143,8 @@ data class OpenCodePairingLink(
             return OpenCodePairingLink(origins[0], first.code, origins.drop(1))
         }
 
-        private val wrapBreak = Regex("""[ \t]*\r?\n[ \t]*(?![ \t]*\r?\n|(?i:https?|opencode(?:-ios)?)://)""")
-        private val copiedLink = Regex("""(?i)(?:https?|opencode(?:-ios)?)://[^\s<>"'`()\[\]{}]+""")
+        private val wrapBreak = Regex("""[ \t]*\r?\n[ \t]*(?![ \t]*\r?\n|(?i:https?|(?:paastacode|opencode)(?:-ios)?)://)""")
+        private val copiedLink = Regex("""(?i)(?:https?|(?:paastacode|opencode)(?:-ios)?)://[^\s<>"'`()\[\]{}]+""")
 
         private fun copiedLinks(text: String): List<OpenCodePairingLink> =
             copiedLink.findAll(text).mapNotNull { decode(it.value.trimEnd('.', ',', ';', ':', '!', '?')) }.toList()
@@ -152,7 +152,8 @@ data class OpenCodePairingLink(
         /** Whether [text] is `https://console.paasta.cloud/pair`, even with a malformed fragment. */
         fun isPairPage(text: String): Boolean {
             val parts = UrlParts.parse(text.trimmedWhitespace()) ?: return false
-            if (parts.scheme?.lowercase() != "https" || parts.host?.lowercase() != "opencode.ai") return false
+            val host = parts.host?.lowercase() ?: return false
+            if (parts.scheme?.lowercase() != "https" || (host != "console.paasta.cloud" && host != "paasta.cloud")) return false
             return parts.path == "/pair" || parts.path == "/pair/"
         }
 
@@ -176,13 +177,13 @@ data class OpenCodePairingLink(
         }
 
         /**
-         * Whether [text] uses the app's pairing deep-link scheme and host (`opencode://pair`,
-         * `opencode-ios://pair`, `…://connect`), even when its query or code is malformed.
+         * Whether [text] uses the app's pairing deep-link scheme and host (`paastacode://pair`,
+         * `paastacode-ios://pair`, `…://connect`), even when its query or code is malformed.
          */
         fun isPairingScheme(text: String): Boolean {
             val parts = UrlParts.parse(text.trimmedWhitespace()) ?: return false
             val scheme = parts.scheme?.lowercase() ?: return false
-            if (scheme != "opencode" && scheme != "opencode-ios") return false
+            if (scheme != "paastacode" && scheme != "paastacode-ios") return false
             val host = parts.host?.lowercase() ?: return false
             return host == "pair" || host == "connect"
         }

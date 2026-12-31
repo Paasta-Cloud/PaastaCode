@@ -9,7 +9,7 @@ import ai.opencode.server.internal.UrlParts
  * an address: the user's name, else the machine's from a tailnet or Bonjour address, else the
  * address in use when it's a name ("my-mac" → "My Mac"). An IP the server hasn't named reads as
  * "Server" and its last part, as a last resort. The machine's reported hostname comes before any
- * address, and an OpenTunnel address reads "OpenCode Server".
+ * address, and an OpenTunnel address reads "PaastaCode Server".
  */
 val OpenCodeServer.friendlyName: String
     get() = friendlyName(among = shared(ServerSharedKeys.savedServers).value)

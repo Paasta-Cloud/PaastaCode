@@ -223,7 +223,7 @@ class ShareActivity : ComponentActivity() {
 
     /**
      * Saves the share as the session's draft, then opens the app on it. The notification (and
-     * "Saved. Open OpenCode to continue") only stand in if launching fails.
+     * "Saved. Open PaastaCode to continue") only stand in if launching fails.
      */
     private fun continueInApp() {
         val model = holder.model ?: return

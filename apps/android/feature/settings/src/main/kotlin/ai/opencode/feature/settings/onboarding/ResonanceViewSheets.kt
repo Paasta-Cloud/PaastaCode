@@ -567,7 +567,7 @@ private fun ResonanceHeaderFields(
 }
 
 private const val ADDRESS_PLACEHOLDER = "http://192.168.1.20:4096"
-private const val USERNAME_PLACEHOLDER = "opencode"
+private const val USERNAME_PLACEHOLDER = "paastacode"
 
 @Composable
 private fun ResonanceGroupHead(text: String, palette: ResonancePalette, modifier: Modifier = Modifier) {

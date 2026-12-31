@@ -317,7 +317,7 @@ data class OpenCodeServer(
         }
 
         /**
-         * A host name's first label ("basebook" of basebook.tail1234.ts.net:4443), "OpenCode Server"
+         * A host name's first label ("basebook" of basebook.tail1234.ts.net:4443), "PaastaCode Server"
          * for an OpenTunnel address, or the whole address for an IP.
          */
         fun machineName(host: String): String {
