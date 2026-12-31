@@ -1,0 +1,337 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- RunNotices.kt: background shell and subagent notices -->
+    <string name="server_notice_source_shell">Shell</string>
+    <string name="server_notice_source_subagent">Subagent</string>
+    <string name="server_notice_heading_finished">%1$s: dokončeno</string>
+    <string name="server_notice_heading_failed">%1$s: chyba</string>
+    <string name="server_notice_heading_interrupted">%1$s: přerušeno</string>
+    <plurals name="server_notice_count_shell_finished">
+        <item quantity="one">%1$d shell dokončen</item>
+        <item quantity="few">%1$d shelly dokončeny</item>
+        <item quantity="many">%1$d shellu dokončeno</item>
+        <item quantity="other">%1$d shellů dokončeno</item>
+    </plurals>
+    <plurals name="server_notice_count_shell_failed">
+        <item quantity="one">%1$d shell selhal</item>
+        <item quantity="few">%1$d shelly selhaly</item>
+        <item quantity="many">%1$d shellu selhalo</item>
+        <item quantity="other">%1$d shellů selhalo</item>
+    </plurals>
+    <plurals name="server_notice_count_shell_interrupted">
+        <item quantity="one">%1$d shell přerušen</item>
+        <item quantity="few">%1$d shelly přerušeny</item>
+        <item quantity="many">%1$d shellu přerušeno</item>
+        <item quantity="other">%1$d shellů přerušeno</item>
+    </plurals>
+    <plurals name="server_notice_count_subagent_finished">
+        <item quantity="one">Skončil %1$d subagent</item>
+        <item quantity="few">Skončili %1$d subagenti</item>
+        <item quantity="many">Skončilo %1$d subagenta</item>
+        <item quantity="other">Skončilo %1$d subagentů</item>
+    </plurals>
+    <plurals name="server_notice_count_subagent_failed">
+        <item quantity="one">Selhal %1$d subagent</item>
+        <item quantity="few">Selhali %1$d subagenti</item>
+        <item quantity="many">Selhalo %1$d subagenta</item>
+        <item quantity="other">Selhalo %1$d subagentů</item>
+    </plurals>
+    <plurals name="server_notice_count_subagent_interrupted">
+        <item quantity="one">Přerušen %1$d subagent</item>
+        <item quantity="few">Přerušeni %1$d subagenti</item>
+        <item quantity="many">Přerušeno %1$d subagenta</item>
+        <item quantity="other">Přerušeno %1$d subagentů</item>
+    </plurals>
+
+    <!-- RunNotices.kt: a run that ended early -->
+    <string name="server_run_error_action_compact">Kompaktní</string>
+    <string name="server_run_error_action_switch_model">Změnit model</string>
+    <string name="server_run_error_aborted">Přerušeno</string>
+    <string name="server_run_error_permission_rejected">Přerušeno po zamítnutí požadavku</string>
+    <string name="server_run_error_content_filter">Bezpečnostní filtr zablokoval odpověď</string>
+    <string name="server_run_error_rate_limit">Dosažen limit požadavků</string>
+    <string name="server_run_error_quota">Dosažen limit využití</string>
+    <string name="server_run_error_auth">Poskytovatel odmítl API klíč</string>
+    <string name="server_run_error_invalid_request">Poskytovatel odmítl požadavek</string>
+    <string name="server_run_error_overloaded">Model je přetížený</string>
+    <string name="server_run_error_internal">U poskytovatele došlo k problému</string>
+    <string name="server_run_error_transport">Spojení s modelem se přerušilo</string>
+    <string name="server_run_error_timeout">Model neodpověděl včas</string>
+    <string name="server_run_error_invalid_output">Odpověď modelu se nepodařilo přečíst</string>
+    <string name="server_run_error_unavailable">Tento model není dostupný</string>
+    <string name="server_run_error_unsupported_operation">Tento model to neumí</string>
+    <string name="server_run_error_tool_execution">Nástroj selhal a běh se zastavil</string>
+    <string name="server_run_error_free_limit">Vyčerpali jste dnešní bezplatné zprávy.</string>
+    <string name="server_run_error_free_limit_reset">Vyčerpali jste dnešní bezplatné zprávy. Obnoví se v %1$s.</string>
+    <string name="server_run_error_go_limit">Dosáhli jste limitu využití PaastaCode Go.</string>
+    <string name="server_run_error_go_limit_reset">Dosáhli jste limitu využití PaastaCode Go. Obnoví se v %1$s.</string>
+    <string name="server_run_error_budget_limit">Rozpočet pracovního prostoru vyčerpán · placené modely pozastaveny do obnovení · bezplatné modely stále fungují</string>
+    <string name="server_run_error_budget_limit_reset">Rozpočet pracovního prostoru vyčerpán · placené modely pozastaveny do %1$s · bezplatné modely stále fungují</string>
+    <string name="server_run_error_model_budget_limit">Rozpočet modelu vyčerpán · tento model je pozastaven do obnovení</string>
+    <string name="server_run_error_model_budget_limit_reset">Rozpočet modelu vyčerpán · tento model je pozastaven do %1$s</string>
+    <string name="server_run_error_other">Běh skončil chybou</string>
+    <string name="server_run_retry_in_seconds">%1$s · další pokus za %2$d s</string>
+    <string name="server_run_retry_now">%1$s · opakování pokusu</string>
+
+    <!-- PaastaCodeClientError.kt -->
+    <string name="server_error_unreachable">Nepodařilo se spojit se serverem PaastaCode</string>
+    <string name="server_error_folder_gone">Složka už neexistuje</string>
+    <string name="server_error_uploads_unsupported">Tento server nepodporuje přílohy souborů. Aktualizujte PaastaCode na počítači.</string>
+    <string name="server_error_archiving_unsupported">Tento server nepodporuje archivaci. Aktualizujte PaastaCode na svém počítači.</string>
+
+    <!-- LocalNetworkPermission.kt -->
+    <string name="server_local_network_denied">PaastaCode nemá povolený přístup k zařízením v místní síti. V nastavení povolte pro PaastaCode oprávnění Zařízení v okolí a zkuste to znovu.</string>
+
+    <!-- SessionTitle.kt -->
+    <string name="server_session_title_untitled">Relace bez názvu</string>
+
+    <!-- PaastaCodeToolCall.kt, LiveTranscript.kt -->
+    <string name="server_tool_shell">Shell</string>
+    <string name="server_tool_shell_killed">Shell byl násilně ukončen</string>
+    <string name="server_tool_shell_exit_code">Příkaz skončil s kódem %1$d</string>
+    <string name="server_notice_session_update">Aktualizace relace</string>
+
+    <!-- ConnectionFailureDetail.kt -->
+    <string name="server_connection_failed">Připojení se nezdařilo</string>
+    <string name="server_connection_resolved_address_unknown">Zjištěná adresa: neznámá</string>
+    <string name="server_connection_resolved_address">Zjištěná adresa (vyhledaná po selhání): %1$s</string>
+    <string name="server_connection_tailnet_dns_mismatch">Tento název v síti tailnet se přeložil na adresu mimo rozsah Tailscale, takže se možná nepoužívá DNS Tailscale. V aplikaci Tailscale zapněte Používat nastavení DNS Tailscale a vypněte Soukromé DNS nebo jakýkoli profil VPN, který mění DNS.</string>
+
+    <!-- PaastaCodeServer.kt: how the phone reaches the server -->
+    <string name="server_connection_route_local_network">Místní síť</string>
+    <string name="server_connection_route_loopback">Zpětná smyčka</string>
+    <string name="server_connection_route_internet">Internet</string>
+
+    <!-- PaastaCodePairingLink.kt: each one completes the sentence “Couldn’t use “<address>” from this pairing code: it …” -->
+    <string name="server_pairing_origin_not_web_address">není webová adresa</string>
+    <string name="server_pairing_origin_bad_scheme">nezačíná na http:// ani https://</string>
+    <string name="server_pairing_origin_no_host">neobsahuje název hostitele</string>
+    <string name="server_pairing_origin_credentials">obsahuje uživatelské jméno nebo heslo</string>
+    <string name="server_pairing_origin_query">obsahuje dotaz nebo fragment</string>
+    <string name="server_pairing_origin_port">má port mimo rozsah 1–65535</string>
+    <string name="server_pairing_origin_path">obsahuje cestu, ale server musí být v kořeni adresy</string>
+
+    <!-- PaastaCodeServerFriendlyName.kt: an unnamed server -->
+    <string name="server_friendly_name_fallback">Server</string>
+    <string name="server_friendly_name_numbered">Server %1$s</string>
+    <string name="server_friendly_name_opentunnel">Server PaastaCode</string>
+
+    <!-- PaastaCodeClientOperations.kt -->
+    <string name="server_error_prompt_unconfirmed">Spojení se po odeslání zprávy přerušilo, takže zpráva možná dorazila.</string>
+
+    <!-- LiveCatalog.kt -->
+    <string name="server_error_integration_no_sign_in">Tato integrace nenabízí žádný způsob přihlášení.</string>
+    <string name="server_error_sign_in_url_invalid">Adresa přihlašovací stránky není platná.</string>
+    <string name="server_error_load_server_details">Nepodařilo se načíst podrobnosti o serveru</string>
+
+    <!-- LiveConnection.kt -->
+    <string name="server_error_pairing_expired">Tento párovací kód vypršel nebo už byl použit. Párovací odkazy fungují jen jednou a rychle vyprší – náhledy odkazů ve Zprávách nebo Slacku je mohou spotřebovat. Získejte nový kód v Nastavení › Párování v PaastaCode Desktop nebo spusťte `paastacode pair --remote`.</string>
+    <string name="server_error_pairing_unsupported">Nepodařilo se spárovat, protože tento server nepodporuje párovací odkazy. Aktualizujte PaastaCode Desktop nebo CLI na počítači, nebo zadejte server ručně.</string>
+
+    <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
+    <string name="server_error_invalid_url">Zadejte platnou URL serveru s HTTP nebo HTTPS.</string>
+    <string name="server_error_credentials_rejected">Server odmítl tyto přihlašovací údaje.</string>
+    <string name="server_error_http_status">Server vrátil HTTP %1$d.</string>
+    <string name="server_error_event_stream_http">Proud událostí vrátil HTTP %1$d.</string>
+    <string name="server_error_event_stream_oversized_frame">Proud událostí odeslal příliš velký rámec.</string>
+    <string name="server_error_response_too_large">Odpověď serveru je pro toto zařízení příliš velká.</string>
+    <string name="server_error_message_too_large">Tato zpráva je příliš velká na odeslání z tohoto zařízení.</string>
+    <string name="server_error_event_stream_ended">Proud událostí byl ukončen.</string>
+    <string name="server_error_event_stream_server_failure">Proud událostí nahlásil chybu serveru.</string>
+    <string name="server_tool_failed">Nástroj selhal</string>
+    <string name="server_error_list_folder">Server nemohl vypsat obsah této složky</string>
+
+    <!-- LiveFamily.kt, LiveSessions.kt, PaastaCodeReadCache.kt -->
+    <string name="server_error_load_projects_and_sessions">Nepodařilo se načíst projekty a relace</string>
+    <string name="server_error_load_session_family">Nepodařilo se načíst skupinu souvisejících relací</string>
+    <string name="server_error_load_session_ancestry">Nepodařilo se načíst nadřazené relace aktivní relace</string>
+
+    <!-- LiveRequests.kt: a question settled elsewhere -->
+    <string name="server_request_already_answered_elsewhere">Již zodpovězeno jinde</string>
+    <string name="server_request_already_dismissed">Již zamítnuto</string>
+    <string name="server_request_already_answered">Již zodpovězeno</string>
+    <string name="server_request_already_dismissed_elsewhere">Již zamítnuto jinde</string>
+    <string name="server_request_no_longer_waiting">Už nečeká</string>
+
+    <!-- Composer.kt -->
+    <string name="server_media_unavailable">Média nejsou dostupná</string>
+    <string name="server_pasted_text_title">Vložený text</string>
+    <plurals name="server_pasted_text_summary">
+        <item quantity="one">%1$d řádek · %2$s</item>
+        <item quantity="few">%1$d řádky · %2$s</item>
+        <item quantity="many">%1$d řádku · %2$s</item>
+        <item quantity="other">%1$d řádků · %2$s</item>
+    </plurals>
+    <plurals name="server_pasted_text_lines">
+        <item quantity="one">%1$d řádek</item>
+        <item quantity="few">%1$d řádky</item>
+        <item quantity="many">%1$d řádku</item>
+        <item quantity="other">%1$d řádků</item>
+    </plurals>
+    <string name="server_file_size_zero">0 KB</string>
+    <plurals name="server_file_size_bytes">
+        <item quantity="one">%1$d bajt</item>
+        <item quantity="few">%1$d bajty</item>
+        <item quantity="many">%1$d bajtu</item>
+        <item quantity="other">%1$d bajtů</item>
+    </plurals>
+    <string name="server_file_size_kilobytes">%1$s KB</string>
+    <string name="server_file_size_megabytes">%1$s MB</string>
+    <string name="server_file_size_gigabytes">%1$s GB</string>
+    <string name="server_file_size_terabytes">%1$s TB</string>
+    <string name="server_autocomplete_folder_project">Projekt</string>
+    <!-- The name shown for a project that is a person's home folder, instead of their user name. -->
+    <string name="server_project_home">Domů</string>
+
+    <!-- Payloads.kt -->
+    <string name="server_transcript_file_fallback">Soubor</string>
+
+    <!-- Forms.kt: form answer checks -->
+    <string name="server_form_complete_step">Dokončete tento krok</string>
+    <string name="server_form_required">Povinné</string>
+    <plurals name="server_form_min_length">
+        <item quantity="one">Zadejte alespoň %1$d znak</item>
+        <item quantity="few">Zadejte alespoň %1$d znaky</item>
+        <item quantity="many">Zadejte alespoň %1$d znaku</item>
+        <item quantity="other">Zadejte alespoň %1$d znaků</item>
+    </plurals>
+    <plurals name="server_form_max_length">
+        <item quantity="one">Zadejte nejvýše %1$d znak</item>
+        <item quantity="few">Zadejte nejvýše %1$d znaky</item>
+        <item quantity="many">Zadejte nejvýše %1$d znaku</item>
+        <item quantity="other">Zadejte nejvýše %1$d znaků</item>
+    </plurals>
+    <string name="server_form_invalid_format">Neplatný formát</string>
+    <string name="server_form_choose_option">Vyberte dostupnou možnost</string>
+    <string name="server_form_invalid_email">Zadejte platný e-mail</string>
+    <string name="server_form_invalid_url">Zadejte platnou URL</string>
+    <string name="server_form_invalid_date">Zadejte datum ve formátu YYYY-MM-DD</string>
+    <string name="server_form_invalid_date_time">Zadejte platné datum a čas</string>
+    <string name="server_form_minimum">Musí být alespoň %1$s</string>
+    <string name="server_form_maximum">Musí být nejvýše %1$s</string>
+    <string name="server_form_whole_number">Zadejte celé číslo</string>
+    <plurals name="server_form_min_items">
+        <item quantity="one">Vyberte alespoň %1$d</item>
+        <item quantity="few">Vyberte alespoň %1$d</item>
+        <item quantity="many">Vyberte alespoň %1$d</item>
+        <item quantity="other">Vyberte alespoň %1$d</item>
+    </plurals>
+    <plurals name="server_form_max_items">
+        <item quantity="one">Vyberte nejvýše %1$d</item>
+        <item quantity="few">Vyberte nejvýše %1$d</item>
+        <item quantity="many">Vyberte nejvýše %1$d</item>
+        <item quantity="other">Vyberte nejvýše %1$d</item>
+    </plurals>
+    <string name="server_form_invalid_value">Neplatná hodnota</string>
+
+    <!-- ModelVisibility.kt -->
+    <string name="server_model_visibility_hide">Skrýt vybrané</string>
+    <string name="server_model_visibility_only_show">Zobrazit jen vybrané</string>
+
+    <!-- Models.kt -->
+    <!-- A model's thinking levels, lowest first, as picked in the model picker. -->
+    <string name="server_model_variant_off">Vypnuto</string>
+    <string name="server_model_variant_minimal">Minimální</string>
+    <string name="server_model_variant_low">Nízká</string>
+    <string name="server_model_variant_medium">Střední</string>
+    <string name="server_model_variant_high">Vysoká</string>
+    <string name="server_model_variant_extra_high">Velmi vysoká</string>
+    <string name="server_model_variant_max">Maximum</string>
+    <string name="server_model_variant_ultra">Ultra</string>
+    <!-- Thinking switched on, for a model with no levels: the opposite of Off. -->
+    <string name="server_model_variant_thinking">Myšlení</string>
+    <string name="server_delivery_steering">Usměrnění</string>
+    <string name="server_delivery_queued">Ve frontě</string>
+    <!-- Connection doctor: why connecting failed, and the opt-in connection test. -->
+    <string name="server_doctor_network_offline">Bez připojení</string>
+    <string name="server_doctor_network_wifi">Wi-Fi</string>
+    <string name="server_doctor_network_wifi_address">Wi-Fi (%1$s)</string>
+    <string name="server_doctor_network_mobile_data">Mobilní data</string>
+    <string name="server_doctor_network_connected">Připojeno</string>
+    <string name="server_doctor_network_tailscale">Tailscale (%1$s)</string>
+    <string name="server_doctor_network_vpn">Aktivní VPN</string>
+    <string name="server_doctor_the_server">server</string>
+    <string name="server_doctor_offline_headline">Zařízení je bez připojení</string>
+    <string name="server_doctor_offline_explanation">Není aktivní připojení přes Wi-Fi ani mobilní data.</string>
+    <string name="server_doctor_offline_advice">Zapněte Wi-Fi nebo mobilní data a zkuste to znovu.</string>
+    <string name="server_doctor_pairing_expired_headline">Párovací kód vypršel</string>
+    <string name="server_doctor_pairing_expired_reachable">Váš počítač je na adrese %1$s dostupný. Jen jednorázový QR kód vypršel nebo už byl použit.</string>
+    <string name="server_doctor_pairing_expired_explanation">Párovací kódy fungují jen jednou a rychle vyprší.</string>
+    <string name="server_doctor_pairing_expired_advice">Spusťte tento příkaz na počítači a naskenujte nový QR kód.</string>
+    <string name="server_doctor_outdated_headline">PaastaCode na počítači potřebuje aktualizaci</string>
+    <string name="server_doctor_outdated_explanation">Server na adrese %1$s odpověděl, ale nepodporuje párování V2.</string>
+    <string name="server_doctor_outdated_advice">Aktualizujte PaastaCode na počítači a pak spárujte znovu.</string>
+    <string name="server_doctor_loopback_headline">Počítač naslouchá jen lokálně</string>
+    <string name="server_doctor_loopback_explanation">Adresa je zpětná smyčka (127.0.0.1), ke které se jiné zařízení nemůže připojit.</string>
+    <string name="server_doctor_loopback_advice">Spárujte raději pomocí vzdáleného odkazu, který funguje z jakékoli sítě.</string>
+    <string name="server_doctor_redirect_headline">Požadavek zachytila proxy nebo přihlášení k Wi-Fi</string>
+    <string name="server_doctor_redirect_explanation">%1$s přesměroval na %2$s místo odpovědi z PaastaCode.</string>
+    <string name="server_doctor_redirect_another_page">přihlašovací stránku</string>
+    <string name="server_doctor_redirect_advice">Dokončete přihlášení k Wi-Fi v prohlížeči, nebo přidejte hlavičky proxy v nabídce Upravit server.</string>
+    <string name="server_doctor_tls_headline">HTTPS certifikát není důvěryhodný</string>
+    <string name="server_doctor_tls_explanation">Android odmítl TLS certifikát pro %1$s.</string>
+    <string name="server_doctor_tls_advice">Použijte důvěryhodný certifikát, nebo spárujte pomocí vzdáleného odkazu.</string>
+    <string name="server_doctor_server_error_headline">Server vrátil HTTP %1$d</string>
+    <string name="server_doctor_server_error_explanation">Podařilo se kontaktovat %1$s, ale server odpověděl HTTP %2$d.</string>
+    <string name="server_doctor_server_error_advice">Zkontrolujte PaastaCode na počítači a zkuste to znovu.</string>
+    <string name="server_doctor_auth_headline">Server odmítl uložené přihlašovací údaje</string>
+    <string name="server_doctor_auth_explanation">Podařilo se kontaktovat %1$s, takže síť funguje. Heslo nebo hlavička byly odmítnuty.</string>
+    <string name="server_doctor_auth_advice">Zkontrolujte uživatelské jméno, heslo a hlavičky v nabídce Upravit server.</string>
+    <string name="server_doctor_cellular_headline">Na mobilních datech, ne na Wi-Fi</string>
+    <string name="server_doctor_cellular_explanation">Tento server má jen lokální Wi-Fi adresu (%1$s), která není přes mobilní data dostupná.</string>
+    <string name="server_doctor_cellular_advice">Připojte se ke stejné Wi-Fi jako počítač, nebo spárujte pomocí vzdáleného odkazu, který funguje odkudkoli.</string>
+    <string name="server_doctor_subnet_headline">Jiná síť Wi-Fi než počítač</string>
+    <string name="server_doctor_subnet_explanation">Toto zařízení je v síti %1$s, zatímco počítač je v síti %2$s (například Wi-Fi pro hosty).</string>
+    <string name="server_doctor_subnet_advice">Připojte se ke stejné Wi-Fi jako počítač, nebo spárujte pomocí vzdáleného odkazu, který funguje odkudkoli.</string>
+    <string name="server_doctor_tailscale_dns_headline">Tailscale DNS je přepsáno</string>
+    <string name="server_doctor_tailscale_dns_explanation">Adresa %1$s byla přeložena mimo rozsah Tailscale (%2$s).</string>
+    <string name="server_doctor_tailscale_dns_advice">Vypněte ostatní VPN nebo soukromé DNS, případně zapněte MagicDNS v aplikaci Tailscale, a zkuste to znovu.</string>
+    <string name="server_doctor_tailscale_off_headline">Tailscale není připojen</string>
+    <string name="server_doctor_tailscale_off_explanation">Adresa (%1$s) je v síti Tailscale, ale %2$s nemá aktivní žádnou VPN.</string>
+    <string name="server_doctor_tailscale_off_advice">Otevřete aplikaci Tailscale, připojte se a zkuste to znovu.</string>
+    <string name="server_doctor_dns_headline">Nepodařilo se přeložit „%1$s“</string>
+    <string name="server_doctor_dns_explanation">DNS nevrátilo pro %1$s žádnou IP adresu.</string>
+    <string name="server_doctor_dns_advice">Zkontrolujte adresu v nabídce Upravit server.</string>
+    <string name="server_doctor_refused_headline">Na portu %1$d nic nenaslouchá</string>
+    <string name="server_doctor_refused_explanation">Váš počítač (%1$s) v síti odpověděl, ale odmítl spojení na portu %2$d.</string>
+    <string name="server_doctor_running_advice">Ujistěte se, že na počítači běží PaastaCode. Tento příkaz jej spustí s novým párovacím odkazem:</string>
+    <string name="server_doctor_reachable_headline">Server je nyní dostupný</string>
+    <string name="server_doctor_reachable_explanation">%1$s odpověděl.</string>
+    <string name="server_doctor_reachable_explanation_version">%1$s odpověděl (v%2$s).</string>
+    <string name="server_doctor_reachable_advice_retry">Klepnutím na Zkusit znovu se připojíte.</string>
+    <string name="server_doctor_reachable_advice_pair">Pro spárování naskenujte nový QR kód.</string>
+    <string name="server_doctor_unreachable_headline">Nepodařilo se kontaktovat %1$s</string>
+    <string name="server_doctor_needs_test_advice">Spusťte test připojení a zkontrolujte DNS, port i server.</string>
+    <string name="server_doctor_lan_unreachable_headline">Počítač není na Wi-Fi dostupný</string>
+    <string name="server_doctor_firewall_headline">Firewall nebo Wi-Fi blokuje port %1$d</string>
+    <string name="server_doctor_firewall_explanation">%1$s:%2$d neodpověděl. Obvykle za to může uspaný počítač, jeho firewall nebo Wi-Fi síť, která odděluje zařízení.</string>
+    <string name="server_doctor_firewall_advice">Probuďte počítač, povolte PaastaCode ve firewallu a zkuste to znovu.</string>
+    <string name="server_doctor_timed_out_headline">Vypršel časový limit serveru na portu %1$d</string>
+    <string name="server_doctor_timed_out_explanation">%1$s:%2$d neodpověděl do 2,5 sekundy.</string>
+    <string name="server_doctor_timed_out_advice">Ujistěte se, že je počítač probuzený a PaastaCode běží, pak to zkuste znovu.</string>
+    <string name="server_doctor_check_network">Síť</string>
+    <string name="server_doctor_check_address">Adresa</string>
+    <string name="server_doctor_check_dns">DNS</string>
+    <string name="server_doctor_check_dns_outside_tailscale">Přeloženo mimo Tailscale (%1$s)</string>
+    <string name="server_doctor_check_dns_failed">Nepodařilo se přeložit %1$s</string>
+    <string name="server_doctor_check_port">Port %1$d</string>
+    <string name="server_doctor_check_port_mobile_data">Nedostupný přes mobilní data</string>
+    <string name="server_doctor_check_port_subnet">Jiná podsíť Wi-Fi</string>
+    <string name="server_doctor_check_port_tailscale_off">Tailscale není připojen</string>
+    <string name="server_doctor_check_port_connected">Připojeno</string>
+    <string name="server_doctor_check_port_connected_ms">Připojeno · %1$d ms</string>
+    <string name="server_doctor_check_port_refused">Odmítnuto, nic nenaslouchá</string>
+    <string name="server_doctor_check_port_no_response">Bez odpovědi (firewall nebo spánek)</string>
+    <string name="server_doctor_check_port_skipped">Přeskočeno (chyba DNS)</string>
+    <string name="server_doctor_check_port_unreachable">Nedostupný</string>
+    <string name="server_doctor_check_server">Server</string>
+    <string name="server_doctor_check_server_expired">Dostupný · párovací kód vypršel</string>
+    <string name="server_doctor_check_server_version">PaastaCode v%1$s</string>
+    <string name="server_doctor_check_server_answered">PaastaCode odpověděl</string>
+    <string name="server_doctor_check_server_pairing_used">Párovací kód vypršel nebo už byl použit (HTTP %1$d)</string>
+    <string name="server_doctor_check_server_auth">Vyžadováno ověření (HTTP %1$d)</string>
+    <string name="server_doctor_check_server_not_found">HTTP 404 na /api/info (je nutná aktualizace)</string>
+    <string name="server_doctor_check_server_redirected">Přesměrováno na %1$s</string>
+    <string name="server_doctor_check_server_tls">Nedůvěryhodný certifikát TLS</string>
+    <string name="server_doctor_check_server_no_response">Bez odpovědi</string>
+</resources>

@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- RunNotices.kt: background shell and subagent notices -->
+    <string name="server_notice_source_shell">Shell</string>
+    <string name="server_notice_source_subagent">Unteragent</string>
+    <string name="server_notice_heading_finished">%1$s abgeschlossen</string>
+    <string name="server_notice_heading_failed">%1$s fehlgeschlagen</string>
+    <string name="server_notice_heading_interrupted">%1$s unterbrochen</string>
+    <plurals name="server_notice_count_shell_finished">
+        <item quantity="one">%1$d Shell abgeschlossen</item>
+        <item quantity="other">%1$d Shells abgeschlossen</item>
+    </plurals>
+    <plurals name="server_notice_count_shell_failed">
+        <item quantity="one">%1$d Shell fehlgeschlagen</item>
+        <item quantity="other">%1$d Shells fehlgeschlagen</item>
+    </plurals>
+    <plurals name="server_notice_count_shell_interrupted">
+        <item quantity="one">%1$d Shell unterbrochen</item>
+        <item quantity="other">%1$d Shells unterbrochen</item>
+    </plurals>
+    <plurals name="server_notice_count_subagent_finished">
+        <item quantity="one">%1$d Unteragent abgeschlossen</item>
+        <item quantity="other">%1$d Unteragenten abgeschlossen</item>
+    </plurals>
+    <plurals name="server_notice_count_subagent_failed">
+        <item quantity="one">%1$d Unteragent fehlgeschlagen</item>
+        <item quantity="other">%1$d Unteragenten fehlgeschlagen</item>
+    </plurals>
+    <plurals name="server_notice_count_subagent_interrupted">
+        <item quantity="one">%1$d Unteragent unterbrochen</item>
+        <item quantity="other">%1$d Unteragenten unterbrochen</item>
+    </plurals>
+
+    <!-- RunNotices.kt: a run that ended early -->
+    <string name="server_run_error_action_compact">Komprimieren</string>
+    <string name="server_run_error_action_switch_model">Modell wechseln</string>
+    <string name="server_run_error_aborted">Unterbrochen</string>
+    <string name="server_run_error_permission_rejected">Nach abgelehnter Anfrage unterbrochen</string>
+    <string name="server_run_error_content_filter">Sicherheitsfilter hat die Antwort blockiert</string>
+    <string name="server_run_error_rate_limit">Anfragelimit erreicht</string>
+    <string name="server_run_error_quota">Nutzungslimit erreicht</string>
+    <string name="server_run_error_auth">Der Anbieter hat den API-Schlüssel abgelehnt</string>
+    <string name="server_run_error_invalid_request">Der Anbieter hat die Anfrage abgelehnt</string>
+    <string name="server_run_error_overloaded">Das Modell ist überlastet</string>
+    <string name="server_run_error_internal">Beim Anbieter ist ein Problem aufgetreten</string>
+    <string name="server_run_error_transport">Verbindung zum Modell abgebrochen</string>
+    <string name="server_run_error_timeout">Das Modell hat zu lange zum Antworten gebraucht</string>
+    <string name="server_run_error_invalid_output">Die Modellantwort konnte nicht gelesen werden</string>
+    <string name="server_run_error_unavailable">Dieses Modell ist nicht verfügbar</string>
+    <string name="server_run_error_unsupported_operation">Dieses Modell kann das nicht</string>
+    <string name="server_run_error_tool_execution">Ein Tool ist fehlgeschlagen und der Lauf wurde gestoppt</string>
+    <string name="server_run_error_free_limit">Du hast deine kostenlosen Nachrichten für heute aufgebraucht.</string>
+    <string name="server_run_error_free_limit_reset">Du hast deine kostenlosen Nachrichten für heute aufgebraucht. Sie werden um %1$s zurückgesetzt.</string>
+    <string name="server_run_error_go_limit">Du hast dein Nutzungslimit für PaastaCode Go erreicht.</string>
+    <string name="server_run_error_go_limit_reset">Du hast dein Nutzungslimit für PaastaCode Go erreicht. Es wird um %1$s zurückgesetzt.</string>
+    <string name="server_run_error_budget_limit">Arbeitsbereichsbudget erreicht · kostenpflichtige Modelle bis zur Zurücksetzung pausiert · kostenlose Modelle funktionieren weiterhin</string>
+    <string name="server_run_error_budget_limit_reset">Arbeitsbereichsbudget erreicht · kostenpflichtige Modelle bis %1$s pausiert · kostenlose Modelle funktionieren weiterhin</string>
+    <string name="server_run_error_model_budget_limit">Modellbudget erreicht · dieses Modell ist bis zur Zurücksetzung pausiert</string>
+    <string name="server_run_error_model_budget_limit_reset">Modellbudget erreicht · dieses Modell ist bis %1$s pausiert</string>
+    <string name="server_run_error_other">Der Lauf wurde wegen eines Fehlers gestoppt</string>
+    <string name="server_run_retry_in_seconds">%1$s · Erneuter Versuch in %2$d s</string>
+    <string name="server_run_retry_now">%1$s · Erneuter Versuch</string>
+
+    <!-- PaastaCodeClientError.kt -->
+    <string name="server_error_unreachable">PaastaCode-Server nicht erreichbar</string>
+    <string name="server_error_folder_gone">Der Ordner ist nicht mehr vorhanden</string>
+    <string name="server_error_uploads_unsupported">Dieser Server unterstützt keine Dateianhänge. Aktualisiere PaastaCode auf deinem Computer.</string>
+    <string name="server_error_archiving_unsupported">Dieser Server unterstützt kein Archivieren. Aktualisiere PaastaCode auf deinem Computer.</string>
+
+    <!-- LocalNetworkPermission.kt -->
+    <string name="server_local_network_denied">PaastaCode darf nicht auf Geräte in deinem lokalen Netzwerk zugreifen. Aktiviere in den Einstellungen „Geräte in der Nähe“ für PaastaCode und versuche es erneut.</string>
+
+    <!-- SessionTitle.kt -->
+    <string name="server_session_title_untitled">Unbenannte Sitzung</string>
+
+    <!-- PaastaCodeToolCall.kt, LiveTranscript.kt -->
+    <string name="server_tool_shell">Shell</string>
+    <string name="server_tool_shell_killed">Shell wurde zwangsweise beendet</string>
+    <string name="server_tool_shell_exit_code">Befehl mit Code %1$d beendet</string>
+    <string name="server_notice_session_update">Sitzungsaktualisierung</string>
+
+    <!-- ConnectionFailureDetail.kt -->
+    <string name="server_connection_failed">Verbindung fehlgeschlagen</string>
+    <string name="server_connection_resolved_address_unknown">Aufgelöste Adresse: unbekannt</string>
+    <string name="server_connection_resolved_address">Aufgelöste Adresse (Abfrage nach Fehler): %1$s</string>
+    <string name="server_connection_tailnet_dns_mismatch">Dieser Tailnet-Name wurde in eine Adresse außerhalb des Tailscale-Bereichs aufgelöst. Möglicherweise wird Tailscale-DNS nicht verwendet. Aktiviere in der Tailscale-App „Tailscale-DNS-Einstellungen verwenden“ und deaktiviere privates DNS sowie VPN-Profile, die DNS-Einstellungen ändern.</string>
+
+    <!-- PaastaCodeServer.kt: how the phone reaches the server -->
+    <string name="server_connection_route_local_network">Lokales Netzwerk</string>
+    <string name="server_connection_route_loopback">Loopback</string>
+    <string name="server_connection_route_internet">Internet</string>
+
+    <!-- PaastaCodePairingLink.kt: each one completes the sentence “Couldn’t use “<address>” from this pairing code: it …” -->
+    <string name="server_pairing_origin_not_web_address">ist keine Webadresse</string>
+    <string name="server_pairing_origin_bad_scheme">beginnt nicht mit http:// oder https://</string>
+    <string name="server_pairing_origin_no_host">hat keinen Hostnamen</string>
+    <string name="server_pairing_origin_credentials">enthält einen Benutzernamen oder ein Passwort</string>
+    <string name="server_pairing_origin_query">enthält eine Abfrage oder ein Fragment</string>
+    <string name="server_pairing_origin_port">hat einen Port außerhalb von 1–65535</string>
+    <string name="server_pairing_origin_path">enthält einen Pfad, aber der Server muss direkt unter seiner Basisadresse erreichbar sein</string>
+
+    <!-- PaastaCodeServerFriendlyName.kt: an unnamed server -->
+    <string name="server_friendly_name_fallback">Server</string>
+    <string name="server_friendly_name_numbered">Server %1$s</string>
+    <string name="server_friendly_name_opentunnel">PaastaCode-Server</string>
+
+    <!-- PaastaCodeClientOperations.kt -->
+    <string name="server_error_prompt_unconfirmed">Die Verbindung wurde nach dem Senden unterbrochen. Die Nachricht ist möglicherweise angekommen.</string>
+
+    <!-- LiveCatalog.kt -->
+    <string name="server_error_integration_no_sign_in">Diese Integration bietet keine Anmeldemethode.</string>
+    <string name="server_error_sign_in_url_invalid">Die Adresse der Anmeldeseite ist ungültig.</string>
+    <string name="server_error_load_server_details">Serverdetails konnten nicht geladen werden</string>
+
+    <!-- LiveConnection.kt -->
+    <string name="server_error_pairing_expired">Dieser Kopplungscode ist abgelaufen oder wurde bereits verwendet. Kopplungslinks gelten nur einmal und laufen schnell ab – Linkvorschauen in Nachrichten oder Slack können sie schon verbrauchen. Hol dir einen neuen Code unter Einstellungen › Kopplung in PaastaCode Desktop oder führe `paastacode pair --remote` aus.</string>
+    <string name="server_error_pairing_unsupported">Kopplung fehlgeschlagen, da dieser Server keine Kopplungslinks unterstützt. Aktualisiere PaastaCode Desktop oder die CLI auf deinem Computer oder gib den Server manuell ein.</string>
+
+    <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
+    <string name="server_error_invalid_url">Gib eine gültige HTTP- oder HTTPS-Server-URL ein.</string>
+    <string name="server_error_credentials_rejected">Der Server hat diese Zugangsdaten abgelehnt.</string>
+    <string name="server_error_http_status">Der Server hat HTTP %1$d zurückgegeben.</string>
+    <string name="server_error_event_stream_http">Der Ereignisstream hat HTTP %1$d zurückgegeben.</string>
+    <string name="server_error_event_stream_oversized_frame">Der Ereignisstream hat einen zu großen Datenblock gesendet.</string>
+    <string name="server_error_response_too_large">Die Antwort des Servers ist zu groß für dieses Gerät.</string>
+    <string name="server_error_message_too_large">Diese Nachricht ist zu groß, um von diesem Gerät gesendet zu werden.</string>
+    <string name="server_error_event_stream_ended">Der Ereignisstream wurde beendet.</string>
+    <string name="server_error_event_stream_server_failure">Der Ereignisstream hat einen Serverfehler gemeldet.</string>
+    <string name="server_tool_failed">Tool fehlgeschlagen</string>
+    <string name="server_error_list_folder">Der Server konnte den Ordnerinhalt nicht auflisten</string>
+
+    <!-- LiveFamily.kt, LiveSessions.kt, PaastaCodeReadCache.kt -->
+    <string name="server_error_load_projects_and_sessions">Projekte und Sitzungen konnten nicht geladen werden</string>
+    <string name="server_error_load_session_family">Die Sitzungsfamilie konnte nicht geladen werden</string>
+    <string name="server_error_load_session_ancestry">Übergeordnete Sitzungen der aktiven Sitzung konnten nicht geladen werden</string>
+
+    <!-- LiveRequests.kt: a question settled elsewhere -->
+    <string name="server_request_already_answered_elsewhere">Bereits anderswo beantwortet</string>
+    <string name="server_request_already_dismissed">Bereits verworfen</string>
+    <string name="server_request_already_answered">Bereits beantwortet</string>
+    <string name="server_request_already_dismissed_elsewhere">Bereits anderswo verworfen</string>
+    <string name="server_request_no_longer_waiting">Wartet nicht mehr</string>
+
+    <!-- Composer.kt -->
+    <string name="server_media_unavailable">Medien nicht verfügbar</string>
+    <string name="server_pasted_text_title">Eingefügter Text</string>
+    <plurals name="server_pasted_text_summary">
+        <item quantity="one">%1$d Zeile · %2$s</item>
+        <item quantity="other">%1$d Zeilen · %2$s</item>
+    </plurals>
+    <plurals name="server_pasted_text_lines">
+        <item quantity="one">%1$d Zeile</item>
+        <item quantity="other">%1$d Zeilen</item>
+    </plurals>
+    <string name="server_file_size_zero">0 KB</string>
+    <plurals name="server_file_size_bytes">
+        <item quantity="one">%1$d Byte</item>
+        <item quantity="other">%1$d Bytes</item>
+    </plurals>
+    <string name="server_file_size_kilobytes">%1$s KB</string>
+    <string name="server_file_size_megabytes">%1$s MB</string>
+    <string name="server_file_size_gigabytes">%1$s GB</string>
+    <string name="server_file_size_terabytes">%1$s TB</string>
+    <string name="server_autocomplete_folder_project">Projekt</string>
+    <!-- The name shown for a project that is a person's home folder, instead of their user name. -->
+    <string name="server_project_home">Home-Ordner</string>
+
+    <!-- Payloads.kt -->
+    <string name="server_transcript_file_fallback">Datei</string>
+
+    <!-- Forms.kt: form answer checks -->
+    <string name="server_form_complete_step">Schließe diesen Schritt ab</string>
+    <string name="server_form_required">Erforderlich</string>
+    <plurals name="server_form_min_length">
+        <item quantity="one">Gib mindestens %1$d Zeichen ein</item>
+        <item quantity="other">Gib mindestens %1$d Zeichen ein</item>
+    </plurals>
+    <plurals name="server_form_max_length">
+        <item quantity="one">Gib höchstens %1$d Zeichen ein</item>
+        <item quantity="other">Gib höchstens %1$d Zeichen ein</item>
+    </plurals>
+    <string name="server_form_invalid_format">Ungültiges Format</string>
+    <string name="server_form_choose_option">Wähle eine verfügbare Option</string>
+    <string name="server_form_invalid_email">Gib eine gültige E-Mail-Adresse ein</string>
+    <string name="server_form_invalid_url">Gib eine gültige URL ein</string>
+    <string name="server_form_invalid_date">Gib ein Datum im Format YYYY-MM-DD ein</string>
+    <string name="server_form_invalid_date_time">Gib ein gültiges Datum und eine gültige Uhrzeit ein</string>
+    <string name="server_form_minimum">Muss mindestens %1$s sein</string>
+    <string name="server_form_maximum">Darf höchstens %1$s sein</string>
+    <string name="server_form_whole_number">Gib eine ganze Zahl ein</string>
+    <plurals name="server_form_min_items">
+        <item quantity="one">Wähle mindestens %1$d aus</item>
+        <item quantity="other">Wähle mindestens %1$d aus</item>
+    </plurals>
+    <plurals name="server_form_max_items">
+        <item quantity="one">Wähle höchstens %1$d aus</item>
+        <item quantity="other">Wähle höchstens %1$d aus</item>
+    </plurals>
+    <string name="server_form_invalid_value">Ungültiger Wert</string>
+
+    <!-- ModelVisibility.kt -->
+    <string name="server_model_visibility_hide">Ausgewählte verstecken</string>
+    <string name="server_model_visibility_only_show">Nur ausgewählte anzeigen</string>
+
+    <!-- Models.kt -->
+    <!-- A model's thinking levels, lowest first, as picked in the model picker. -->
+    <string name="server_model_variant_off">Aus</string>
+    <string name="server_model_variant_minimal">Minimal</string>
+    <string name="server_model_variant_low">Niedrig</string>
+    <string name="server_model_variant_medium">Mittel</string>
+    <string name="server_model_variant_high">Hoch</string>
+    <string name="server_model_variant_extra_high">Extra hoch</string>
+    <string name="server_model_variant_max">Max</string>
+    <string name="server_model_variant_ultra">Ultra</string>
+    <!-- Thinking switched on, for a model with no levels: the opposite of Off. -->
+    <string name="server_model_variant_thinking">Nachdenken</string>
+    <string name="server_delivery_steering">Nachsteuern</string>
+    <string name="server_delivery_queued">In der Warteschlange</string>
+    <!-- Connection doctor: why connecting failed, and the opt-in connection test. -->
+    <string name="server_doctor_network_offline">Offline</string>
+    <string name="server_doctor_network_wifi">WLAN</string>
+    <string name="server_doctor_network_wifi_address">WLAN (%1$s)</string>
+    <string name="server_doctor_network_mobile_data">Mobile Daten</string>
+    <string name="server_doctor_network_connected">Verbunden</string>
+    <string name="server_doctor_network_tailscale">Tailscale (%1$s)</string>
+    <string name="server_doctor_network_vpn">VPN aktiv</string>
+    <string name="server_doctor_the_server">der Server</string>
+    <string name="server_doctor_offline_headline">Dieses Gerät ist offline</string>
+    <string name="server_doctor_offline_explanation">Es ist keine WLAN- oder Mobilfunkverbindung aktiv.</string>
+    <string name="server_doctor_offline_advice">Schalte WLAN oder mobile Daten ein und versuche es erneut.</string>
+    <string name="server_doctor_pairing_expired_headline">Kopplungscode abgelaufen</string>
+    <string name="server_doctor_pairing_expired_reachable">Dein Computer ist unter %1$s erreichbar. Nur der einmalige QR-Code ist abgelaufen oder wurde bereits verwendet.</string>
+    <string name="server_doctor_pairing_expired_explanation">Kopplungscodes funktionieren nur einmal und laufen schnell ab.</string>
+    <string name="server_doctor_pairing_expired_advice">Führe das auf deinem Computer aus und scanne dann den neuen QR-Code.</string>
+    <string name="server_doctor_outdated_headline">PaastaCode auf deinem Computer muss aktualisiert werden</string>
+    <string name="server_doctor_outdated_explanation">Unter %1$s hat ein Server geantwortet, aber er unterstützt die V2-Kopplung nicht.</string>
+    <string name="server_doctor_outdated_advice">Aktualisiere PaastaCode auf deinem Computer und kopple dann erneut.</string>
+    <string name="server_doctor_loopback_headline">Computer nimmt nur lokale Verbindungen an</string>
+    <string name="server_doctor_loopback_explanation">Die Adresse ist Loopback (127.0.0.1) und für andere Geräte nicht erreichbar.</string>
+    <string name="server_doctor_loopback_advice">Kopple stattdessen über einen Remote-Link, der aus jedem Netzwerk funktioniert.</string>
+    <string name="server_doctor_redirect_headline">Proxy oder WLAN-Anmeldung hat die Anfrage abgefangen</string>
+    <string name="server_doctor_redirect_explanation">%1$s hat auf %2$s weitergeleitet, statt als PaastaCode zu antworten.</string>
+    <string name="server_doctor_redirect_another_page">eine Anmeldeseite</string>
+    <string name="server_doctor_redirect_advice">Schließe die WLAN-Anmeldung im Browser ab oder füge die Proxy-Header unter „Server bearbeiten“ hinzu.</string>
+    <string name="server_doctor_tls_headline">HTTPS-Zertifikat nicht vertrauenswürdig</string>
+    <string name="server_doctor_tls_explanation">Android hat das TLS-Zertifikat für %1$s abgelehnt.</string>
+    <string name="server_doctor_tls_advice">Verwende ein vertrauenswürdiges Zertifikat oder kopple stattdessen über einen Remote-Link.</string>
+    <string name="server_doctor_server_error_headline">Server meldete HTTP %1$d</string>
+    <string name="server_doctor_server_error_explanation">%1$s ist erreichbar, aber der Server hat mit HTTP %2$d geantwortet.</string>
+    <string name="server_doctor_server_error_advice">Prüfe PaastaCode auf deinem Computer und versuche es dann erneut.</string>
+    <string name="server_doctor_auth_headline">Server hat gespeicherte Zugangsdaten abgelehnt</string>
+    <string name="server_doctor_auth_explanation">%1$s ist erreichbar, das Netzwerk funktioniert also. Passwort oder Header wurden abgelehnt.</string>
+    <string name="server_doctor_auth_advice">Prüfe Benutzername, Passwort und Header unter „Server bearbeiten“.</string>
+    <string name="server_doctor_cellular_headline">Mobile Daten statt WLAN</string>
+    <string name="server_doctor_cellular_explanation">Dieser Server hat nur eine lokale WLAN-Adresse (%1$s), die über mobile Daten nicht erreichbar ist.</string>
+    <string name="server_doctor_cellular_advice">Verbinde dich mit demselben WLAN wie dein Computer oder kopple über einen Remote-Link, der überall funktioniert.</string>
+    <string name="server_doctor_subnet_headline">Anderes WLAN als dein Computer</string>
+    <string name="server_doctor_subnet_explanation">Dieses Gerät ist in %1$s, während dein Computer in %2$s ist (z. B. ein Gäste-WLAN).</string>
+    <string name="server_doctor_subnet_advice">Verbinde dich mit demselben WLAN wie dein Computer oder kopple über einen Remote-Link, der überall funktioniert.</string>
+    <string name="server_doctor_tailscale_dns_headline">Tailscale-DNS wird überschrieben</string>
+    <string name="server_doctor_tailscale_dns_explanation">%1$s wurde außerhalb des Tailscale-Bereichs aufgelöst (%2$s).</string>
+    <string name="server_doctor_tailscale_dns_advice">Deaktiviere andere VPNs oder privates DNS oder aktiviere MagicDNS in Tailscale und versuche es erneut.</string>
+    <string name="server_doctor_tailscale_off_headline">Tailscale ist nicht verbunden</string>
+    <string name="server_doctor_tailscale_off_explanation">Die Adresse (%1$s) gehört zu Tailscale, aber auf diesem %2$s ist kein VPN aktiv.</string>
+    <string name="server_doctor_tailscale_off_advice">Öffne die Tailscale-App, verbinde dich und versuche es erneut.</string>
+    <string name="server_doctor_dns_headline">„%1$s“ konnte nicht aufgelöst werden</string>
+    <string name="server_doctor_dns_explanation">DNS hat keine IP-Adresse für %1$s zurückgegeben.</string>
+    <string name="server_doctor_dns_advice">Prüfe die Adresse unter „Server bearbeiten“.</string>
+    <string name="server_doctor_refused_headline">Auf Port %1$d läuft kein Dienst</string>
+    <string name="server_doctor_refused_explanation">Dein Computer (%1$s) hat im Netzwerk geantwortet, aber Port %2$d abgelehnt.</string>
+    <string name="server_doctor_running_advice">Stelle sicher, dass PaastaCode auf deinem Computer läuft. Damit startest du es mit einem neuen Kopplungslink:</string>
+    <string name="server_doctor_reachable_headline">Server ist jetzt erreichbar</string>
+    <string name="server_doctor_reachable_explanation">%1$s hat geantwortet.</string>
+    <string name="server_doctor_reachable_explanation_version">%1$s hat geantwortet (v%2$s).</string>
+    <string name="server_doctor_reachable_advice_retry">Tippe zum Verbinden auf „Erneut versuchen“.</string>
+    <string name="server_doctor_reachable_advice_pair">Scanne zum Koppeln einen neuen QR-Code.</string>
+    <string name="server_doctor_unreachable_headline">%1$s nicht erreichbar</string>
+    <string name="server_doctor_needs_test_advice">Führe einen Verbindungstest aus, um DNS, Port und Server zu prüfen.</string>
+    <string name="server_doctor_lan_unreachable_headline">Computer im WLAN nicht erreichbar</string>
+    <string name="server_doctor_firewall_headline">Firewall oder WLAN blockiert Port %1$d</string>
+    <string name="server_doctor_firewall_explanation">%1$s:%2$d hat nicht geantwortet. Meistens liegt das an einem Computer im Ruhezustand, seiner Firewall oder einem WLAN, das Geräte voneinander trennt.</string>
+    <string name="server_doctor_firewall_advice">Wecke deinen Computer auf, erlaube PaastaCode in der Firewall und versuche es erneut.</string>
+    <string name="server_doctor_timed_out_headline">Server-Zeitüberschreitung auf Port %1$d</string>
+    <string name="server_doctor_timed_out_explanation">%1$s:%2$d hat nicht innerhalb von 2,5 Sekunden geantwortet.</string>
+    <string name="server_doctor_timed_out_advice">Stelle sicher, dass dein Computer wach ist und PaastaCode läuft, und versuche es erneut.</string>
+    <string name="server_doctor_check_network">Netzwerk</string>
+    <string name="server_doctor_check_address">Adresse</string>
+    <string name="server_doctor_check_dns">DNS</string>
+    <string name="server_doctor_check_dns_outside_tailscale">Außerhalb von Tailscale aufgelöst (%1$s)</string>
+    <string name="server_doctor_check_dns_failed">%1$s konnte nicht aufgelöst werden</string>
+    <string name="server_doctor_check_port">Port %1$d</string>
+    <string name="server_doctor_check_port_mobile_data">Über mobile Daten nicht erreichbar</string>
+    <string name="server_doctor_check_port_subnet">Anderes WLAN-Subnetz</string>
+    <string name="server_doctor_check_port_tailscale_off">Tailscale nicht verbunden</string>
+    <string name="server_doctor_check_port_connected">Verbunden</string>
+    <string name="server_doctor_check_port_connected_ms">Verbunden · %1$d ms</string>
+    <string name="server_doctor_check_port_refused">Abgelehnt, kein Dienst aktiv</string>
+    <string name="server_doctor_check_port_no_response">Keine Antwort (Firewall oder Ruhezustand)</string>
+    <string name="server_doctor_check_port_skipped">Übersprungen (DNS fehlgeschlagen)</string>
+    <string name="server_doctor_check_port_unreachable">Nicht erreichbar</string>
+    <string name="server_doctor_check_server">Server</string>
+    <string name="server_doctor_check_server_expired">Erreichbar · Kopplungscode abgelaufen</string>
+    <string name="server_doctor_check_server_version">PaastaCode v%1$s</string>
+    <string name="server_doctor_check_server_answered">PaastaCode hat geantwortet</string>
+    <string name="server_doctor_check_server_pairing_used">Kopplungscode abgelaufen oder bereits verwendet (HTTP %1$d)</string>
+    <string name="server_doctor_check_server_auth">Authentifizierung erforderlich (HTTP %1$d)</string>
+    <string name="server_doctor_check_server_not_found">HTTP 404 bei /api/info (Aktualisierung nötig)</string>
+    <string name="server_doctor_check_server_redirected">Weitergeleitet an %1$s</string>
+    <string name="server_doctor_check_server_tls">Nicht vertrauenswürdiges TLS-Zertifikat</string>
+    <string name="server_doctor_check_server_no_response">Keine Antwort</string>
+</resources>

@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- RunNotices.kt: background shell and subagent notices -->
+    <string name="server_notice_source_shell">Черупка</string>
+    <string name="server_notice_source_subagent">Субагент</string>
+    <string name="server_notice_heading_finished">Приключи: %1$s</string>
+    <string name="server_notice_heading_failed">Неуспешно: %1$s</string>
+    <string name="server_notice_heading_interrupted">Прекъснато: %1$s</string>
+    <plurals name="server_notice_count_shell_finished">
+        <item quantity="one">%1$d черупка приключи</item>
+        <item quantity="other">%1$d черупки приключиха</item>
+    </plurals>
+    <plurals name="server_notice_count_shell_failed">
+        <item quantity="one">%1$d неуспешна черупка</item>
+        <item quantity="other">%1$d неуспешни черупки</item>
+    </plurals>
+    <plurals name="server_notice_count_shell_interrupted">
+        <item quantity="one">%1$d прекъсната черупка</item>
+        <item quantity="other">%1$d прекъснати черупки</item>
+    </plurals>
+    <plurals name="server_notice_count_subagent_finished">
+        <item quantity="one">%1$d субагент приключи</item>
+        <item quantity="other">%1$d субагента приключиха</item>
+    </plurals>
+    <plurals name="server_notice_count_subagent_failed">
+        <item quantity="one">%1$d неуспешен субагент</item>
+        <item quantity="other">%1$d неуспешни субагента</item>
+    </plurals>
+    <plurals name="server_notice_count_subagent_interrupted">
+        <item quantity="one">%1$d прекъснат субагент</item>
+        <item quantity="other">%1$d прекъснати субагента</item>
+    </plurals>
+
+    <!-- RunNotices.kt: a run that ended early -->
+    <string name="server_run_error_action_compact">Компактен</string>
+    <string name="server_run_error_action_switch_model">Смяна на модела</string>
+    <string name="server_run_error_aborted">Прекъснат</string>
+    <string name="server_run_error_permission_rejected">Прекъснат след отказана заявка</string>
+    <string name="server_run_error_content_filter">Филтърът за безопасност блокира отговора</string>
+    <string name="server_run_error_rate_limit">Достигнат е лимитът за заявки</string>
+    <string name="server_run_error_quota">Достигнат е лимитът за използване</string>
+    <string name="server_run_error_auth">Доставчикът отхвърли API ключа</string>
+    <string name="server_run_error_invalid_request">Доставчикът отхвърли заявката</string>
+    <string name="server_run_error_overloaded">Моделът е претоварен</string>
+    <string name="server_run_error_internal">Възникна проблем при доставчика</string>
+    <string name="server_run_error_transport">Връзката с модела прекъсна</string>
+    <string name="server_run_error_timeout">Времето за отговор на модела изтече</string>
+    <string name="server_run_error_invalid_output">Отговорът на модела не може да се прочете</string>
+    <string name="server_run_error_unavailable">Този модел не е наличен</string>
+    <string name="server_run_error_unsupported_operation">Този модел не може да направи това</string>
+    <string name="server_run_error_tool_execution">Грешка в инструмент спря изпълнението</string>
+    <string name="server_run_error_free_limit">Изчерпахте безплатните съобщения за днес.</string>
+    <string name="server_run_error_free_limit_reset">Изчерпахте безплатните съобщения за днес. Лимитът се нулира в %1$s.</string>
+    <string name="server_run_error_go_limit">Достигнахте лимита си за използване на PaastaCode Go.</string>
+    <string name="server_run_error_go_limit_reset">Достигнахте лимита си за използване на PaastaCode Go. Нулира се в %1$s.</string>
+    <string name="server_run_error_budget_limit">Бюджетът на работното пространство е достигнат · платените модели са на пауза до нулирането му · безплатните модели все още работят</string>
+    <string name="server_run_error_budget_limit_reset">Бюджетът на работното пространство е достигнат · платените модели са на пауза до %1$s · безплатните модели все още работят</string>
+    <string name="server_run_error_model_budget_limit">Бюджетът на модела е достигнат · този модел е на пауза до нулирането му</string>
+    <string name="server_run_error_model_budget_limit_reset">Бюджетът на модела е достигнат · този модел е на пауза до %1$s</string>
+    <string name="server_run_error_other">Изпълнението спря с грешка</string>
+    <string name="server_run_retry_in_seconds">%1$s · повторен опит след %2$d сек</string>
+    <string name="server_run_retry_now">%1$s · повторен опит</string>
+
+    <!-- PaastaCodeClientError.kt -->
+    <string name="server_error_unreachable">Няма връзка със сървъра на PaastaCode</string>
+    <string name="server_error_folder_gone">Папката вече не съществува</string>
+    <string name="server_error_uploads_unsupported">Този сървър не поддържа прикачени файлове. Актуализирайте PaastaCode на компютъра си.</string>
+    <string name="server_error_archiving_unsupported">Този сървър не поддържа архивиране. Актуализирайте PaastaCode на компютъра си.</string>
+
+    <!-- LocalNetworkPermission.kt -->
+    <string name="server_local_network_denied">PaastaCode няма разрешение за достъп до устройства в локалната ви мрежа. Включете „Устройства в близост“ за PaastaCode в настройките и опитайте отново.</string>
+
+    <!-- SessionTitle.kt -->
+    <string name="server_session_title_untitled">Сесия без заглавие</string>
+
+    <!-- PaastaCodeToolCall.kt, LiveTranscript.kt -->
+    <string name="server_tool_shell">Черупка</string>
+    <string name="server_tool_shell_killed">Черупката е прекратена принудително</string>
+    <string name="server_tool_shell_exit_code">Командата приключи с код %1$d</string>
+    <string name="server_notice_session_update">Актуализация на сесията</string>
+
+    <!-- ConnectionFailureDetail.kt -->
+    <string name="server_connection_failed">Неуспешно свързване</string>
+    <string name="server_connection_resolved_address_unknown">Определен адрес: неизвестен</string>
+    <string name="server_connection_resolved_address">Определен адрес (проверка след неуспеха): %1$s</string>
+    <string name="server_connection_tailnet_dns_mismatch">Това име в мрежата на Tailscale сочи към адрес извън диапазона на Tailscale, така че DNS на Tailscale може да не се използва. В приложението Tailscale включете „Използване на DNS настройките на Tailscale“ и изключете „Частен DNS“ или всеки VPN профил, който променя DNS.</string>
+
+    <!-- PaastaCodeServer.kt: how the phone reaches the server -->
+    <string name="server_connection_route_local_network">Локална мрежа</string>
+    <string name="server_connection_route_loopback">Обратна връзка</string>
+    <string name="server_connection_route_internet">Интернет</string>
+
+    <!-- PaastaCodePairingLink.kt: each one completes the sentence “Couldn’t use “<address>” from this pairing code: it …” -->
+    <string name="server_pairing_origin_not_web_address">не е уеб адрес</string>
+    <string name="server_pairing_origin_bad_scheme">не започва с http:// или https://</string>
+    <string name="server_pairing_origin_no_host">няма име на хост</string>
+    <string name="server_pairing_origin_credentials">съдържа потребителско име или парола</string>
+    <string name="server_pairing_origin_query">съдържа заявка или фрагмент</string>
+    <string name="server_pairing_origin_port">има порт извън диапазона 1–65535</string>
+    <string name="server_pairing_origin_path">съдържа път, а сървърът трябва да е в корена на адреса си</string>
+
+    <!-- PaastaCodeServerFriendlyName.kt: an unnamed server -->
+    <string name="server_friendly_name_fallback">Сървър</string>
+    <string name="server_friendly_name_numbered">Сървър %1$s</string>
+    <string name="server_friendly_name_opentunnel">Сървър на PaastaCode</string>
+
+    <!-- PaastaCodeClientOperations.kt -->
+    <string name="server_error_prompt_unconfirmed">Връзката прекъсна след изпращането на съобщението, така че то може да е получено.</string>
+
+    <!-- LiveCatalog.kt -->
+    <string name="server_error_integration_no_sign_in">Тази интеграция няма метод за вход.</string>
+    <string name="server_error_sign_in_url_invalid">Адресът на страницата за вход е невалиден.</string>
+    <string name="server_error_load_server_details">Неуспешно зареждане на данните за сървъра</string>
+
+    <!-- LiveConnection.kt -->
+    <string name="server_error_pairing_expired">Този код за сдвояване е изтекъл или вече е използван. Връзките за сдвояване важат само веднъж и изтичат бързо — визуализациите на връзки в „Съобщения“ или Slack могат да ги изразходят. Вземете нов код от Настройки › Сдвояване в PaastaCode Десктоп или изпълнете `paastacode pair --remote`.</string>
+    <string name="server_error_pairing_unsupported">Неуспешно сдвояване, защото този сървър не поддържа връзки за сдвояване. Актуализирайте PaastaCode Десктоп или CLI на компютъра си или въведете сървъра ръчно.</string>
+
+    <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
+    <string name="server_error_invalid_url">Въведете валиден HTTP или HTTPS URL на сървъра.</string>
+    <string name="server_error_credentials_rejected">Сървърът отхвърли тези данни за вход.</string>
+    <string name="server_error_http_status">Сървърът върна HTTP %1$d.</string>
+    <string name="server_error_event_stream_http">Потокът от събития върна HTTP %1$d.</string>
+    <string name="server_error_event_stream_oversized_frame">Потокът от събития изпрати твърде голям кадър.</string>
+    <string name="server_error_response_too_large">Отговорът от сървъра е твърде голям за това устройство.</string>
+    <string name="server_error_message_too_large">Това съобщение е твърде голямо за изпращане от това устройство.</string>
+    <string name="server_error_event_stream_ended">Потокът от събития приключи.</string>
+    <string name="server_error_event_stream_server_failure">Потокът от събития съобщи за грешка в сървъра.</string>
+    <string name="server_tool_failed">Неуспешно изпълнение на инструмента</string>
+    <string name="server_error_list_folder">Сървърът не успя да покаже съдържанието на тази папка</string>
+
+    <!-- LiveFamily.kt, LiveSessions.kt, PaastaCodeReadCache.kt -->
+    <string name="server_error_load_projects_and_sessions">Неуспешно зареждане на проектите и сесиите</string>
+    <string name="server_error_load_session_family">Неуспешно зареждане на свързаните сесии</string>
+    <string name="server_error_load_session_ancestry">Неуспешно зареждане на родителските сесии на активната сесия</string>
+
+    <!-- LiveRequests.kt: a question settled elsewhere -->
+    <string name="server_request_already_answered_elsewhere">Вече е отговорено другаде</string>
+    <string name="server_request_already_dismissed">Вече е отхвърлено</string>
+    <string name="server_request_already_answered">Вече е отговорено</string>
+    <string name="server_request_already_dismissed_elsewhere">Вече е отхвърлено другаде</string>
+    <string name="server_request_no_longer_waiting">Вече не се чака отговор</string>
+
+    <!-- Composer.kt -->
+    <string name="server_media_unavailable">Мултимедийното съдържание не е налично</string>
+    <string name="server_pasted_text_title">Поставен текст</string>
+    <plurals name="server_pasted_text_summary">
+        <item quantity="one">%1$d ред · %2$s</item>
+        <item quantity="other">%1$d реда · %2$s</item>
+    </plurals>
+    <plurals name="server_pasted_text_lines">
+        <item quantity="one">%1$d ред</item>
+        <item quantity="other">%1$d реда</item>
+    </plurals>
+    <string name="server_file_size_zero">0 КБ</string>
+    <plurals name="server_file_size_bytes">
+        <item quantity="one">%1$d байт</item>
+        <item quantity="other">%1$d байта</item>
+    </plurals>
+    <string name="server_file_size_kilobytes">%1$s КБ</string>
+    <string name="server_file_size_megabytes">%1$s МБ</string>
+    <string name="server_file_size_gigabytes">%1$s ГБ</string>
+    <string name="server_file_size_terabytes">%1$s ТБ</string>
+    <string name="server_autocomplete_folder_project">Проект</string>
+    <!-- The name shown for a project that is a person's home folder, instead of their user name. -->
+    <string name="server_project_home">Домашна папка</string>
+
+    <!-- Payloads.kt -->
+    <string name="server_transcript_file_fallback">Файл</string>
+
+    <!-- Forms.kt: form answer checks -->
+    <string name="server_form_complete_step">Завършете тази стъпка</string>
+    <string name="server_form_required">Задължително</string>
+    <plurals name="server_form_min_length">
+        <item quantity="one">Въведете поне %1$d знак</item>
+        <item quantity="other">Въведете поне %1$d знака</item>
+    </plurals>
+    <plurals name="server_form_max_length">
+        <item quantity="one">Въведете най-много %1$d знак</item>
+        <item quantity="other">Въведете най-много %1$d знака</item>
+    </plurals>
+    <string name="server_form_invalid_format">Невалиден формат</string>
+    <string name="server_form_choose_option">Изберете налична опция</string>
+    <string name="server_form_invalid_email">Въведете валиден имейл адрес</string>
+    <string name="server_form_invalid_url">Въведете валиден URL</string>
+    <string name="server_form_invalid_date">Въведете дата във формат YYYY-MM-DD</string>
+    <string name="server_form_invalid_date_time">Въведете валидни дата и час</string>
+    <string name="server_form_minimum">Трябва да е поне %1$s</string>
+    <string name="server_form_maximum">Трябва да е най-много %1$s</string>
+    <string name="server_form_whole_number">Въведете цяло число</string>
+    <plurals name="server_form_min_items">
+        <item quantity="one">Изберете поне %1$d</item>
+        <item quantity="other">Изберете поне %1$d</item>
+    </plurals>
+    <plurals name="server_form_max_items">
+        <item quantity="one">Изберете най-много %1$d</item>
+        <item quantity="other">Изберете най-много %1$d</item>
+    </plurals>
+    <string name="server_form_invalid_value">Невалидна стойност</string>
+
+    <!-- ModelVisibility.kt -->
+    <string name="server_model_visibility_hide">Скриване на избраните</string>
+    <string name="server_model_visibility_only_show">Показване само на избраните</string>
+
+    <!-- Models.kt -->
+    <!-- A model's thinking levels, lowest first, as picked in the model picker. -->
+    <string name="server_model_variant_off">Изключено</string>
+    <string name="server_model_variant_minimal">Минимално</string>
+    <string name="server_model_variant_low">Ниско</string>
+    <string name="server_model_variant_medium">Средно</string>
+    <string name="server_model_variant_high">Високо</string>
+    <string name="server_model_variant_extra_high">Много високо</string>
+    <string name="server_model_variant_max">Максимално</string>
+    <string name="server_model_variant_ultra">Ултра</string>
+    <!-- Thinking switched on, for a model with no levels: the opposite of Off. -->
+    <string name="server_model_variant_thinking">Мислене</string>
+    <string name="server_delivery_steering">Насочване</string>
+    <string name="server_delivery_queued">На опашка</string>
+    <!-- Connection doctor: why connecting failed, and the opt-in connection test. -->
+    <string name="server_doctor_network_offline">Офлайн</string>
+    <string name="server_doctor_network_wifi">Wi-Fi</string>
+    <string name="server_doctor_network_wifi_address">Wi-Fi (%1$s)</string>
+    <string name="server_doctor_network_mobile_data">Мобилни данни</string>
+    <string name="server_doctor_network_connected">Свързан</string>
+    <string name="server_doctor_network_tailscale">Tailscale (%1$s)</string>
+    <string name="server_doctor_network_vpn">Активен VPN</string>
+    <string name="server_doctor_the_server">сървъра</string>
+    <string name="server_doctor_offline_headline">Това устройство е офлайн</string>
+    <string name="server_doctor_offline_explanation">Няма активна Wi-Fi връзка или мобилни данни.</string>
+    <string name="server_doctor_offline_advice">Включете Wi-Fi или мобилни данни и опитайте отново.</string>
+    <string name="server_doctor_pairing_expired_headline">Кодът за сдвояване е изтекъл</string>
+    <string name="server_doctor_pairing_expired_reachable">Компютърът ви е достъпен на %1$s. Само еднократният QR код е изтекъл или вече е използван.</string>
+    <string name="server_doctor_pairing_expired_explanation">Кодовете за сдвояване работят еднократно и изтичат бързо.</string>
+    <string name="server_doctor_pairing_expired_advice">Изпълнете това на компютъра си, след което сканирайте новия QR код.</string>
+    <string name="server_doctor_outdated_headline">PaastaCode на компютъра ви има нужда от актуализация</string>
+    <string name="server_doctor_outdated_explanation">На %1$s отговори сървър, но той не поддържа сдвояване V2.</string>
+    <string name="server_doctor_outdated_advice">Актуализирайте PaastaCode на компютъра си, след което сдвоете отново.</string>
+    <string name="server_doctor_loopback_headline">Компютърът слуша само локално</string>
+    <string name="server_doctor_loopback_explanation">Адресът е за обратна връзка (127.0.0.1), до който друго устройство няма достъп.</string>
+    <string name="server_doctor_loopback_advice">Вместо това сдвоете с отдалечена връзка, която работи от всяка мрежа.</string>
+    <string name="server_doctor_redirect_headline">Прокси или вход за Wi-Fi прехвана заявката</string>
+    <string name="server_doctor_redirect_explanation">Заявката към %1$s беше пренасочена към %2$s, вместо да отговори PaastaCode.</string>
+    <string name="server_doctor_redirect_another_page">страница за вход</string>
+    <string name="server_doctor_redirect_advice">Завършете входа в Wi-Fi в браузъра си или добавете заглавките на проксито в Редактиране на сървъра.</string>
+    <string name="server_doctor_tls_headline">HTTPS сертификатът не е надежден</string>
+    <string name="server_doctor_tls_explanation">Android отхвърли TLS сертификата за %1$s.</string>
+    <string name="server_doctor_tls_advice">Използвайте надежден сертификат или сдвоете с отдалечена връзка.</string>
+    <string name="server_doctor_server_error_headline">Сървърът върна HTTP %1$d</string>
+    <string name="server_doctor_server_error_explanation">Достигнахте %1$s, но сървърът върна HTTP %2$d.</string>
+    <string name="server_doctor_server_error_advice">Проверете PaastaCode на компютъра си и опитайте отново.</string>
+    <string name="server_doctor_auth_headline">Сървърът отхвърли запазените данни за вход</string>
+    <string name="server_doctor_auth_explanation">Достигнахте %1$s, така че мрежата е наред. Паролата или заглавката беше отхвърлена.</string>
+    <string name="server_doctor_auth_advice">Проверете потребителското име, паролата и заглавките в Редактиране на сървъра.</string>
+    <string name="server_doctor_cellular_headline">На мобилни данни, не на Wi-Fi</string>
+    <string name="server_doctor_cellular_explanation">Този сървър има само локален Wi-Fi адрес (%1$s), който не е достъпен през мобилни данни.</string>
+    <string name="server_doctor_cellular_advice">Свържете се към същата Wi-Fi мрежа като компютъра си или сдвоете с отдалечена връзка, която работи навсякъде.</string>
+    <string name="server_doctor_subnet_headline">Различна Wi-Fi мрежа от тази на компютъра ви</string>
+    <string name="server_doctor_subnet_explanation">Това устройство е в %1$s, докато компютърът ви е в %2$s (например Wi-Fi за гости).</string>
+    <string name="server_doctor_subnet_advice">Свържете се към същата Wi-Fi мрежа като компютъра си или сдвоете с отдалечена връзка, която работи навсякъде.</string>
+    <string name="server_doctor_tailscale_dns_headline">Tailscale DNS е презаписан</string>
+    <string name="server_doctor_tailscale_dns_explanation">%1$s се разреши извън диапазона на Tailscale (%2$s).</string>
+    <string name="server_doctor_tailscale_dns_advice">Изключете други VPN мрежи или частен DNS, или включете MagicDNS в Tailscale, след което опитайте отново.</string>
+    <string name="server_doctor_tailscale_off_headline">Tailscale не е свързан</string>
+    <string name="server_doctor_tailscale_off_explanation">Адресът (%1$s) е в Tailscale, но на този %2$s няма активен VPN.</string>
+    <string name="server_doctor_tailscale_off_advice">Отворете приложението Tailscale, свържете се и опитайте отново.</string>
+    <string name="server_doctor_dns_headline">Неуспешно разрешаване на „%1$s“</string>
+    <string name="server_doctor_dns_explanation">DNS не върна IP адрес за %1$s.</string>
+    <string name="server_doctor_dns_advice">Проверете адреса в Редактиране на сървъра.</string>
+    <string name="server_doctor_refused_headline">Нищо не слуша на порт %1$d</string>
+    <string name="server_doctor_refused_explanation">Компютърът ви (%1$s) отговори в мрежата, но отхвърли порт %2$d.</string>
+    <string name="server_doctor_running_advice">Уверете се, че PaastaCode работи на компютъра ви. Това го стартира с нова връзка за сдвояване:</string>
+    <string name="server_doctor_reachable_headline">Сървърът вече е достъпен</string>
+    <string name="server_doctor_reachable_explanation">Получен е отговор от %1$s.</string>
+    <string name="server_doctor_reachable_explanation_version">Получен е отговор от %1$s (v%2$s).</string>
+    <string name="server_doctor_reachable_advice_retry">Докоснете Повторен опит, за да се свържете.</string>
+    <string name="server_doctor_reachable_advice_pair">Сканирайте нов QR код за сдвояване.</string>
+    <string name="server_doctor_unreachable_headline">Няма достъп до %1$s</string>
+    <string name="server_doctor_needs_test_advice">Пуснете тест на връзката, за да проверите DNS, порта и сървъра.</string>
+    <string name="server_doctor_lan_unreachable_headline">Компютърът не е достъпен през Wi-Fi</string>
+    <string name="server_doctor_firewall_headline">Защитната стена или Wi-Fi блокира порт %1$d</string>
+    <string name="server_doctor_firewall_explanation">%1$s:%2$d не отговори. Обикновено причината е заспал компютър, защитната му стена или Wi-Fi мрежа, която изолира устройствата.</string>
+    <string name="server_doctor_firewall_advice">Събудете компютъра си, разрешете PaastaCode през защитната му стена и опитайте отново.</string>
+    <string name="server_doctor_timed_out_headline">Сървърът не отговори навреме на порт %1$d</string>
+    <string name="server_doctor_timed_out_explanation">%1$s:%2$d не отговори в рамките на 2,5 секунди.</string>
+    <string name="server_doctor_timed_out_advice">Уверете се, че компютърът ви е буден и PaastaCode работи, след което опитайте отново.</string>
+    <string name="server_doctor_check_network">Мрежа</string>
+    <string name="server_doctor_check_address">Адрес</string>
+    <string name="server_doctor_check_dns">DNS</string>
+    <string name="server_doctor_check_dns_outside_tailscale">Разпознат извън Tailscale (%1$s)</string>
+    <string name="server_doctor_check_dns_failed">Неуспешно разпознаване на %1$s</string>
+    <string name="server_doctor_check_port">Порт %1$d</string>
+    <string name="server_doctor_check_port_mobile_data">Недостъпен през мобилни данни</string>
+    <string name="server_doctor_check_port_subnet">Различна Wi-Fi подмрежа</string>
+    <string name="server_doctor_check_port_tailscale_off">Tailscale не е свързан</string>
+    <string name="server_doctor_check_port_connected">Свързан</string>
+    <string name="server_doctor_check_port_connected_ms">Свързан · %1$d ms</string>
+    <string name="server_doctor_check_port_refused">Отхвърлено, нищо не слуша</string>
+    <string name="server_doctor_check_port_no_response">Няма отговор (защитна стена или спящ режим)</string>
+    <string name="server_doctor_check_port_skipped">Пропуснато (грешка в DNS)</string>
+    <string name="server_doctor_check_port_unreachable">Недостъпен</string>
+    <string name="server_doctor_check_server">Сървър</string>
+    <string name="server_doctor_check_server_expired">Достъпен · кодът за сдвояване е изтекъл</string>
+    <string name="server_doctor_check_server_version">PaastaCode v%1$s</string>
+    <string name="server_doctor_check_server_answered">PaastaCode отговори</string>
+    <string name="server_doctor_check_server_pairing_used">Кодът за сдвояване е изтекъл или вече е използван (HTTP %1$d)</string>
+    <string name="server_doctor_check_server_auth">Изисква се удостоверяване (HTTP %1$d)</string>
+    <string name="server_doctor_check_server_not_found">HTTP 404 за /api/info (нужна е актуализация)</string>
+    <string name="server_doctor_check_server_redirected">Пренасочено към %1$s</string>
+    <string name="server_doctor_check_server_tls">Ненадежден TLS сертификат</string>
+    <string name="server_doctor_check_server_no_response">Няма отговор</string>
+</resources>

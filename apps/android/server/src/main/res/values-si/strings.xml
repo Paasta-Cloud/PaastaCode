@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- RunNotices.kt: background shell and subagent notices -->
+    <string name="server_notice_source_shell">ෂෙල්</string>
+    <string name="server_notice_source_subagent">උප නියෝජිතයා</string>
+    <string name="server_notice_heading_finished">%1$s අවසන්</string>
+    <string name="server_notice_heading_failed">%1$s අසාර්ථකයි</string>
+    <string name="server_notice_heading_interrupted">%1$s බාධා කළා</string>
+    <plurals name="server_notice_count_shell_finished">
+        <item quantity="one">ෂෙල් %1$dක් අවසන්</item>
+        <item quantity="other">ෂෙල් %1$dක් අවසන්</item>
+    </plurals>
+    <plurals name="server_notice_count_shell_failed">
+        <item quantity="one">ෂෙල් %1$dක් අසාර්ථකයි</item>
+        <item quantity="other">ෂෙල් %1$dක් අසාර්ථකයි</item>
+    </plurals>
+    <plurals name="server_notice_count_shell_interrupted">
+        <item quantity="one">ෂෙල් %1$dක් බාධා කළා</item>
+        <item quantity="other">ෂෙල් %1$dක් බාධා කළා</item>
+    </plurals>
+    <plurals name="server_notice_count_subagent_finished">
+        <item quantity="one">උප නියෝජිත %1$dකගේ වැඩ අවසන්</item>
+        <item quantity="other">උප නියෝජිතයන් %1$dකගේ වැඩ අවසන්</item>
+    </plurals>
+    <plurals name="server_notice_count_subagent_failed">
+        <item quantity="one">උප නියෝජිත %1$dක් අසාර්ථකයි</item>
+        <item quantity="other">උප නියෝජිතයන් %1$dක් අසාර්ථකයි</item>
+    </plurals>
+    <plurals name="server_notice_count_subagent_interrupted">
+        <item quantity="one">උප නියෝජිත %1$dකට බාධා කළා</item>
+        <item quantity="other">උප නියෝජිතයන් %1$dකට බාධා කළා</item>
+    </plurals>
+
+    <!-- RunNotices.kt: a run that ended early -->
+    <string name="server_run_error_action_compact">සංක්ෂිප්ත</string>
+    <string name="server_run_error_action_switch_model">ආකෘතිය මාරු කරන්න</string>
+    <string name="server_run_error_aborted">බාධා කළා</string>
+    <string name="server_run_error_permission_rejected">ඉල්ලීමක් ප්‍රතික්ෂේප කළ පසු බාධා කළා</string>
+    <string name="server_run_error_content_filter">ආරක්ෂක පෙරහන පිළිතුර අවහිර කළා</string>
+    <string name="server_run_error_rate_limit">ඉල්ලීම් වේග සීමාවට ළඟා වුණා</string>
+    <string name="server_run_error_quota">භාවිත සීමාවට ළඟා වුණා</string>
+    <string name="server_run_error_auth">සපයන්නා API යතුර ප්‍රතික්ෂේප කළා</string>
+    <string name="server_run_error_invalid_request">සපයන්නා ඉල්ලීම ප්‍රතික්ෂේප කළා</string>
+    <string name="server_run_error_overloaded">ආකෘතියට වැඩ බර වැඩියි</string>
+    <string name="server_run_error_internal">සපයන්නාගේ ගැටලුවක් ඇති වුණා</string>
+    <string name="server_run_error_transport">ආකෘතිය සමඟ සම්බන්ධතාවය බිඳ වැටුණා</string>
+    <string name="server_run_error_timeout">ආකෘතිය පිළිතුරු දීමට වැඩි කාලයක් ගත්තා</string>
+    <string name="server_run_error_invalid_output">ආකෘතියේ පිළිතුර කියවීමට නොහැකි වුණා</string>
+    <string name="server_run_error_unavailable">මෙම ආකෘතිය ලබාගත නොහැකියි</string>
+    <string name="server_run_error_unsupported_operation">මෙම ආකෘතියට එය කළ නොහැකියි</string>
+    <string name="server_run_error_tool_execution">මෙවලමක් අසාර්ථක වී ධාවනය නැවතුණා</string>
+    <string name="server_run_error_free_limit">ඔබ අද නොමිලේ පණිවිඩ භාවිත කර අවසන්.</string>
+    <string name="server_run_error_free_limit_reset">ඔබ අද නොමිලේ පණිවිඩ භාවිත කර අවසන්. ඒවා %1$s ට යළි පිහිටුවේ.</string>
+    <string name="server_run_error_go_limit">ඔබේ PaastaCode Go භාවිත සීමාවට ළඟා වුණා.</string>
+    <string name="server_run_error_go_limit_reset">ඔබේ PaastaCode Go භාවිත සීමාවට ළඟා වුණා. එය %1$s ට යළි පිහිටුවේ.</string>
+    <string name="server_run_error_budget_limit">වැඩබිම් අයවැයට ළඟා විය · යළි පිහිටුවන තෙක් ගෙවන ආකෘති විරාම කර ඇත · නොමිලේ ආකෘති තවමත් වැඩ කරයි</string>
+    <string name="server_run_error_budget_limit_reset">වැඩබිම් අයවැයට ළඟා විය · %1$s තෙක් ගෙවන ආකෘති විරාම කර ඇත · නොමිලේ ආකෘති තවමත් වැඩ කරයි</string>
+    <string name="server_run_error_model_budget_limit">ආකෘති අයවැයට ළඟා විය · යළි පිහිටුවන තෙක් මෙම ආකෘතිය විරාම කර ඇත</string>
+    <string name="server_run_error_model_budget_limit_reset">ආකෘති අයවැයට ළඟා විය · %1$s තෙක් මෙම ආකෘතිය විරාම කර ඇත</string>
+    <string name="server_run_error_other">දෝෂයක් නිසා ධාවනය නැවතුණා</string>
+    <string name="server_run_retry_in_seconds">%1$s · තත්පර %2$dකින් නැවත උත්සාහ කරනවා</string>
+    <string name="server_run_retry_now">%1$s · නැවත උත්සාහ කරනවා</string>
+
+    <!-- PaastaCodeClientError.kt -->
+    <string name="server_error_unreachable">PaastaCode සේවාදායකයට සම්බන්ධ වීමට නොහැකි වුණා</string>
+    <string name="server_error_folder_gone">ෆෝල්ඩරය තවදුරටත් නැහැ</string>
+    <string name="server_error_uploads_unsupported">මෙම සේවාදායකය ගොනු ඇමුණුම් සඳහා සහය නොදක්වයි. ඔබේ පරිගණකයේ PaastaCode යාවත්කාලීන කරන්න.</string>
+    <string name="server_error_archiving_unsupported">මෙම සේවාදායකය සංරක්ෂණයට සහය නොදක්වයි. ඔබේ පරිගණකයේ PaastaCode යාවත්කාලීන කරන්න.</string>
+
+    <!-- LocalNetworkPermission.kt -->
+    <string name="server_local_network_denied">ඔබේ දේශීය ජාලයේ උපාංග වෙත සම්බන්ධ වීමට PaastaCode හට අවසර නැහැ. සැකසීම් තුළ PaastaCode සඳහා අවට උපාංග අවසරය සක්‍රිය කර නැවත උත්සාහ කරන්න.</string>
+
+    <!-- SessionTitle.kt -->
+    <string name="server_session_title_untitled">නම් නොකළ සැසිය</string>
+
+    <!-- PaastaCodeToolCall.kt, LiveTranscript.kt -->
+    <string name="server_tool_shell">ෂෙල්</string>
+    <string name="server_tool_shell_killed">ෂෙල් නවතා දැමුවා</string>
+    <string name="server_tool_shell_exit_code">විධානය %1$d කේතය සමඟ අවසන් වුණා</string>
+    <string name="server_notice_session_update">සැසි යාවත්කාලීනය</string>
+
+    <!-- ConnectionFailureDetail.kt -->
+    <string name="server_connection_failed">සම්බන්ධතාවය අසාර්ථකයි</string>
+    <string name="server_connection_resolved_address_unknown">සොයාගත් ලිපිනය: නොදන්නා</string>
+    <string name="server_connection_resolved_address">සොයාගත් ලිපිනය (අසාර්ථක වූ පසු සෙවූ): %1$s</string>
+    <string name="server_connection_tailnet_dns_mismatch">මෙම tailnet නමට ලැබුණු ලිපිනය Tailscale පරාසයෙන් පිටත නිසා Tailscale DNS භාවිත නොවනවා විය හැකියි. Tailscale යෙදුමේ Tailscale DNS සැකසීම් භාවිතය සක්‍රිය කර, පුද්ගලික DNS හෝ DNS වෙනස් කරන VPN පැතිකඩක් ඇත්නම් අක්‍රිය කරන්න.</string>
+
+    <!-- PaastaCodeServer.kt: how the phone reaches the server -->
+    <string name="server_connection_route_local_network">දේශීය ජාලය</string>
+    <string name="server_connection_route_loopback">ලූප්බැක්</string>
+    <string name="server_connection_route_internet">අන්තර්ජාලය</string>
+
+    <!-- PaastaCodePairingLink.kt: each one completes the sentence “Couldn’t use “<address>” from this pairing code: it …” -->
+    <string name="server_pairing_origin_not_web_address">වෙබ් ලිපිනයක් නොවේ</string>
+    <string name="server_pairing_origin_bad_scheme">http:// හෝ https:// වලින් ආරම්භ නොවේ</string>
+    <string name="server_pairing_origin_no_host">සත්කාරක නමක් නැහැ</string>
+    <string name="server_pairing_origin_credentials">පරිශීලක නමක් හෝ මුරපදයක් අඩංගුයි</string>
+    <string name="server_pairing_origin_query">විමසුමක් හෝ ඛණ්ඩයක් අඩංගුයි</string>
+    <string name="server_pairing_origin_port">1–65535 පරාසයෙන් පිටත පෝට් අංකයක් ඇත</string>
+    <string name="server_pairing_origin_path">මාර්ගයක් අඩංගුයි; සේවාදායකය එහි ලිපිනයේ මූලයේ තිබිය යුතුයි</string>
+
+    <!-- PaastaCodeServerFriendlyName.kt: an unnamed server -->
+    <string name="server_friendly_name_fallback">සේවාදායකය</string>
+    <string name="server_friendly_name_numbered">සේවාදායකය %1$s</string>
+    <string name="server_friendly_name_opentunnel">PaastaCode සේවාදායකය</string>
+
+    <!-- PaastaCodeClientOperations.kt -->
+    <string name="server_error_prompt_unconfirmed">පණිවිඩය යැවූ පසු සම්බන්ධතාවය බිඳ වැටුණා. ඒ නිසා එය ලැබී තිබිය හැකියි.</string>
+
+    <!-- LiveCatalog.kt -->
+    <string name="server_error_integration_no_sign_in">මෙම ඒකාබද්ධකරණයට පුරනය වීමේ ක්‍රමයක් නැහැ.</string>
+    <string name="server_error_sign_in_url_invalid">පුරනය වීමේ පිටුවේ ලිපිනය වලංගු නැහැ.</string>
+    <string name="server_error_load_server_details">සේවාදායක විස්තර පූරණය කිරීමට නොහැකි විය</string>
+
+    <!-- LiveConnection.kt -->
+    <string name="server_error_pairing_expired">මෙම යුගල කිරීමේ කේතය කල් ඉකුත් වී හෝ දැනටමත් භාවිත කර ඇත. යුගල කිරීමේ සබැඳි එක් වරක් පමණක් ක්‍රියා කරන අතර ඉක්මනින් කල් ඉකුත් වේ—Messages හෝ Slack හි සබැඳි පෙරදසුන් මගින් ඒවා භාවිත වී අවසන් විය හැක. PaastaCode ඩෙස්ක්ටොප් හි සැකසීම් › යුගල කිරීම වෙතින් නව කේතයක් ලබා ගන්න, නැතහොත් `paastacode pair --remote` ධාවනය කරන්න.</string>
+    <string name="server_error_pairing_unsupported">මෙම සේවාදායකය යුගල කිරීමේ සබැඳි සඳහා සහාය නොදක්වන බැවින් යුගල කිරීමට නොහැකි විය. ඔබේ පරිගණකයේ PaastaCode ඩෙස්ක්ටොප් හෝ CLI යාවත්කාලීන කරන්න, නැතහොත් සේවාදායකය අතින් ඇතුළත් කරන්න.</string>
+
+    <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
+    <string name="server_error_invalid_url">වලංගු HTTP හෝ HTTPS සේවාදායක URL එකක් ඇතුළත් කරන්න.</string>
+    <string name="server_error_credentials_rejected">සේවාදායකය මෙම පිවිසුම් තොරතුරු ප්‍රතික්ෂේප කළා.</string>
+    <string name="server_error_http_status">සේවාදායකයෙන් HTTP %1$d ලැබුණා.</string>
+    <string name="server_error_event_stream_http">සිදුවීම් ප්‍රවාහයෙන් HTTP %1$d ලැබුණා.</string>
+    <string name="server_error_event_stream_oversized_frame">සිදුවීම් ප්‍රවාහය විශාල වැඩි දත්ත රාමුවක් එවා ඇත.</string>
+    <string name="server_error_response_too_large">සේවාදායකයේ ප්‍රතිචාරය මෙම උපාංගයට විශාල වැඩියි.</string>
+    <string name="server_error_message_too_large">මෙම පණිවිඩය මෙම උපාංගයෙන් යැවීමට විශාල වැඩියි.</string>
+    <string name="server_error_event_stream_ended">සිදුවීම් ප්‍රවාහය අවසන් වුණා.</string>
+    <string name="server_error_event_stream_server_failure">සිදුවීම් ප්‍රවාහය සේවාදායක දෝෂයක් වාර්තා කළා.</string>
+    <string name="server_tool_failed">මෙවලම අසාර්ථකයි</string>
+    <string name="server_error_list_folder">සේවාදායකයට මෙම ෆෝල්ඩරයේ අන්තර්ගතය ලැයිස්තුගත කිරීමට නොහැකි විය</string>
+
+    <!-- LiveFamily.kt, LiveSessions.kt, PaastaCodeReadCache.kt -->
+    <string name="server_error_load_projects_and_sessions">ව්‍යාපෘති සහ සැසි පූරණය කිරීමට නොහැකි විය</string>
+    <string name="server_error_load_session_family">අදාළ සැසි සමූහය පූරණය කිරීමට නොහැකි විය</string>
+    <string name="server_error_load_session_ancestry">සක්‍රිය සැසියේ මව් සැසි පෙළ පූරණය කිරීමට නොහැකි විය</string>
+
+    <!-- LiveRequests.kt: a question settled elsewhere -->
+    <string name="server_request_already_answered_elsewhere">දැනටමත් වෙනත් තැනක පිළිතුරු දී ඇත</string>
+    <string name="server_request_already_dismissed">දැනටමත් ඉවත දමා ඇත</string>
+    <string name="server_request_already_answered">දැනටමත් පිළිතුරු දී ඇත</string>
+    <string name="server_request_already_dismissed_elsewhere">දැනටමත් වෙනත් තැනක ඉවත දමා ඇත</string>
+    <string name="server_request_no_longer_waiting">තවදුරටත් රැඳී නොසිටී</string>
+
+    <!-- Composer.kt -->
+    <string name="server_media_unavailable">මාධ්‍ය ලබාගත නොහැකියි</string>
+    <string name="server_pasted_text_title">ඇලවූ පෙළ</string>
+    <plurals name="server_pasted_text_summary">
+        <item quantity="one">රේඛා %1$dක් · %2$s</item>
+        <item quantity="other">රේඛා %1$dක් · %2$s</item>
+    </plurals>
+    <plurals name="server_pasted_text_lines">
+        <item quantity="one">රේඛා %1$dක්</item>
+        <item quantity="other">රේඛා %1$dක්</item>
+    </plurals>
+    <string name="server_file_size_zero">කිලෝබයිට් බිංදුවයි</string>
+    <plurals name="server_file_size_bytes">
+        <item quantity="one">බයිට් %1$dක්</item>
+        <item quantity="other">බයිට් %1$dක්</item>
+    </plurals>
+    <string name="server_file_size_kilobytes">%1$s KB</string>
+    <string name="server_file_size_megabytes">%1$s MB</string>
+    <string name="server_file_size_gigabytes">%1$s GB</string>
+    <string name="server_file_size_terabytes">%1$s TB</string>
+    <string name="server_autocomplete_folder_project">ව්යාපෘතිය</string>
+    <!-- The name shown for a project that is a person's home folder, instead of their user name. -->
+    <string name="server_project_home">නිවස</string>
+
+    <!-- Payloads.kt -->
+    <string name="server_transcript_file_fallback">ගොනුව</string>
+
+    <!-- Forms.kt: form answer checks -->
+    <string name="server_form_complete_step">මෙම පියවර සම්පූර්ණ කරන්න</string>
+    <string name="server_form_required">අවශ්‍යයි</string>
+    <plurals name="server_form_min_length">
+        <item quantity="one">අවම වශයෙන් අක්ෂර %1$dක් ඇතුළත් කරන්න</item>
+        <item quantity="other">අවම වශයෙන් අක්ෂර %1$dක් ඇතුළත් කරන්න</item>
+    </plurals>
+    <plurals name="server_form_max_length">
+        <item quantity="one">අක්ෂර %1$dකට වඩා ඇතුළත් නොකරන්න</item>
+        <item quantity="other">අක්ෂර %1$dකට වඩා ඇතුළත් නොකරන්න</item>
+    </plurals>
+    <string name="server_form_invalid_format">වලංගු නොවන ආකෘතිය</string>
+    <string name="server_form_choose_option">ඇති විකල්පයක් තෝරන්න</string>
+    <string name="server_form_invalid_email">වලංගු ඊමේල් ලිපිනයක් ඇතුළත් කරන්න</string>
+    <string name="server_form_invalid_url">වලංගු URL එකක් ඇතුළත් කරන්න</string>
+    <string name="server_form_invalid_date">YYYY-MM-DD ලෙස දිනයක් ඇතුළත් කරන්න</string>
+    <string name="server_form_invalid_date_time">වලංගු දිනයක් සහ වේලාවක් ඇතුළත් කරන්න</string>
+    <string name="server_form_minimum">අවම වශයෙන් %1$s විය යුතුයි</string>
+    <string name="server_form_maximum">උපරිම වශයෙන් %1$s විය යුතුයි</string>
+    <string name="server_form_whole_number">පූර්ණ සංඛ්‍යාවක් ඇතුළත් කරන්න</string>
+    <plurals name="server_form_min_items">
+        <item quantity="one">අවම වශයෙන් %1$dක් තෝරන්න</item>
+        <item quantity="other">අවම වශයෙන් %1$dක් තෝරන්න</item>
+    </plurals>
+    <plurals name="server_form_max_items">
+        <item quantity="one">%1$dකට වඩා තෝරන්න එපා</item>
+        <item quantity="other">%1$dකට වඩා තෝරන්න එපා</item>
+    </plurals>
+    <string name="server_form_invalid_value">වලංගු නොවන අගය</string>
+
+    <!-- ModelVisibility.kt -->
+    <string name="server_model_visibility_hide">තෝරාගත් ඒවා සඟවන්න</string>
+    <string name="server_model_visibility_only_show">තෝරාගත් ඒවා පමණක් පෙන්වන්න</string>
+
+    <!-- Models.kt -->
+    <!-- A model's thinking levels, lowest first, as picked in the model picker. -->
+    <string name="server_model_variant_off">අක්‍රියයි</string>
+    <string name="server_model_variant_minimal">අවම</string>
+    <string name="server_model_variant_low">අඩු</string>
+    <string name="server_model_variant_medium">මධ්‍යම</string>
+    <string name="server_model_variant_high">ඉහළ</string>
+    <string name="server_model_variant_extra_high">ඉතා ඉහළ</string>
+    <string name="server_model_variant_max">උපරිම</string>
+    <string name="server_model_variant_ultra">අතිශය ඉහළ</string>
+    <!-- Thinking switched on, for a model with no levels: the opposite of Off. -->
+    <string name="server_model_variant_thinking">කල්පනා කිරීම</string>
+    <string name="server_delivery_steering">මඟ පෙන්වීම</string>
+    <string name="server_delivery_queued">පෝලිමේ</string>
+    <!-- Connection doctor: why connecting failed, and the opt-in connection test. -->
+    <string name="server_doctor_network_offline">නොබැඳි</string>
+    <string name="server_doctor_network_wifi">Wi-Fi</string>
+    <string name="server_doctor_network_wifi_address">Wi-Fi (%1$s)</string>
+    <string name="server_doctor_network_mobile_data">ජංගම දත්ත</string>
+    <string name="server_doctor_network_connected">සම්බන්ධයි</string>
+    <string name="server_doctor_network_tailscale">Tailscale (%1$s)</string>
+    <string name="server_doctor_network_vpn">VPN සක්‍රියයි</string>
+    <string name="server_doctor_the_server">සේවාදායකය</string>
+    <string name="server_doctor_offline_headline">මෙම උපාංගය නොබැඳියි</string>
+    <string name="server_doctor_offline_explanation">Wi-Fi හෝ ජංගම දත්ත සම්බන්ධතාවයක් සක්‍රිය නැත.</string>
+    <string name="server_doctor_offline_advice">Wi-Fi හෝ ජංගම දත්ත ක්‍රියාත්මක කර, නැවත උත්සාහ කරන්න.</string>
+    <string name="server_doctor_pairing_expired_headline">යුගල කිරීමේ කේතය කල් ඉකුත් වී ඇත</string>
+    <string name="server_doctor_pairing_expired_reachable">%1$s මත ඔබේ පරිගණකයට ළඟා විය හැකිය. එක් වරක් භාවිත කළ හැකි QR කේතය පමණක් කල් ඉකුත් වී හෝ දැනටමත් භාවිත කර ඇත.</string>
+    <string name="server_doctor_pairing_expired_explanation">යුගල කිරීමේ කේත වරක් පමණක් ක්‍රියා කරන අතර ඉක්මනින් කල් ඉකුත් වේ.</string>
+    <string name="server_doctor_pairing_expired_advice">මෙය ඔබේ පරිගණකයේ ධාවනය කර, නව QR කේතය පරිලෝකනය කරන්න.</string>
+    <string name="server_doctor_outdated_headline">ඔබේ පරිගණකයේ PaastaCode යාවත්කාලීන කළ යුතුයි</string>
+    <string name="server_doctor_outdated_explanation">%1$s මත සේවාදායකයක් පිළිතුරු දුන්නද, එය V2 යුගල කිරීම සඳහා සහාය නොදක්වයි.</string>
+    <string name="server_doctor_outdated_advice">ඔබේ පරිගණකයේ PaastaCode යාවත්කාලීන කර, නැවත යුගල කරන්න.</string>
+    <string name="server_doctor_loopback_headline">පරිගණකය දේශීයව පමණක් සවන් දෙයි</string>
+    <string name="server_doctor_loopback_explanation">ලිපිනය ලූප්බැක් (127.0.0.1) වන බැවින් වෙනත් උපාංගයකින් එයට ළඟා විය නොහැක.</string>
+    <string name="server_doctor_loopback_advice">ඒ වෙනුවට ඕනෑම ජාලයකින් ක්‍රියා කරන දුරස්ථ සබැඳියකින් යුගල කරන්න.</string>
+    <string name="server_doctor_redirect_headline">ප්‍රොක්සියක් හෝ Wi-Fi පුරනය වීමක් ඉල්ලීමට බාධා කළේය</string>
+    <string name="server_doctor_redirect_explanation">%1$s, PaastaCode ලෙස පිළිතුරු දෙනවා වෙනුවට %2$s වෙත යොමු කළේය.</string>
+    <string name="server_doctor_redirect_another_page">පුරනය වීමේ පිටුවක්</string>
+    <string name="server_doctor_redirect_advice">ඔබේ බ්‍රවුසරයේ Wi-Fi පුරනය වීම සම්පූර්ණ කරන්න, නැතහොත් සේවාදායකය සංස්කරණය කරන්න තුළ ප්‍රොක්සි ශීර්ෂ එකතු කරන්න.</string>
+    <string name="server_doctor_tls_headline">HTTPS සහතිකය විශ්වාසදායක නොවේ</string>
+    <string name="server_doctor_tls_explanation">Android විසින් %1$s සඳහා වන TLS සහතිකය ප්‍රතික්ෂේප කළේය.</string>
+    <string name="server_doctor_tls_advice">විශ්වාසදායක සහතිකයක් භාවිත කරන්න, නැතහොත් දුරස්ථ සබැඳියකින් යුගල කරන්න.</string>
+    <string name="server_doctor_server_error_headline">සේවාදායකය HTTP %1$d පිළිතුර ලබා දුන්නේය</string>
+    <string name="server_doctor_server_error_explanation">ඔබ %1$s වෙත ළඟා වුවද, සේවාදායකය HTTP %2$d ලෙස පිළිතුරු දුන්නේය.</string>
+    <string name="server_doctor_server_error_advice">ඔබේ පරිගණකයේ PaastaCode පරීක්ෂා කර, නැවත උත්සාහ කරන්න.</string>
+    <string name="server_doctor_auth_headline">සේවාදායකය සුරැකි අක්තපත්‍ර ප්‍රතික්ෂේප කළේය</string>
+    <string name="server_doctor_auth_explanation">ඔබ %1$s වෙත ළඟා වූ බැවින් ජාලයේ ගැටලුවක් නැත. මුරපදය හෝ ශීර්ෂය ප්‍රතික්ෂේප විය.</string>
+    <string name="server_doctor_auth_advice">සේවාදායකය සංස්කරණය කරන්න තුළ පරිශීලක නම, මුරපදය සහ ශීර්ෂ පරීක්ෂා කරන්න.</string>
+    <string name="server_doctor_cellular_headline">Wi-Fi නොව, ජංගම දත්ත මතයි</string>
+    <string name="server_doctor_cellular_explanation">මෙම සේවාදායකයට ඇත්තේ දේශීය Wi-Fi ලිපිනයක් (%1$s) පමණි; එයට ජංගම දත්ත හරහා ළඟා විය නොහැක.</string>
+    <string name="server_doctor_cellular_advice">ඔබේ පරිගණකය ඇති Wi-Fi ජාලයටම සම්බන්ධ වන්න, නැතහොත් ඕනෑම තැනක ක්‍රියා කරන දුරස්ථ සබැඳියකින් යුගල කරන්න.</string>
+    <string name="server_doctor_subnet_headline">පරිගණකයට වඩා වෙනස් Wi-Fi ජාලයකි</string>
+    <string name="server_doctor_subnet_explanation">මෙම උපාංගය %1$s මත වන අතර, ඔබේ පරිගණකය %2$s මතයි (උදාහරණයක් ලෙස අමුත්තන්ගේ Wi-Fi).</string>
+    <string name="server_doctor_subnet_advice">ඔබේ පරිගණකය ඇති Wi-Fi ජාලයටම සම්බන්ධ වන්න, නැතහොත් ඕනෑම තැනක ක්‍රියා කරන දුරස්ථ සබැඳියකින් යුගල කරන්න.</string>
+    <string name="server_doctor_tailscale_dns_headline">Tailscale DNS අභිබවා ගොස් ඇත</string>
+    <string name="server_doctor_tailscale_dns_explanation">%1$s හි ලිපිනය Tailscale පරාසයෙන් පිටත (%2$s) විසඳී ඇත.</string>
+    <string name="server_doctor_tailscale_dns_advice">වෙනත් VPN හෝ පුද්ගලික DNS අක්‍රිය කරන්න, නැතහොත් Tailscale හි MagicDNS සක්‍රිය කර, නැවත උත්සාහ කරන්න.</string>
+    <string name="server_doctor_tailscale_off_headline">Tailscale සම්බන්ධ වී නැත</string>
+    <string name="server_doctor_tailscale_off_explanation">ලිපිනය (%1$s) Tailscale හි ඇත, නමුත් මෙම %2$s තුළ කිසිදු VPN එකක් සක්‍රිය නැත.</string>
+    <string name="server_doctor_tailscale_off_advice">Tailscale යෙදුම විවෘත කර සම්බන්ධ වී, නැවත උත්සාහ කරන්න.</string>
+    <string name="server_doctor_dns_headline">“%1$s” ලිපිනය විසඳීමට නොහැකි විය</string>
+    <string name="server_doctor_dns_explanation">%1$s සඳහා DNS මඟින් IP ලිපිනයක් ලබා දුන්නේ නැත.</string>
+    <string name="server_doctor_dns_advice">සේවාදායකය සංස්කරණය කරන්න තුළ ලිපිනය පරීක්ෂා කරන්න.</string>
+    <string name="server_doctor_refused_headline">%1$d පෝට් එකේ කිසිවක් සවන් නොදෙයි</string>
+    <string name="server_doctor_refused_explanation">ඔබේ පරිගණකය (%1$s) ජාලයේ පිළිතුරු දුන්නද, %2$d පෝට් එක ප්‍රතික්ෂේප කළේය.</string>
+    <string name="server_doctor_running_advice">ඔබේ පරිගණකයේ PaastaCode ක්‍රියාත්මක වන බව තහවුරු කරන්න. මෙය නව යුගල කිරීමේ සබැඳියක් සමඟ එය අරඹයි:</string>
+    <string name="server_doctor_reachable_headline">දැන් සේවාදායකයට ළඟා විය හැකිය</string>
+    <string name="server_doctor_reachable_explanation">%1$s පිළිතුරු දුන්නේය.</string>
+    <string name="server_doctor_reachable_explanation_version">%1$s පිළිතුරු දුන්නේය (v%2$s).</string>
+    <string name="server_doctor_reachable_advice_retry">සම්බන්ධ වීමට නැවත උත්සාහ කරන්න තට්ටු කරන්න.</string>
+    <string name="server_doctor_reachable_advice_pair">යුගල කිරීමට නව QR කේතයක් පරිලෝකනය කරන්න.</string>
+    <string name="server_doctor_unreachable_headline">%1$s වෙත ළඟා වීමට නොහැකි විය</string>
+    <string name="server_doctor_needs_test_advice">DNS, පෝට් එක සහ සේවාදායකය පරීක්ෂා කිරීමට සම්බන්ධතා පරීක්ෂණයක් ධාවනය කරන්න.</string>
+    <string name="server_doctor_lan_unreachable_headline">Wi-Fi මත පරිගණකයට ළඟා විය නොහැක</string>
+    <string name="server_doctor_firewall_headline">ෆයර්වෝලය හෝ Wi-Fi පෝට් %1$d අවහිර කරයි</string>
+    <string name="server_doctor_firewall_explanation">%1$s:%2$d පිළිතුරු දුන්නේ නැත. මෙය සාමාන්‍යයෙන් පරිගණකය නින්දේ තිබීම, එහි ෆයර්වෝලය, හෝ උපාංග වෙන් කර තබන Wi-Fi ජාලයක් නිසා සිදුවේ.</string>
+    <string name="server_doctor_firewall_advice">ඔබේ පරිගණකය අවදි කර, එහි ෆයර්වෝලය හරහා PaastaCode වෙත ඉඩ දී, නැවත උත්සාහ කරන්න.</string>
+    <string name="server_doctor_timed_out_headline">පෝට් %1$d හි සේවාදායකයේ කාලය ඉකුත් විය</string>
+    <string name="server_doctor_timed_out_explanation">%1$s:%2$d තත්පර 2.5ක් ඇතුළත ප්‍රතිචාර දැක්වූයේ නැත.</string>
+    <string name="server_doctor_timed_out_advice">ඔබේ පරිගණකය අවදිව ඇති බවත් PaastaCode ක්‍රියාත්මක වන බවත් තහවුරු කර, නැවත උත්සාහ කරන්න.</string>
+    <string name="server_doctor_check_network">ජාලය</string>
+    <string name="server_doctor_check_address">ලිපිනය</string>
+    <string name="server_doctor_check_dns">DNS</string>
+    <string name="server_doctor_check_dns_outside_tailscale">Tailscale වලින් පිටත විසඳන ලදී (%1$s)</string>
+    <string name="server_doctor_check_dns_failed">%1$s විසඳීමට නොහැකි විය</string>
+    <string name="server_doctor_check_port">පෝට් %1$d</string>
+    <string name="server_doctor_check_port_mobile_data">ජංගම දත්ත හරහා සම්බන්ධ විය නොහැකියි</string>
+    <string name="server_doctor_check_port_subnet">වෙනස් Wi-Fi උපජාලයක්</string>
+    <string name="server_doctor_check_port_tailscale_off">Tailscale සම්බන්ධ නැත</string>
+    <string name="server_doctor_check_port_connected">සම්බන්ධයි</string>
+    <string name="server_doctor_check_port_connected_ms">සම්බන්ධයි · %1$d ms</string>
+    <string name="server_doctor_check_port_refused">ප්‍රතික්ෂේප විය, කිසිවක් සවන් නොදෙයි</string>
+    <string name="server_doctor_check_port_no_response">ප්‍රතිචාරයක් නැත (ෆයර්වෝලය හෝ නින්දේ පවතී)</string>
+    <string name="server_doctor_check_port_skipped">මඟ හරින ලදී (DNS අසාර්ථකයි)</string>
+    <string name="server_doctor_check_port_unreachable">සම්බන්ධ විය නොහැකියි</string>
+    <string name="server_doctor_check_server">සේවාදායකය</string>
+    <string name="server_doctor_check_server_expired">සම්බන්ධ විය හැකියි · යුගල කිරීමේ කේතය කල් ඉකුත් වී ඇත</string>
+    <string name="server_doctor_check_server_version">PaastaCode v%1$s</string>
+    <string name="server_doctor_check_server_answered">PaastaCode පිළිතුරු දුන්නේය</string>
+    <string name="server_doctor_check_server_pairing_used">යුගල කිරීමේ කේතය කල් ඉකුත් වී හෝ දැනටමත් භාවිත කර ඇත (HTTP %1$d)</string>
+    <string name="server_doctor_check_server_auth">සත්‍යාපනය අවශ්‍යයි (HTTP %1$d)</string>
+    <string name="server_doctor_check_server_not_found">/api/info හි HTTP 404 (යාවත්කාලීන කිරීමක් අවශ්‍යයි)</string>
+    <string name="server_doctor_check_server_redirected">%1$s වෙත යළි-යොමු කරන ලදී</string>
+    <string name="server_doctor_check_server_tls">විශ්වාස නොකළ TLS සහතිකය</string>
+    <string name="server_doctor_check_server_no_response">ප්‍රතිචාරයක් නැත</string>
+</resources>

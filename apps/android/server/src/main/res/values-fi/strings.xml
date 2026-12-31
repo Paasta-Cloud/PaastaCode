@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- RunNotices.kt: background shell and subagent notices -->
+    <string name="server_notice_source_shell">Komentotulkki</string>
+    <string name="server_notice_source_subagent">Aliagentti</string>
+    <string name="server_notice_heading_finished">%1$s valmistui</string>
+    <string name="server_notice_heading_failed">%1$s epäonnistui</string>
+    <string name="server_notice_heading_interrupted">%1$s keskeytettiin</string>
+    <plurals name="server_notice_count_shell_finished">
+        <item quantity="one">%1$d komentotulkki valmistui</item>
+        <item quantity="other">%1$d komentotulkkia valmistui</item>
+    </plurals>
+    <plurals name="server_notice_count_shell_failed">
+        <item quantity="one">%1$d komentotulkki epäonnistui</item>
+        <item quantity="other">%1$d komentotulkkia epäonnistui</item>
+    </plurals>
+    <plurals name="server_notice_count_shell_interrupted">
+        <item quantity="one">%1$d komentotulkki keskeytettiin</item>
+        <item quantity="other">%1$d komentotulkkia keskeytettiin</item>
+    </plurals>
+    <plurals name="server_notice_count_subagent_finished">
+        <item quantity="one">%1$d aliagentti valmistui</item>
+        <item quantity="other">%1$d aliagenttia valmistui</item>
+    </plurals>
+    <plurals name="server_notice_count_subagent_failed">
+        <item quantity="one">%1$d aliagentti epäonnistui</item>
+        <item quantity="other">%1$d aliagenttia epäonnistui</item>
+    </plurals>
+    <plurals name="server_notice_count_subagent_interrupted">
+        <item quantity="one">%1$d aliagentti keskeytettiin</item>
+        <item quantity="other">%1$d aliagenttia keskeytettiin</item>
+    </plurals>
+
+    <!-- RunNotices.kt: a run that ended early -->
+    <string name="server_run_error_action_compact">Tiivistä</string>
+    <string name="server_run_error_action_switch_model">Vaihda mallia</string>
+    <string name="server_run_error_aborted">Keskeytetty</string>
+    <string name="server_run_error_permission_rejected">Keskeytetty pyynnön hylkäämisen jälkeen</string>
+    <string name="server_run_error_content_filter">Turvasuodatin esti vastauksen</string>
+    <string name="server_run_error_rate_limit">Pyyntöraja saavutettu</string>
+    <string name="server_run_error_quota">Käyttöraja saavutettu</string>
+    <string name="server_run_error_auth">Palveluntarjoaja hylkäsi API-avaimen</string>
+    <string name="server_run_error_invalid_request">Palveluntarjoaja hylkäsi pyynnön</string>
+    <string name="server_run_error_overloaded">Malli on ylikuormittunut</string>
+    <string name="server_run_error_internal">Palveluntarjoajalla ilmeni ongelma</string>
+    <string name="server_run_error_transport">Yhteys malliin katkesi</string>
+    <string name="server_run_error_timeout">Mallin vastaus viipyi liian kauan</string>
+    <string name="server_run_error_invalid_output">Mallin vastausta ei voitu lukea</string>
+    <string name="server_run_error_unavailable">Tämä malli ei ole käytettävissä</string>
+    <string name="server_run_error_unsupported_operation">Tämä malli ei pysty siihen</string>
+    <string name="server_run_error_tool_execution">Työkalu epäonnistui ja suoritus pysähtyi</string>
+    <string name="server_run_error_free_limit">Olet käyttänyt tämän päivän ilmaiset viestit.</string>
+    <string name="server_run_error_free_limit_reset">Olet käyttänyt tämän päivän ilmaiset viestit. Ne nollautuvat %1$s.</string>
+    <string name="server_run_error_go_limit">Olet saavuttanut PaastaCode Go -käyttörajasi.</string>
+    <string name="server_run_error_go_limit_reset">Olet saavuttanut PaastaCode Go -käyttörajasi. Se nollautuu %1$s.</string>
+    <string name="server_run_error_budget_limit">Työtilan budjetti saavutettu · maksulliset mallit keskeytetty nollautumiseen asti · ilmaiset mallit toimivat yhä</string>
+    <string name="server_run_error_budget_limit_reset">Työtilan budjetti saavutettu · maksulliset mallit keskeytetty %1$s asti · ilmaiset mallit toimivat yhä</string>
+    <string name="server_run_error_model_budget_limit">Mallin budjetti saavutettu · tämä malli on keskeytetty nollautumiseen asti</string>
+    <string name="server_run_error_model_budget_limit_reset">Mallin budjetti saavutettu · tämä malli on keskeytetty %1$s asti</string>
+    <string name="server_run_error_other">Suoritus pysähtyi virheeseen</string>
+    <string name="server_run_retry_in_seconds">%1$s · yritetään uudelleen %2$d s kuluttua</string>
+    <string name="server_run_retry_now">%1$s · yritetään uudelleen</string>
+
+    <!-- PaastaCodeClientError.kt -->
+    <string name="server_error_unreachable">PaastaCode-palvelimeen ei saatu yhteyttä</string>
+    <string name="server_error_folder_gone">Kansiota ei enää ole</string>
+    <string name="server_error_uploads_unsupported">Tämä palvelin ei tue tiedostoliitteitä. Päivitä PaastaCode tietokoneellasi.</string>
+    <string name="server_error_archiving_unsupported">Tämä palvelin ei tue arkistointia. Päivitä PaastaCode tietokoneellasi.</string>
+
+    <!-- LocalNetworkPermission.kt -->
+    <string name="server_local_network_denied">PaastaCode ei saa muodostaa yhteyttä lähiverkon laitteisiin. Salli PaastaCodelle lähellä olevien laitteiden käyttö asetuksissa ja yritä uudelleen.</string>
+
+    <!-- SessionTitle.kt -->
+    <string name="server_session_title_untitled">Nimetön istunto</string>
+
+    <!-- PaastaCodeToolCall.kt, LiveTranscript.kt -->
+    <string name="server_tool_shell">Komentotulkki</string>
+    <string name="server_tool_shell_killed">Komentotulkki lopetettiin</string>
+    <string name="server_tool_shell_exit_code">Komento päättyi koodilla %1$d</string>
+    <string name="server_notice_session_update">Istunnon päivitys</string>
+
+    <!-- ConnectionFailureDetail.kt -->
+    <string name="server_connection_failed">Yhteyden muodostaminen epäonnistui</string>
+    <string name="server_connection_resolved_address_unknown">Selvitetty osoite: tuntematon</string>
+    <string name="server_connection_resolved_address">Selvitetty osoite (haku virheen jälkeen): %1$s</string>
+    <string name="server_connection_tailnet_dns_mismatch">Tämä tailnet-nimi osoitti Tailscalen osoitealueen ulkopuolelle, joten Tailscale-DNS ei ehkä ole käytössä. Ota Tailscale-sovelluksessa käyttöön Tailscalen DNS-asetukset ja poista käytöstä yksityinen DNS sekä DNS-asetuksia muuttavat VPN-profiilit.</string>
+
+    <!-- PaastaCodeServer.kt: how the phone reaches the server -->
+    <string name="server_connection_route_local_network">Lähiverkko</string>
+    <string name="server_connection_route_loopback">Silmukkayhteys</string>
+    <string name="server_connection_route_internet">Internet</string>
+
+    <!-- PaastaCodePairingLink.kt: each one completes the sentence “Couldn’t use “<address>” from this pairing code: it …” -->
+    <string name="server_pairing_origin_not_web_address">ei ole verkko-osoite</string>
+    <string name="server_pairing_origin_bad_scheme">ei ala merkkijonolla http:// tai https://</string>
+    <string name="server_pairing_origin_no_host">ei sisällä palvelinnimeä</string>
+    <string name="server_pairing_origin_credentials">sisältää käyttäjänimen tai salasanan</string>
+    <string name="server_pairing_origin_query">sisältää kyselyosan tai fragmentin</string>
+    <string name="server_pairing_origin_port">sisältää portin, joka ei ole välillä 1–65535</string>
+    <string name="server_pairing_origin_path">sisältää polun, mutta palvelimen on oltava osoitteensa juuressa</string>
+
+    <!-- PaastaCodeServerFriendlyName.kt: an unnamed server -->
+    <string name="server_friendly_name_fallback">Palvelin</string>
+    <string name="server_friendly_name_numbered">Palvelin %1$s</string>
+    <string name="server_friendly_name_opentunnel">PaastaCode-palvelin</string>
+
+    <!-- PaastaCodeClientOperations.kt -->
+    <string name="server_error_prompt_unconfirmed">Yhteys katkesi viestin lähettämisen jälkeen, joten viesti saattoi mennä perille.</string>
+
+    <!-- LiveCatalog.kt -->
+    <string name="server_error_integration_no_sign_in">Tässä integraatiossa ei ole kirjautumistapaa.</string>
+    <string name="server_error_sign_in_url_invalid">Kirjautumissivun osoite on virheellinen.</string>
+    <string name="server_error_load_server_details">Palvelimen tietojen lataus epäonnistui</string>
+
+    <!-- LiveConnection.kt -->
+    <string name="server_error_pairing_expired">Tämä pariliitoskoodi on vanhentunut tai jo käytetty. Pariliitoslinkit ovat kertakäyttöisiä ja vanhenevat nopeasti – Viestit-sovelluksen tai Slackin linkkiesikatselut voivat käyttää ne. Hae uusi koodi PaastaCode Desktopin kohdasta Asetukset › Pariliitos tai suorita `paastacode pair --remote`.</string>
+    <string name="server_error_pairing_unsupported">Laiteparin muodostus epäonnistui, koska tämä palvelin ei tue pariliitoslinkkejä. Päivitä tietokoneesi PaastaCode Desktop tai CLI, tai lisää palvelin käsin.</string>
+
+    <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
+    <string name="server_error_invalid_url">Anna kelvollinen palvelimen HTTP- tai HTTPS-URL-osoite.</string>
+    <string name="server_error_credentials_rejected">Palvelin hylkäsi nämä tunnistetiedot.</string>
+    <string name="server_error_http_status">Palvelin palautti HTTP-tilakoodin %1$d.</string>
+    <string name="server_error_event_stream_http">Tapahtumavirta palautti HTTP-tilakoodin %1$d.</string>
+    <string name="server_error_event_stream_oversized_frame">Tapahtumavirta lähetti liian suuren kehyksen.</string>
+    <string name="server_error_response_too_large">Palvelimen vastaus on liian suuri tälle laitteelle.</string>
+    <string name="server_error_message_too_large">Tämä viesti on liian suuri lähetettäväksi tältä laitteelta.</string>
+    <string name="server_error_event_stream_ended">Tapahtumavirta päättyi.</string>
+    <string name="server_error_event_stream_server_failure">Tapahtumavirta ilmoitti palvelinvirheestä.</string>
+    <string name="server_tool_failed">Työkalu epäonnistui</string>
+    <string name="server_error_list_folder">Palvelin ei voinut luetella kansion sisältöä</string>
+
+    <!-- LiveFamily.kt, LiveSessions.kt, PaastaCodeReadCache.kt -->
+    <string name="server_error_load_projects_and_sessions">Projektien ja istuntojen lataus epäonnistui</string>
+    <string name="server_error_load_session_family">Istuntoperheen lataus epäonnistui</string>
+    <string name="server_error_load_session_ancestry">Aktiivisen istunnon edeltäjien lataus epäonnistui</string>
+
+    <!-- LiveRequests.kt: a question settled elsewhere -->
+    <string name="server_request_already_answered_elsewhere">Vastattu jo muualla</string>
+    <string name="server_request_already_dismissed">Jo hylätty</string>
+    <string name="server_request_already_answered">Jo vastattu</string>
+    <string name="server_request_already_dismissed_elsewhere">Hylätty jo muualla</string>
+    <string name="server_request_no_longer_waiting">Ei enää odota</string>
+
+    <!-- Composer.kt -->
+    <string name="server_media_unavailable">Media ei ole saatavilla</string>
+    <string name="server_pasted_text_title">Liitetty teksti</string>
+    <plurals name="server_pasted_text_summary">
+        <item quantity="one">%1$d rivi · %2$s</item>
+        <item quantity="other">%1$d riviä · %2$s</item>
+    </plurals>
+    <plurals name="server_pasted_text_lines">
+        <item quantity="one">%1$d rivi</item>
+        <item quantity="other">%1$d riviä</item>
+    </plurals>
+    <string name="server_file_size_zero">0 kt</string>
+    <plurals name="server_file_size_bytes">
+        <item quantity="one">%1$d tavu</item>
+        <item quantity="other">%1$d tavua</item>
+    </plurals>
+    <string name="server_file_size_kilobytes">%1$s kt</string>
+    <string name="server_file_size_megabytes">%1$s Mt</string>
+    <string name="server_file_size_gigabytes">%1$s Gt</string>
+    <string name="server_file_size_terabytes">%1$s Tt</string>
+    <string name="server_autocomplete_folder_project">Projekti</string>
+    <!-- The name shown for a project that is a person's home folder, instead of their user name. -->
+    <string name="server_project_home">Koti</string>
+
+    <!-- Payloads.kt -->
+    <string name="server_transcript_file_fallback">Tiedosto</string>
+
+    <!-- Forms.kt: form answer checks -->
+    <string name="server_form_complete_step">Täytä tämä vaihe</string>
+    <string name="server_form_required">Pakollinen</string>
+    <plurals name="server_form_min_length">
+        <item quantity="one">Anna vähintään %1$d merkki</item>
+        <item quantity="other">Anna vähintään %1$d merkkiä</item>
+    </plurals>
+    <plurals name="server_form_max_length">
+        <item quantity="one">Anna enintään %1$d merkki</item>
+        <item quantity="other">Anna enintään %1$d merkkiä</item>
+    </plurals>
+    <string name="server_form_invalid_format">Virheellinen muoto</string>
+    <string name="server_form_choose_option">Valitse jokin saatavilla olevista vaihtoehdoista</string>
+    <string name="server_form_invalid_email">Anna kelvollinen sähköpostiosoite</string>
+    <string name="server_form_invalid_url">Anna kelvollinen URL-osoite</string>
+    <string name="server_form_invalid_date">Anna päivämäärä muodossa YYYY-MM-DD</string>
+    <string name="server_form_invalid_date_time">Anna kelvollinen päivämäärä ja aika</string>
+    <string name="server_form_minimum">Arvon on oltava vähintään %1$s</string>
+    <string name="server_form_maximum">Arvon on oltava enintään %1$s</string>
+    <string name="server_form_whole_number">Anna kokonaisluku</string>
+    <plurals name="server_form_min_items">
+        <item quantity="one">Valitse vähintään %1$d</item>
+        <item quantity="other">Valitse vähintään %1$d</item>
+    </plurals>
+    <plurals name="server_form_max_items">
+        <item quantity="one">Valitse enintään %1$d</item>
+        <item quantity="other">Valitse enintään %1$d</item>
+    </plurals>
+    <string name="server_form_invalid_value">Virheellinen arvo</string>
+
+    <!-- ModelVisibility.kt -->
+    <string name="server_model_visibility_hide">Piilota valitut</string>
+    <string name="server_model_visibility_only_show">Näytä vain valitut</string>
+
+    <!-- Models.kt -->
+    <!-- A model's thinking levels, lowest first, as picked in the model picker. -->
+    <string name="server_model_variant_off">Pois käytöstä</string>
+    <string name="server_model_variant_minimal">Minimaalinen</string>
+    <string name="server_model_variant_low">Matala</string>
+    <string name="server_model_variant_medium">Keskitaso</string>
+    <string name="server_model_variant_high">Korkea</string>
+    <string name="server_model_variant_extra_high">Erittäin korkea</string>
+    <string name="server_model_variant_max">Suurin</string>
+    <string name="server_model_variant_ultra">Ultra</string>
+    <!-- Thinking switched on, for a model with no levels: the opposite of Off. -->
+    <string name="server_model_variant_thinking">Pohdinta</string>
+    <string name="server_delivery_steering">Ohjaus</string>
+    <string name="server_delivery_queued">Jonossa</string>
+    <!-- Connection doctor: why connecting failed, and the opt-in connection test. -->
+    <string name="server_doctor_network_offline">Ei yhteyttä</string>
+    <string name="server_doctor_network_wifi">Wi-Fi</string>
+    <string name="server_doctor_network_wifi_address">Wi-Fi (%1$s)</string>
+    <string name="server_doctor_network_mobile_data">Mobiilidata</string>
+    <string name="server_doctor_network_connected">Yhdistetty</string>
+    <string name="server_doctor_network_tailscale">Tailscale (%1$s)</string>
+    <string name="server_doctor_network_vpn">VPN käytössä</string>
+    <string name="server_doctor_the_server">palvelin</string>
+    <string name="server_doctor_offline_headline">Tällä laitteella ei ole yhteyttä</string>
+    <string name="server_doctor_offline_explanation">Wi-Fi- tai mobiilidatayhteyttä ei ole käytössä.</string>
+    <string name="server_doctor_offline_advice">Ota Wi-Fi tai mobiilidata käyttöön ja yritä uudelleen.</string>
+    <string name="server_doctor_pairing_expired_headline">Pariliitoskoodi on vanhentunut</string>
+    <string name="server_doctor_pairing_expired_reachable">Tietokoneesi on tavoitettavissa osoitteessa %1$s. Vain kertakäyttöinen QR-koodi vanheni tai on jo käytetty.</string>
+    <string name="server_doctor_pairing_expired_explanation">Pariliitoskoodit toimivat vain kerran ja vanhenevat nopeasti.</string>
+    <string name="server_doctor_pairing_expired_advice">Suorita tämä tietokoneellasi ja skannaa uusi QR-koodi.</string>
+    <string name="server_doctor_outdated_headline">Tietokoneesi PaastaCode vaatii päivityksen</string>
+    <string name="server_doctor_outdated_explanation">Palvelin vastasi osoitteessa %1$s, mutta se ei tue V2-pariliitosta.</string>
+    <string name="server_doctor_outdated_advice">Päivitä PaastaCode tietokoneellasi ja muodosta laitepari uudelleen.</string>
+    <string name="server_doctor_loopback_headline">Tietokone kuuntelee vain paikallisesti</string>
+    <string name="server_doctor_loopback_explanation">Osoite on paikallinen silmukkayhteys (127.0.0.1), johon toinen laite ei saa yhteyttä.</string>
+    <string name="server_doctor_loopback_advice">Muodosta laitepari sen sijaan etälinkillä, joka toimii mistä tahansa verkosta.</string>
+    <string name="server_doctor_redirect_headline">Välityspalvelin tai Wi-Fi-kirjautuminen keskeytti pyynnön</string>
+    <string name="server_doctor_redirect_explanation">%1$s ohjasi pyynnön muualle (%2$s) eikä vastannut PaastaCodena.</string>
+    <string name="server_doctor_redirect_another_page">kirjautumissivu</string>
+    <string name="server_doctor_redirect_advice">Viimeistele Wi-Fi-kirjautuminen selaimessa tai lisää välityspalvelimen otsakkeet kohdassa Muokkaa palvelinta.</string>
+    <string name="server_doctor_tls_headline">HTTPS-varmenne ei ole luotettu</string>
+    <string name="server_doctor_tls_explanation">Android hylkäsi kohteen %1$s TLS-varmenteen.</string>
+    <string name="server_doctor_tls_advice">Käytä luotettua varmennetta tai muodosta laitepari etälinkillä.</string>
+    <string name="server_doctor_server_error_headline">Palvelin palautti virheen HTTP %1$d</string>
+    <string name="server_doctor_server_error_explanation">Yhteys kohteeseen %1$s onnistui, mutta palvelin vastasi HTTP %2$d.</string>
+    <string name="server_doctor_server_error_advice">Tarkista PaastaCode tietokoneellasi ja yritä uudelleen.</string>
+    <string name="server_doctor_auth_headline">Palvelin hylkäsi tallennetut tunnistetiedot</string>
+    <string name="server_doctor_auth_explanation">Yhteys kohteeseen %1$s onnistui, joten verkko toimii. Salasana tai otsake hylättiin.</string>
+    <string name="server_doctor_auth_advice">Tarkista käyttäjätunnus, salasana ja otsakkeet kohdassa Muokkaa palvelinta.</string>
+    <string name="server_doctor_cellular_headline">Käytössä mobiilidata, ei Wi-Fi</string>
+    <string name="server_doctor_cellular_explanation">Tällä palvelimella on vain paikallinen Wi-Fi-osoite (%1$s), johon ei saa yhteyttä mobiilidatalla.</string>
+    <string name="server_doctor_cellular_advice">Yhdistä samaan Wi-Fi-verkkoon tietokoneesi kanssa tai muodosta laitepari etälinkillä, joka toimii kaikkialla.</string>
+    <string name="server_doctor_subnet_headline">Eri Wi-Fi-verkko kuin tietokoneellasi</string>
+    <string name="server_doctor_subnet_explanation">Tämä laite on verkossa %1$s, kun taas tietokoneesi on verkossa %2$s (esimerkiksi vierasverkossa).</string>
+    <string name="server_doctor_subnet_advice">Yhdistä samaan Wi-Fi-verkkoon tietokoneesi kanssa tai muodosta laitepari etälinkillä, joka toimii kaikkialla.</string>
+    <string name="server_doctor_tailscale_dns_headline">Tailscalen DNS on ohitettu</string>
+    <string name="server_doctor_tailscale_dns_explanation">%1$s selvitettiin Tailscalen osoitealueen ulkopuolelle (%2$s).</string>
+    <string name="server_doctor_tailscale_dns_advice">Poista muut VPN-yhteydet tai yksityinen DNS käytöstä tai ota MagicDNS käyttöön Tailscalessa. Yritä sitten uudelleen.</string>
+    <string name="server_doctor_tailscale_off_headline">Tailscale ei ole yhdistettynä</string>
+    <string name="server_doctor_tailscale_off_explanation">Osoite (%1$s) on Tailscale-verkossa, mutta tämä %2$s ei käytä VPN-yhteyttä.</string>
+    <string name="server_doctor_tailscale_off_advice">Avaa Tailscale-sovellus, yhdistä ja yritä uudelleen.</string>
+    <string name="server_doctor_dns_headline">Osoitetta ”%1$s” ei voitu selvittää</string>
+    <string name="server_doctor_dns_explanation">DNS ei palauttanut IP-osoitetta kohteelle %1$s.</string>
+    <string name="server_doctor_dns_advice">Tarkista osoite kohdassa Muokkaa palvelinta.</string>
+    <string name="server_doctor_refused_headline">Mikään ei kuuntele portissa %1$d</string>
+    <string name="server_doctor_refused_explanation">Tietokoneesi (%1$s) vastasi verkossa, mutta hylkäsi yhteyden porttiin %2$d.</string>
+    <string name="server_doctor_running_advice">Varmista, että PaastaCode on käynnissä tietokoneellasi. Tämä käynnistää sen uudella pariliitoslinkillä:</string>
+    <string name="server_doctor_reachable_headline">Palvelin on nyt tavoitettavissa</string>
+    <string name="server_doctor_reachable_explanation">%1$s vastasi.</string>
+    <string name="server_doctor_reachable_explanation_version">%1$s vastasi (v%2$s).</string>
+    <string name="server_doctor_reachable_advice_retry">Yhdistä napauttamalla Yritä uudelleen.</string>
+    <string name="server_doctor_reachable_advice_pair">Muodosta laitepari skannaamalla uusi QR-koodi.</string>
+    <string name="server_doctor_unreachable_headline">Ei yhteyttä kohteeseen %1$s</string>
+    <string name="server_doctor_needs_test_advice">Tarkista DNS, portti ja palvelin suorittamalla yhteystesti.</string>
+    <string name="server_doctor_lan_unreachable_headline">Tietokone ei ole tavoitettavissa Wi-Fi-verkossa</string>
+    <string name="server_doctor_firewall_headline">Palomuuri tai Wi-Fi estää portin %1$d</string>
+    <string name="server_doctor_firewall_explanation">%1$s:%2$d ei vastannut. Tämä johtuu yleensä lepotilassa olevasta tietokoneesta, sen palomuurista tai Wi-Fi-verkosta, joka eristää laitteet toisistaan.</string>
+    <string name="server_doctor_firewall_advice">Herätä tietokone, salli PaastaCode sen palomuurissa ja yritä uudelleen.</string>
+    <string name="server_doctor_timed_out_headline">Palvelimen aikakatkaisu portissa %1$d</string>
+    <string name="server_doctor_timed_out_explanation">%1$s:%2$d ei vastannut 2,5 sekunnissa.</string>
+    <string name="server_doctor_timed_out_advice">Varmista, että tietokone on hereillä ja PaastaCode on käynnissä, ja yritä uudelleen.</string>
+    <string name="server_doctor_check_network">Verkko</string>
+    <string name="server_doctor_check_address">Osoite</string>
+    <string name="server_doctor_check_dns">DNS</string>
+    <string name="server_doctor_check_dns_outside_tailscale">Osoite Tailscalen ulkopuolella (%1$s)</string>
+    <string name="server_doctor_check_dns_failed">Osoitetta %1$s ei voitu selvittää</string>
+    <string name="server_doctor_check_port">Portti %1$d</string>
+    <string name="server_doctor_check_port_mobile_data">Ei tavoitettavissa mobiilidatalla</string>
+    <string name="server_doctor_check_port_subnet">Eri Wi-Fi-aliverkko</string>
+    <string name="server_doctor_check_port_tailscale_off">Tailscale ei ole yhdistetty</string>
+    <string name="server_doctor_check_port_connected">Yhdistetty</string>
+    <string name="server_doctor_check_port_connected_ms">Yhdistetty · %1$d ms</string>
+    <string name="server_doctor_check_port_refused">Hylätty, mikään ei kuuntele</string>
+    <string name="server_doctor_check_port_no_response">Ei vastausta (palomuuri tai lepotila)</string>
+    <string name="server_doctor_check_port_skipped">Ohitettu (DNS epäonnistui)</string>
+    <string name="server_doctor_check_port_unreachable">Ei tavoitettavissa</string>
+    <string name="server_doctor_check_server">Palvelin</string>
+    <string name="server_doctor_check_server_expired">Tavoitettavissa · pariliitoskoodi vanhentunut</string>
+    <string name="server_doctor_check_server_version">PaastaCode v%1$s</string>
+    <string name="server_doctor_check_server_answered">PaastaCode vastasi</string>
+    <string name="server_doctor_check_server_pairing_used">Pariliitoskoodi vanhentunut tai jo käytetty (HTTP %1$d)</string>
+    <string name="server_doctor_check_server_auth">Todennus vaaditaan (HTTP %1$d)</string>
+    <string name="server_doctor_check_server_not_found">HTTP 404 polussa /api/info (päivitys tarvitaan)</string>
+    <string name="server_doctor_check_server_redirected">Uudelleenohjattu osoitteeseen %1$s</string>
+    <string name="server_doctor_check_server_tls">Epäluotettava TLS-varmenne</string>
+    <string name="server_doctor_check_server_no_response">Ei vastausta</string>
+</resources>

@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- RunNotices.kt: background shell and subagent notices -->
+    <string name="server_notice_source_shell">Shell</string>
+    <string name="server_notice_source_subagent">Дэд агент</string>
+    <string name="server_notice_heading_finished">%1$s дууслаа</string>
+    <string name="server_notice_heading_failed">%1$s амжилтгүй боллоо</string>
+    <string name="server_notice_heading_interrupted">%1$s тасалдлаа</string>
+    <plurals name="server_notice_count_shell_finished">
+        <item quantity="one">%1$d Shell дууслаа</item>
+        <item quantity="other">%1$d Shell дууслаа</item>
+    </plurals>
+    <plurals name="server_notice_count_shell_failed">
+        <item quantity="one">%1$d Shell амжилтгүй боллоо</item>
+        <item quantity="other">%1$d Shell амжилтгүй боллоо</item>
+    </plurals>
+    <plurals name="server_notice_count_shell_interrupted">
+        <item quantity="one">%1$d Shell тасалдлаа</item>
+        <item quantity="other">%1$d Shell тасалдлаа</item>
+    </plurals>
+    <plurals name="server_notice_count_subagent_finished">
+        <item quantity="one">%1$d дэд агент дууслаа</item>
+        <item quantity="other">%1$d дэд агент дууслаа</item>
+    </plurals>
+    <plurals name="server_notice_count_subagent_failed">
+        <item quantity="one">%1$d дэд агент амжилтгүй боллоо</item>
+        <item quantity="other">%1$d дэд агент амжилтгүй боллоо</item>
+    </plurals>
+    <plurals name="server_notice_count_subagent_interrupted">
+        <item quantity="one">%1$d дэд агент тасалдлаа</item>
+        <item quantity="other">%1$d дэд агент тасалдлаа</item>
+    </plurals>
+
+    <!-- RunNotices.kt: a run that ended early -->
+    <string name="server_run_error_action_compact">Хураангуй</string>
+    <string name="server_run_error_action_switch_model">Загвар солих</string>
+    <string name="server_run_error_aborted">Тасалдсан</string>
+    <string name="server_run_error_permission_rejected">Хүсэлтийг зөвшөөрөөгүй тул тасалдлаа</string>
+    <string name="server_run_error_content_filter">Аюулгүй байдлын шүүлтүүр хариуг хориглолоо</string>
+    <string name="server_run_error_rate_limit">Хүсэлтийн давтамжийн хязгаарт хүрлээ</string>
+    <string name="server_run_error_quota">Хэрэглээний хязгаарт хүрлээ</string>
+    <string name="server_run_error_auth">Үйлчилгээ үзүүлэгч түлхүүрийг зөвшөөрсөнгүй</string>
+    <string name="server_run_error_invalid_request">Үйлчилгээ үзүүлэгч хүсэлтийг зөвшөөрсөнгүй</string>
+    <string name="server_run_error_overloaded">Загвар хэт ачаалалтай байна</string>
+    <string name="server_run_error_internal">Үйлчилгээ үзүүлэгчид алдаа гарлаа</string>
+    <string name="server_run_error_transport">Загвартай холболт тасарлаа</string>
+    <string name="server_run_error_timeout">Загварын хариу өгөх хугацаа хэтэрлээ</string>
+    <string name="server_run_error_invalid_output">Загварын хариуг уншиж чадсангүй</string>
+    <string name="server_run_error_unavailable">Энэ загвар ашиглах боломжгүй байна</string>
+    <string name="server_run_error_unsupported_operation">Энэ загвар үүнийг хийж чадахгүй</string>
+    <string name="server_run_error_tool_execution">Хэрэгсэлд алдаа гарч, ажиллагаа зогслоо</string>
+    <string name="server_run_error_free_limit">Та өнөөдрийн үнэгүй мессежүүдээ ашиглаж дууслаа.</string>
+    <string name="server_run_error_free_limit_reset">Та өнөөдрийн үнэгүй мессежүүдээ ашиглаж дууслаа. %1$s цагт шинэчлэгдэнэ.</string>
+    <string name="server_run_error_go_limit">Та PaastaCode Go хэрэглээний хязгаартаа хүрлээ.</string>
+    <string name="server_run_error_go_limit_reset">Та PaastaCode Go хэрэглээний хязгаартаа хүрлээ. %1$s цагт шинэчлэгдэнэ.</string>
+    <string name="server_run_error_budget_limit">Ажлын талбарын төсөвт хүрлээ · төлбөртэй загварууд шинэчлэгдэх хүртэл түр зогссон · үнэгүй загварууд ажилласаар байна</string>
+    <string name="server_run_error_budget_limit_reset">Ажлын талбарын төсөвт хүрлээ · төлбөртэй загварууд %1$s хүртэл түр зогссон · үнэгүй загварууд ажилласаар байна</string>
+    <string name="server_run_error_model_budget_limit">Загварын төсөвт хүрлээ · энэ загвар шинэчлэгдэх хүртэл түр зогссон</string>
+    <string name="server_run_error_model_budget_limit_reset">Загварын төсөвт хүрлээ · энэ загвар %1$s хүртэл түр зогссон</string>
+    <string name="server_run_error_other">Алдаа гарч, ажиллагаа зогслоо</string>
+    <string name="server_run_retry_in_seconds">%1$s · %2$d сек дараа дахин оролдоно</string>
+    <string name="server_run_retry_now">%1$s · дахин оролдож байна</string>
+
+    <!-- PaastaCodeClientError.kt -->
+    <string name="server_error_unreachable">PaastaCode сервертэй холбогдож чадсангүй</string>
+    <string name="server_error_folder_gone">Хавтас байхгүй болсон</string>
+    <string name="server_error_uploads_unsupported">Энэ сервер файл хавсаргахыг дэмждэггүй. Компьютер дээрх PaastaCode-оо шинэчилнэ үү.</string>
+    <string name="server_error_archiving_unsupported">Энэ сервер архивлахыг дэмждэггүй. Компьютер дээрх PaastaCode-ийг шинэчилнэ үү.</string>
+
+    <!-- LocalNetworkPermission.kt -->
+    <string name="server_local_network_denied">PaastaCode-д дотоод сүлжээний төхөөрөмжүүдтэй холбогдох зөвшөөрөл алга. Тохиргооноос PaastaCode-ийн «Ойролцоох төхөөрөмжүүд» зөвшөөрлийг идэвхжүүлээд дахин оролдоно уу.</string>
+
+    <!-- SessionTitle.kt -->
+    <string name="server_session_title_untitled">Гарчиггүй сесс</string>
+
+    <!-- PaastaCodeToolCall.kt, LiveTranscript.kt -->
+    <string name="server_tool_shell">Shell</string>
+    <string name="server_tool_shell_killed">Shell-ийг албадан зогсоолоо</string>
+    <string name="server_tool_shell_exit_code">Тушаал %1$d кодтой дууслаа</string>
+    <string name="server_notice_session_update">Сессийн шинэчлэлт</string>
+
+    <!-- ConnectionFailureDetail.kt -->
+    <string name="server_connection_failed">Холбогдож чадсангүй</string>
+    <string name="server_connection_resolved_address_unknown">Тодорхойлсон хаяг: үл мэдэгдэх</string>
+    <string name="server_connection_resolved_address">Тодорхойлсон хаяг (алдааны дараа хайсан): %1$s</string>
+    <string name="server_connection_tailnet_dns_mismatch">Энэ tailnet нэр Tailscale-ийн хүрээнээс гадуурх хаягаар тодорхойлогдлоо. Tailscale DNS ашиглагдахгүй байж магадгүй. Tailscale апп дотор «Tailscale DNS тохиргоог ашиглах»-ыг асааж, хувийн DNS эсвэл DNS өөрчилдөг VPN профайлыг унтраана уу.</string>
+
+    <!-- PaastaCodeServer.kt: how the phone reaches the server -->
+    <string name="server_connection_route_local_network">Дотоод сүлжээ</string>
+    <string name="server_connection_route_loopback">Буцах холболт</string>
+    <string name="server_connection_route_internet">Интернэт</string>
+
+    <!-- PaastaCodePairingLink.kt: each one completes the sentence “Couldn’t use “<address>” from this pairing code: it …” -->
+    <string name="server_pairing_origin_not_web_address">вэб хаяг биш</string>
+    <string name="server_pairing_origin_bad_scheme">http:// эсвэл https:// гэж эхлээгүй</string>
+    <string name="server_pairing_origin_no_host">хостын нэргүй</string>
+    <string name="server_pairing_origin_credentials">хэрэглэгчийн нэр эсвэл нууц үг агуулсан</string>
+    <string name="server_pairing_origin_query">асуулгын параметр эсвэл фрагмент агуулсан</string>
+    <string name="server_pairing_origin_port">порт нь 1–65535 хүрээнээс гадуур байна</string>
+    <string name="server_pairing_origin_path">зам агуулсан байна. Сервер хаягийнхаа үндсэн түвшинд байх ёстой</string>
+
+    <!-- PaastaCodeServerFriendlyName.kt: an unnamed server -->
+    <string name="server_friendly_name_fallback">Сервер</string>
+    <string name="server_friendly_name_numbered">Сервер %1$s</string>
+    <string name="server_friendly_name_opentunnel">PaastaCode сервер</string>
+
+    <!-- PaastaCodeClientOperations.kt -->
+    <string name="server_error_prompt_unconfirmed">Зурвас илгээсний дараа холболт тасарсан тул зурвас очсон байж магадгүй.</string>
+
+    <!-- LiveCatalog.kt -->
+    <string name="server_error_integration_no_sign_in">Энэ холболтод нэвтрэх арга байхгүй.</string>
+    <string name="server_error_sign_in_url_invalid">Нэвтрэх хуудасны хаяг буруу байна.</string>
+    <string name="server_error_load_server_details">Серверийн дэлгэрэнгүйг ачаалж чадсангүй</string>
+
+    <!-- LiveConnection.kt -->
+    <string name="server_error_pairing_expired">Энэ хослуулах кодын хугацаа дууссан эсвэл аль хэдийн ашиглагдсан байна. Хослуулах холбоос ганц удаа ажиллаж, хугацаа нь хурдан дуусдаг — Messages эсвэл Slack дээр холбоосыг урьдчилан харахад ашиглагдчихсан байж магадгүй. PaastaCode Десктопын Тохиргоо › Хослуулах хэсгээс шинэ код авна уу, эсвэл `paastacode pair --remote` тушаалыг ажиллуулна уу.</string>
+    <string name="server_error_pairing_unsupported">Энэ сервер хослуулах холбоос дэмждэггүй тул хослуулж чадсангүй. Компьютер дээрээ PaastaCode Десктоп эсвэл CLI-г шинэчлэх эсвэл серверийг гараар оруулна уу.</string>
+
+    <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
+    <string name="server_error_invalid_url">Серверийн зөв HTTP эсвэл HTTPS URL оруулна уу.</string>
+    <string name="server_error_credentials_rejected">Сервер энэ нэвтрэх мэдээллийг хүлээн авсангүй.</string>
+    <string name="server_error_http_status">Сервер HTTP %1$d буцаалаа.</string>
+    <string name="server_error_event_stream_http">Үйл явдлын урсгал HTTP %1$d буцаалаа.</string>
+    <string name="server_error_event_stream_oversized_frame">Үйл явдлын урсгал хэт том өгөгдлийн багц илгээлээ.</string>
+    <string name="server_error_response_too_large">Серверийн хариулт энэ төхөөрөмжид хэт том байна.</string>
+    <string name="server_error_message_too_large">Энэ мессеж хэт том тул энэ төхөөрөмжөөс илгээх боломжгүй.</string>
+    <string name="server_error_event_stream_ended">Үйл явдлын урсгал дууслаа.</string>
+    <string name="server_error_event_stream_server_failure">Үйл явдлын урсгал серверийн алдаа мэдээллээ.</string>
+    <string name="server_tool_failed">Хэрэгсэл амжилтгүй боллоо</string>
+    <string name="server_error_list_folder">Сервер энэ хавтасны агуулгыг жагсааж чадсангүй</string>
+
+    <!-- LiveFamily.kt, LiveSessions.kt, PaastaCodeReadCache.kt -->
+    <string name="server_error_load_projects_and_sessions">Төсөл болон сессүүдийг ачаалж чадсангүй</string>
+    <string name="server_error_load_session_family">Холбоотой сессүүдийг ачаалж чадсангүй</string>
+    <string name="server_error_load_session_ancestry">Идэвхтэй сессийн эх сессүүдийг ачаалж чадсангүй</string>
+
+    <!-- LiveRequests.kt: a question settled elsewhere -->
+    <string name="server_request_already_answered_elsewhere">Өөр газарт хариулсан байна</string>
+    <string name="server_request_already_dismissed">Аль хэдийн хаасан</string>
+    <string name="server_request_already_answered">Аль хэдийн хариулсан</string>
+    <string name="server_request_already_dismissed_elsewhere">Өөр газарт хаасан байна</string>
+    <string name="server_request_no_longer_waiting">Хүлээхээ больсон</string>
+
+    <!-- Composer.kt -->
+    <string name="server_media_unavailable">Медиа ашиглах боломжгүй</string>
+    <string name="server_pasted_text_title">Буулгасан текст</string>
+    <plurals name="server_pasted_text_summary">
+        <item quantity="one">%1$d мөр · %2$s</item>
+        <item quantity="other">%1$d мөр · %2$s</item>
+    </plurals>
+    <plurals name="server_pasted_text_lines">
+        <item quantity="one">%1$d мөр</item>
+        <item quantity="other">%1$d мөр</item>
+    </plurals>
+    <string name="server_file_size_zero">Тэг KB</string>
+    <plurals name="server_file_size_bytes">
+        <item quantity="one">%1$d байт</item>
+        <item quantity="other">%1$d байт</item>
+    </plurals>
+    <string name="server_file_size_kilobytes">%1$s KB</string>
+    <string name="server_file_size_megabytes">%1$s MB</string>
+    <string name="server_file_size_gigabytes">%1$s GB</string>
+    <string name="server_file_size_terabytes">%1$s TB</string>
+    <string name="server_autocomplete_folder_project">Төсөл</string>
+    <!-- The name shown for a project that is a person's home folder, instead of their user name. -->
+    <string name="server_project_home">Гэр</string>
+
+    <!-- Payloads.kt -->
+    <string name="server_transcript_file_fallback">Файл</string>
+
+    <!-- Forms.kt: form answer checks -->
+    <string name="server_form_complete_step">Энэ алхмыг гүйцээнэ үү</string>
+    <string name="server_form_required">Заавал бөглөнө</string>
+    <plurals name="server_form_min_length">
+        <item quantity="one">Дор хаяж %1$d тэмдэгт оруулна уу</item>
+        <item quantity="other">Дор хаяж %1$d тэмдэгт оруулна уу</item>
+    </plurals>
+    <plurals name="server_form_max_length">
+        <item quantity="one">%1$d-ээс ихгүй тэмдэгт оруулна уу</item>
+        <item quantity="other">%1$d-ээс ихгүй тэмдэгт оруулна уу</item>
+    </plurals>
+    <string name="server_form_invalid_format">Буруу формат</string>
+    <string name="server_form_choose_option">Боломжтой сонголтоос сонгоно уу</string>
+    <string name="server_form_invalid_email">Зөв имэйл хаяг оруулна уу</string>
+    <string name="server_form_invalid_url">Зөв URL оруулна уу</string>
+    <string name="server_form_invalid_date">Огноог YYYY-MM-DD хэлбэрээр оруулна уу</string>
+    <string name="server_form_invalid_date_time">Зөв огноо, цаг оруулна уу</string>
+    <string name="server_form_minimum">%1$s-ээс багагүй байх ёстой</string>
+    <string name="server_form_maximum">%1$s-ээс ихгүй байх ёстой</string>
+    <string name="server_form_whole_number">Бүхэл тоо оруулна уу</string>
+    <plurals name="server_form_min_items">
+        <item quantity="one">Дор хаяж %1$d-ийг сонгоно уу</item>
+        <item quantity="other">Дор хаяж %1$d-ийг сонгоно уу</item>
+    </plurals>
+    <plurals name="server_form_max_items">
+        <item quantity="one">%1$d-ээс ихгүйг сонгоно уу</item>
+        <item quantity="other">%1$d-ээс ихгүйг сонгоно уу</item>
+    </plurals>
+    <string name="server_form_invalid_value">Буруу утга</string>
+
+    <!-- ModelVisibility.kt -->
+    <string name="server_model_visibility_hide">Сонгосныг нуух</string>
+    <string name="server_model_visibility_only_show">Зөвхөн сонгосныг үзүүлэх</string>
+
+    <!-- Models.kt -->
+    <!-- A model's thinking levels, lowest first, as picked in the model picker. -->
+    <string name="server_model_variant_off">Унтраалттай</string>
+    <string name="server_model_variant_minimal">Хамгийн бага</string>
+    <string name="server_model_variant_low">Бага</string>
+    <string name="server_model_variant_medium">Дунд</string>
+    <string name="server_model_variant_high">Өндөр</string>
+    <string name="server_model_variant_extra_high">Маш өндөр</string>
+    <string name="server_model_variant_max">Дээд</string>
+    <string name="server_model_variant_ultra">Хэт өндөр</string>
+    <!-- Thinking switched on, for a model with no levels: the opposite of Off. -->
+    <string name="server_model_variant_thinking">Бодолт</string>
+    <string name="server_delivery_steering">Чиглүүлж байна</string>
+    <string name="server_delivery_queued">Дараалалд орсон</string>
+    <!-- Connection doctor: why connecting failed, and the opt-in connection test. -->
+    <string name="server_doctor_network_offline">Офлайн</string>
+    <string name="server_doctor_network_wifi">Wi-Fi</string>
+    <string name="server_doctor_network_wifi_address">Wi-Fi (%1$s)</string>
+    <string name="server_doctor_network_mobile_data">Мобайл дата</string>
+    <string name="server_doctor_network_connected">Холбогдсон</string>
+    <string name="server_doctor_network_tailscale">Tailscale (%1$s)</string>
+    <string name="server_doctor_network_vpn">VPN идэвхтэй</string>
+    <string name="server_doctor_the_server">сервер</string>
+    <string name="server_doctor_offline_headline">Энэ төхөөрөмж офлайн байна</string>
+    <string name="server_doctor_offline_explanation">Wi-Fi болон мобайл дата холболт идэвхгүй байна.</string>
+    <string name="server_doctor_offline_advice">Wi-Fi эсвэл мобайл датагаа асаагаад дахин оролдоно уу.</string>
+    <string name="server_doctor_pairing_expired_headline">Хослуулах кодын хугацаа дууссан</string>
+    <string name="server_doctor_pairing_expired_reachable">Таны компьютер %1$s хаягаар холбогдох боломжтой байна. Зөвхөн нэг удаагийн QR кодын хугацаа дууссан эсвэл аль хэдийн ашиглагдсан байна.</string>
+    <string name="server_doctor_pairing_expired_explanation">Хослуулах код нэг л удаа ажилладаг бөгөөд хугацаа нь хурдан дуусдаг.</string>
+    <string name="server_doctor_pairing_expired_advice">Компьютер дээрээ үүнийг ажиллуулаад шинэ QR кодыг сканнердана уу.</string>
+    <string name="server_doctor_outdated_headline">Компьютер дээрх PaastaCode-ыг шинэчлэх шаардлагатай</string>
+    <string name="server_doctor_outdated_explanation">%1$s дээр сервер хариу өгсөн боловч V2 хослуулалтыг дэмжихгүй байна.</string>
+    <string name="server_doctor_outdated_advice">Компьютер дээрх PaastaCode-ыг шинэчлээд дахин хослуулна уу.</string>
+    <string name="server_doctor_loopback_headline">Компьютер зөвхөн дотооддоо сонсож байна</string>
+    <string name="server_doctor_loopback_explanation">Энэ нь буцах холболтын хаяг (127.0.0.1) тул өөр төхөөрөмжөөс холбогдох боломжгүй.</string>
+    <string name="server_doctor_loopback_advice">Үүний оронд ямар ч сүлжээнээс ажилладаг алсын холбоосоор хослуулна уу.</string>
+    <string name="server_doctor_redirect_headline">Прокси эсвэл Wi-Fi нэвтрэх хуудас хүсэлтийг саатуулсан</string>
+    <string name="server_doctor_redirect_explanation">%1$s нь PaastaCode болж хариу өгөхийн оронд %2$s руу чиглүүллээ.</string>
+    <string name="server_doctor_redirect_another_page">нэвтрэх хуудас</string>
+    <string name="server_doctor_redirect_advice">Хөтөч дээрээ Wi-Fi нэвтрэлтийг дуусгана уу, эсвэл Сервер засах хэсэгт проксигийн толгой талбаруудыг нэмнэ үү.</string>
+    <string name="server_doctor_tls_headline">HTTPS сертификат итгэмжлэгдээгүй байна</string>
+    <string name="server_doctor_tls_explanation">Android нь %1$s-ийн TLS сертификатаас татгалзлаа.</string>
+    <string name="server_doctor_tls_advice">Итгэмжлэгдсэн сертификат ашиглах эсвэл алсын холбоосоор хослуулна уу.</string>
+    <string name="server_doctor_server_error_headline">Сервер HTTP %1$d буцаалаа</string>
+    <string name="server_doctor_server_error_explanation">%1$s руу холбогдсон боловч сервер HTTP %2$d хариу өглөө.</string>
+    <string name="server_doctor_server_error_advice">Компьютер дээрх PaastaCode-ыг шалгаад дахин оролдоно уу.</string>
+    <string name="server_doctor_auth_headline">Сервер хадгалсан нэвтрэх мэдээллээс татгалзлаа</string>
+    <string name="server_doctor_auth_explanation">%1$s руу холбогдсон тул сүлжээ хэвийн байна. Нууц үг эсвэл толгой талбараас татгалзлаа.</string>
+    <string name="server_doctor_auth_advice">Сервер засах хэсгээс хэрэглэгчийн нэр, нууц үг болон толгой талбаруудыг шалгана уу.</string>
+    <string name="server_doctor_cellular_headline">Wi-Fi биш, мобайл дата ашиглаж байна</string>
+    <string name="server_doctor_cellular_explanation">Энэ сервер зөвхөн дотоод Wi-Fi хаягтай (%1$s) тул мобайл датагаар холбогдох боломжгүй.</string>
+    <string name="server_doctor_cellular_advice">Компьютертэйгээ ижил Wi-Fi сүлжээнд холбогдох эсвэл хаанаас ч ажилладаг алсын холбоосоор хослуулна уу.</string>
+    <string name="server_doctor_subnet_headline">Компьютерээс өөр Wi-Fi сүлжээнд байна</string>
+    <string name="server_doctor_subnet_explanation">Энэ төхөөрөмж %1$s дээр, харин таны компьютер %2$s дээр байна (жишээ нь зочны Wi-Fi).</string>
+    <string name="server_doctor_subnet_advice">Компьютертэйгээ ижил Wi-Fi сүлжээнд холбогдох эсвэл хаанаас ч ажилладаг алсын холбоосоор хослуулна уу.</string>
+    <string name="server_doctor_tailscale_dns_headline">Tailscale DNS дарагдсан байна</string>
+    <string name="server_doctor_tailscale_dns_explanation">%1$s хаяг Tailscale-ийн мужаас гадуур (%2$s) тодорхойлогдлоо.</string>
+    <string name="server_doctor_tailscale_dns_advice">Бусад VPN эсвэл хувийн DNS-ийг унтраах, эсвэл Tailscale дотор MagicDNS-ийг асаагаад дахин оролдоно уу.</string>
+    <string name="server_doctor_tailscale_off_headline">Tailscale холбогдоогүй байна</string>
+    <string name="server_doctor_tailscale_off_explanation">Хаяг (%1$s) нь Tailscale сүлжээнд байгаа ч энэ %2$s дээр идэвхтэй VPN алга.</string>
+    <string name="server_doctor_tailscale_off_advice">Tailscale аппыг нээж холбогдоод дахин оролдоно уу.</string>
+    <string name="server_doctor_dns_headline">“%1$s” хаягийг тодорхойлж чадсангүй</string>
+    <string name="server_doctor_dns_explanation">DNS нь %1$s-ийн IP хаягийг буцаасангүй.</string>
+    <string name="server_doctor_dns_advice">Сервер засах хэсгээс хаягийг шалгана уу.</string>
+    <string name="server_doctor_refused_headline">%1$d порт дээр юу ч сонсохгүй байна</string>
+    <string name="server_doctor_refused_explanation">Таны компьютер (%1$s) сүлжээнд хариу өгсөн боловч %2$d портоос татгалзлаа.</string>
+    <string name="server_doctor_running_advice">Компьютер дээрээ PaastaCode ажиллаж байгаа эсэхийг шалгана уу. Энэ нь шинэ хослуулах холбоостой эхлүүлнэ:</string>
+    <string name="server_doctor_reachable_headline">Сервертэй холбогдох боломжтой боллоо</string>
+    <string name="server_doctor_reachable_explanation">%1$s хариу өглөө.</string>
+    <string name="server_doctor_reachable_explanation_version">%1$s хариу өглөө (v%2$s).</string>
+    <string name="server_doctor_reachable_advice_retry">Холбогдохын тулд Дахин оролдох дээр товшино уу.</string>
+    <string name="server_doctor_reachable_advice_pair">Хослуулахын тулд шинэ QR код сканнердана уу.</string>
+    <string name="server_doctor_unreachable_headline">%1$s руу холбогдож чадсангүй</string>
+    <string name="server_doctor_needs_test_advice">DNS, порт болон серверийг шалгахын тулд холболтын тест ажиллуулна уу.</string>
+    <string name="server_doctor_lan_unreachable_headline">Компьютертэй Wi-Fi-аар холбогдох боломжгүй байна</string>
+    <string name="server_doctor_firewall_headline">Галт хана эсвэл Wi-Fi %1$d портыг хааж байна</string>
+    <string name="server_doctor_firewall_explanation">%1$s:%2$d хариу өгсөнгүй. Ихэвчлэн компьютер унтсан, галт хана нь хаасан, эсвэл төхөөрөмжүүдийг тусгаарладаг Wi-Fi сүлжээнээс болдог.</string>
+    <string name="server_doctor_firewall_advice">Компьютероо сэрээж, галт ханаар PaastaCode-ийг зөвшөөрөөд дахин оролдоно уу.</string>
+    <string name="server_doctor_timed_out_headline">%1$d порт дээр серверийн хугацаа дууслаа</string>
+    <string name="server_doctor_timed_out_explanation">%1$s:%2$d нь 2.5 секундийн дотор хариу өгсөнгүй.</string>
+    <string name="server_doctor_timed_out_advice">Компьютер тань сэрүүн, PaastaCode ажиллаж байгаа эсэхийг шалгаад дахин оролдоно уу.</string>
+    <string name="server_doctor_check_network">Сүлжээ</string>
+    <string name="server_doctor_check_address">Хаяг</string>
+    <string name="server_doctor_check_dns">DNS</string>
+    <string name="server_doctor_check_dns_outside_tailscale">Tailscale-ээс гадна тайлагдсан (%1$s)</string>
+    <string name="server_doctor_check_dns_failed">%1$s хаягийг тайлж чадсангүй</string>
+    <string name="server_doctor_check_port">Порт %1$d</string>
+    <string name="server_doctor_check_port_mobile_data">Мобайл датагаар холбогдох боломжгүй</string>
+    <string name="server_doctor_check_port_subnet">Өөр Wi-Fi дэд сүлжээ</string>
+    <string name="server_doctor_check_port_tailscale_off">Tailscale холбогдоогүй</string>
+    <string name="server_doctor_check_port_connected">Холбогдсон</string>
+    <string name="server_doctor_check_port_connected_ms">Холбогдсон · %1$d мс</string>
+    <string name="server_doctor_check_port_refused">Татгалзсан, сонсож буй зүйл алга</string>
+    <string name="server_doctor_check_port_no_response">Хариу алга (галт хана эсвэл унтсан)</string>
+    <string name="server_doctor_check_port_skipped">Алгассан (DNS амжилтгүй)</string>
+    <string name="server_doctor_check_port_unreachable">Холбогдох боломжгүй</string>
+    <string name="server_doctor_check_server">Сервер</string>
+    <string name="server_doctor_check_server_expired">Холбогдох боломжтой · хослуулах кодын хугацаа дууссан</string>
+    <string name="server_doctor_check_server_version">PaastaCode v%1$s</string>
+    <string name="server_doctor_check_server_answered">PaastaCode хариу өглөө</string>
+    <string name="server_doctor_check_server_pairing_used">Хослуулах кодын хугацаа дууссан эсвэл аль хэдийн ашигласан (HTTP %1$d)</string>
+    <string name="server_doctor_check_server_auth">Баталгаажуулалт шаардлагатай (HTTP %1$d)</string>
+    <string name="server_doctor_check_server_not_found">/api/info дээр HTTP 404 (шинэчлэх шаардлагатай)</string>
+    <string name="server_doctor_check_server_redirected">%1$s рүү дахин чиглүүлсэн</string>
+    <string name="server_doctor_check_server_tls">Итгэмжлэгдээгүй TLS сертификат</string>
+    <string name="server_doctor_check_server_no_response">Хариу алга</string>
+</resources>

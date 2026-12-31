@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- RunNotices.kt: background shell and subagent notices -->
+    <string name="server_notice_source_shell">پوسته</string>
+    <string name="server_notice_source_subagent">عامل فرعی</string>
+    <string name="server_notice_heading_finished">%1$s پایان یافت</string>
+    <string name="server_notice_heading_failed">%1$s ناموفق بود</string>
+    <string name="server_notice_heading_interrupted">%1$s قطع شد</string>
+    <plurals name="server_notice_count_shell_finished">
+        <item quantity="one">%1$d پوسته پایان یافت</item>
+        <item quantity="other">%1$d پوسته پایان یافت</item>
+    </plurals>
+    <plurals name="server_notice_count_shell_failed">
+        <item quantity="one">%1$d پوسته ناموفق بود</item>
+        <item quantity="other">%1$d پوسته ناموفق بود</item>
+    </plurals>
+    <plurals name="server_notice_count_shell_interrupted">
+        <item quantity="one">%1$d پوسته قطع شد</item>
+        <item quantity="other">%1$d پوسته قطع شد</item>
+    </plurals>
+    <plurals name="server_notice_count_subagent_finished">
+        <item quantity="one">%1$d عامل فرعی پایان یافت</item>
+        <item quantity="other">%1$d عامل فرعی پایان یافت</item>
+    </plurals>
+    <plurals name="server_notice_count_subagent_failed">
+        <item quantity="one">%1$d عامل فرعی ناموفق بود</item>
+        <item quantity="other">%1$d عامل فرعی ناموفق بود</item>
+    </plurals>
+    <plurals name="server_notice_count_subagent_interrupted">
+        <item quantity="one">%1$d عامل فرعی قطع شد</item>
+        <item quantity="other">%1$d عامل فرعی قطع شد</item>
+    </plurals>
+
+    <!-- RunNotices.kt: a run that ended early -->
+    <string name="server_run_error_action_compact">فشرده‌سازی</string>
+    <string name="server_run_error_action_switch_model">تغییر مدل</string>
+    <string name="server_run_error_aborted">قطع شد</string>
+    <string name="server_run_error_permission_rejected">پس از رد درخواست قطع شد</string>
+    <string name="server_run_error_content_filter">فیلتر ایمنی پاسخ را مسدود کرد</string>
+    <string name="server_run_error_rate_limit">به محدودیت نرخ درخواست رسیدید</string>
+    <string name="server_run_error_quota">به محدودیت مصرف رسیدید</string>
+    <string name="server_run_error_auth">ارائه‌دهنده کلید را رد کرد</string>
+    <string name="server_run_error_invalid_request">ارائه‌دهنده درخواست را رد کرد</string>
+    <string name="server_run_error_overloaded">مدل بیش از حد شلوغ است</string>
+    <string name="server_run_error_internal">ارائه‌دهنده دچار مشکل شد</string>
+    <string name="server_run_error_transport">اتصال به مدل قطع شد</string>
+    <string name="server_run_error_timeout">پاسخ مدل بیش از حد طول کشید</string>
+    <string name="server_run_error_invalid_output">پاسخ مدل قابل خواندن نبود</string>
+    <string name="server_run_error_unavailable">این مدل در دسترس نیست</string>
+    <string name="server_run_error_unsupported_operation">این مدل نمی‌تواند این کار را انجام دهد</string>
+    <string name="server_run_error_tool_execution">یکی از ابزارها ناموفق بود و اجرا متوقف شد</string>
+    <string name="server_run_error_free_limit">پیام‌های رایگان امروز شما تمام شده است.</string>
+    <string name="server_run_error_free_limit_reset">پیام‌های رایگان امروز شما تمام شده است. در %1$s بازنشانی می‌شوند.</string>
+    <string name="server_run_error_go_limit">به محدودیت مصرف پاستاکد Go خود رسیده‌اید.</string>
+    <string name="server_run_error_go_limit_reset">به محدودیت مصرف پاستاکد Go خود رسیده‌اید. در %1$s بازنشانی می‌شود.</string>
+    <string name="server_run_error_budget_limit">بودجه فضای کاری تمام شد · مدل‌های پولی تا زمان بازنشانی متوقف شدند · مدل‌های رایگان همچنان کار می‌کنند</string>
+    <string name="server_run_error_budget_limit_reset">بودجه فضای کاری تمام شد · مدل‌های پولی تا %1$s متوقف شدند · مدل‌های رایگان همچنان کار می‌کنند</string>
+    <string name="server_run_error_model_budget_limit">بودجه مدل تمام شد · این مدل تا زمان بازنشانی متوقف شده است</string>
+    <string name="server_run_error_model_budget_limit_reset">بودجه مدل تمام شد · این مدل تا %1$s متوقف شده است</string>
+    <string name="server_run_error_other">اجرا با خطا متوقف شد</string>
+    <string name="server_run_retry_in_seconds">%1$s · تلاش مجدد تا %2$d ثانیه دیگر</string>
+    <string name="server_run_retry_now">%1$s · در حال تلاش مجدد</string>
+
+    <!-- پاستاکدClientError.kt -->
+    <string name="server_error_unreachable">دسترسی به سرور پاستاکد ممکن نشد</string>
+    <string name="server_error_folder_gone">پوشه دیگر وجود ندارد</string>
+    <string name="server_error_uploads_unsupported">این سرور از پیوست فایل پشتیبانی نمی‌کند. پاستاکد را روی رایانه خود به‌روزرسانی کنید.</string>
+    <string name="server_error_archiving_unsupported">این سرور از آرشیو کردن پشتیبانی نمی‌کند. پاستاکد را روی رایانه خود به‌روزرسانی کنید.</string>
+
+    <!-- LocalNetworkPermission.kt -->
+    <string name="server_local_network_denied">پاستاکد اجازه دسترسی به دستگاه‌های شبکه محلی شما را ندارد. در تنظیمات، گزینه «دستگاه‌های نزدیک» را برای پاستاکد روشن کنید و دوباره تلاش کنید.</string>
+
+    <!-- SessionTitle.kt -->
+    <string name="server_session_title_untitled">جلسه بدون عنوان</string>
+
+    <!-- پاستاکدToolCall.kt, LiveTranscript.kt -->
+    <string name="server_tool_shell">پوسته</string>
+    <string name="server_tool_shell_killed">پوسته به‌اجبار متوقف شد</string>
+    <string name="server_tool_shell_exit_code">دستور با کد %1$d خارج شد</string>
+    <string name="server_notice_session_update">به‌روزرسانی جلسه</string>
+
+    <!-- ConnectionFailureDetail.kt -->
+    <string name="server_connection_failed">اتصال ناموفق بود</string>
+    <string name="server_connection_resolved_address_unknown">آدرس تفکیک‌شده: ناشناخته</string>
+    <string name="server_connection_resolved_address">آدرس تفکیک‌شده (جست‌وجو پس از خطا): %1$s</string>
+    <string name="server_connection_tailnet_dns_mismatch">این نام tailnet به آدرسی خارج از محدوده Tailscale تفکیک شد، بنابراین ممکن است از Tailscale DNS استفاده نشود. در برنامه Tailscale، گزینه «استفاده از تنظیمات Tailscale DNS» را روشن کنید و «DNS خصوصی» یا هر پروفایل VPN تغییردهنده DNS را خاموش کنید.</string>
+
+    <!-- پاستاکدServer.kt: how the phone reaches the server -->
+    <string name="server_connection_route_local_network">شبکه محلی</string>
+    <string name="server_connection_route_loopback">لوپ‌بک</string>
+    <string name="server_connection_route_internet">اینترنت</string>
+
+    <!-- پاستاکدPairingLink.kt: each one completes the sentence “Couldn’t use “<address>” from this pairing code: it …” -->
+    <string name="server_pairing_origin_not_web_address">آدرس وب نیست</string>
+    <string name="server_pairing_origin_bad_scheme">با http:// یا https:// شروع نمی‌شود</string>
+    <string name="server_pairing_origin_no_host">نام میزبان ندارد</string>
+    <string name="server_pairing_origin_credentials">شامل نام کاربری یا رمز عبور است</string>
+    <string name="server_pairing_origin_query">کوئری یا فرگمنت دارد</string>
+    <string name="server_pairing_origin_port">پورتی خارج از ۱ تا ۶۵۵۳۵ دارد</string>
+    <string name="server_pairing_origin_path">مسیر دارد، در حالی که سرور باید در ریشه آدرس خود باشد</string>
+
+    <!-- پاستاکدServerFriendlyName.kt: an unnamed server -->
+    <string name="server_friendly_name_fallback">سرور</string>
+    <string name="server_friendly_name_numbered">سرور %1$s</string>
+    <string name="server_friendly_name_opentunnel">سرور پاستاکد</string>
+
+    <!-- پاستاکدClientOperations.kt -->
+    <string name="server_error_prompt_unconfirmed">اتصال پس از ارسال پیام قطع شد، بنابراین ممکن است رسیده باشد.</string>
+
+    <!-- LiveCatalog.kt -->
+    <string name="server_error_integration_no_sign_in">این یکپارچه‌سازی روش ورودی ندارد.</string>
+    <string name="server_error_sign_in_url_invalid">آدرس صفحه ورود معتبر نیست.</string>
+    <string name="server_error_load_server_details">بارگیری جزئیات سرور ممکن نشد</string>
+
+    <!-- LiveConnection.kt -->
+    <string name="server_error_pairing_expired">این کد جفت‌سازی منقضی شده یا قبلاً استفاده شده است. پیوندهای جفت‌سازی یک‌بارمصرف‌اند و سریع منقضی می‌شوند؛ پیش‌نمایش پیوند در Messages یا Slack می‌تواند آن‌ها را مصرف کند. کد جدیدی از «تنظیمات › جفت‌سازی» در پاستاکد دسکتاپ بگیرید یا دستور `paastacode pair --remote` را اجرا کنید.</string>
+    <string name="server_error_pairing_unsupported">جفت‌سازی ممکن نشد چون این سرور از پیوندهای جفت‌سازی پشتیبانی نمی‌کند. پاستاکد دسکتاپ یا CLI را روی رایانه خود به‌روزرسانی کنید یا سرور را دستی وارد کنید.</string>
+
+    <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
+    <string name="server_error_invalid_url">یک URL معتبر HTTP یا HTTPS برای سرور وارد کنید.</string>
+    <string name="server_error_credentials_rejected">سرور این اطلاعات ورود را رد کرد.</string>
+    <string name="server_error_http_status">سرور پاسخ HTTP %1$d برگرداند.</string>
+    <string name="server_error_event_stream_http">جریان رویدادها پاسخ HTTP %1$d برگرداند.</string>
+    <string name="server_error_event_stream_oversized_frame">جریان رویدادها فریم بیش از حد بزرگی فرستاد.</string>
+    <string name="server_error_response_too_large">پاسخ سرور برای این دستگاه بیش از حد بزرگ است.</string>
+    <string name="server_error_message_too_large">این پیام برای ارسال از این دستگاه بیش از حد بزرگ است.</string>
+    <string name="server_error_event_stream_ended">جریان رویدادها پایان یافت.</string>
+    <string name="server_error_event_stream_server_failure">جریان رویدادها خطای سرور گزارش کرد.</string>
+    <string name="server_tool_failed">اجرای ابزار ناموفق بود</string>
+    <string name="server_error_list_folder">سرور نتوانست محتوای این پوشه را فهرست کند</string>
+
+    <!-- LiveFamily.kt, LiveSessions.kt, پاستاکدReadCache.kt -->
+    <string name="server_error_load_projects_and_sessions">بارگیری پروژه‌ها و جلسات ممکن نشد</string>
+    <string name="server_error_load_session_family">بارگیری خانواده جلسه ممکن نشد</string>
+    <string name="server_error_load_session_ancestry">بارگیری سلسله‌مراتب جلسه فعال ممکن نشد</string>
+
+    <!-- LiveRequests.kt: a question settled elsewhere -->
+    <string name="server_request_already_answered_elsewhere">قبلاً در جای دیگری پاسخ داده شد</string>
+    <string name="server_request_already_dismissed">قبلاً رد شد</string>
+    <string name="server_request_already_answered">قبلاً پاسخ داده شد</string>
+    <string name="server_request_already_dismissed_elsewhere">قبلاً در جای دیگری رد شد</string>
+    <string name="server_request_no_longer_waiting">دیگر در انتظار نیست</string>
+
+    <!-- Composer.kt -->
+    <string name="server_media_unavailable">رسانه در دسترس نیست</string>
+    <string name="server_pasted_text_title">متن جای‌گذاری‌شده</string>
+    <plurals name="server_pasted_text_summary">
+        <item quantity="one">%1$d خط · %2$s</item>
+        <item quantity="other">%1$d خط · %2$s</item>
+    </plurals>
+    <plurals name="server_pasted_text_lines">
+        <item quantity="one">%1$d خط</item>
+        <item quantity="other">%1$d خط</item>
+    </plurals>
+    <string name="server_file_size_zero">صفر کیلوبایت</string>
+    <plurals name="server_file_size_bytes">
+        <item quantity="one">%1$d بایت</item>
+        <item quantity="other">%1$d بایت</item>
+    </plurals>
+    <string name="server_file_size_kilobytes">%1$s کیلوبایت</string>
+    <string name="server_file_size_megabytes">%1$s مگابایت</string>
+    <string name="server_file_size_gigabytes">%1$s گیگابایت</string>
+    <string name="server_file_size_terabytes">%1$s ترابایت</string>
+    <string name="server_autocomplete_folder_project">پروژه</string>
+    <!-- The name shown for a project that is a person's home folder, instead of their user name. -->
+    <string name="server_project_home">خانه</string>
+
+    <!-- Payloads.kt -->
+    <string name="server_transcript_file_fallback">فایل</string>
+
+    <!-- Forms.kt: form answer checks -->
+    <string name="server_form_complete_step">این مرحله را کامل کنید</string>
+    <string name="server_form_required">الزامی</string>
+    <plurals name="server_form_min_length">
+        <item quantity="one">حداقل %1$d نویسه وارد کنید</item>
+        <item quantity="other">حداقل %1$d نویسه وارد کنید</item>
+    </plurals>
+    <plurals name="server_form_max_length">
+        <item quantity="one">حداکثر %1$d نویسه وارد کنید</item>
+        <item quantity="other">حداکثر %1$d نویسه وارد کنید</item>
+    </plurals>
+    <string name="server_form_invalid_format">قالب نامعتبر</string>
+    <string name="server_form_choose_option">یکی از گزینه‌های موجود را انتخاب کنید</string>
+    <string name="server_form_invalid_email">یک ایمیل معتبر وارد کنید</string>
+    <string name="server_form_invalid_url">یک URL معتبر وارد کنید</string>
+    <string name="server_form_invalid_date">تاریخ را به قالب YYYY-MM-DD وارد کنید</string>
+    <string name="server_form_invalid_date_time">تاریخ و زمان معتبری وارد کنید</string>
+    <string name="server_form_minimum">باید حداقل %1$s باشد</string>
+    <string name="server_form_maximum">باید حداکثر %1$s باشد</string>
+    <string name="server_form_whole_number">یک عدد صحیح وارد کنید</string>
+    <plurals name="server_form_min_items">
+        <item quantity="one">حداقل %1$d مورد انتخاب کنید</item>
+        <item quantity="other">حداقل %1$d مورد انتخاب کنید</item>
+    </plurals>
+    <plurals name="server_form_max_items">
+        <item quantity="one">حداکثر %1$d مورد انتخاب کنید</item>
+        <item quantity="other">حداکثر %1$d مورد انتخاب کنید</item>
+    </plurals>
+    <string name="server_form_invalid_value">مقدار نامعتبر</string>
+
+    <!-- ModelVisibility.kt -->
+    <string name="server_model_visibility_hide">پنهان کردن انتخاب‌شده‌ها</string>
+    <string name="server_model_visibility_only_show">فقط نمایش انتخاب‌شده‌ها</string>
+
+    <!-- Models.kt -->
+    <!-- A model's thinking levels, lowest first, as picked in the model picker. -->
+    <string name="server_model_variant_off">خاموش</string>
+    <string name="server_model_variant_minimal">حداقل</string>
+    <string name="server_model_variant_low">کم</string>
+    <string name="server_model_variant_medium">متوسط</string>
+    <string name="server_model_variant_high">زیاد</string>
+    <string name="server_model_variant_extra_high">خیلی زیاد</string>
+    <string name="server_model_variant_max">حداکثر</string>
+    <string name="server_model_variant_ultra">اولترا</string>
+    <!-- Thinking switched on, for a model with no levels: the opposite of Off. -->
+    <string name="server_model_variant_thinking">تفکر</string>
+    <string name="server_delivery_steering">هدایت</string>
+    <string name="server_delivery_queued">در صف</string>
+    <!-- Connection doctor: why connecting failed, and the opt-in connection test. -->
+    <string name="server_doctor_network_offline">آفلاین</string>
+    <string name="server_doctor_network_wifi">وای‌فای</string>
+    <string name="server_doctor_network_wifi_address">وای‌فای (%1$s)</string>
+    <string name="server_doctor_network_mobile_data">داده همراه</string>
+    <string name="server_doctor_network_connected">متصل</string>
+    <string name="server_doctor_network_tailscale">Tailscale (%1$s)</string>
+    <string name="server_doctor_network_vpn">VPN فعال</string>
+    <string name="server_doctor_the_server">سرور</string>
+    <string name="server_doctor_offline_headline">این دستگاه آفلاین است</string>
+    <string name="server_doctor_offline_explanation">هیچ اتصال وای‌فای یا داده همراهی فعال نیست.</string>
+    <string name="server_doctor_offline_advice">وای‌فای یا داده همراه را روشن کنید و دوباره تلاش کنید.</string>
+    <string name="server_doctor_pairing_expired_headline">کد جفت‌سازی منقضی شد</string>
+    <string name="server_doctor_pairing_expired_reachable">رایانه شما در %1$s در دسترس است. فقط کد QR یک‌بارمصرف منقضی شده یا قبلاً استفاده شده است.</string>
+    <string name="server_doctor_pairing_expired_explanation">کدهای جفت‌سازی فقط یک بار کار می‌کنند و زود منقضی می‌شوند.</string>
+    <string name="server_doctor_pairing_expired_advice">این دستور را در رایانه خود اجرا کنید و سپس کد QR جدید را اسکن کنید.</string>
+    <string name="server_doctor_outdated_headline">پاستاکد در رایانه شما نیاز به به‌روزرسانی دارد</string>
+    <string name="server_doctor_outdated_explanation">سروری در %1$s پاسخ داد، اما از جفت‌سازی V2 پشتیبانی نمی‌کند.</string>
+    <string name="server_doctor_outdated_advice">پاستاکد را در رایانه خود به‌روزرسانی کنید و سپس دوباره جفت‌سازی کنید.</string>
+    <string name="server_doctor_loopback_headline">رایانه فقط به‌صورت محلی گوش می‌دهد</string>
+    <string name="server_doctor_loopback_explanation">آدرس از نوع لوپ‌بک (127.0.0.1) است که دستگاه دیگر نمی‌تواند به آن دسترسی پیدا کند.</string>
+    <string name="server_doctor_loopback_advice">به‌جای آن با یک پیوند راه‌دور جفت‌سازی کنید که از هر شبکه‌ای کار می‌کند.</string>
+    <string name="server_doctor_redirect_headline">پراکسی یا صفحه ورود وای‌فای جلوی درخواست را گرفت</string>
+    <string name="server_doctor_redirect_explanation">%1$s به‌جای پاسخ‌گویی به‌عنوان پاستاکد، به %2$s هدایت شد.</string>
+    <string name="server_doctor_redirect_another_page">یک صفحه ورود</string>
+    <string name="server_doctor_redirect_advice">ورود به وای‌فای را در مرورگر کامل کنید، یا هدرهای پراکسی را در «ویرایش سرور» اضافه کنید.</string>
+    <string name="server_doctor_tls_headline">گواهی HTTPS مورد اعتماد نیست</string>
+    <string name="server_doctor_tls_explanation">اندروید گواهی TLS مربوط به %1$s را رد کرد.</string>
+    <string name="server_doctor_tls_advice">از گواهی مورد اعتماد استفاده کنید، یا به‌جای آن با پیوند راه‌دور جفت‌سازی کنید.</string>
+    <string name="server_doctor_server_error_headline">سرور HTTP %1$d برگرداند</string>
+    <string name="server_doctor_server_error_explanation">به %1$s دسترسی پیدا کردید، اما سرور با HTTP %2$d پاسخ داد.</string>
+    <string name="server_doctor_server_error_advice">پاستاکد را در رایانه خود بررسی کنید و دوباره تلاش کنید.</string>
+    <string name="server_doctor_auth_headline">سرور اطلاعات ورود ذخیره‌شده را رد کرد</string>
+    <string name="server_doctor_auth_explanation">به %1$s دسترسی پیدا کردید، بنابراین شبکه مشکلی ندارد. رمز عبور یا هدر رد شد.</string>
+    <string name="server_doctor_auth_advice">نام کاربری، رمز عبور و هدرها را در «ویرایش سرور» بررسی کنید.</string>
+    <string name="server_doctor_cellular_headline">متصل به داده همراه، نه وای‌فای</string>
+    <string name="server_doctor_cellular_explanation">این سرور فقط یک آدرس وای‌فای محلی (%1$s) دارد که از طریق داده همراه در دسترس نیست.</string>
+    <string name="server_doctor_cellular_advice">به همان وای‌فای رایانه خود متصل شوید، یا با یک پیوند راه‌دور جفت‌سازی کنید که همه‌جا کار می‌کند.</string>
+    <string name="server_doctor_subnet_headline">شبکه وای‌فای با رایانه شما متفاوت است</string>
+    <string name="server_doctor_subnet_explanation">این دستگاه روی %1$s است، در حالی که رایانه شما روی %2$s است (مثلاً وای‌فای مهمان).</string>
+    <string name="server_doctor_subnet_advice">به همان وای‌فای رایانه خود متصل شوید، یا با یک پیوند راه‌دور جفت‌سازی کنید که همه‌جا کار می‌کند.</string>
+    <string name="server_doctor_tailscale_dns_headline">DNS مربوط به Tailscale جایگزین شده است</string>
+    <string name="server_doctor_tailscale_dns_explanation">%1$s خارج از محدوده Tailscale (%2$s) تفکیک شد.</string>
+    <string name="server_doctor_tailscale_dns_advice">سایر VPNها یا DNS خصوصی را خاموش کنید، یا MagicDNS را در Tailscale روشن کنید و دوباره تلاش کنید.</string>
+    <string name="server_doctor_tailscale_off_headline">Tailscale متصل نیست</string>
+    <string name="server_doctor_tailscale_off_explanation">آدرس (%1$s) روی Tailscale است، اما هیچ VPN روی این %2$s فعال نیست.</string>
+    <string name="server_doctor_tailscale_off_advice">برنامه Tailscale را باز کنید و متصل شوید، سپس دوباره تلاش کنید.</string>
+    <string name="server_doctor_dns_headline">تفکیک «%1$s» ممکن نشد</string>
+    <string name="server_doctor_dns_explanation">DNS هیچ آدرس IP برای %1$s برنگرداند.</string>
+    <string name="server_doctor_dns_advice">آدرس را در «ویرایش سرور» بررسی کنید.</string>
+    <string name="server_doctor_refused_headline">چیزی روی پورت %1$d گوش نمی‌دهد</string>
+    <string name="server_doctor_refused_explanation">رایانه شما (%1$s) در شبکه پاسخ داد، اما اتصال به پورت %2$d را رد کرد.</string>
+    <string name="server_doctor_running_advice">مطمئن شوید پاستاکد در رایانه شما در حال اجراست. این دستور آن را با یک پیوند جفت‌سازی جدید اجرا می‌کند:</string>
+    <string name="server_doctor_reachable_headline">سرور اکنون در دسترس است</string>
+    <string name="server_doctor_reachable_explanation">%1$s پاسخ داد.</string>
+    <string name="server_doctor_reachable_explanation_version">%1$s پاسخ داد (v%2$s).</string>
+    <string name="server_doctor_reachable_advice_retry">برای اتصال روی «تلاش دوباره» ضربه بزنید.</string>
+    <string name="server_doctor_reachable_advice_pair">برای جفت‌سازی، یک کد QR جدید اسکن کنید.</string>
+    <string name="server_doctor_unreachable_headline">دسترسی به %1$s ممکن نشد</string>
+    <string name="server_doctor_needs_test_advice">برای بررسی DNS، پورت و سرور، آزمون اتصال را اجرا کنید.</string>
+    <string name="server_doctor_lan_unreachable_headline">رایانه در وای‌فای در دسترس نیست</string>
+    <string name="server_doctor_firewall_headline">فایروال یا وای‌فای پورت %1$d را مسدود کرده است</string>
+    <string name="server_doctor_firewall_explanation">%1$s:%2$d پاسخ نداد. معمولاً علت آن خواب بودن رایانه، فایروال آن یا شبکه وای‌فایی است که دستگاه‌ها را از هم جدا نگه می‌دارد.</string>
+    <string name="server_doctor_firewall_advice">رایانه خود را بیدار کنید، دسترسی پاستاکد را در فایروال مجاز کنید و دوباره تلاش کنید.</string>
+    <string name="server_doctor_timed_out_headline">مهلت پاسخ سرور روی پورت %1$d تمام شد</string>
+    <string name="server_doctor_timed_out_explanation">%1$s:%2$d ظرف ۲٫۵ ثانیه پاسخ نداد.</string>
+    <string name="server_doctor_timed_out_advice">مطمئن شوید رایانه شما بیدار و پاستاکد در حال اجرا است، سپس دوباره تلاش کنید.</string>
+    <string name="server_doctor_check_network">شبکه</string>
+    <string name="server_doctor_check_address">آدرس</string>
+    <string name="server_doctor_check_dns">DNS</string>
+    <string name="server_doctor_check_dns_outside_tailscale">خارج از Tailscale تفکیک شد (%1$s)</string>
+    <string name="server_doctor_check_dns_failed">تفکیک %1$s ممکن نشد</string>
+    <string name="server_doctor_check_port">پورت %1$d</string>
+    <string name="server_doctor_check_port_mobile_data">از طریق داده همراه در دسترس نیست</string>
+    <string name="server_doctor_check_port_subnet">زیرشبکه وای‌فای متفاوت</string>
+    <string name="server_doctor_check_port_tailscale_off">Tailscale متصل نیست</string>
+    <string name="server_doctor_check_port_connected">متصل</string>
+    <string name="server_doctor_check_port_connected_ms">متصل · %1$d میلی‌ثانیه</string>
+    <string name="server_doctor_check_port_refused">رد شد، چیزی در حال گوش دادن نیست</string>
+    <string name="server_doctor_check_port_no_response">بدون پاسخ (فایروال یا حالت خواب)</string>
+    <string name="server_doctor_check_port_skipped">نادیده گرفته شد (DNS ناموفق بود)</string>
+    <string name="server_doctor_check_port_unreachable">در دسترس نیست</string>
+    <string name="server_doctor_check_server">سرور</string>
+    <string name="server_doctor_check_server_expired">در دسترس · کد جفت‌سازی منقضی شد</string>
+    <string name="server_doctor_check_server_version">پاستاکد نسخه %1$s</string>
+    <string name="server_doctor_check_server_answered">پاستاکد پاسخ داد</string>
+    <string name="server_doctor_check_server_pairing_used">کد جفت‌سازی منقضی شده یا قبلاً استفاده شده است (HTTP %1$d)</string>
+    <string name="server_doctor_check_server_auth">احراز هویت الزامی است (HTTP %1$d)</string>
+    <string name="server_doctor_check_server_not_found">HTTP 404 در /api/info (نیاز به به‌روزرسانی)</string>
+    <string name="server_doctor_check_server_redirected">به %1$s تغییر مسیر یافت</string>
+    <string name="server_doctor_check_server_tls">گواهی TLS غیرقابل اعتماد</string>
+    <string name="server_doctor_check_server_no_response">بدون پاسخ</string>
+</resources>

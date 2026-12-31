@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- RunNotices.kt: background shell and subagent notices -->
+    <string name="server_notice_source_shell">Shell</string>
+    <string name="server_notice_source_subagent">ཡན་ལག་ལས་ཚབ།</string>
+    <string name="server_notice_heading_finished">%1$s མཇུག་བསྡུ་ཡོདཔ།</string>
+    <string name="server_notice_heading_failed">%1$s མཐར་མ་འཁྱོལ་བ།</string>
+    <string name="server_notice_heading_interrupted">%1$s བར་ཆད་བྱུང་ཡོདཔ།</string>
+    <plurals name="server_notice_count_shell_finished">
+        <item quantity="other">ཤལ་ %1$d མཇུག་བསྡུ་ཡོདཔ།</item>
+    </plurals>
+    <plurals name="server_notice_count_shell_failed">
+        <item quantity="other">ཤལ་ %1$d མཐར་མ་འཁྱོལ་བ།</item>
+    </plurals>
+    <plurals name="server_notice_count_shell_interrupted">
+        <item quantity="other">ཤལ་ %1$d བར་ཆད་བྱུང་ཡོདཔ།</item>
+    </plurals>
+    <plurals name="server_notice_count_subagent_finished">
+        <item quantity="other">ཡན་ལག་ལས་ཚབ་ %1$d མཇུག་བསྡུ་ཡོདཔ།</item>
+    </plurals>
+    <plurals name="server_notice_count_subagent_failed">
+        <item quantity="other">ཡན་ལག་ལས་ཚབ་ %1$d མཐར་མ་འཁྱོལ་བ།</item>
+    </plurals>
+    <plurals name="server_notice_count_subagent_interrupted">
+        <item quantity="other">ཡན་ལག་ལས་ཚབ་ %1$d ལུ་བར་ཆད་བྱུང་ཡོདཔ།</item>
+    </plurals>
+
+    <!-- RunNotices.kt: a run that ended early -->
+    <string name="server_run_error_action_compact">བསྡུ་སྒྲིག།</string>
+    <string name="server_run_error_action_switch_model">དཔེ་ཚད་སོར།</string>
+    <string name="server_run_error_aborted">བར་ཆད་ཅན།</string>
+    <string name="server_run_error_permission_rejected">ཞུ་བ་ཅིག་ངོས་ལེན་མ་འབད་བའི་ཤུལ་ལས་བར་ཆད་བྱུང་ཡོདཔ།</string>
+    <string name="server_run_error_content_filter">ཉེན་སྲུང་ཚགས་མ་གིས་ལན་བཀག་ཡོདཔ།</string>
+    <string name="server_run_error_rate_limit">ཞུ་བའི་མགྱོགས་ཚད་ཀྱི་ཚད་ལུ་ལྷོད་ཡོདཔ།</string>
+    <string name="server_run_error_quota">ལག་ལེན་གྱི་ཚད་ལུ་ལྷོད་ཡོདཔ།</string>
+    <string name="server_run_error_auth">བྱིན་མི་གིས་ APIལྡེ་མིག་ངོས་ལེན་མ་འབད་བས།</string>
+    <string name="server_run_error_invalid_request">བྱིན་མི་གིས་ཞུ་བ་ངོས་ལེན་མ་འབད་བས།</string>
+    <string name="server_run_error_overloaded">དཔེ་ཚད་ལུ་ལཱ་མང་དྲགས་པས།</string>
+    <string name="server_run_error_internal">བྱིན་མི་ལུ་དཀའ་ངལ་བྱུང་ཡོདཔ།</string>
+    <string name="server_run_error_transport">དཔེ་ཚད་དང་མཐུད་ལམ་ཆད་ཡོདཔ།</string>
+    <string name="server_run_error_timeout">དཔེ་ཚད་ཀྱིས་ལན་བྱིན་ནི་ལུ་དུས་ཚོད་འགོར་དྲགས་པས།</string>
+    <string name="server_run_error_invalid_output">དཔེ་ཚད་ཀྱི་ལན་ལྷག་མ་ཚུགས།</string>
+    <string name="server_run_error_unavailable">དཔེ་ཚད་འདི་འཐོབ་མི་ཚུགས།</string>
+    <string name="server_run_error_unsupported_operation">དཔེ་ཚད་འདི་གིས་དེ་འབད་མི་ཚུགས།</string>
+    <string name="server_run_error_tool_execution">ལག་ཆ་ཅིག་མཐར་མ་འཁྱོལཝ་ལས་ལཱ་བཀག་ཡོདཔ།</string>
+    <string name="server_run_error_free_limit">ཁྱོད་ཀྱིས་ད་རེས་ཀྱི་རིན་མེད་འཕྲིན་དོན་ཚུ་ལག་ལེན་འཐབ་ཚར་ཡོདཔ་ཨིན།</string>
+    <string name="server_run_error_free_limit_reset">ཁྱོད་ཀྱིས་ད་རེས་ཀྱི་རིན་མེད་འཕྲིན་དོན་ཚུ་ལག་ལེན་འཐབ་ཚར་ཡོདཔ་ཨིན། དེ་ཚུ་ %1$s ལུ་སླར་སྒྲིག་འབདཝ་ཨིན།</string>
+    <string name="server_run_error_go_limit">ཁྱོད་ཀྱི་ PaastaCode Go ལག་ལེན་གྱི་ཚད་ལུ་ལྷོད་ཡོདཔ་ཨིན།</string>
+    <string name="server_run_error_go_limit_reset">ཁྱོད་ཀྱི་ PaastaCode Go ལག་ལེན་གྱི་ཚད་ལུ་ལྷོད་ཡོདཔ་ཨིན། དེ་ %1$s ལུ་སླར་སྒྲིག་འབདཝ་ཨིན།</string>
+    <string name="server_run_error_budget_limit">ལཱ་གི་ས་སྒོའི་འཆར་དངུལ་ལུ་ལྷོད་ཡོདཔ · གླ་ཆ་ཅན་གྱི་དཔེ་ཚད་ཚུ་སླར་སྒྲིག་མ་འབད་ཚུན་ཚོད་ཐེངས་ཅིག་བཀག་ཡོདཔ · རིན་མེད་དཔེ་ཚད་ཚུ་ད་ལྟོ་ཡང་ལཱ་འབདཝ་ཨིན།</string>
+    <string name="server_run_error_budget_limit_reset">ལཱ་གི་ས་སྒོའི་འཆར་དངུལ་ལུ་ལྷོད་ཡོདཔ · གླ་ཆ་ཅན་གྱི་དཔེ་ཚད་ཚུ་ %1$s ཚུན་ཚོད་ཐེངས་ཅིག་བཀག་ཡོདཔ · རིན་མེད་དཔེ་ཚད་ཚུ་ད་ལྟོ་ཡང་ལཱ་འབདཝ་ཨིན།</string>
+    <string name="server_run_error_model_budget_limit">དཔེ་ཚད་ཀྱི་འཆར་དངུལ་ལུ་ལྷོད་ཡོདཔ · དཔེ་ཚད་འདི་སླར་སྒྲིག་མ་འབད་ཚུན་ཚོད་ཐེངས་ཅིག་བཀག་ཡོདཔ་ཨིན།</string>
+    <string name="server_run_error_model_budget_limit_reset">དཔེ་ཚད་ཀྱི་འཆར་དངུལ་ལུ་ལྷོད་ཡོདཔ · དཔེ་ཚད་འདི་ %1$s ཚུན་ཚོད་ཐེངས་ཅིག་བཀག་ཡོདཔ་ཨིན།</string>
+    <string name="server_run_error_other">འཛོལ་བ་ཅིག་ལས་ལཱ་བཀག་ཡོདཔ།</string>
+    <string name="server_run_retry_in_seconds">%1$s · སྐར་ཆ་ %2$d གི་ཤུལ་ལས་ལོག་འབད་རྩོལ་བསྐྱེད་ནི།</string>
+    <string name="server_run_retry_now">%1$s · ལོག་འབད་རྩོལ་བསྐྱེད་དོ།</string>
+
+    <!-- PaastaCodeClientError.kt -->
+    <string name="server_error_unreachable">PaastaCode སར་བར་ལུ་མཐུད་མ་ཚུགས།</string>
+    <string name="server_error_folder_gone">སྣོད་འཛིན་འདི་མེདཔ་ཐལ་ནུག།</string>
+    <string name="server_error_uploads_unsupported">སར་བར་འདི་གིས་ཡིག་སྣོད་མཉམ་སྦྲགས་ལུ་རྒྱབ་སྐྱོར་མི་འབད། ཁྱོད་རའི་གློག་རིག་གུ་ PaastaCode དུས་མཐུན་བཟོ།</string>
+    <string name="server_error_archiving_unsupported">སར་བར་འདི་གིས་གཏན་མཛོད་ནང་བཞག་ནི་ལུ་རྒྱབ་སྐྱོར་མི་འབད། ཁྱོད་ཀྱི་གློག་རིག་གུ་ PaastaCode དུས་མཐུན་བཟོ།</string>
+
+    <!-- LocalNetworkPermission.kt -->
+    <string name="server_local_network_denied">PaastaCode ལུ་ཁྱོད་ཀྱི་ས་གནས་ཡོངས་འབྲེལ་ནང་གི་ཐབས་འཕྲུལ་ཚུ་ལུ་མཐུད་ནིའི་གནང་བ་མིན་འདུག། སྒྲིག་སྟངས་ཚུ་ནང་ PaastaCode གི་དོན་ལུ་ཉེ་འདབས་ཀྱི་ཐབས་འཕྲུལ་ཚུ་ཨོན་འབད་ཞིནམ་ལས་ བསྐྱར་དུ་ཚོད་ལྟ།</string>
+
+    <!-- SessionTitle.kt -->
+    <string name="server_session_title_untitled">མགོ་མིང་མེད་པའི་ལཱ་ཡུན།</string>
+
+    <!-- PaastaCodeToolCall.kt, LiveTranscript.kt -->
+    <string name="server_tool_shell">Shell</string>
+    <string name="server_tool_shell_killed">Shell བཙན་ཤེད་ཀྱིས་བཀག་ཡོདཔ།</string>
+    <string name="server_tool_shell_exit_code">བརྡ་བཀོད་འདི་ཕྱིར་ཐོན་ཨང་ %1$d དང་བཅས་མཇུག་བསྡུ་ཡོདཔ།</string>
+    <string name="server_notice_session_update">ལཱ་ཡུན་གྱི་དུས་མཐུན།</string>
+
+    <!-- ConnectionFailureDetail.kt -->
+    <string name="server_connection_failed">མཐུད་ལམ་མཐར་མ་འཁྱོལ་བ།</string>
+    <string name="server_connection_resolved_address_unknown">འཚོལ་ཐོབ་པའི་ཁ་བྱང་། མ་ཤེསཔ།</string>
+    <string name="server_connection_resolved_address">འཚོལ་ཐོབ་པའི་ཁ་བྱང་ (མཐར་མ་འཁྱོལ་བའི་ཤུལ་ལས་འཚོལ་ཡོདཔ)། %1$s</string>
+    <string name="server_connection_tailnet_dns_mismatch">tailnet མིང་འདི་གི་ཁ་བྱང་འདི་ Tailscale གི་ཁྱབ་ཚད་ཀྱི་ཕྱི་ཁར་ཨིནམ་ལས་ Tailscale DNS ལག་ལེན་འཐབ་མ་འཐབ་འོང་། Tailscale གློག་རིམ་ནང་ Tailscale DNS སྒྲིག་སྟངས་ལག་ལེན་འཐབ་ནི་ཨོན་འབད། སྒེར་གྱི་ DNS ཡང་ན་ DNS སོར་མི་ VPN སྒྲིག་སྟངས་ཚུ་ཨོཕ་འབད།</string>
+
+    <!-- PaastaCodeServer.kt: how the phone reaches the server -->
+    <string name="server_connection_route_local_network">ས་གནས་ཡོངས་འབྲེལ།</string>
+    <string name="server_connection_route_loopback">རང་ལུ་ལོག་མཐུད།</string>
+    <string name="server_connection_route_internet">ཨིན་ཊར་ནེཊ།</string>
+
+    <!-- PaastaCodePairingLink.kt: each one completes the sentence “Couldn’t use “<address>” from this pairing code: it …” -->
+    <string name="server_pairing_origin_not_web_address">ཝེབ་ཁ་བྱང་མེན་པས།</string>
+    <string name="server_pairing_origin_bad_scheme">http:// ཡང་ན་ https:// གིས་འགོ་མི་བཙུགས་པས།</string>
+    <string name="server_pairing_origin_no_host">ཧོསཊ་མིང་མིན་འདུག།</string>
+    <string name="server_pairing_origin_credentials">ལག་ལེན་པའི་མིང་ཡང་ན་གསང་ཨང་ཚུད་ནུག།</string>
+    <string name="server_pairing_origin_query">འདྲི་ཞིབ་ཡང་ན་ཆ་ཤས་ཚུད་ནུག།</string>
+    <string name="server_pairing_origin_port">པོརཊ་ཨང་འདི་ 1–65535 གི་ཕྱི་ཁར་ཨིན་པས།</string>
+    <string name="server_pairing_origin_path">འགྲུལ་ལམ་ཅིག་ཚུད་ནུག། སར་བར་འདི་ཁ་བྱང་གི་ར་ཏོག་ལུ་འོང་དགོ།</string>
+
+    <!-- PaastaCodeServerFriendlyName.kt: an unnamed server -->
+    <string name="server_friendly_name_fallback">སར་བར།</string>
+    <string name="server_friendly_name_numbered">སར་བར་ %1$s</string>
+    <string name="server_friendly_name_opentunnel">PaastaCode སར་བར།</string>
+
+    <!-- PaastaCodeClientOperations.kt -->
+    <string name="server_error_prompt_unconfirmed">འཕྲིན་དོན་བཏང་བའི་ཤུལ་ལས་མཐུད་ལམ་ཆད་སོངམ་ལས་ འཕྲིན་དོན་ལྷོད་ཡོདཔ་འོང་།</string>
+
+    <!-- LiveCatalog.kt -->
+    <string name="server_error_integration_no_sign_in">མཉམ་མཐུད་འདི་ལུ་ནང་བསྐྱོད་འབད་ཐངས་མིན་འདུག།</string>
+    <string name="server_error_sign_in_url_invalid">ནང་བསྐྱོད་ཤོག་ངོས་ཀྱི་ཁ་བྱང་འདི་ནུས་མེད་ཨིན་པས།</string>
+    <string name="server_error_load_server_details">སར་བར་གྱི་ཁ་གསལ་མངོན་གསལ་འབད་མ་ཚུགས།</string>
+
+    <!-- LiveConnection.kt -->
+    <string name="server_error_pairing_expired">ཆ་སྒྲིག་ཨང་རྟགས་འདི་དུས་ཡོལ་སོང་ནུག་ ཡང་ན་ཧེ་མ་ལས་ལག་ལེན་འཐབ་ཚར་ནུག། ཆ་སྒྲིག་འབྲེལ་མཐུད་ཚུ་ཚར་གཅིག་རྐྱངམ་ཅིག་ལཱ་འབདཝ་དང་ མགྱོགས་པ་ར་དུས་ཡོལ་འགྱོཝ་ཨིན། Messages ཡང་ན་ Slack ནང་གི་འབྲེལ་མཐུད་སྔོན་ལྟ་ཚུ་གིས་དེ་ཚུ་ལག་ལེན་འཐབ་ཚར་བཏང་སྲིད། PaastaCode ཌེཀསི་ཊོཔ་ནང་གི་ སྒྲིག་སྟངས་ཚུ་ › ཆ་སྒྲིག་ ལས་ཨང་རྟགས་གསརཔ་ཅིག་ལེན་ ཡང་ན་ `paastacode pair --remote` གཡོག་བཀོལ།</string>
+    <string name="server_error_pairing_unsupported">སར་བར་འདི་གིས་ཆ་སྒྲིག་འབྲེལ་མཐུད་ཚུ་ལུ་རྒྱབ་སྐྱོར་མི་འབདཝ་ལས་ ཆ་སྒྲིག་འབད་མ་ཚུགས། ཁྱོད་ཀྱི་གློག་རིག་གུ་ PaastaCode ཌེཀསི་ཊོཔ་ ཡང་ན་ CLI དུས་མཐུན་བཟོ་ ཡང་ན་ སར་བར་ལག་ཐོག་ལས་བཙུགས།</string>
+
+    <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
+    <string name="server_error_invalid_url">ནུས་ཅན་གྱི་ HTTP ཡང་ན་ HTTPS སར་བར་ URL བཙུགས།</string>
+    <string name="server_error_credentials_rejected">སར་བར་གྱིས་ངོ་སྦྱོར་གནས་སྡུད་འདི་ཚུ་དང་ལེན་མ་འབད།</string>
+    <string name="server_error_http_status">སར་བར་གྱིས་ HTTP %1$d ལོག་བཏང་ནུག།</string>
+    <string name="server_error_event_stream_http">བྱུང་ལས་རྒྱུན་གྱིས་ HTTP %1$d ལོག་བཏང་ནུག།</string>
+    <string name="server_error_event_stream_oversized_frame">བྱུང་ལས་རྒྱུན་གྱིས་གནས་སྡུད་ཆ་ཚན་སྦོམ་དྲགས་ཅིག་བཏང་ནུག།</string>
+    <string name="server_error_response_too_large">སར་བར་གྱི་ལན་གསལ་འདི་ཐབས་འཕྲུལ་འདིའི་དོན་ལུ་སྦོམ་དྲགས་པས།</string>
+    <string name="server_error_message_too_large">འཕྲིན་དོན་འདི་ཐབས་འཕྲུལ་འདི་ལས་གཏང་ནི་ལུ་སྦོམ་དྲགས་པས།</string>
+    <string name="server_error_event_stream_ended">བྱུང་ལས་རྒྱུན་མཇུག་བསྡུ་ནུག།</string>
+    <string name="server_error_event_stream_server_failure">བྱུང་ལས་རྒྱུན་གྱིས་སར་བར་མཐར་མ་འཁྱོལ་བའི་སྙན་ཞུ་འབད་ནུག།</string>
+    <string name="server_tool_failed">ལག་ཆ་མཐར་མ་འཁྱོལ་བ།</string>
+    <string name="server_error_list_folder">སར་བར་གྱིས་སྣོད་འཛིན་འདིའི་ཐོ་སྟོན་མ་ཚུགས།</string>
+
+    <!-- LiveFamily.kt, LiveSessions.kt, PaastaCodeReadCache.kt -->
+    <string name="server_error_load_projects_and_sessions">ལས་གཞི་དང་ལཱ་ཡུན་ཚུ་མངོན་གསལ་འབད་མ་ཚུགས།</string>
+    <string name="server_error_load_session_family">འབྲེལ་ཡོད་ལཱ་ཡུན་སྡེ་ཚན་མངོན་གསལ་འབད་མ་ཚུགས།</string>
+    <string name="server_error_load_session_ancestry">ཤུགས་ལྡན་ལཱ་ཡུན་གྱི་བརྒྱུད་རིམ་མངོན་གསལ་འབད་མ་ཚུགས།</string>
+
+    <!-- LiveRequests.kt: a question settled elsewhere -->
+    <string name="server_request_already_answered_elsewhere">ཧེ་མ་ལས་ས་གནས་གཞན་ཁར་ལན་བཏབ་ནུག།</string>
+    <string name="server_request_already_dismissed">ཧེ་མ་ལས་ཕྱིར་འབུད་འབད་ནུག།</string>
+    <string name="server_request_already_answered">ཧེ་མ་ལས་ལན་བཏབ་ནུག།</string>
+    <string name="server_request_already_dismissed_elsewhere">ཧེ་མ་ལས་ས་གནས་གཞན་ཁར་ཕྱིར་འབུད་འབད་ནུག།</string>
+    <string name="server_request_no_longer_waiting">ད་སྒུག་སྟེ་མེད།</string>
+
+    <!-- Composer.kt -->
+    <string name="server_media_unavailable">བརྡ་བརྒྱུད་འཐོབ་མི་ཚུགས།</string>
+    <string name="server_pasted_text_title">སྦྱར་ཡོད་པའི་ཡིག་གུ།</string>
+    <plurals name="server_pasted_text_summary">
+        <item quantity="other">གྲལ་ཐིག་ %1$d · %2$s</item>
+    </plurals>
+    <plurals name="server_pasted_text_lines">
+        <item quantity="other">གྲལ་ཐིག་ %1$d</item>
+    </plurals>
+    <string name="server_file_size_zero">༠ KB</string>
+    <plurals name="server_file_size_bytes">
+        <item quantity="other">བཱའིཊ་ %1$d</item>
+    </plurals>
+    <string name="server_file_size_kilobytes">%1$s KB</string>
+    <string name="server_file_size_megabytes">%1$s MB</string>
+    <string name="server_file_size_gigabytes">%1$s GB</string>
+    <string name="server_file_size_terabytes">%1$s TB</string>
+    <string name="server_autocomplete_folder_project">ལས༌འགུལ</string>
+    <!-- The name shown for a project that is a person's home folder, instead of their user name. -->
+    <string name="server_project_home">ཁྱིམ་</string>
+
+    <!-- Payloads.kt -->
+    <string name="server_transcript_file_fallback">ཡིག༌སྣོད</string>
+
+    <!-- Forms.kt: form answer checks -->
+    <string name="server_form_complete_step">གོམ་པ་འདི་མཇུག་བསྡུ།</string>
+    <string name="server_form_required">དགོཔ།</string>
+    <plurals name="server_form_min_length">
+        <item quantity="other">ཉུང་མཐའ་ཡིག་འབྲུ་ %1$d བཙུགས།</item>
+    </plurals>
+    <plurals name="server_form_max_length">
+        <item quantity="other">ཡིག་འབྲུ་ %1$d ལས་ལྷག་སྟེ་མ་བཙུགས།</item>
+    </plurals>
+    <string name="server_form_invalid_format">རྩ་སྒྲིག་ནུས་མེད།</string>
+    <string name="server_form_choose_option">འཐོབ་ཚུགས་པའི་གདམ་ཁ་ཅིག་གདམ།</string>
+    <string name="server_form_invalid_email">ནུས་ཅན་གྱི་གློག་འཕྲིན་ཁ་བྱང་བཙུགས།</string>
+    <string name="server_form_invalid_url">ནུས་ཅན་གྱི་ URL བཙུགས།</string>
+    <string name="server_form_invalid_date">ཚེས་གྲངས་ YYYY-MM-DD སྦེ་བཙུགས།</string>
+    <string name="server_form_invalid_date_time">ནུས་ཅན་གྱི་ཚེས་གྲངས་དང་དུས་ཚོད་བཙུགས།</string>
+    <string name="server_form_minimum">ཉུང་མཐའ་ %1$s འོང་དགོ།</string>
+    <string name="server_form_maximum">%1$s ལས་ལྷག་ནི་མི་འོང་།</string>
+    <string name="server_form_whole_number">ཧྲིལ་གྲངས་ཅིག་བཙུགས།</string>
+    <plurals name="server_form_min_items">
+        <item quantity="other">ཉུང་མཐའ་ %1$d གདམ།</item>
+    </plurals>
+    <plurals name="server_form_max_items">
+        <item quantity="other">%1$d ལས་ལྷག་སྟེ་མ་གདམ།</item>
+    </plurals>
+    <string name="server_form_invalid_value">གནས་གོང་ནུས་མེད།</string>
+
+    <!-- ModelVisibility.kt -->
+    <string name="server_model_visibility_hide">སེལ་འཐུ་འབད་མི་ཚུ་སྦ་བཞག</string>
+    <string name="server_model_visibility_only_show">སེལ་འཐུ་འབད་མི་ཚུ་རྐྱངམ་ཅིག་སྟོན།</string>
+
+    <!-- Models.kt -->
+    <!-- A model's thinking levels, lowest first, as picked in the model picker. -->
+    <string name="server_model_variant_off">ཨོཕ།</string>
+    <string name="server_model_variant_minimal">དམའ་ཤོས།</string>
+    <string name="server_model_variant_low">དམའ་བ།</string>
+    <string name="server_model_variant_medium">བར་མ།</string>
+    <string name="server_model_variant_high">མཐོ་བ།</string>
+    <string name="server_model_variant_extra_high">ཧ་ཅང་མཐོ་བ།</string>
+    <string name="server_model_variant_max">མཐོ་ཤོས།</string>
+    <string name="server_model_variant_ultra">མཐོ་ཤོས།</string>
+    <!-- Thinking switched on, for a model with no levels: the opposite of Off. -->
+    <string name="server_model_variant_thinking">བསམ་ཤེས།</string>
+    <string name="server_delivery_steering">ཁ་ཕྱོགས་སྟོན་དོ།</string>
+    <string name="server_delivery_queued">གྱལ་བསྒྲིགས།</string>
+    <!-- Connection doctor: why connecting failed, and the opt-in connection test. -->
+    <string name="server_doctor_network_offline">མཐུད་ལམ་མེད།</string>
+    <string name="server_doctor_network_wifi">Wi-Fi</string>
+    <string name="server_doctor_network_wifi_address">Wi-Fi (%1$s)</string>
+    <string name="server_doctor_network_mobile_data">འགྲུལ་འཕྲིན་གནད་སྡུད།</string>
+    <string name="server_doctor_network_connected">མཐུད་ཡོདཔ།</string>
+    <string name="server_doctor_network_tailscale">Tailscale (%1$s)</string>
+    <string name="server_doctor_network_vpn">VPN ཤུགས་ལྡན།</string>
+    <string name="server_doctor_the_server">སར་བར་འདི</string>
+    <string name="server_doctor_offline_headline">ཐབས་འཕྲུལ་འདི་མཐུད་ལམ་མེད།</string>
+    <string name="server_doctor_offline_explanation">Wi-Fi ཡང་ན་འགྲུལ་འཕྲིན་གནད་སྡུད་ཀྱི་མཐུད་ལམ་ག་ནི་ཡང་ཤུགས་ལྡན་མེད།</string>
+    <string name="server_doctor_offline_advice">Wi-Fi ཡང་ན་འགྲུལ་འཕྲིན་གནད་སྡུད་ཨོན་འབད་ཞིནམ་ལས་ བསྐྱར་དུ་ཚོད་ལྟ་འབད།</string>
+    <string name="server_doctor_pairing_expired_headline">ཆ་སྒྲིག་ཨང་རྟགས་དུས་ཡོལ་སོང་ཡི།</string>
+    <string name="server_doctor_pairing_expired_reachable">ཁྱོད་ཀྱི་གློག་རིག་འདི་ %1$s གུ་ལྷོད་ཚུགས། ཚར་གཅིག་གི་ QR ཨང་རྟགས་རྐྱངམ་ཅིག་དུས་ཡོལ་སོང་ཡི་ ཡང་ན་ཧེ་མ་ལས་ལག་ལེན་འཐབ་ཚར་ཡི།</string>
+    <string name="server_doctor_pairing_expired_explanation">ཆ་སྒྲིག་ཨང་རྟགས་ཚུ་ཚར་གཅིག་རྐྱངམ་ཅིག་ལག་ལེན་འཐབ་བཏུབ་ཨིནམ་དང་ མགྱོགས་པ་རང་དུས་ཡོལ་འགྱོཝ་ཨིན།</string>
+    <string name="server_doctor_pairing_expired_advice">འདི་ཁྱོད་ཀྱི་གློག་རིག་གུ་གཡོག་བཀོལ་ཞིནམ་ལས་ QR ཨང་རྟགས་གསརཔ་འདི་པར་བཤུས་འབད།</string>
+    <string name="server_doctor_outdated_headline">ཁྱོད་ཀྱི་གློག་རིག་གུ་ཡོད་པའི་ PaastaCode དུས་མཐུན་བཟོ་དགོ།</string>
+    <string name="server_doctor_outdated_explanation">སར་བར་གཅིག་གིས་ %1$s གུ་ལན་བརྐྱབས་ཡི་ ཨིན་རུང་འདི་གིས་ V2 ཆ་སྒྲིག་ལུ་རྒྱབ་སྐྱོར་མི་འབད།</string>
+    <string name="server_doctor_outdated_advice">ཁྱོད་ཀྱི་གློག་རིག་གུ་ PaastaCode དུས་མཐུན་བཟོ་ཞིནམ་ལས་ ལོག་ཆ་སྒྲིག་འབད།</string>
+    <string name="server_doctor_loopback_headline">གློག་རིག་འདི་ནང་འཁོད་ལུ་རྐྱངམ་ཅིག་ཉན་དོ།</string>
+    <string name="server_doctor_loopback_explanation">ཁ་བྱང་འདི་རང་ལུ་ལོག་མཐུད་ (127.0.0.1) ཨིནམ་ལས་ ཐབས་འཕྲུལ་གཞན་གྱིས་ལྷོད་མི་ཚུགས།</string>
+    <string name="server_doctor_loopback_advice">དེ་གི་ཚབ་ལུ་ ཡོངས་འབྲེལ་ག་འདི་ནང་ལས་ཡང་ལཱ་འབད་ཚུགས་པའི་ ཐག་རིང་འབྲེལ་མཐུད་ཐོག་ལས་ཆ་སྒྲིག་འབད།</string>
+    <string name="server_doctor_redirect_headline">Proxy ཡང་ན་ Wi-Fi ནང་བསྐྱོད་ཀྱིས་ཞུ་བ་བཀག་ཆ་འབད་ཡི།</string>
+    <string name="server_doctor_redirect_explanation">%1$s གིས་ PaastaCode སྦེ་ལན་རྐྱབ་ནིའི་ཚབ་ལུ་ %2$s ལུ་ཁ་ཕྱོགས་བསྒྱུར་བཏང་ཡི།</string>
+    <string name="server_doctor_redirect_another_page">ནང་བསྐྱོད་ཤོག་ལེབ་ཅིག</string>
+    <string name="server_doctor_redirect_advice">ཁྱོད་ཀྱི་བརའུ་ཟར་ནང་ Wi-Fi ནང་བསྐྱོད་མཇུག་བསྡུ་ ཡང་ན་ སར་བར་ཞུན་དག་འབད་ ནང་ Proxy གི་མགོ་ཡིག་ཚུ་ཁ་སྐོང་འབད།</string>
+    <string name="server_doctor_tls_headline">HTTPS ལག་ཁྱེར་ལུ་བློ་གཏད་མེད།</string>
+    <string name="server_doctor_tls_explanation">Android གིས་ %1$s གི་དོན་ལུ་ TLS ལག་ཁྱེར་ངོས་ལེན་མ་འབད།</string>
+    <string name="server_doctor_tls_advice">བློ་གཏད་ཅན་གྱི་ལག་ཁྱེར་ལག་ལེན་འཐབ་ ཡང་ན་ དེ་གི་ཚབ་ལུ་ཐག་རིང་འབྲེལ་མཐུད་ཐོག་ལས་ཆ་སྒྲིག་འབད།</string>
+    <string name="server_doctor_server_error_headline">སར་བར་གྱིས་ HTTP %1$d ལན་སློག་ཡི།</string>
+    <string name="server_doctor_server_error_explanation">ཁྱོད་ %1$s ལུ་ལྷོད་ཡི་ ཨིན་རུང་སར་བར་གྱིས་ HTTP %2$d སྦེ་ལན་བརྐྱབས་ཡི།</string>
+    <string name="server_doctor_server_error_advice">ཁྱོད་ཀྱི་གློག་རིག་གུ་ PaastaCode ཞིབ་དཔྱད་འབད་ཞིནམ་ལས་ བསྐྱར་དུ་ཚོད་ལྟ་འབད།</string>
+    <string name="server_doctor_auth_headline">སར་བར་གྱིས་བསྲུངས་ཡོད་པའི་ནང་བསྐྱོད་གནས་ཚུལ་ངོས་ལེན་མ་འབད།</string>
+    <string name="server_doctor_auth_explanation">ཁྱོད་ %1$s ལུ་ལྷོད་ཡི་ དེ་འབདཝ་ལས་ཡོངས་འབྲེལ་འདི་ལེགས་ཤོམ་འདུག། ཆོག་ཡིག་ཡང་ན་མགོ་ཡིག་ངོས་ལེན་མ་འབད།</string>
+    <string name="server_doctor_auth_advice">སར་བར་ཞུན་དག་འབད་ ནང་ ལག་ལེན་པའི་མིང་དང་ ཆོག་ཡིག་ དེ་ལས་ མགོ་ཡིག་ཚུ་ཞིབ་དཔྱད་འབད།</string>
+    <string name="server_doctor_cellular_headline">Wi-Fi མེན་པར་ འགྲུལ་འཕྲིན་གནད་སྡུད་གུ་ཡོད།</string>
+    <string name="server_doctor_cellular_explanation">སར་བར་འདི་ལུ་ནང་འཁོད་ Wi-Fi ཁ་བྱང་ (%1$s) རྐྱངམ་ཅིག་ཡོདཔ་ལས་ འགྲུལ་འཕྲིན་གནད་སྡུད་ཐོག་ལས་ལྷོད་མི་ཚུགས།</string>
+    <string name="server_doctor_cellular_advice">ཁྱོད་ཀྱི་གློག་རིག་དང་གཅིག་པའི་ Wi-Fi ནང་མཐུད་ ཡང་ན་ ག་སྟེ་ལས་ཡང་ལཱ་འབད་ཚུགས་པའི་ཐག་རིང་འབྲེལ་མཐུད་ཐོག་ལས་ཆ་སྒྲིག་འབད།</string>
+    <string name="server_doctor_subnet_headline">ཁྱོད་ཀྱི་གློག་རིག་དང་ Wi-Fi ཡོངས་འབྲེལ་སོ་སོ་ཨིན།</string>
+    <string name="server_doctor_subnet_explanation">ཐབས་འཕྲུལ་འདི་ %1$s གུ་ཡོདཔ་དང་ ཁྱོད་ཀྱི་གློག་རིག་འདི་ %2$s (དཔེར་ན་ མགྱོནམོ་ Wi-Fi བཟུམ) གུ་ཡོད།</string>
+    <string name="server_doctor_subnet_advice">ཁྱོད་ཀྱི་གློག་རིག་དང་གཅིག་པའི་ Wi-Fi ནང་མཐུད་ ཡང་ན་ ག་སྟེ་ལས་ཡང་ལཱ་འབད་ཚུགས་པའི་ཐག་རིང་འབྲེལ་མཐུད་ཐོག་ལས་ཆ་སྒྲིག་འབད།</string>
+    <string name="server_doctor_tailscale_dns_headline">Tailscale DNS གཞན་གྱིས་ཚབ་བཙུགས་ཡོད།</string>
+    <string name="server_doctor_tailscale_dns_explanation">%1$s འདི་ Tailscale གི་ཁྱབ་ཚད་ (%2$s) ལས་ཕྱི་ཁར་ཁ་བྱང་འཚོལ་ཐོབ་ཡི།</string>
+    <string name="server_doctor_tailscale_dns_advice">VPN གཞན་ཚུ་ཡང་ན་སྒེར་གྱི་ DNS ཨོཕ་འབད་ ཡང་ན་ Tailscale ནང་ MagicDNS ཨོན་འབད་ཞིནམ་ལས་ བསྐྱར་དུ་ཚོད་ལྟ་འབད།</string>
+    <string name="server_doctor_tailscale_off_headline">Tailscale མཐུད་དེ་མེད།</string>
+    <string name="server_doctor_tailscale_off_explanation">ཁ་བྱང་ (%1$s) འདི་ Tailscale ནང་ཡོད་རུང་། %2$s འདི་གུ་ VPN གཅིག་ཡང་ཤུགས་ལྡན་མེད།</string>
+    <string name="server_doctor_tailscale_off_advice">Tailscale གློག་རིམ་ཁ་ཕྱེ་སྟེ་མཐུད་ཞིནམ་ལས་ བསྐྱར་དུ་ཚོད་ལྟ་འབད།</string>
+    <string name="server_doctor_dns_headline">“%1$s” གི་ཁ་བྱང་འཚོལ་མ་ཚུགས།</string>
+    <string name="server_doctor_dns_explanation">DNS གིས་ %1$s གི་དོན་ལུ་ IP ཁ་བྱང་ག་ནི་ཡང་ལན་མ་སློག།</string>
+    <string name="server_doctor_dns_advice">སར་བར་ཞུན་དག་འབད་ ནང་ཁ་བྱང་ཞིབ་དཔྱད་འབད།</string>
+    <string name="server_doctor_refused_headline">པོརཊ་ %1$d གུ་ག་ནི་ཡང་ཉན་མི་མེད།</string>
+    <string name="server_doctor_refused_explanation">ཁྱོད་ཀྱི་གློག་རིག་ (%1$s) གིས་ཡོངས་འབྲེལ་གུ་ལན་བརྐྱབས་ཡི་ ཨིན་རུང་པོརཊ་ %2$d ངོས་ལེན་མ་འབད།</string>
+    <string name="server_doctor_running_advice">ཁྱོད་ཀྱི་གློག་རིག་གུ་ PaastaCode གཡོག་བཀོལ་དོ་ཡོདཔ་ངེས་གཏན་བཟོ། འདི་གིས་ཆ་སྒྲིག་འབྲེལ་མཐུད་གསརཔ་ཅིག་དང་བཅས་འགོ་བཙུགསཔ་ཨིན:</string>
+    <string name="server_doctor_reachable_headline">ད་ལྟོ་སར་བར་ལུ་ལྷོད་ཚུགས།</string>
+    <string name="server_doctor_reachable_explanation">%1$s གིས་ལན་བརྐྱབས་ཡི།</string>
+    <string name="server_doctor_reachable_explanation_version">%1$s གིས་ལན་བརྐྱབས་ཡི་ (v%2$s)།</string>
+    <string name="server_doctor_reachable_advice_retry">མཐུད་ནིའི་དོན་ལུ་ བསྐྱར་དུ་ཚོད་ལྟ་ ལུ་ཨེབ།</string>
+    <string name="server_doctor_reachable_advice_pair">ཆ་སྒྲིག་འབད་ནིའི་དོན་ལུ་ QR ཨང་རྟགས་གསརཔ་ཅིག་པར་བཤུས་འབད།</string>
+    <string name="server_doctor_unreachable_headline">%1$s ལུ་ལྷོད་མ་ཚུགས།</string>
+    <string name="server_doctor_needs_test_advice">DNS དང་ པོརཊ་ དེ་ལས་ སར་བར་ཞིབ་དཔྱད་འབད་ནིའི་དོན་ལུ་ མཐུད་ལམ་བརྟག་དཔྱད་གཡོག་བཀོལ།</string>
+    <string name="server_doctor_lan_unreachable_headline">Wi-Fi གུ་གློག་རིག་ལུ་ལྷོད་མི་ཚུགས།</string>
+    <string name="server_doctor_firewall_headline">ཕ་ཡར་ཝཱོལ་ ཡང་ན་ Wi-Fi གིས་ པོརཊ་ %1$d བཀག་དོ།</string>
+    <string name="server_doctor_firewall_explanation">%1$s:%2$d གིས་ལན་མ་བརྐྱབས། འདི་སྤྱིར་བཏང་གློག་རིག་གཉིད་ལོག་ཡོདཔ་དང་། དེའི་ཕ་ཡར་ཝཱོལ། ཡང་ན་ཐབས་འཕྲུལ་ཚུ་སོ་སོ་བཞག་མི་ Wi-Fi ཡོངས་འབྲེལ་ལས་བརྟེན་ཨིན།</string>
+    <string name="server_doctor_firewall_advice">ཁྱོད་ཀྱི་གློག་རིག་གཉིད་སློང་སྟེ་ དེའི་ཕ་ཡར་ཝཱོལ་བརྒྱུད་དེ་ PaastaCode ལུ་གནང་བ་བྱིན་ཞིནམ་ལས་ བསྐྱར་དུ་ཚོད་ལྟ་འབད།</string>
+    <string name="server_doctor_timed_out_headline">པོརཊ་ %1$d གུ་སར་བར་དུས་ཚོད་རྫོགས་ཡོདཔ།</string>
+    <string name="server_doctor_timed_out_explanation">%1$s:%2$d གིས་སྐར་ཆ་ 2.5 ནང་འཁོད་ལུ་ལན་མ་བརྐྱབས།</string>
+    <string name="server_doctor_timed_out_advice">ཁྱོད་ཀྱི་གློག་རིག་གཉིད་སད་དེ་ཡོདཔ་དང་ PaastaCode གཡོག་བཀོལ་དོ་ཡོདཔ་ངེས་གཏན་བཟོ་སྟེ་ བསྐྱར་དུ་ཚོད་ལྟ་འབད།</string>
+    <string name="server_doctor_check_network">ཡོངས་འབྲེལ།</string>
+    <string name="server_doctor_check_address">ཁ་བྱང་།</string>
+    <string name="server_doctor_check_dns">DNS</string>
+    <string name="server_doctor_check_dns_outside_tailscale">Tailscale གི་ཕྱི་ཁར་ཁ་བྱང་ཐོབ་ཡོདཔ། (%1$s)</string>
+    <string name="server_doctor_check_dns_failed">%1$s གི་ཁ་བྱང་འཚོལ་མ་ཚུགས།</string>
+    <string name="server_doctor_check_port">པོརཊ་ %1$d</string>
+    <string name="server_doctor_check_port_mobile_data">འགྲུལ་འཕྲིན་གནད་སྡུད་ཐོག་ལས་མཐུད་མི་ཚུགས།</string>
+    <string name="server_doctor_check_port_subnet">Wi-Fi ཡན་ལག་ཡོངས་འབྲེལ་སོ་སོ།</string>
+    <string name="server_doctor_check_port_tailscale_off">Tailscale མཐུད་མེདཔ།</string>
+    <string name="server_doctor_check_port_connected">མཐུད་ཡོདཔ།</string>
+    <string name="server_doctor_check_port_connected_ms">མཐུད་ཡོདཔ་ · %1$d ms</string>
+    <string name="server_doctor_check_port_refused">ངོས་ལེན་མ་འབདཝ། ཉན་མི་ག་ཡང་མེདཔ།</string>
+    <string name="server_doctor_check_port_no_response">ལན་མེད། (ཕ་ཡར་ཝཱོལ་ ཡང་ན་ གཉིད་ལོག་ཡོདཔ)</string>
+    <string name="server_doctor_check_port_skipped">གོམ་བརྒལ་འབད་ཡོདཔ། (DNS མཐར་མ་འཁྱོལ་བ)</string>
+    <string name="server_doctor_check_port_unreachable">མཐུད་མི་ཚུགས།</string>
+    <string name="server_doctor_check_server">སར་བར།</string>
+    <string name="server_doctor_check_server_expired">མཐུད་ཚུགསཔ་ · ཆ་སྒྲིག་ཨང་རྟགས་དུས་ཚོད་ཡོལ་ཡོདཔ།</string>
+    <string name="server_doctor_check_server_version">PaastaCode v%1$s</string>
+    <string name="server_doctor_check_server_answered">PaastaCode གིས་ལན་བརྐྱབས་ཡི།</string>
+    <string name="server_doctor_check_server_pairing_used">ཆ་སྒྲིག་ཨང་རྟགས་དུས་ཚོད་ཡོལ་ཡོདཔ་ ཡང་ན་ ཧེ་མ་ལས་ལག་ལེན་འཐབ་ནུག (HTTP %1$d)</string>
+    <string name="server_doctor_check_server_auth">བདེན་དཔྱད་དགོཔ། (HTTP %1$d)</string>
+    <string name="server_doctor_check_server_not_found">/api/info གུ་ HTTP 404 (དུས་མཐུན་བཟོ་དགོཔ)</string>
+    <string name="server_doctor_check_server_redirected">%1$s ལུ་ཁ་ཕྱོགས་བསྒྱུར་ཡོདཔ།</string>
+    <string name="server_doctor_check_server_tls">བློ་གཏད་མེད་པའི་ TLS ལག་ཁྱེར།</string>
+    <string name="server_doctor_check_server_no_response">ལན་མེད།</string>
+</resources>

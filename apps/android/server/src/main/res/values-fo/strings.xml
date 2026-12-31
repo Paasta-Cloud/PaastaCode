@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- RunNotices.kt: background shell and subagent notices -->
+    <string name="server_notice_source_shell">Shell</string>
+    <string name="server_notice_source_subagent">Undirumboð</string>
+    <string name="server_notice_heading_finished">%1$s: liðugt</string>
+    <string name="server_notice_heading_failed">%1$s mistókst</string>
+    <string name="server_notice_heading_interrupted">%1$s: avbrotið</string>
+    <plurals name="server_notice_count_shell_finished">
+        <item quantity="one">%1$d shell: liðugt</item>
+        <item quantity="other">%1$d shellar: liðugt</item>
+    </plurals>
+    <plurals name="server_notice_count_shell_failed">
+        <item quantity="one">%1$d shell mistókst</item>
+        <item quantity="other">%1$d shellar mistókust</item>
+    </plurals>
+    <plurals name="server_notice_count_shell_interrupted">
+        <item quantity="one">%1$d shell: avbrotið</item>
+        <item quantity="other">%1$d shellar: avbrotið</item>
+    </plurals>
+    <plurals name="server_notice_count_subagent_finished">
+        <item quantity="one">%1$d undirumboð liðugt</item>
+        <item quantity="other">%1$d undirumboð liðug</item>
+    </plurals>
+    <plurals name="server_notice_count_subagent_failed">
+        <item quantity="one">%1$d undirumboð mistókst</item>
+        <item quantity="other">%1$d undirumboð mistókust</item>
+    </plurals>
+    <plurals name="server_notice_count_subagent_interrupted">
+        <item quantity="one">%1$d undirumboð avbrotið</item>
+        <item quantity="other">%1$d undirumboð avbrotin</item>
+    </plurals>
+
+    <!-- RunNotices.kt: a run that ended early -->
+    <string name="server_run_error_action_compact">Kompakt</string>
+    <string name="server_run_error_action_switch_model">Skift modell</string>
+    <string name="server_run_error_aborted">Avbrotið</string>
+    <string name="server_run_error_permission_rejected">Avbrotið eftir noktaða umbøn</string>
+    <string name="server_run_error_content_filter">Trygdarfiltur forðaði svarinum</string>
+    <string name="server_run_error_rate_limit">Mark fyri umbønum er nátt</string>
+    <string name="server_run_error_quota">Nýtslumark er nátt</string>
+    <string name="server_run_error_auth">Veitarin góðtók ikki lykilin</string>
+    <string name="server_run_error_invalid_request">Veitarin noktaði umbønini</string>
+    <string name="server_run_error_overloaded">Modellið er ovbyrjað</string>
+    <string name="server_run_error_internal">Trupulleiki hjá veitaranum</string>
+    <string name="server_run_error_transport">Sambandið við modellið slitnaði</string>
+    <string name="server_run_error_timeout">Modellið var ov leingi um at svara</string>
+    <string name="server_run_error_invalid_output">Svarið frá modellinum kundi ikki lesast</string>
+    <string name="server_run_error_unavailable">Hetta modellið er ikki tøkt</string>
+    <string name="server_run_error_unsupported_operation">Hetta modellið kann ikki gera tað</string>
+    <string name="server_run_error_tool_execution">Eitt tól miseydnaðist, og koyringin steðgaði</string>
+    <string name="server_run_error_free_limit">Tú hevur brúkt dagsins ókeypis boð.</string>
+    <string name="server_run_error_free_limit_reset">Tú hevur brúkt dagsins ókeypis boð. Tey nullstillast kl. %1$s.</string>
+    <string name="server_run_error_go_limit">Tú hevur nátt títt nýtslumark fyri PaastaCode Go.</string>
+    <string name="server_run_error_go_limit_reset">Tú hevur nátt títt nýtslumark fyri PaastaCode Go. Tað nullstillast kl. %1$s.</string>
+    <string name="server_run_error_budget_limit">Fíggjarætlanin hjá workspace er nátt · gjaldsmodell eru steðgað fyribils, til hon nullstillast · ókeypis modell virka enn</string>
+    <string name="server_run_error_budget_limit_reset">Fíggjarætlanin hjá workspace er nátt · gjaldsmodell eru steðgað fyribils til %1$s · ókeypis modell virka enn</string>
+    <string name="server_run_error_model_budget_limit">Fíggjarætlanin fyri modellið er nátt · hetta modellið er steðgað fyribils, til hon nullstillast</string>
+    <string name="server_run_error_model_budget_limit_reset">Fíggjarætlanin fyri modellið er nátt · hetta modellið er steðgað fyribils til %1$s</string>
+    <string name="server_run_error_other">Koyringin steðgaði við einum feili</string>
+    <string name="server_run_retry_in_seconds">%1$s · royna aftur um %2$d s</string>
+    <string name="server_run_retry_now">%1$s · royna aftur</string>
+
+    <!-- PaastaCodeClientError.kt -->
+    <string name="server_error_unreachable">Fekk ikki samband við PaastaCode-ambætaran</string>
+    <string name="server_error_folder_gone">Mappan er burtur</string>
+    <string name="server_error_uploads_unsupported">Hesin ambætarin stuðlar ikki viðheftum fílum. Dagfør PaastaCode á telduni.</string>
+    <string name="server_error_archiving_unsupported">Hesin ambætarin stuðlar ikki arkivering. Dagfør PaastaCode á telduni.</string>
+
+    <!-- LocalNetworkPermission.kt -->
+    <string name="server_local_network_denied">PaastaCode hevur ikki loyvi at fáa samband við eindir á tínum lokalneti. Slá Eindir í nánd til fyri PaastaCode í Innstillingum og royn aftur.</string>
+
+    <!-- SessionTitle.kt -->
+    <string name="server_session_title_untitled">Seta uttan heiti</string>
+
+    <!-- PaastaCodeToolCall.kt, LiveTranscript.kt -->
+    <string name="server_tool_shell">Shell</string>
+    <string name="server_tool_shell_killed">Shell varð steðgað</string>
+    <string name="server_tool_shell_exit_code">Skipanin endaði við kotu %1$d</string>
+    <string name="server_notice_session_update">Setudagføring</string>
+
+    <!-- ConnectionFailureDetail.kt -->
+    <string name="server_connection_failed">Sambandið miseydnaðist</string>
+    <string name="server_connection_resolved_address_unknown">Funnin adressa: ókent</string>
+    <string name="server_connection_resolved_address">Funnin adressa (uppslag eftir feil): %1$s</string>
+    <string name="server_connection_tailnet_dns_mismatch">Hetta tailnet-navnið gav eina adressu uttan fyri adressuøkið hjá Tailscale, so Tailscale DNS er møguliga ikki í nýtslu. Slá Brúka Tailscale DNS-innstillingar til í Tailscale-forritinum, og sløkk Privat DNS ella VPN-vangar, ið broyta DNS.</string>
+
+    <!-- PaastaCodeServer.kt: how the phone reaches the server -->
+    <string name="server_connection_route_local_network">Lokalnet</string>
+    <string name="server_connection_route_loopback">Afturlykkja</string>
+    <string name="server_connection_route_internet">Internet</string>
+
+    <!-- PaastaCodePairingLink.kt: each one completes the sentence “Couldn’t use “<address>” from this pairing code: it …” -->
+    <string name="server_pairing_origin_not_web_address">er ikki ein vevadressa</string>
+    <string name="server_pairing_origin_bad_scheme">byrjar ikki við http:// ella https://</string>
+    <string name="server_pairing_origin_no_host">hevur einki vertnavn</string>
+    <string name="server_pairing_origin_credentials">inniheldur brúkaranavn ella loyniorð</string>
+    <string name="server_pairing_origin_query">hevur fyrispurning ella brot</string>
+    <string name="server_pairing_origin_port">hevur eitt port uttan fyri 1–65535</string>
+    <string name="server_pairing_origin_path">hevur eina leið, men ambætarin má vera á rótini av adressuni</string>
+
+    <!-- PaastaCodeServerFriendlyName.kt: an unnamed server -->
+    <string name="server_friendly_name_fallback">Ambætari</string>
+    <string name="server_friendly_name_numbered">Ambætari %1$s</string>
+    <string name="server_friendly_name_opentunnel">PaastaCode-ambætari</string>
+
+    <!-- PaastaCodeClientOperations.kt -->
+    <string name="server_error_prompt_unconfirmed">Sambandið slitnaði, eftir at boðini vórðu send, so tey kunnu vera komin fram.</string>
+
+    <!-- LiveCatalog.kt -->
+    <string name="server_error_integration_no_sign_in">Henda samanknýtingin hevur ongan innritingarhátt.</string>
+    <string name="server_error_sign_in_url_invalid">Adressan til innritingarsíðuna er ikki gild.</string>
+    <string name="server_error_load_server_details">Kundi ikki lesa ambætaraupplýsingar inn</string>
+
+    <!-- LiveConnection.kt -->
+    <string name="server_error_pairing_expired">Henda paringarkotan er gingin út ella er longu brúkt. Paringarleinkjur virka einaferð og ganga skjótt út – leinkjuforskoðanir í Messages ella Slack kunnu brúka tær upp. Fá eina nýggja kotu undir Innstillingar › Paring í PaastaCode Desktop ella koyr `paastacode pair --remote`.</string>
+    <string name="server_error_pairing_unsupported">Kundi ikki para, tí hesin ambætarin stuðlar ikki paringarleinkjum. Dagfør PaastaCode Desktop ella CLI á telduni hjá tær, ella skriva ambætaran inn við hond.</string>
+
+    <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
+    <string name="server_error_invalid_url">Skriva eina gilda HTTP- ella HTTPS-URL til ambætaran.</string>
+    <string name="server_error_credentials_rejected">Ambætarin noktaði hesum innritingarupplýsingum.</string>
+    <string name="server_error_http_status">Ambætarin svaraði við HTTP %1$d.</string>
+    <string name="server_error_event_stream_http">Hendingastreymurin svaraði við HTTP %1$d.</string>
+    <string name="server_error_event_stream_oversized_frame">Hendingastreymurin sendi ein ov stóran ramma.</string>
+    <string name="server_error_response_too_large">Svarið frá ambætaranum er ov stórt til hetta tólið.</string>
+    <string name="server_error_message_too_large">Hesi boðini eru ov stór at senda frá hesum tólinum.</string>
+    <string name="server_error_event_stream_ended">Hendingastreymurin endaði.</string>
+    <string name="server_error_event_stream_server_failure">Hendingastreymurin boðaði frá ambætarafeili.</string>
+    <string name="server_tool_failed">Tólið mistókst</string>
+    <string name="server_error_list_folder">Ambætarin kundi ikki vísa innihaldið í hesi mappuni</string>
+
+    <!-- LiveFamily.kt, LiveSessions.kt, PaastaCodeReadCache.kt -->
+    <string name="server_error_load_projects_and_sessions">Kundi ikki lesa verkætlanir og setur inn</string>
+    <string name="server_error_load_session_family">Kundi ikki lesa setufamiljuna inn</string>
+    <string name="server_error_load_session_ancestry">Kundi ikki lesa yvirskipaðu seturnar hjá virknu setuni inn</string>
+
+    <!-- LiveRequests.kt: a question settled elsewhere -->
+    <string name="server_request_already_answered_elsewhere">Longu svarað aðrastaðni</string>
+    <string name="server_request_already_dismissed">Longu víst burtur</string>
+    <string name="server_request_already_answered">Longu svarað</string>
+    <string name="server_request_already_dismissed_elsewhere">Longu víst burtur aðrastaðni</string>
+    <string name="server_request_no_longer_waiting">Bíðar ikki longur</string>
+
+    <!-- Composer.kt -->
+    <string name="server_media_unavailable">Miðlar ikki tøkir</string>
+    <string name="server_pasted_text_title">Innsettur tekstur</string>
+    <plurals name="server_pasted_text_summary">
+        <item quantity="one">%1$d linja · %2$s</item>
+        <item quantity="other">%1$d linjur · %2$s</item>
+    </plurals>
+    <plurals name="server_pasted_text_lines">
+        <item quantity="one">%1$d linja</item>
+        <item quantity="other">%1$d linjur</item>
+    </plurals>
+    <string name="server_file_size_zero">Null KB</string>
+    <plurals name="server_file_size_bytes">
+        <item quantity="one">%1$d být</item>
+        <item quantity="other">%1$d být</item>
+    </plurals>
+    <string name="server_file_size_kilobytes">%1$s KB</string>
+    <string name="server_file_size_megabytes">%1$s MB</string>
+    <string name="server_file_size_gigabytes">%1$s GB</string>
+    <string name="server_file_size_terabytes">%1$s TB</string>
+    <string name="server_autocomplete_folder_project">Verkætlan</string>
+    <!-- The name shown for a project that is a person's home folder, instead of their user name. -->
+    <string name="server_project_home">Heim</string>
+
+    <!-- Payloads.kt -->
+    <string name="server_transcript_file_fallback">Skrá</string>
+
+    <!-- Forms.kt: form answer checks -->
+    <string name="server_form_complete_step">Ger hetta stigið liðugt</string>
+    <string name="server_form_required">Kravt</string>
+    <plurals name="server_form_min_length">
+        <item quantity="one">Skriva í minsta lagi %1$d tekn</item>
+        <item quantity="other">Skriva í minsta lagi %1$d tekn</item>
+    </plurals>
+    <plurals name="server_form_max_length">
+        <item quantity="one">Skriva í mesta lagi %1$d tekn</item>
+        <item quantity="other">Skriva í mesta lagi %1$d tekn</item>
+    </plurals>
+    <string name="server_form_invalid_format">Ógyldugt snið</string>
+    <string name="server_form_choose_option">Vel ein tøkan møguleika</string>
+    <string name="server_form_invalid_email">Skriva eina gilda teldupostadressu</string>
+    <string name="server_form_invalid_url">Skriva eina gilda URL</string>
+    <string name="server_form_invalid_date">Skriva eina dagfesting sum YYYY-MM-DD</string>
+    <string name="server_form_invalid_date_time">Skriva gilda dagfesting og tíð</string>
+    <string name="server_form_minimum">Skal vera í minsta lagi %1$s</string>
+    <string name="server_form_maximum">Skal vera í mesta lagi %1$s</string>
+    <string name="server_form_whole_number">Skriva eitt heilt tal</string>
+    <plurals name="server_form_min_items">
+        <item quantity="one">Vel í minsta lagi %1$d</item>
+        <item quantity="other">Vel í minsta lagi %1$d</item>
+    </plurals>
+    <plurals name="server_form_max_items">
+        <item quantity="one">Vel í mesta lagi %1$d</item>
+        <item quantity="other">Vel í mesta lagi %1$d</item>
+    </plurals>
+    <string name="server_form_invalid_value">Ógyldugt virði</string>
+
+    <!-- ModelVisibility.kt -->
+    <string name="server_model_visibility_hide">Goym valdu</string>
+    <string name="server_model_visibility_only_show">Vís bert valdu</string>
+
+    <!-- Models.kt -->
+    <!-- A model's thinking levels, lowest first, as picked in the model picker. -->
+    <string name="server_model_variant_off">Sløkt</string>
+    <string name="server_model_variant_minimal">Minimalt</string>
+    <string name="server_model_variant_low">Lágt</string>
+    <string name="server_model_variant_medium">Miðal</string>
+    <string name="server_model_variant_high">Høgt</string>
+    <string name="server_model_variant_extra_high">Eyka høgt</string>
+    <string name="server_model_variant_max">Mest</string>
+    <string name="server_model_variant_ultra">Ultra</string>
+    <!-- Thinking switched on, for a model with no levels: the opposite of Off. -->
+    <string name="server_model_variant_thinking">Hugsan</string>
+    <string name="server_delivery_steering">Stýring</string>
+    <string name="server_delivery_queued">Bíðirøð</string>
+    <!-- Connection doctor: why connecting failed, and the opt-in connection test. -->
+    <string name="server_doctor_network_offline">Uttan samband</string>
+    <string name="server_doctor_network_wifi">Wi-Fi</string>
+    <string name="server_doctor_network_wifi_address">Wi-Fi (%1$s)</string>
+    <string name="server_doctor_network_mobile_data">Fardáta</string>
+    <string name="server_doctor_network_connected">Samband fingið</string>
+    <string name="server_doctor_network_tailscale">Tailscale (%1$s)</string>
+    <string name="server_doctor_network_vpn">VPN virkið</string>
+    <string name="server_doctor_the_server">ambætarin</string>
+    <string name="server_doctor_offline_headline">Henda eindin er uttan samband</string>
+    <string name="server_doctor_offline_explanation">Einki Wi-Fi- ella fardátasamband er virkið.</string>
+    <string name="server_doctor_offline_advice">Tendra Wi-Fi ella fardáta og royn aftur.</string>
+    <string name="server_doctor_pairing_expired_headline">Paringarkotan er gingin út</string>
+    <string name="server_doctor_pairing_expired_reachable">Samband fæst við tína teldu á %1$s. Tað er bert einnýtis QR-kotan, sum er gingin út ella longu brúkt.</string>
+    <string name="server_doctor_pairing_expired_explanation">Paringarkotur virka bert einaferð og ganga skjótt út.</string>
+    <string name="server_doctor_pairing_expired_advice">Koyr hetta á tíni teldu, og skanna síðan nýggju QR-kotuna.</string>
+    <string name="server_doctor_outdated_headline">PaastaCode á tíni teldu má dagførast</string>
+    <string name="server_doctor_outdated_explanation">Ein ambætari svaraði á %1$s, men hann stuðlar ikki V2-paring.</string>
+    <string name="server_doctor_outdated_advice">Dagfør PaastaCode á tíni teldu, og para síðan aftur.</string>
+    <string name="server_doctor_loopback_headline">Teldan lurtar bert lokalt</string>
+    <string name="server_doctor_loopback_explanation">Adressan er afturlykkja (127.0.0.1), sum ein onnur eind ikki fær samband við.</string>
+    <string name="server_doctor_loopback_advice">Para heldur við einum fjarleinki, sum virkar á øllum netum.</string>
+    <string name="server_doctor_redirect_headline">Ein proxy ella Wi-Fi-innritan fangaði umbønina</string>
+    <string name="server_doctor_redirect_explanation">%1$s sendi víðari til %2$s í staðin fyri at svara sum PaastaCode.</string>
+    <string name="server_doctor_redirect_another_page">eina innritanarsíðu</string>
+    <string name="server_doctor_redirect_advice">Ger Wi-Fi-innritanina lidna í kaganum, ella legg hausarnar hjá proxyinum afturat í Rætta ambætara.</string>
+    <string name="server_doctor_tls_headline">HTTPS-váttanin er ikki álítandi</string>
+    <string name="server_doctor_tls_explanation">Android vísti TLS-váttanini fyri %1$s aftur.</string>
+    <string name="server_doctor_tls_advice">Brúka eina álítandi váttan, ella para heldur við einum fjarleinki.</string>
+    <string name="server_doctor_server_error_headline">Ambætarin svaraði við HTTP %1$d</string>
+    <string name="server_doctor_server_error_explanation">Tú fekst samband við %1$s, men ambætarin svaraði við HTTP %2$d.</string>
+    <string name="server_doctor_server_error_advice">Kanna PaastaCode á tíni teldu, og royn síðan aftur.</string>
+    <string name="server_doctor_auth_headline">Ambætarin góðtók ikki goymdu innritanarupplýsingarnar</string>
+    <string name="server_doctor_auth_explanation">Tú fekst samband við %1$s, so netið virkar. Ambætarin góðtók ikki loyniorðið ella hausin.</string>
+    <string name="server_doctor_auth_advice">Kanna brúkaranavn, loyniorð og hausar í Rætta ambætara.</string>
+    <string name="server_doctor_cellular_headline">Á fardáta, ikki Wi-Fi</string>
+    <string name="server_doctor_cellular_explanation">Hesin ambætarin hevur bert eina lokala Wi-Fi-adressu (%1$s), sum ikki ber til at fáa samband við um fardáta.</string>
+    <string name="server_doctor_cellular_advice">Far á sama Wi-Fi sum tín telda, ella para við einum fjarleinki, sum virkar allastaðni.</string>
+    <string name="server_doctor_subnet_headline">Annað Wi-Fi-net enn tín telda</string>
+    <string name="server_doctor_subnet_explanation">Henda eindin er á %1$s, meðan tín telda er á %2$s (til dømis á einum gesta-Wi-Fi).</string>
+    <string name="server_doctor_subnet_advice">Far á sama Wi-Fi sum tín telda, ella para við einum fjarleinki, sum virkar allastaðni.</string>
+    <string name="server_doctor_tailscale_dns_headline">Tailscale DNS er sett til viks</string>
+    <string name="server_doctor_tailscale_dns_explanation">%1$s gav eina adressu uttan fyri økið hjá Tailscale (%2$s).</string>
+    <string name="server_doctor_tailscale_dns_advice">Sløkk onnur VPN ella privat DNS, ella tendra MagicDNS í Tailscale, og royn síðan aftur.</string>
+    <string name="server_doctor_tailscale_off_headline">Tailscale hevur ikki samband</string>
+    <string name="server_doctor_tailscale_off_explanation">Adressan (%1$s) er á Tailscale, men einki VPN er virkið á hesi eindini (%2$s).</string>
+    <string name="server_doctor_tailscale_off_advice">Opna Tailscale-forritið og set samband, og royn síðan aftur.</string>
+    <string name="server_doctor_dns_headline">Kundi ikki sláa “%1$s” upp</string>
+    <string name="server_doctor_dns_explanation">DNS fann onga IP-adressu fyri %1$s.</string>
+    <string name="server_doctor_dns_advice">Kanna adressuna í Rætta ambætara.</string>
+    <string name="server_doctor_refused_headline">Einki lurtar á portri %1$d</string>
+    <string name="server_doctor_refused_explanation">Tín telda (%1$s) svaraði á netinum, men noktaði samband á portri %2$d.</string>
+    <string name="server_doctor_running_advice">Tryggja tær, at PaastaCode koyrir á tíni teldu. Hetta byrjar tað við einum nýggjum paringarleinki:</string>
+    <string name="server_doctor_reachable_headline">Samband fæst við ambætaran nú</string>
+    <string name="server_doctor_reachable_explanation">%1$s svaraði.</string>
+    <string name="server_doctor_reachable_explanation_version">%1$s svaraði (v%2$s).</string>
+    <string name="server_doctor_reachable_advice_retry">Trýst á Royn aftur fyri at seta samband.</string>
+    <string name="server_doctor_reachable_advice_pair">Skanna eina nýggja QR-kotu fyri at para.</string>
+    <string name="server_doctor_unreachable_headline">Fekk ikki samband við %1$s</string>
+    <string name="server_doctor_needs_test_advice">Koyr eina sambandsroynd fyri at kanna DNS, porturin og ambætaran.</string>
+    <string name="server_doctor_lan_unreachable_headline">Samband fæst ikki við telduna á Wi-Fi</string>
+    <string name="server_doctor_firewall_headline">Eldmúrur ella Wi-Fi sperrar fyri portri %1$d</string>
+    <string name="server_doctor_firewall_explanation">%1$s:%2$d svaraði ikki. Hetta er vanliga ein telda í dvala, eldmúrurin á henni ella eitt Wi-Fi-net, sum heldur eindum atskildum.</string>
+    <string name="server_doctor_firewall_advice">Vek telduna, loyv PaastaCode gjøgnum eldmúrin og royn aftur.</string>
+    <string name="server_doctor_timed_out_headline">Tíðin gekk út hjá ambætaranum á portri %1$d</string>
+    <string name="server_doctor_timed_out_explanation">%1$s:%2$d svaraði ikki innan 2,5 sekund.</string>
+    <string name="server_doctor_timed_out_advice">Tryggja tær, at teldan er vakin og PaastaCode koyrir, og royn aftur.</string>
+    <string name="server_doctor_check_network">Netverk</string>
+    <string name="server_doctor_check_address">Adressa</string>
+    <string name="server_doctor_check_dns">DNS</string>
+    <string name="server_doctor_check_dns_outside_tailscale">Sligið upp uttan fyri Tailscale (%1$s)</string>
+    <string name="server_doctor_check_dns_failed">Kundi ikki sláa %1$s upp</string>
+    <string name="server_doctor_check_port">Portur %1$d</string>
+    <string name="server_doctor_check_port_mobile_data">Fæst ikki samband umvegis fardáta</string>
+    <string name="server_doctor_check_port_subnet">Annað Wi-Fi-undirnet</string>
+    <string name="server_doctor_check_port_tailscale_off">Tailscale hevur ikki samband</string>
+    <string name="server_doctor_check_port_connected">Samband fingið</string>
+    <string name="server_doctor_check_port_connected_ms">Samband fingið · %1$d ms</string>
+    <string name="server_doctor_check_port_refused">Noktað, einki lurtar</string>
+    <string name="server_doctor_check_port_no_response">Einki svar (eldmúrur ella í dvala)</string>
+    <string name="server_doctor_check_port_skipped">Lopið um (DNS mistókst)</string>
+    <string name="server_doctor_check_port_unreachable">Fæst ikki samband</string>
+    <string name="server_doctor_check_server">Ambætari</string>
+    <string name="server_doctor_check_server_expired">Samband fæst · paringarkotan er gingin út</string>
+    <string name="server_doctor_check_server_version">PaastaCode v%1$s</string>
+    <string name="server_doctor_check_server_answered">PaastaCode svaraði</string>
+    <string name="server_doctor_check_server_pairing_used">Paringarkotan er gingin út ella longu brúkt (HTTP %1$d)</string>
+    <string name="server_doctor_check_server_auth">Samleikaváttan kravd (HTTP %1$d)</string>
+    <string name="server_doctor_check_server_not_found">HTTP 404 á /api/info (dagføring krevst)</string>
+    <string name="server_doctor_check_server_redirected">Víðarisent til %1$s</string>
+    <string name="server_doctor_check_server_tls">Óálítandi TLS-sertifikat</string>
+    <string name="server_doctor_check_server_no_response">Einki svar</string>
+</resources>

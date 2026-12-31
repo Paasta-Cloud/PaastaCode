@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- RunNotices.kt: background shell and subagent notices -->
+    <string name="server_notice_source_shell">מעטפת</string>
+    <string name="server_notice_source_subagent">סוכן משנה</string>
+    <string name="server_notice_heading_finished">%1$s סיים</string>
+    <string name="server_notice_heading_failed">%1$s נכשל</string>
+    <string name="server_notice_heading_interrupted">%1$s נקטע</string>
+    <plurals name="server_notice_count_shell_finished">
+        <item quantity="one">%1$d מעטפת הסתיימה</item>
+        <item quantity="two">%1$d מעטפות הסתיימו</item>
+        <item quantity="other">%1$d מעטפות הסתיימו</item>
+    </plurals>
+    <plurals name="server_notice_count_shell_failed">
+        <item quantity="one">%1$d מעטפת נכשלה</item>
+        <item quantity="two">%1$d מעטפות נכשלו</item>
+        <item quantity="other">%1$d מעטפות נכשלו</item>
+    </plurals>
+    <plurals name="server_notice_count_shell_interrupted">
+        <item quantity="one">%1$d מעטפת נקטעה</item>
+        <item quantity="two">%1$d מעטפות נקטעו</item>
+        <item quantity="other">%1$d מעטפות נקטעו</item>
+    </plurals>
+    <plurals name="server_notice_count_subagent_finished">
+        <item quantity="one">%1$d סוכן משנה סיים</item>
+        <item quantity="two">%1$d סוכני משנה סיימו</item>
+        <item quantity="other">%1$d סוכני משנה סיימו</item>
+    </plurals>
+    <plurals name="server_notice_count_subagent_failed">
+        <item quantity="one">%1$d סוכן משנה נכשל</item>
+        <item quantity="two">%1$d סוכני משנה נכשלו</item>
+        <item quantity="other">%1$d סוכני משנה נכשלו</item>
+    </plurals>
+    <plurals name="server_notice_count_subagent_interrupted">
+        <item quantity="one">%1$d סוכן משנה נקטע</item>
+        <item quantity="two">%1$d סוכני משנה נקטעו</item>
+        <item quantity="other">%1$d סוכני משנה נקטעו</item>
+    </plurals>
+
+    <!-- RunNotices.kt: a run that ended early -->
+    <string name="server_run_error_action_compact">צמצם</string>
+    <string name="server_run_error_action_switch_model">החלף מודל</string>
+    <string name="server_run_error_aborted">נקטע</string>
+    <string name="server_run_error_permission_rejected">נקטע לאחר שבקשה נדחתה</string>
+    <string name="server_run_error_content_filter">מסנן הבטיחות חסם את התגובה</string>
+    <string name="server_run_error_rate_limit">הגעת למגבלת הקצב</string>
+    <string name="server_run_error_quota">הגעת למגבלת השימוש</string>
+    <string name="server_run_error_auth">הספק דחה את המפתח</string>
+    <string name="server_run_error_invalid_request">הספק דחה את הבקשה</string>
+    <string name="server_run_error_overloaded">המודל עמוס מדי</string>
+    <string name="server_run_error_internal">אירעה בעיה אצל הספק</string>
+    <string name="server_run_error_transport">החיבור למודל נותק</string>
+    <string name="server_run_error_timeout">למודל לקח יותר מדי זמן להגיב</string>
+    <string name="server_run_error_invalid_output">לא ניתן היה לקרוא את תגובת המודל</string>
+    <string name="server_run_error_unavailable">המודל הזה לא זמין</string>
+    <string name="server_run_error_unsupported_operation">המודל הזה לא יכול לעשות את זה</string>
+    <string name="server_run_error_tool_execution">כלי נכשל וההרצה נעצרה</string>
+    <string name="server_run_error_free_limit">ניצלת את כל ההודעות החינמיות להיום.</string>
+    <string name="server_run_error_free_limit_reset">ניצלת את כל ההודעות החינמיות להיום. הן מתאפסות ב-%1$s.</string>
+    <string name="server_run_error_go_limit">הגעת למגבלת השימוש שלך ב-PaastaCode Go.</string>
+    <string name="server_run_error_go_limit_reset">הגעת למגבלת השימוש שלך ב-PaastaCode Go. היא מתאפסת ב-%1$s.</string>
+    <string name="server_run_error_budget_limit">הגעת לתקציב סביבת העבודה · מודלים בתשלום מושהים עד לאיפוס · מודלים חינמיים עדיין עובדים</string>
+    <string name="server_run_error_budget_limit_reset">הגעת לתקציב סביבת העבודה · מודלים בתשלום מושהים עד %1$s · מודלים חינמיים עדיין עובדים</string>
+    <string name="server_run_error_model_budget_limit">הגעת לתקציב המודל · המודל הזה מושהה עד לאיפוס</string>
+    <string name="server_run_error_model_budget_limit_reset">הגעת לתקציב המודל · המודל הזה מושהה עד %1$s</string>
+    <string name="server_run_error_other">ההרצה נעצרה עם שגיאה</string>
+    <string name="server_run_retry_in_seconds">%1$s · מנסה שוב בעוד %2$d שנ׳</string>
+    <string name="server_run_retry_now">%1$s · מנסה שוב</string>
+
+    <!-- PaastaCodeClientError.kt -->
+    <string name="server_error_unreachable">לא ניתן להגיע לשרת PaastaCode</string>
+    <string name="server_error_folder_gone">התיקייה כבר לא קיימת</string>
+    <string name="server_error_uploads_unsupported">השרת הזה לא תומך בקבצים מצורפים. עדכן את PaastaCode במחשב שלך.</string>
+    <string name="server_error_archiving_unsupported">השרת הזה לא תומך בהעברה לארכיון. עדכן את PaastaCode במחשב שלך.</string>
+
+    <!-- LocalNetworkPermission.kt -->
+    <string name="server_local_network_denied">ל-PaastaCode אין הרשאה להגיע למכשירים ברשת המקומית שלך. הפעל את ״מכשירים בקרבת מקום״ עבור PaastaCode בהגדרות, ונסה שוב.</string>
+
+    <!-- SessionTitle.kt -->
+    <string name="server_session_title_untitled">הפעלה ללא כותרת</string>
+
+    <!-- PaastaCodeToolCall.kt, LiveTranscript.kt -->
+    <string name="server_tool_shell">מעטפת</string>
+    <string name="server_tool_shell_killed">המעטפת הופסקה בכוח</string>
+    <string name="server_tool_shell_exit_code">הפקודה הסתיימה עם קוד %1$d</string>
+    <string name="server_notice_session_update">עדכון הפעלה</string>
+
+    <!-- ConnectionFailureDetail.kt -->
+    <string name="server_connection_failed">החיבור נכשל</string>
+    <string name="server_connection_resolved_address_unknown">כתובת שפוענחה: לא ידוע</string>
+    <string name="server_connection_resolved_address">כתובת שפוענחה (בדיקה לאחר כשל): %1$s</string>
+    <string name="server_connection_tailnet_dns_mismatch">שם ה-tailnet הזה פוענח לכתובת מחוץ לטווח של Tailscale, כך שייתכן ש-Tailscale DNS אינו בשימוש. באפליקציית Tailscale, הפעל את Use Tailscale DNS settings, וכבה את DNS פרטי או כל פרופיל VPN שמשנה DNS.</string>
+
+    <!-- PaastaCodeServer.kt: how the phone reaches the server -->
+    <string name="server_connection_route_local_network">רשת מקומית</string>
+    <string name="server_connection_route_loopback">לולאה חוזרת</string>
+    <string name="server_connection_route_internet">אינטרנט</string>
+
+    <!-- PaastaCodePairingLink.kt: each one completes the sentence “Couldn’t use “<address>” from this pairing code: it …” -->
+    <string name="server_pairing_origin_not_web_address">אינה כתובת אינטרנט</string>
+    <string name="server_pairing_origin_bad_scheme">לא מתחילה ב-http:// או ב-https://</string>
+    <string name="server_pairing_origin_no_host">אינה כוללת שם מארח</string>
+    <string name="server_pairing_origin_credentials">כוללת שם משתמש או סיסמה</string>
+    <string name="server_pairing_origin_query">כוללת שאילתה או מקטע</string>
+    <string name="server_pairing_origin_port">כוללת יציאה מחוץ לטווח 1–65535</string>
+    <string name="server_pairing_origin_path">כוללת נתיב, והשרת חייב להיות בשורש הכתובת שלו</string>
+
+    <!-- PaastaCodeServerFriendlyName.kt: an unnamed server -->
+    <string name="server_friendly_name_fallback">שרת</string>
+    <string name="server_friendly_name_numbered">שרת %1$s</string>
+    <string name="server_friendly_name_opentunnel">שרת PaastaCode</string>
+
+    <!-- PaastaCodeClientOperations.kt -->
+    <string name="server_error_prompt_unconfirmed">החיבור נותק לאחר שליחת ההודעה, ולכן ייתכן שהיא הגיעה.</string>
+
+    <!-- LiveCatalog.kt -->
+    <string name="server_error_integration_no_sign_in">לשילוב הזה אין שיטת התחברות.</string>
+    <string name="server_error_sign_in_url_invalid">כתובת דף ההתחברות אינה תקינה.</string>
+    <string name="server_error_load_server_details">לא ניתן לטעון את פרטי השרת</string>
+
+    <!-- LiveConnection.kt -->
+    <string name="server_error_pairing_expired">תוקף קוד הצימוד הזה פג או שהוא כבר נוצל. קישורי צימוד פועלים פעם אחת ותוקפם פג מהר — תצוגה מקדימה של קישור ב-Messages או ב-Slack עלולה לנצל אותם. קבל קוד חדש תחת הגדרות › צימוד ב-PaastaCode Desktop או הפעל `paastacode pair --remote`.</string>
+    <string name="server_error_pairing_unsupported">לא ניתן לבצע צימוד כי השרת הזה לא תומך בקישורי צימוד. עדכן את PaastaCode Desktop או את ה-CLI במחשב שלך, או הזן את השרת ידנית.</string>
+
+    <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
+    <string name="server_error_invalid_url">הזן כתובת URL תקינה של שרת (HTTP או HTTPS).</string>
+    <string name="server_error_credentials_rejected">השרת דחה את פרטי ההתחברות האלה.</string>
+    <string name="server_error_http_status">השרת החזיר HTTP %1$d.</string>
+    <string name="server_error_event_stream_http">זרם האירועים החזיר HTTP %1$d.</string>
+    <string name="server_error_event_stream_oversized_frame">זרם האירועים שלח מסגרת גדולה מדי.</string>
+    <string name="server_error_response_too_large">תגובת השרת גדולה מדי עבור המכשיר הזה.</string>
+    <string name="server_error_message_too_large">ההודעה הזו גדולה מדי לשליחה מהמכשיר הזה.</string>
+    <string name="server_error_event_stream_ended">זרם האירועים הסתיים.</string>
+    <string name="server_error_event_stream_server_failure">זרם האירועים דיווח על תקלת שרת.</string>
+    <string name="server_tool_failed">הכלי נכשל</string>
+    <string name="server_error_list_folder">השרת לא הצליח להציג את תוכן התיקייה הזו</string>
+
+    <!-- LiveFamily.kt, LiveSessions.kt, PaastaCodeReadCache.kt -->
+    <string name="server_error_load_projects_and_sessions">לא ניתן לטעון פרויקטים והפעלות</string>
+    <string name="server_error_load_session_family">לא ניתן לטעון את משפחת ההפעלות</string>
+    <string name="server_error_load_session_ancestry">לא ניתן לטעון את היררכיית ההפעלה הפעילה</string>
+
+    <!-- LiveRequests.kt: a question settled elsewhere -->
+    <string name="server_request_already_answered_elsewhere">כבר נענה במקום אחר</string>
+    <string name="server_request_already_dismissed">כבר נדחה</string>
+    <string name="server_request_already_answered">כבר נענה</string>
+    <string name="server_request_already_dismissed_elsewhere">כבר נדחה במקום אחר</string>
+    <string name="server_request_no_longer_waiting">כבר לא ממתין</string>
+
+    <!-- Composer.kt -->
+    <string name="server_media_unavailable">המדיה לא זמינה</string>
+    <string name="server_pasted_text_title">טקסט שהודבק</string>
+    <plurals name="server_pasted_text_summary">
+        <item quantity="one">שורה %1$d · %2$s</item>
+        <item quantity="two">%1$d שורות · %2$s</item>
+        <item quantity="other">%1$d שורות · %2$s</item>
+    </plurals>
+    <plurals name="server_pasted_text_lines">
+        <item quantity="one">שורה %1$d</item>
+        <item quantity="two">%1$d שורות</item>
+        <item quantity="other">%1$d שורות</item>
+    </plurals>
+    <string name="server_file_size_zero">0 KB</string>
+    <plurals name="server_file_size_bytes">
+        <item quantity="one">בית %1$d</item>
+        <item quantity="two">%1$d בתים</item>
+        <item quantity="other">%1$d בתים</item>
+    </plurals>
+    <string name="server_file_size_kilobytes">%1$s KB</string>
+    <string name="server_file_size_megabytes">%1$s MB</string>
+    <string name="server_file_size_gigabytes">%1$s GB</string>
+    <string name="server_file_size_terabytes">%1$s TB</string>
+    <string name="server_autocomplete_folder_project">פרויקט</string>
+    <!-- The name shown for a project that is a person's home folder, instead of their user name. -->
+    <string name="server_project_home">בית</string>
+
+    <!-- Payloads.kt -->
+    <string name="server_transcript_file_fallback">קובץ</string>
+
+    <!-- Forms.kt: form answer checks -->
+    <string name="server_form_complete_step">השלם את השלב הזה</string>
+    <string name="server_form_required">נדרש</string>
+    <plurals name="server_form_min_length">
+        <item quantity="one">הזן לפחות תו %1$d</item>
+        <item quantity="two">הזן לפחות %1$d תווים</item>
+        <item quantity="other">הזן לפחות %1$d תווים</item>
+    </plurals>
+    <plurals name="server_form_max_length">
+        <item quantity="one">הזן עד תו %1$d</item>
+        <item quantity="two">הזן עד %1$d תווים</item>
+        <item quantity="other">הזן עד %1$d תווים</item>
+    </plurals>
+    <string name="server_form_invalid_format">פורמט לא תקין</string>
+    <string name="server_form_choose_option">בחר אפשרות זמינה</string>
+    <string name="server_form_invalid_email">הזן כתובת אימייל תקינה</string>
+    <string name="server_form_invalid_url">הזן כתובת URL תקינה</string>
+    <string name="server_form_invalid_date">הזן תאריך בפורמט YYYY-MM-DD</string>
+    <string name="server_form_invalid_date_time">הזן תאריך ושעה תקינים</string>
+    <string name="server_form_minimum">חייב להיות לפחות %1$s</string>
+    <string name="server_form_maximum">חייב להיות לכל היותר %1$s</string>
+    <string name="server_form_whole_number">הזן מספר שלם</string>
+    <plurals name="server_form_min_items">
+        <item quantity="one">בחר לפחות %1$d</item>
+        <item quantity="two">בחר לפחות %1$d</item>
+        <item quantity="other">בחר לפחות %1$d</item>
+    </plurals>
+    <plurals name="server_form_max_items">
+        <item quantity="one">בחר עד %1$d</item>
+        <item quantity="two">בחר עד %1$d</item>
+        <item quantity="other">בחר עד %1$d</item>
+    </plurals>
+    <string name="server_form_invalid_value">ערך לא תקין</string>
+
+    <!-- ModelVisibility.kt -->
+    <string name="server_model_visibility_hide">הסתרת נבחרים</string>
+    <string name="server_model_visibility_only_show">הצגת נבחרים בלבד</string>
+
+    <!-- Models.kt -->
+    <!-- A model's thinking levels, lowest first, as picked in the model picker. -->
+    <string name="server_model_variant_off">כבוי</string>
+    <string name="server_model_variant_minimal">מינימלי</string>
+    <string name="server_model_variant_low">נמוך</string>
+    <string name="server_model_variant_medium">בינוני</string>
+    <string name="server_model_variant_high">גבוה</string>
+    <string name="server_model_variant_extra_high">גבוה מאוד</string>
+    <string name="server_model_variant_max">מקסימלי</string>
+    <string name="server_model_variant_ultra">אולטרה</string>
+    <!-- Thinking switched on, for a model with no levels: the opposite of Off. -->
+    <string name="server_model_variant_thinking">חשיבה</string>
+    <string name="server_delivery_steering">הכוונה</string>
+    <string name="server_delivery_queued">בתור</string>
+    <!-- Connection doctor: why connecting failed, and the opt-in connection test. -->
+    <string name="server_doctor_network_offline">לא מקוון</string>
+    <string name="server_doctor_network_wifi">Wi-Fi</string>
+    <string name="server_doctor_network_wifi_address">Wi-Fi (%1$s)</string>
+    <string name="server_doctor_network_mobile_data">נתונים ניידים</string>
+    <string name="server_doctor_network_connected">מחובר</string>
+    <string name="server_doctor_network_tailscale">Tailscale (%1$s)</string>
+    <string name="server_doctor_network_vpn">VPN פעיל</string>
+    <string name="server_doctor_the_server">השרת</string>
+    <string name="server_doctor_offline_headline">המכשיר הזה לא מקוון</string>
+    <string name="server_doctor_offline_explanation">אין חיבור פעיל ל-Wi-Fi או לנתונים ניידים.</string>
+    <string name="server_doctor_offline_advice">הפעל Wi-Fi או נתונים ניידים, ואז נסה שוב.</string>
+    <string name="server_doctor_pairing_expired_headline">פג תוקף קוד הצימוד</string>
+    <string name="server_doctor_pairing_expired_reachable">המחשב שלך נגיש בכתובת %1$s. רק תוקפו של קוד ה-QR החד-פעמי פג, או שהוא כבר נוצל.</string>
+    <string name="server_doctor_pairing_expired_explanation">קודי צימוד עובדים פעם אחת ותוקפם פג במהירות.</string>
+    <string name="server_doctor_pairing_expired_advice">הרץ את זה במחשב שלך, ואז סרוק את קוד ה-QR החדש.</string>
+    <string name="server_doctor_outdated_headline">PaastaCode במחשב שלך דורש עדכון</string>
+    <string name="server_doctor_outdated_explanation">שרת הגיב בכתובת %1$s, אבל הוא לא תומך בצימוד V2.</string>
+    <string name="server_doctor_outdated_advice">עדכן את PaastaCode במחשב שלך, ואז בצע צימוד מחדש.</string>
+    <string name="server_doctor_loopback_headline">המחשב מאזין רק מקומית</string>
+    <string name="server_doctor_loopback_explanation">הכתובת היא כתובת לולאה חוזרת (127.0.0.1), שמכשיר אחר לא יכול להגיע אליה.</string>
+    <string name="server_doctor_loopback_advice">בצע צימוד באמצעות קישור מרוחק במקום זאת, שעובד מכל רשת.</string>
+    <string name="server_doctor_redirect_headline">פרוקסי או התחברות ל-Wi-Fi יירטו את הבקשה</string>
+    <string name="server_doctor_redirect_explanation">%1$s הפנה אל %2$s במקום להגיב כ-PaastaCode.</string>
+    <string name="server_doctor_redirect_another_page">דף התחברות</string>
+    <string name="server_doctor_redirect_advice">השלם את ההתחברות ל-Wi-Fi בדפדפן, או הוסף את כותרות הפרוקסי ב״ערוך שרת״.</string>
+    <string name="server_doctor_tls_headline">אישור ה-HTTPS אינו מהימן</string>
+    <string name="server_doctor_tls_explanation">Android דחה את אישור ה-TLS עבור %1$s.</string>
+    <string name="server_doctor_tls_advice">השתמש באישור מהימן, או בצע צימוד באמצעות קישור מרוחק במקום זאת.</string>
+    <string name="server_doctor_server_error_headline">השרת החזיר HTTP %1$d</string>
+    <string name="server_doctor_server_error_explanation">הגעת אל %1$s, אבל השרת החזיר HTTP %2$d.</string>
+    <string name="server_doctor_server_error_advice">בדוק את PaastaCode במחשב שלך, ואז נסה שוב.</string>
+    <string name="server_doctor_auth_headline">השרת דחה את פרטי ההתחברות השמורים</string>
+    <string name="server_doctor_auth_explanation">הגעת אל %1$s, כך שהרשת תקינה. הסיסמה או הכותרת נדחו.</string>
+    <string name="server_doctor_auth_advice">בדוק את שם המשתמש, הסיסמה והכותרות ב״ערוך שרת״.</string>
+    <string name="server_doctor_cellular_headline">מחובר לנתונים ניידים, לא ל-Wi-Fi</string>
+    <string name="server_doctor_cellular_explanation">לשרת הזה יש רק כתובת Wi-Fi מקומית (%1$s), שאינה נגישה דרך נתונים ניידים.</string>
+    <string name="server_doctor_cellular_advice">התחבר לאותה רשת Wi-Fi כמו המחשב שלך, או בצע צימוד באמצעות קישור מרוחק שעובד מכל מקום.</string>
+    <string name="server_doctor_subnet_headline">רשת Wi-Fi שונה מזו של המחשב שלך</string>
+    <string name="server_doctor_subnet_explanation">המכשיר הזה נמצא ב-%1$s, בעוד המחשב שלך נמצא ב-%2$s (כמו רשת Wi-Fi לאורחים).</string>
+    <string name="server_doctor_subnet_advice">התחבר לאותה רשת Wi-Fi כמו המחשב שלך, או בצע צימוד באמצעות קישור מרוחק שעובד מכל מקום.</string>
+    <string name="server_doctor_tailscale_dns_headline">ה-DNS של Tailscale נדרס</string>
+    <string name="server_doctor_tailscale_dns_explanation">הכתובת %1$s תורגמה מחוץ לטווח של Tailscale (%2$s).</string>
+    <string name="server_doctor_tailscale_dns_advice">כבה שירותי VPN אחרים או DNS פרטי, או הפעל MagicDNS ב-Tailscale, ואז נסה שוב.</string>
+    <string name="server_doctor_tailscale_off_headline">Tailscale לא מחובר</string>
+    <string name="server_doctor_tailscale_off_explanation">הכתובת (%1$s) נמצאת ב-Tailscale, אבל אין VPN פעיל ב-%2$s הזה.</string>
+    <string name="server_doctor_tailscale_off_advice">פתח את אפליקציית Tailscale והתחבר, ואז נסה שוב.</string>
+    <string name="server_doctor_dns_headline">לא ניתן לפענח את ״%1$s״</string>
+    <string name="server_doctor_dns_explanation">ה-DNS לא החזיר כתובת IP עבור %1$s.</string>
+    <string name="server_doctor_dns_advice">בדוק את הכתובת ב״ערוך שרת״.</string>
+    <string name="server_doctor_refused_headline">שום דבר לא מאזין בפורט %1$d</string>
+    <string name="server_doctor_refused_explanation">המחשב שלך (%1$s) הגיב ברשת, אבל דחה את החיבור לפורט %2$d.</string>
+    <string name="server_doctor_running_advice">ודא ש-PaastaCode פועל במחשב שלך. הפקודה הזו תפעיל אותו עם קישור צימוד חדש:</string>
+    <string name="server_doctor_reachable_headline">השרת נגיש עכשיו</string>
+    <string name="server_doctor_reachable_explanation">%1$s הגיב.</string>
+    <string name="server_doctor_reachable_explanation_version">%1$s הגיב (v%2$s).</string>
+    <string name="server_doctor_reachable_advice_retry">הקש על ״נסה שוב״ כדי להתחבר.</string>
+    <string name="server_doctor_reachable_advice_pair">סרוק קוד QR חדש כדי לבצע צימוד.</string>
+    <string name="server_doctor_unreachable_headline">לא ניתן להגיע אל %1$s</string>
+    <string name="server_doctor_needs_test_advice">הפעל בדיקת חיבור כדי לבדוק את ה-DNS, את הפורט ואת השרת.</string>
+    <string name="server_doctor_lan_unreachable_headline">המחשב אינו נגיש ב-Wi-Fi</string>
+    <string name="server_doctor_firewall_headline">חומת אש או Wi-Fi חוסמים את יציאה %1$d</string>
+    <string name="server_doctor_firewall_explanation">%1$s:%2$d לא ענה. בדרך כלל מדובר במחשב במצב שינה, בחומת האש שלו או ברשת Wi-Fi שמפרידה בין מכשירים.</string>
+    <string name="server_doctor_firewall_advice">הער את המחשב, אפשר ל-PaastaCode לעבור דרך חומת האש שלו, ואז נסה שוב.</string>
+    <string name="server_doctor_timed_out_headline">תם זמן ההמתנה לשרת ביציאה %1$d</string>
+    <string name="server_doctor_timed_out_explanation">%1$s:%2$d לא הגיב תוך 2.5 שניות.</string>
+    <string name="server_doctor_timed_out_advice">ודא שהמחשב ער וש-PaastaCode פועל, ואז נסה שוב.</string>
+    <string name="server_doctor_check_network">רשת</string>
+    <string name="server_doctor_check_address">כתובת</string>
+    <string name="server_doctor_check_dns">DNS</string>
+    <string name="server_doctor_check_dns_outside_tailscale">פוענח מחוץ ל-Tailscale (%1$s)</string>
+    <string name="server_doctor_check_dns_failed">לא ניתן לפענח את %1$s</string>
+    <string name="server_doctor_check_port">יציאה %1$d</string>
+    <string name="server_doctor_check_port_mobile_data">לא זמין דרך נתונים ניידים</string>
+    <string name="server_doctor_check_port_subnet">תת-רשת Wi-Fi שונה</string>
+    <string name="server_doctor_check_port_tailscale_off">Tailscale לא מחובר</string>
+    <string name="server_doctor_check_port_connected">מחובר</string>
+    <string name="server_doctor_check_port_connected_ms">מחובר · %1$d מ״ש</string>
+    <string name="server_doctor_check_port_refused">נדחה, שום דבר לא מאזין</string>
+    <string name="server_doctor_check_port_no_response">אין תגובה (חומת אש או מצב שינה)</string>
+    <string name="server_doctor_check_port_skipped">דולג (DNS נכשל)</string>
+    <string name="server_doctor_check_port_unreachable">לא זמין</string>
+    <string name="server_doctor_check_server">שרת</string>
+    <string name="server_doctor_check_server_expired">זמין · תוקף קוד הצימוד פג</string>
+    <string name="server_doctor_check_server_version">PaastaCode v%1$s</string>
+    <string name="server_doctor_check_server_answered">PaastaCode הגיב</string>
+    <string name="server_doctor_check_server_pairing_used">תוקף קוד הצימוד פג או שכבר נעשה בו שימוש (HTTP %1$d)</string>
+    <string name="server_doctor_check_server_auth">נדרש אימות (HTTP %1$d)</string>
+    <string name="server_doctor_check_server_not_found">HTTP 404 בנתיב /api/info (נדרש עדכון)</string>
+    <string name="server_doctor_check_server_redirected">הופנה אל %1$s</string>
+    <string name="server_doctor_check_server_tls">אישור TLS לא מהימן</string>
+    <string name="server_doctor_check_server_no_response">אין תגובה</string>
+</resources>

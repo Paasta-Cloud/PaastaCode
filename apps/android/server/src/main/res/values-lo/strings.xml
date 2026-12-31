@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- RunNotices.kt: background shell and subagent notices -->
+    <string name="server_notice_source_shell">shell</string>
+    <string name="server_notice_source_subagent">ຕົວແທນຍ່ອຍ</string>
+    <string name="server_notice_heading_finished">%1$s ສຳເລັດແລ້ວ</string>
+    <string name="server_notice_heading_failed">%1$s ລົ້ມເຫລວ</string>
+    <string name="server_notice_heading_interrupted">%1$s ຖືກຂັດຂວາງ</string>
+    <plurals name="server_notice_count_shell_finished">
+        <item quantity="other">shell %1$d ລາຍການສຳເລັດແລ້ວ</item>
+    </plurals>
+    <plurals name="server_notice_count_shell_failed">
+        <item quantity="other">shell %1$d ລາຍການລົ້ມເຫລວ</item>
+    </plurals>
+    <plurals name="server_notice_count_shell_interrupted">
+        <item quantity="other">shell %1$d ລາຍການຖືກຂັດຂວາງ</item>
+    </plurals>
+    <plurals name="server_notice_count_subagent_finished">
+        <item quantity="other">ຕົວແທນຍ່ອຍ %1$d ຕົວສຳເລັດແລ້ວ</item>
+    </plurals>
+    <plurals name="server_notice_count_subagent_failed">
+        <item quantity="other">ຕົວແທນຍ່ອຍ %1$d ຕົວລົ້ມເຫລວ</item>
+    </plurals>
+    <plurals name="server_notice_count_subagent_interrupted">
+        <item quantity="other">ຕົວແທນຍ່ອຍ %1$d ຕົວຖືກຂັດຂວາງ</item>
+    </plurals>
+
+    <!-- RunNotices.kt: a run that ended early -->
+    <string name="server_run_error_action_compact">ກະທັດຮັດ</string>
+    <string name="server_run_error_action_switch_model">ປ່ຽນຕົວແບບ</string>
+    <string name="server_run_error_aborted">ຂັດຂວາງ</string>
+    <string name="server_run_error_permission_rejected">ຖືກຂັດຂວາງຫຼັງຈາກຄຳຮ້ອງຂໍຖືກປະຕິເສດ</string>
+    <string name="server_run_error_content_filter">ຕົວກັ່ນຕອງຄວາມປອດໄພປິດກັ້ນຄຳຕອບ</string>
+    <string name="server_run_error_rate_limit">ຮອດຂີດຈຳກັດຄວາມຖີ່ການຮ້ອງຂໍແລ້ວ</string>
+    <string name="server_run_error_quota">ຮອດຂີດຈຳກັດການໃຊ້ງານແລ້ວ</string>
+    <string name="server_run_error_auth">ຜູ້ໃຫ້ບໍລິການປະຕິເສດລະຫັດ API</string>
+    <string name="server_run_error_invalid_request">ຜູ້ໃຫ້ບໍລິການປະຕິເສດຄຳຮ້ອງຂໍ</string>
+    <string name="server_run_error_overloaded">ຕົວແບບມີພາລະເກີນກຳລັງ</string>
+    <string name="server_run_error_internal">ຜູ້ໃຫ້ບໍລິການມີບັນຫາ</string>
+    <string name="server_run_error_transport">ການເຊື່ອມຕໍ່ກັບຕົວແບບຂາດ</string>
+    <string name="server_run_error_timeout">ຕົວແບບໃຊ້ເວລາຕອບດົນເກີນໄປ</string>
+    <string name="server_run_error_invalid_output">ອ່ານຄຳຕອບຂອງຕົວແບບບໍ່ໄດ້</string>
+    <string name="server_run_error_unavailable">ຕົວແບບນີ້ບໍ່ພ້ອມໃຊ້ງານ</string>
+    <string name="server_run_error_unsupported_operation">ຕົວແບບນີ້ເຮັດສິ່ງນັ້ນບໍ່ໄດ້</string>
+    <string name="server_run_error_tool_execution">ເຄື່ອງມືລົ້ມເຫລວ ແລະການເຮັດວຽກຢຸດລົງ</string>
+    <string name="server_run_error_free_limit">ເຈົ້າໃຊ້ຂໍ້ຄວາມຟຣີຂອງມື້ນີ້ໝົດແລ້ວ.</string>
+    <string name="server_run_error_free_limit_reset">ເຈົ້າໃຊ້ຂໍ້ຄວາມຟຣີຂອງມື້ນີ້ໝົດແລ້ວ. ຈະຣີເຊັດຕອນ %1$s.</string>
+    <string name="server_run_error_go_limit">ຮອດຂີດຈຳກັດການໃຊ້ງານ PaastaCode Go ຂອງເຈົ້າແລ້ວ.</string>
+    <string name="server_run_error_go_limit_reset">ຮອດຂີດຈຳກັດການໃຊ້ງານ PaastaCode Go ຂອງເຈົ້າແລ້ວ. ຈະຣີເຊັດຕອນ %1$s.</string>
+    <string name="server_run_error_budget_limit">ຮອດງົບປະມານພື້ນທີ່ເຮັດວຽກແລ້ວ · ຕົວແບບເສຍເງິນຢຸດຊົ່ວຄາວຈົນກວ່າຈະຣີເຊັດ · ຕົວແບບຟຣີຍັງໃຊ້ໄດ້</string>
+    <string name="server_run_error_budget_limit_reset">ຮອດງົບປະມານພື້ນທີ່ເຮັດວຽກແລ້ວ · ຕົວແບບເສຍເງິນຢຸດຊົ່ວຄາວຈົນຮອດ %1$s · ຕົວແບບຟຣີຍັງໃຊ້ໄດ້</string>
+    <string name="server_run_error_model_budget_limit">ຮອດງົບປະມານຕົວແບບແລ້ວ · ຕົວແບບນີ້ຢຸດຊົ່ວຄາວຈົນກວ່າຈະຣີເຊັດ</string>
+    <string name="server_run_error_model_budget_limit_reset">ຮອດງົບປະມານຕົວແບບແລ້ວ · ຕົວແບບນີ້ຢຸດຊົ່ວຄາວຈົນຮອດ %1$s</string>
+    <string name="server_run_error_other">ການເຮັດວຽກຢຸດລົງຍ້ອນຂໍ້ຜິດພາດ</string>
+    <string name="server_run_retry_in_seconds">%1$s · ຈະລອງໃໝ່ໃນ %2$d ວິນາທີ</string>
+    <string name="server_run_retry_now">%1$s · ກຳລັງລອງໃໝ່</string>
+
+    <!-- PaastaCodeClientError.kt -->
+    <string name="server_error_unreachable">ເຊື່ອມຕໍ່ກັບເຊີບເວີ PaastaCode ບໍ່ໄດ້</string>
+    <string name="server_error_folder_gone">ໂຟນເດີບໍ່ຢູ່ແລ້ວ</string>
+    <string name="server_error_uploads_unsupported">ເຊີບເວີນີ້ບໍ່ຮອງຮັບໄຟລ໌ແນບ. ອັບເດດ PaastaCode ໃນຄອມພິວເຕີຂອງເຈົ້າ.</string>
+    <string name="server_error_archiving_unsupported">ເຊີບເວີນີ້ບໍ່ຮອງຮັບການຮວບຮວມ. ອັບເດດ PaastaCode ໃນຄອມພິວເຕີຂອງເຈົ້າ.</string>
+
+    <!-- LocalNetworkPermission.kt -->
+    <string name="server_local_network_denied">PaastaCode ບໍ່ໄດ້ຮັບອະນຸຍາດໃຫ້ເຂົ້າເຖິງອຸປະກອນໃນເຄືອຂ່າຍທ້ອງຖິ່ນຂອງເຈົ້າ. ເປີດສິດອຸປະກອນໃກ້ຄຽງໃຫ້ PaastaCode ໃນການຕັ້ງຄ່າ ແລ້ວລອງໃໝ່.</string>
+
+    <!-- SessionTitle.kt -->
+    <string name="server_session_title_untitled">ເຊດຊັນບໍ່ມີຊື່</string>
+
+    <!-- PaastaCodeToolCall.kt, LiveTranscript.kt -->
+    <string name="server_tool_shell">shell</string>
+    <string name="server_tool_shell_killed">shell ຖືກບັງຄັບໃຫ້ຢຸດ</string>
+    <string name="server_tool_shell_exit_code">ຄຳສັ່ງສິ້ນສຸດດ້ວຍລະຫັດ %1$d</string>
+    <string name="server_notice_session_update">ອັບເດດເຊດຊັນ</string>
+
+    <!-- ConnectionFailureDetail.kt -->
+    <string name="server_connection_failed">ການເຊື່ອມຕໍ່ລົ້ມເຫລວ</string>
+    <string name="server_connection_resolved_address_unknown">ທີ່ຢູ່ທີ່ຄົ້ນພົບ: ບໍ່ຮູ້ຈັກ</string>
+    <string name="server_connection_resolved_address">ທີ່ຢູ່ທີ່ຄົ້ນພົບ (ຄົ້ນຫາຫຼັງລົ້ມເຫລວ): %1$s</string>
+    <string name="server_connection_tailnet_dns_mismatch">ຊື່ tailnet ນີ້ຊີ້ໄປຫາທີ່ຢູ່ນອກຊ່ວງຂອງ Tailscale, ຈຶ່ງອາດບໍ່ໄດ້ໃຊ້ DNS ຂອງ Tailscale. ໃນແອັບ Tailscale, ເປີດໃຊ້ການຕັ້ງຄ່າ DNS ຂອງ Tailscale ແລະປິດ DNS ສ່ວນຕົວ ຫຼືໂປຣໄຟລ໌ VPN ທີ່ປ່ຽນ DNS.</string>
+
+    <!-- PaastaCodeServer.kt: how the phone reaches the server -->
+    <string name="server_connection_route_local_network">ເຄືອຂ່າຍທ້ອງຖິ່ນ</string>
+    <string name="server_connection_route_loopback">ວົນກັບເຄື່ອງຕົນເອງ</string>
+    <string name="server_connection_route_internet">ອິນເຕີເນັດ</string>
+
+    <!-- PaastaCodePairingLink.kt: each one completes the sentence “Couldn’t use “<address>” from this pairing code: it …” -->
+    <string name="server_pairing_origin_not_web_address">ບໍ່ແມ່ນທີ່ຢູ່ເວັບ</string>
+    <string name="server_pairing_origin_bad_scheme">ບໍ່ໄດ້ຂຶ້ນຕົ້ນດ້ວຍ http:// ຫຼື https://</string>
+    <string name="server_pairing_origin_no_host">ບໍ່ມີຊື່ໂຮສ</string>
+    <string name="server_pairing_origin_credentials">ມີຊື່ຜູ້ໃຊ້ ຫຼືລະຫັດຜ່ານ</string>
+    <string name="server_pairing_origin_query">ມີສ່ວນຄຳຄົ້ນ ຫຼືສ່ວນອ້າງອີງ</string>
+    <string name="server_pairing_origin_port">ມີພອດນອກຊ່ວງ 1–65535</string>
+    <string name="server_pairing_origin_path">ມີເສັ້ນທາງ, ແຕ່ເຊີບເວີຕ້ອງຢູ່ທີ່ຮາກຂອງທີ່ຢູ່</string>
+
+    <!-- PaastaCodeServerFriendlyName.kt: an unnamed server -->
+    <string name="server_friendly_name_fallback">ເຊີບເວີ</string>
+    <string name="server_friendly_name_numbered">ເຊີບເວີ %1$s</string>
+    <string name="server_friendly_name_opentunnel">ເຊີບເວີ PaastaCode</string>
+
+    <!-- PaastaCodeClientOperations.kt -->
+    <string name="server_error_prompt_unconfirmed">ການເຊື່ອມຕໍ່ຂາດຫຼັງຈາກສົ່ງຂໍ້ຄວາມ, ດັ່ງນັ້ນຂໍ້ຄວາມອາດໄປຮອດແລ້ວ.</string>
+
+    <!-- LiveCatalog.kt -->
+    <string name="server_error_integration_no_sign_in">ການເຊື່ອມລວມນີ້ບໍ່ມີວິທີເຂົ້າລະບົບ.</string>
+    <string name="server_error_sign_in_url_invalid">ທີ່ຢູ່ໜ້າເຂົ້າລະບົບບໍ່ຖືກຕ້ອງ.</string>
+    <string name="server_error_load_server_details">ໂຫຼດລາຍລະອຽດເຊີບເວີບໍ່ໄດ້</string>
+
+    <!-- LiveConnection.kt -->
+    <string name="server_error_pairing_expired">ລະຫັດຈັບຄູ່ນີ້ໝົດອາຍຸແລ້ວ ຫຼື ຖືກໃຊ້ໄປແລ້ວ. ລິ້ງຈັບຄູ່ໃຊ້ໄດ້ຄັ້ງດຽວ ແລະ ໝົດອາຍຸໄວ—ຕົວຢ່າງລິ້ງໃນ Messages ຫຼື Slack ອາດໃຊ້ລິ້ງໄປກ່ອນໄດ້. ຮັບລະຫັດໃໝ່ຈາກ ການຕັ້ງຄ່າ › ການຈັບຄູ່ ໃນ PaastaCode ເດັສທັອບ ຫຼື ແລ່ນ `paastacode pair --remote`.</string>
+    <string name="server_error_pairing_unsupported">ຈັບຄູ່ບໍ່ໄດ້ເພາະເຊີບເວີນີ້ບໍ່ຮອງຮັບລິ້ງຈັບຄູ່. ອັບເດດ PaastaCode ເດັສທັອບ ຫຼື CLI ໃນຄອມພິວເຕີຂອງເຈົ້າ ຫຼື ໃສ່ເຊີບເວີດ້ວຍຕົນເອງ.</string>
+
+    <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
+    <string name="server_error_invalid_url">ປ້ອນ URL ເຊີບເວີ HTTP ຫຼື HTTPS ທີ່ຖືກຕ້ອງ.</string>
+    <string name="server_error_credentials_rejected">ເຊີບເວີປະຕິເສດຂໍ້ມູນເຂົ້າລະບົບນີ້.</string>
+    <string name="server_error_http_status">ເຊີບເວີສົ່ງຄືນ HTTP %1$d.</string>
+    <string name="server_error_event_stream_http">ສາຍຂໍ້ມູນເຫດການສົ່ງຄືນ HTTP %1$d.</string>
+    <string name="server_error_event_stream_oversized_frame">ສາຍຂໍ້ມູນເຫດການສົ່ງເຟຣມທີ່ໃຫຍ່ເກີນໄປ.</string>
+    <string name="server_error_response_too_large">ການຕອບສະໜອງຂອງເຊີບເວີໃຫຍ່ເກີນໄປສຳລັບອຸປະກອນນີ້.</string>
+    <string name="server_error_message_too_large">ຂໍ້ຄວາມນີ້ໃຫຍ່ເກີນໄປທີ່ຈະສົ່ງຈາກອຸປະກອນນີ້.</string>
+    <string name="server_error_event_stream_ended">ສາຍຂໍ້ມູນເຫດການສິ້ນສຸດແລ້ວ.</string>
+    <string name="server_error_event_stream_server_failure">ສາຍຂໍ້ມູນເຫດການລາຍງານວ່າເຊີບເວີລົ້ມເຫລວ.</string>
+    <string name="server_tool_failed">ເຄື່ອງມືລົ້ມເຫລວ</string>
+    <string name="server_error_list_folder">ເຊີບເວີສະແດງລາຍການໃນໂຟນເດີນີ້ບໍ່ໄດ້</string>
+
+    <!-- LiveFamily.kt, LiveSessions.kt, PaastaCodeReadCache.kt -->
+    <string name="server_error_load_projects_and_sessions">ໂຫຼດໂຄງການ ແລະເຊດຊັນບໍ່ໄດ້</string>
+    <string name="server_error_load_session_family">ໂຫຼດກຸ່ມເຊດຊັນທີ່ກ່ຽວຂ້ອງບໍ່ໄດ້</string>
+    <string name="server_error_load_session_ancestry">ໂຫຼດລຳດັບເຊດຊັນຕົ້ນທາງຂອງເຊດຊັນທີ່ໃຊ້ຢູ່ບໍ່ໄດ້</string>
+
+    <!-- LiveRequests.kt: a question settled elsewhere -->
+    <string name="server_request_already_answered_elsewhere">ຕອບຢູ່ບ່ອນອື່ນແລ້ວ</string>
+    <string name="server_request_already_dismissed">ປິດແລ້ວ</string>
+    <string name="server_request_already_answered">ຕອບແລ້ວ</string>
+    <string name="server_request_already_dismissed_elsewhere">ປິດຢູ່ບ່ອນອື່ນແລ້ວ</string>
+    <string name="server_request_no_longer_waiting">ບໍ່ໄດ້ລໍຖ້າແລ້ວ</string>
+
+    <!-- Composer.kt -->
+    <string name="server_media_unavailable">ສື່ບໍ່ພ້ອມໃຊ້ງານ</string>
+    <string name="server_pasted_text_title">ຂໍ້ຄວາມທີ່ວາງ</string>
+    <plurals name="server_pasted_text_summary">
+        <item quantity="other">%1$d ແຖວ · %2$s</item>
+    </plurals>
+    <plurals name="server_pasted_text_lines">
+        <item quantity="other">%1$d ແຖວ</item>
+    </plurals>
+    <string name="server_file_size_zero">ສູນ KB</string>
+    <plurals name="server_file_size_bytes">
+        <item quantity="other">%1$d ໄບຕ໌</item>
+    </plurals>
+    <string name="server_file_size_kilobytes">%1$s KB</string>
+    <string name="server_file_size_megabytes">%1$s MB</string>
+    <string name="server_file_size_gigabytes">%1$s GB</string>
+    <string name="server_file_size_terabytes">%1$s TB</string>
+    <string name="server_autocomplete_folder_project">ໂຄງການ</string>
+    <!-- The name shown for a project that is a person's home folder, instead of their user name. -->
+    <string name="server_project_home">ໂຟນເດີຫຼັກ</string>
+
+    <!-- Payloads.kt -->
+    <string name="server_transcript_file_fallback">ໄຟລ໌</string>
+
+    <!-- Forms.kt: form answer checks -->
+    <string name="server_form_complete_step">ເຮັດຂັ້ນຕອນນີ້ໃຫ້ຄົບ</string>
+    <string name="server_form_required">ຕ້ອງປ້ອນ</string>
+    <plurals name="server_form_min_length">
+        <item quantity="other">ປ້ອນຢ່າງໜ້ອຍ %1$d ຕົວອັກສອນ</item>
+    </plurals>
+    <plurals name="server_form_max_length">
+        <item quantity="other">ປ້ອນບໍ່ເກີນ %1$d ຕົວອັກສອນ</item>
+    </plurals>
+    <string name="server_form_invalid_format">ຮູບແບບບໍ່ຖືກຕ້ອງ</string>
+    <string name="server_form_choose_option">ເລືອກຕົວເລືອກທີ່ມີ</string>
+    <string name="server_form_invalid_email">ປ້ອນອີເມວທີ່ຖືກຕ້ອງ</string>
+    <string name="server_form_invalid_url">ປ້ອນ URL ທີ່ຖືກຕ້ອງ</string>
+    <string name="server_form_invalid_date">ປ້ອນວັນທີໃນຮູບແບບ YYYY-MM-DD</string>
+    <string name="server_form_invalid_date_time">ປ້ອນວັນທີ ແລະເວລາທີ່ຖືກຕ້ອງ</string>
+    <string name="server_form_minimum">ຕ້ອງບໍ່ຕ່ຳກວ່າ %1$s</string>
+    <string name="server_form_maximum">ຕ້ອງບໍ່ເກີນ %1$s</string>
+    <string name="server_form_whole_number">ປ້ອນຈຳນວນເຕັມ</string>
+    <plurals name="server_form_min_items">
+        <item quantity="other">ເລືອກຢ່າງໜ້ອຍ %1$d ລາຍການ</item>
+    </plurals>
+    <plurals name="server_form_max_items">
+        <item quantity="other">ເລືອກບໍ່ເກີນ %1$d ລາຍການ</item>
+    </plurals>
+    <string name="server_form_invalid_value">ຄ່າບໍ່ຖືກຕ້ອງ</string>
+
+    <!-- ModelVisibility.kt -->
+    <string name="server_model_visibility_hide">ຫລົບຊ່ອນທີ່ເລືອກ</string>
+    <string name="server_model_visibility_only_show">ສະແດງສະເພາະທີ່ເລືອກ</string>
+
+    <!-- Models.kt -->
+    <!-- A model's thinking levels, lowest first, as picked in the model picker. -->
+    <string name="server_model_variant_off">ປິດ</string>
+    <string name="server_model_variant_minimal">ຕ່ຳສຸດ</string>
+    <string name="server_model_variant_low">ຕ່ຳ</string>
+    <string name="server_model_variant_medium">ປານກາງ</string>
+    <string name="server_model_variant_high">ສູງ</string>
+    <string name="server_model_variant_extra_high">ສູງພິເສດ</string>
+    <string name="server_model_variant_max">ສູງສຸດ</string>
+    <string name="server_model_variant_ultra">ສູງສຸດ</string>
+    <!-- Thinking switched on, for a model with no levels: the opposite of Off. -->
+    <string name="server_model_variant_thinking">ຄິດ</string>
+    <string name="server_delivery_steering">ປັບທິດທາງ</string>
+    <string name="server_delivery_queued">ຄິວ</string>
+    <!-- Connection doctor: why connecting failed, and the opt-in connection test. -->
+    <string name="server_doctor_network_offline">ອອບລາຍ</string>
+    <string name="server_doctor_network_wifi">Wi-Fi</string>
+    <string name="server_doctor_network_wifi_address">Wi-Fi (%1$s)</string>
+    <string name="server_doctor_network_mobile_data">ຂໍ້ມູນມືຖື</string>
+    <string name="server_doctor_network_connected">ເຊື່ອມຕໍ່ແລ້ວ</string>
+    <string name="server_doctor_network_tailscale">Tailscale (%1$s)</string>
+    <string name="server_doctor_network_vpn">ເປີດໃຊ້ VPN ຢູ່</string>
+    <string name="server_doctor_the_server">ເຊີບເວີ</string>
+    <string name="server_doctor_offline_headline">ອຸປະກອນນີ້ອອບລາຍຢູ່</string>
+    <string name="server_doctor_offline_explanation">ບໍ່ມີການເຊື່ອມຕໍ່ Wi-Fi ຫຼື ຂໍ້ມູນມືຖື.</string>
+    <string name="server_doctor_offline_advice">ເປີດ Wi-Fi ຫຼື ຂໍ້ມູນມືຖື ແລ້ວລອງໃໝ່.</string>
+    <string name="server_doctor_pairing_expired_headline">ລະຫັດຈັບຄູ່ໝົດອາຍຸແລ້ວ</string>
+    <string name="server_doctor_pairing_expired_reachable">ສາມາດເຂົ້າເຖິງຄອມພິວເຕີຂອງເຈົ້າໄດ້ທີ່ %1$s. ມີພຽງລະຫັດ QR ແບບໃຊ້ຄັ້ງດຽວທີ່ໝົດອາຍຸ ຫຼື ຖືກໃຊ້ໄປແລ້ວ.</string>
+    <string name="server_doctor_pairing_expired_explanation">ລະຫັດຈັບຄູ່ໃຊ້ໄດ້ຄັ້ງດຽວ ແລະ ໝົດອາຍຸໄວ.</string>
+    <string name="server_doctor_pairing_expired_advice">ແລ່ນຄຳສັ່ງນີ້ໃນຄອມພິວເຕີຂອງເຈົ້າ ແລ້ວສະແກນລະຫັດ QR ໃໝ່.</string>
+    <string name="server_doctor_outdated_headline">PaastaCode ໃນຄອມພິວເຕີຂອງເຈົ້າຕ້ອງອັບເດດ</string>
+    <string name="server_doctor_outdated_explanation">ເຊີບເວີຕອບກັບຢູ່ %1$s ແຕ່ບໍ່ຮອງຮັບການຈັບຄູ່ V2.</string>
+    <string name="server_doctor_outdated_advice">ອັບເດດ PaastaCode ໃນຄອມພິວເຕີຂອງເຈົ້າ ແລ້ວຈັບຄູ່ໃໝ່.</string>
+    <string name="server_doctor_loopback_headline">ຄອມພິວເຕີຮັບການເຊື່ອມຕໍ່ສະເພາະໃນເຄື່ອງ</string>
+    <string name="server_doctor_loopback_explanation">ທີ່ຢູ່ເປັນແບບວົນກັບເຄື່ອງຕົນເອງ (127.0.0.1) ເຊິ່ງອຸປະກອນອື່ນບໍ່ສາມາດເຂົ້າເຖິງໄດ້.</string>
+    <string name="server_doctor_loopback_advice">ຈັບຄູ່ດ້ວຍລິ້ງໄລຍະໄກແທນ ເຊິ່ງໃຊ້ໄດ້ຈາກທຸກເຄືອຂ່າຍ.</string>
+    <string name="server_doctor_redirect_headline">ພຣັອກຊີ ຫຼື ໜ້າເຂົ້າສູ່ລະບົບ Wi-Fi ຂັດຂວາງຄຳຂໍ</string>
+    <string name="server_doctor_redirect_explanation">%1$s ໄດ້ປ່ຽນເສັ້ນທາງໄປຍັງ %2$s ແທນທີ່ຈະຕອບກັບໃນນາມ PaastaCode.</string>
+    <string name="server_doctor_redirect_another_page">ໜ້າເຂົ້າສູ່ລະບົບ</string>
+    <string name="server_doctor_redirect_advice">ເຂົ້າສູ່ລະບົບ Wi-Fi ໃຫ້ສຳເລັດໃນເບຣາວເຊີຂອງເຈົ້າ ຫຼື ເພີ່ມສ່ວນຫົວຂອງພຣັອກຊີໃນ ແກ້ໄຂເຊີບເວີ.</string>
+    <string name="server_doctor_tls_headline">ໃບຮັບຮອງ HTTPS ບໍ່ໜ້າເຊື່ອຖື</string>
+    <string name="server_doctor_tls_explanation">Android ປະຕິເສດໃບຮັບຮອງ TLS ສຳລັບ %1$s.</string>
+    <string name="server_doctor_tls_advice">ໃຊ້ໃບຮັບຮອງທີ່ໜ້າເຊື່ອຖື ຫຼື ຈັບຄູ່ດ້ວຍລິ້ງໄລຍະໄກແທນ.</string>
+    <string name="server_doctor_server_error_headline">ເຊີບເວີສົ່ງຄືນ HTTP %1$d</string>
+    <string name="server_doctor_server_error_explanation">ເຈົ້າເຂົ້າເຖິງ %1$s ໄດ້ ແຕ່ເຊີບເວີຕອບກັບ HTTP %2$d.</string>
+    <string name="server_doctor_server_error_advice">ກວດສອບ PaastaCode ໃນຄອມພິວເຕີຂອງເຈົ້າ ແລ້ວລອງໃໝ່.</string>
+    <string name="server_doctor_auth_headline">ເຊີບເວີປະຕິເສດຂໍ້ມູນເຂົ້າສູ່ລະບົບທີ່ບັນທຶກໄວ້</string>
+    <string name="server_doctor_auth_explanation">ເຈົ້າເຂົ້າເຖິງ %1$s ໄດ້ ສະແດງວ່າເຄືອຂ່າຍປົກກະຕິດີ. ລະຫັດຜ່ານ ຫຼື ສ່ວນຫົວຖືກປະຕິເສດ.</string>
+    <string name="server_doctor_auth_advice">ກວດສອບຊື່ຜູ້ໃຊ້, ລະຫັດຜ່ານ ແລະ ສ່ວນຫົວໃນ ແກ້ໄຂເຊີບເວີ.</string>
+    <string name="server_doctor_cellular_headline">ກຳລັງໃຊ້ຂໍ້ມູນມືຖື, ບໍ່ແມ່ນ Wi-Fi</string>
+    <string name="server_doctor_cellular_explanation">ເຊີບເວີນີ້ມີພຽງທີ່ຢູ່ Wi-Fi ພາຍໃນ (%1$s) ເຊິ່ງບໍ່ສາມາດເຂົ້າເຖິງຜ່ານຂໍ້ມູນມືຖືໄດ້.</string>
+    <string name="server_doctor_cellular_advice">ເຊື່ອມຕໍ່ Wi-Fi ດຽວກັນກັບຄອມພິວເຕີຂອງເຈົ້າ ຫຼື ຈັບຄູ່ດ້ວຍລິ້ງໄລຍະໄກທີ່ໃຊ້ໄດ້ທຸກບ່ອນ.</string>
+    <string name="server_doctor_subnet_headline">ຢູ່ຄົນລະເຄືອຂ່າຍ Wi-Fi ກັບຄອມພິວເຕີຂອງເຈົ້າ</string>
+    <string name="server_doctor_subnet_explanation">ອຸປະກອນນີ້ຢູ່ໃນ %1$s ຂະນະທີ່ຄອມພິວເຕີຂອງເຈົ້າຢູ່ໃນ %2$s (ເຊັ່ນ Wi-Fi ສຳລັບແຂກ).</string>
+    <string name="server_doctor_subnet_advice">ເຊື່ອມຕໍ່ Wi-Fi ດຽວກັນກັບຄອມພິວເຕີຂອງເຈົ້າ ຫຼື ຈັບຄູ່ດ້ວຍລິ້ງໄລຍະໄກທີ່ໃຊ້ໄດ້ທຸກບ່ອນ.</string>
+    <string name="server_doctor_tailscale_dns_headline">Tailscale DNS ຖືກແທນທີ່</string>
+    <string name="server_doctor_tailscale_dns_explanation">%1$s ແປງຊື່ໄດ້ທີ່ຢູ່ນອກຊ່ວງຂອງ Tailscale (%2$s).</string>
+    <string name="server_doctor_tailscale_dns_advice">ປິດ VPN ອື່ນ ຫຼື DNS ສ່ວນຕົວ, ຫຼື ເປີດ MagicDNS ໃນ Tailscale ແລ້ວລອງໃໝ່.</string>
+    <string name="server_doctor_tailscale_off_headline">Tailscale ບໍ່ໄດ້ເຊື່ອມຕໍ່</string>
+    <string name="server_doctor_tailscale_off_explanation">ທີ່ຢູ່ (%1$s) ຢູ່ໃນ Tailscale, ແຕ່ບໍ່ມີ VPN ເປີດໃຊ້ຢູ່ໃນ%2$sນີ້.</string>
+    <string name="server_doctor_tailscale_off_advice">ເປີດແອັບ Tailscale ແລ້ວເຊື່ອມຕໍ່ ຈາກນັ້ນລອງໃໝ່.</string>
+    <string name="server_doctor_dns_headline">ບໍ່ສາມາດແປງຊື່ “%1$s” ໄດ້</string>
+    <string name="server_doctor_dns_explanation">DNS ບໍ່ສົ່ງຄືນທີ່ຢູ່ IP ສຳລັບ %1$s.</string>
+    <string name="server_doctor_dns_advice">ກວດສອບທີ່ຢູ່ໃນ ແກ້ໄຂເຊີບເວີ.</string>
+    <string name="server_doctor_refused_headline">ບໍ່ມີບໍລິການໃດເປີດຮັບຢູ່ພອດ %1$d</string>
+    <string name="server_doctor_refused_explanation">ຄອມພິວເຕີຂອງເຈົ້າ (%1$s) ຕອບກັບໃນເຄືອຂ່າຍ ແຕ່ປະຕິເສດພອດ %2$d.</string>
+    <string name="server_doctor_running_advice">ກວດສອບໃຫ້ແນ່ໃຈວ່າ PaastaCode ກຳລັງເຮັດວຽກຢູ່ໃນຄອມພິວເຕີຂອງເຈົ້າ. ຄຳສັ່ງນີ້ຈະເປີດມັນພ້ອມລິ້ງຈັບຄູ່ໃໝ່:</string>
+    <string name="server_doctor_reachable_headline">ເຂົ້າເຖິງເຊີບເວີໄດ້ແລ້ວ</string>
+    <string name="server_doctor_reachable_explanation">%1$s ຕອບກັບແລ້ວ.</string>
+    <string name="server_doctor_reachable_explanation_version">%1$s ຕອບກັບແລ້ວ (v%2$s).</string>
+    <string name="server_doctor_reachable_advice_retry">ແຕະ ລອງໃໝ່ ເພື່ອເຊື່ອມຕໍ່.</string>
+    <string name="server_doctor_reachable_advice_pair">ສະແກນລະຫັດ QR ໃໝ່ເພື່ອຈັບຄູ່.</string>
+    <string name="server_doctor_unreachable_headline">ບໍ່ສາມາດເຂົ້າເຖິງ %1$s ໄດ້</string>
+    <string name="server_doctor_needs_test_advice">ແລ່ນການທົດສອບການເຊື່ອມຕໍ່ເພື່ອກວດສອບ DNS, ພອດ ແລະ ເຊີບເວີ.</string>
+    <string name="server_doctor_lan_unreachable_headline">ບໍ່ສາມາດເຂົ້າເຖິງຄອມພິວເຕີຜ່ານ Wi-Fi ໄດ້</string>
+    <string name="server_doctor_firewall_headline">ໄຟວໍ ຫຼື Wi-Fi ກຳລັງບລັອກພອດ %1$d</string>
+    <string name="server_doctor_firewall_explanation">%1$s:%2$d ບໍ່ຕອບກັບ. ໂດຍທົ່ວໄປເກີດຈາກຄອມພິວເຕີຢູ່ໃນໂໝດຫຼັບ, ໄຟວໍຂອງມັນ, ຫຼື ເຄືອຂ່າຍ Wi-Fi ທີ່ແຍກອຸປະກອນອອກຈາກກັນ.</string>
+    <string name="server_doctor_firewall_advice">ປຸກຄອມພິວເຕີຂອງເຈົ້າ, ອະນຸຍາດໃຫ້ PaastaCode ຜ່ານໄຟວໍຂອງມັນ, ແລ້ວລອງໃໝ່.</string>
+    <string name="server_doctor_timed_out_headline">ເຊີບເວີໝົດເວລາທີ່ພອດ %1$d</string>
+    <string name="server_doctor_timed_out_explanation">%1$s:%2$d ບໍ່ຕອບສະໜອງພາຍໃນ 2.5 ວິນາທີ.</string>
+    <string name="server_doctor_timed_out_advice">ກວດໃຫ້ແນ່ໃຈວ່າຄອມພິວເຕີຂອງເຈົ້າຕື່ນຢູ່ ແລະ PaastaCode ກຳລັງເຮັດວຽກ, ແລ້ວລອງໃໝ່.</string>
+    <string name="server_doctor_check_network">ເຄືອຂ່າຍ</string>
+    <string name="server_doctor_check_address">ທີ່ຢູ່</string>
+    <string name="server_doctor_check_dns">DNS</string>
+    <string name="server_doctor_check_dns_outside_tailscale">ແປງຊື່ນອກ Tailscale (%1$s)</string>
+    <string name="server_doctor_check_dns_failed">ແປງຊື່ %1$s ບໍ່ໄດ້</string>
+    <string name="server_doctor_check_port">ພອດ %1$d</string>
+    <string name="server_doctor_check_port_mobile_data">ຕິດຕໍ່ບໍ່ໄດ້ຜ່ານຂໍ້ມູນມືຖື</string>
+    <string name="server_doctor_check_port_subnet">ຢູ່ຄົນລະຊັບເນັດ Wi-Fi</string>
+    <string name="server_doctor_check_port_tailscale_off">Tailscale ຍັງບໍ່ເຊື່ອມຕໍ່</string>
+    <string name="server_doctor_check_port_connected">ເຊື່ອມຕໍ່ແລ້ວ</string>
+    <string name="server_doctor_check_port_connected_ms">ເຊື່ອມຕໍ່ແລ້ວ · %1$d ms</string>
+    <string name="server_doctor_check_port_refused">ຖືກປະຕິເສດ, ບໍ່ມີຫຍັງກຳລັງຟັງ</string>
+    <string name="server_doctor_check_port_no_response">ບໍ່ມີການຕອບສະໜອງ (ໄຟວໍ ຫຼື ໂໝດຫຼັບ)</string>
+    <string name="server_doctor_check_port_skipped">ຂ້າມໄປແລ້ວ (DNS ລົ້ມເຫລວ)</string>
+    <string name="server_doctor_check_port_unreachable">ຕິດຕໍ່ບໍ່ໄດ້</string>
+    <string name="server_doctor_check_server">ເຊີບເວີ</string>
+    <string name="server_doctor_check_server_expired">ຕິດຕໍ່ໄດ້ · ລະຫັດຈັບຄູ່ໝົດອາຍຸແລ້ວ</string>
+    <string name="server_doctor_check_server_version">PaastaCode v%1$s</string>
+    <string name="server_doctor_check_server_answered">PaastaCode ຕອບກັບແລ້ວ</string>
+    <string name="server_doctor_check_server_pairing_used">ລະຫັດຈັບຄູ່ໝົດອາຍຸ ຫຼື ຖືກໃຊ້ແລ້ວ (HTTP %1$d)</string>
+    <string name="server_doctor_check_server_auth">ຕ້ອງຢືນຢັນຕົວຕົນ (HTTP %1$d)</string>
+    <string name="server_doctor_check_server_not_found">HTTP 404 ທີ່ /api/info (ຕ້ອງອັບເດດ)</string>
+    <string name="server_doctor_check_server_redirected">ປ່ຽນເສັ້ນທາງໄປຍັງ %1$s</string>
+    <string name="server_doctor_check_server_tls">ໃບຮັບຮອງ TLS ບໍ່ໜ້າເຊື່ອຖື</string>
+    <string name="server_doctor_check_server_no_response">ບໍ່ມີການຕອບສະໜອງ</string>
+</resources>
